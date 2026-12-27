@@ -24,7 +24,7 @@ export type Row=Record<string,string|number|boolean>
 /** 집중 방문하는 요일(월=0). 집중은 주 5회, 주2회는 화·금 */
 const visitDays:Record<Mode,number[]>={운영미사용:[],위임:[],주2회:[1,4],집중:[0,1,3,4,6],'집중+불참면담':[0,1,3,4,6]}
 const TARGET='T01'
-/** P1-05가 양을 줄이는 일반 업무. 이전 버전과 같은 목록으로 세려고 규칙에서 읽지 않는다. */
+/** P1-05가 처음 양을 줄인 일반 업무(불참은 뒤에 빠졌지만 앞 버전과 비교하려고 목록은 그대로). 이전 버전과 같은 목록으로 세려고 규칙에서 읽지 않는다. */
 const GENERAL=['skip_practice','guard_check','settle_q','late_night','compare_post','good_review','family_call','parent_call','alone_practice','night_practice','dorm_snack','name_search','budget_cut','skip_meal','fan_letter']
 
 /** 개인 목표 칸의 지금 누를 수 있는 장. P1-02 이전에는 hear·path·finish 세 단계뿐이다. */

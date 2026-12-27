@@ -626,7 +626,7 @@
   },
   "worldWork": {
     "limit": {"value": {"perDay": 2, "perWeek": 7, "bundle": 7}, "status": "가안", "source": "P1-05 인계안. 일반 업무 하루 2 · 주 7, 같은 유형은 7일 안에 묶음"},
-    "general": {"value": ["skip_practice", "guard_check", "settle_q", "late_night", "compare_post", "good_review", "family_call", "parent_call", "alone_practice", "night_practice", "dorm_snack", "name_search", "budget_cut", "skip_meal", "fan_letter"], "status": "가안", "source": "P1-05 되풀이되는 일반 업무. 진행을 멈추는 사건 · 아픈 멤버 · 기사 대응 · 대표 지시 · 섭외 · 생일 · 평가 전날 · 멤버 사이 장면은 넣지 않음"},
+    "general": {"value": ["guard_check", "settle_q", "late_night", "compare_post", "good_review", "family_call", "parent_call", "alone_practice", "night_practice", "dorm_snack", "name_search", "budget_cut", "skip_meal", "fan_letter"], "status": "가안", "source": "P1-05 되풀이되는 일반 업무. 진행을 멈추는 사건 · 아픈 멤버 · 기사 대응 · 대표 지시 · 섭외 · 생일 · 평가 전날 · 멤버 사이 장면은 넣지 않음. 연습 불참은 면담과 회복으로 이어지는 멤버별 사건이라 뺌(2026-12-27)"},
     "follow": {"value": {
       "budget_cut": {"cut": "settled", "report.good": "settled", "report.bad": "again", "night": "renew", "auto": "again"},
       "sasaeng": {"guard": "settled", "go.good": "settled", "go.bad": "again", "curtain": "again", "auto": "again"},

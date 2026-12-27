@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+2026-12-27 · Claude · claude/zen-mendel-hoa3uv · 결함: 7일 안에 한 멤버의 연습 불참이 열리면 다른 멤버의 불참도 처리 내역으로만 남고, 일반 업무 주 7건이 차도 열리지 않음(#446부터). 원인은 worldWork.general의 skip_practice. tests/world-work.test.ts 2건 추가: 다른 멤버 불참은 따로 열림, 이미 묶인 이전 저장의 내역도 읽힘. 병합본 재검 전.
+
 2026-12-27 · Claude · codex/world-07 · tests/world-rival.test.ts 7건(한 주 한 번 · 같은 시드 재현 · 저장과 오래 비운 판 · 데뷔 전 공개 정보 · 이중 가산 없음 · 대응 비용과 기사 · 새 노래 겹침 · 옛 저장), tests/world-ui.mjs 가로 6크기에 라이벌 추가. 실기기 미확인.
 
 2026-12-27 · Claude · codex/world-06 · tests/world-pair.test.ts 7건(가장 약한 둘 · 중재와 겨루기 기간 · 평가와 홈과 편성 예상 일치 · 센터 경쟁 · 한 번만 알림 · 연장 평가 · 떠난 멤버), tests/world-ui.mjs 가로 6크기에 멤버 사이 추가. 운영 기록에서 「진태건와」처럼 틀리던 조사를 고침. 실기기 미확인.

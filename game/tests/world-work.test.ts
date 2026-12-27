@@ -21,7 +21,7 @@ const action=(s:GameState,key:string)=>chooseLife(s,'T01',key,R)
 describe('반복 업무 줄이기',()=>{
  it('위기 · 기한 · 대표 지시 · 서사 사건은 일반 업무가 아니다',()=>{
   for(const d of INCIDENTS)if(isGeneral(d.id,R)){expect(d.blocking,d.id).toBe(false);expect(d.family,d.id).toBeUndefined();expect(d.press,d.id).toBeUndefined()}
-  for(const id of ['sick','opinion_drop','rumor_article','live_slip','variety_offer','birthday','eval_eve','group_silence','part_dispute','duo_request','exit_after','sports_injury'])expect(isGeneral(id,R),id).toBe(false)
+  for(const id of ['sick','opinion_drop','rumor_article','live_slip','variety_offer','birthday','eval_eve','group_silence','part_dispute','duo_request','exit_after','sports_injury','skip_practice'])expect(isGeneral(id,R),id).toBe(false)
   for(const id of R.worldWork.general)expect(incidentDef(id),id).toBeDefined()
  })
  it('일반 업무만 하루 2건 · 주 7건에서 멈추고 나머지는 그대로 열린다',()=>{
@@ -41,6 +41,18 @@ describe('반복 업무 줄이기',()=>{
   let crisis=false
   for(let i=0;i<40&&!crisis;i++){const t=structuredClone(s);checkIncidents(t,new Rng(i+1),3,R);crisis=t.incidents.some(x=>x.id==='opinion_drop')&&!t.incidents.some(x=>x.id==='guard_check'&&x.day===73)}
   expect(crisis).toBe(true)
+ })
+ it('연습 불참은 다른 멤버가 며칠 전에 빠졌어도, 일반 업무가 꽉 찬 주에도 따로 열린다',()=>{
+  const s=start(73);had(s,'skip_practice',71);for(let i=0;i<7;i++)had(s,'late_night',70+i%3)
+  s.cooldown['skip_practice:T01']=76
+  for(const m of s.members)m.state.motivation=m.id==='T02'?10:80
+  let opened:Incident|undefined
+  for(let i=0;i<40&&!opened;i++){const t=structuredClone(s);checkIncidents(t,new Rng(i+1),3,R);opened=t.incidents.find(x=>x.id==='skip_practice'&&x.day===73);expect(t.teamOps?.work?.some(x=>x.id==='skip_practice')??false).toBe(false)}
+  expect(opened?.members).toEqual(['T02'])
+ })
+ it('이미 불참을 묶어 둔 이전 저장의 처리 내역도 읽힌다',()=>{
+  const s=start(73);book(s).work=[{day:72,kind:'bundle',id:'skip_practice',n:2}]
+  expect(views(deserialize(serialize(s)),'T01',R)[0]!.detail).toContain('불참 보고 2건')
  })
  it('팬레터와 일반 게시물을 따로 맡기고 되돌린다',()=>{
   const s=start(),b=book(s);expect(action(s,'autoLetters')).toBe(true);expect([entrusted(b,'letters'),entrusted(b,'posts')]).toEqual([true,false])
