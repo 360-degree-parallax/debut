@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-27 · Codex · [#463](https://github.com/360-degree-parallax/debut/pull/463) · [집필 기준 개정](00-bible/03-scenario.md#review) 검토 중. 승인 이력과 문체 판정 분리. 문서만 변경하여 제작 산출물·합계 유지.
+
 2026-12-27 · Codex · codex/predebut-retention · #455 배포 완료. [데뷔 전 이탈 상담 비교](game/docs/predebut-retention.md)와 답변 판정 개선 검토 중.
 
 2026-12-27 · Codex · codex/debut-training-goals · #453 배포 완료. 9~12주 훈련 효율과 데뷔 기준 가산 조정 검토 중. [전략별 원인과 비교](game/docs/debut-training.md).
