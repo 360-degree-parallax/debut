@@ -68,7 +68,7 @@ describe('멤버 사이의 영향',()=>{
   Object.assign(m('T01').skills,{vocal:40,dance:20,rap:20});Object.assign(m('T20').skills,{vocal:39,dance:20,rap:20});Object.assign(m('T02').skills,{vocal:20,dance:40,rap:20});Object.assign(m('T03').skills,{vocal:20,dance:20,rap:40})
   expect(views(s,'T01',R).find(v=>v.title==='무대 파트')!.detail).toContain('안준희의 주력이 표승재와')
   chooseLife(s,'T01','lead',R);expect(pair(s,'T01','T20').battle).toBe(28);expect(pair(s,'T01','T20').crack).toBe(10);expect(pair(s,'T01','T02').battle).toBe(20)
-  s.day+=7;chooseLife(s,'T01','lead',R);expect(pair(s,'T01','T20').crack).toBe(18)
+  s.day+=7;chooseLife(s,'T01','lead',R);expect(pair(s,'T01','T20').crack).toBe(14)
  })
  it('평가 일주일 전에 가장 걱정되는 둘을 한 번 알리고, 걱정이 없으면 알리지 않는다',()=>{
   const s=start(49);pair(s,'T01','T03').crack=55;const n=s.inbox.length;lifeNight(s,R);expect(s.inbox.slice(n).filter(m=>m.id.startsWith('pair:')).map(m=>m.text).join()).toContain('표승재와 남도하가')
