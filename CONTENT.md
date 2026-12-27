@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-27 · Codex · codex/predebut-retention · 데뷔 전 이탈 상담의 기존 답변 판정만 조정했다. 선택지·원고·그림 수는 그대로다.
+
 2026-12-27 · Codex · codex/debut-training-goals · 팀 운영의 데뷔 평가 안내에 연습 일수와 차감 점수를 반영했다. 대화·이미지 수는 유지한다.
 
 2026-12-27 · Claude · `card-art-3` ([DEC-424](06-decisions/decision-log.md)) · 월~금 카드 그림 22 → 32장, 연습 그림 133 → 142장, 연습 그림 9장 · 장면 2장 교체. 새 원고 없음.

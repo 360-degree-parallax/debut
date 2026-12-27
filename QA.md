@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+2026-12-27 · Codex · codex/predebut-retention · [이탈 상담 검증](game/docs/predebut-retention.md) · 상담 방식 세 가지와 40개 시드 비교. 두 이유의 순서, 저장 복귀, 중복 답변과 데뷔 후 판정을 검사한다.
+
 2026-12-27 · Codex · codex/debut-training-goals · [데뷔 평가 비교](game/docs/debut-training.md) · 5개 전략 × 40개 시드 전후 대조. 첫 두 월말 200쌍 일치. 날짜별 집계·저장 복귀·병행 성장·인기 중복·차감 상한·연장을 검사한다.
 
 2026-12-27 · Codex · codex/first-exam-training · [첫 팀 12주 재측정](game/docs/first-exam-training.md) · 변경 전후 각 100판. 첫 평가 경계, 첫 이틀과 9주차 제외, 성공·실패별 증가량, 주간 합동 연습 예상치와 소모량을 검사한다.
