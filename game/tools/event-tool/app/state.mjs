@@ -43,8 +43,14 @@ function save() {
   catch { if (!ui.full) toast('이 브라우저의 저장 칸이 꽉 찼어요. 「내 변경」에서 파일로 받아 두세요.'); ui.full = true; }
 }
 const savedAt = () => +localStorage.getItem(KEY + '.at') || 0;
-/** 지금 내용 그대로 GitHub 제출 화면을 열었는가. 제출 · 병합은 툴이 알 수 없다 */
-const markSent = () => localStorage.setItem(KEY + '.sent', JSON.stringify(mine));
+/** 지금 내용 그대로 GitHub 제출 화면을 열었는가. PR · 병합 · 배포는 github.mjs가 확인해 .pr에 적는다 */
+const sentInfo = () => { try { return JSON.parse(localStorage.getItem(KEY + '.pr')); } catch { return null; } };
+const saveSent = (x) => localStorage.setItem(KEY + '.pr', JSON.stringify(x));
+function markSent(file) {
+  if (sentNow() && sentInfo()?.pr) return; // PR을 이미 찾은 내용을 다시 열어도 그 PR을 잊지 않는다
+  localStorage.setItem(KEY + '.sent', JSON.stringify(mine));
+  saveSent({ file, at: Date.now(), pr: null, stage: 'sent', note: '' });
+}
 const sentNow = () => localStorage.getItem(KEY + '.sent') === JSON.stringify(mine);
 /** 여러 번 고쳐도 되돌리기는 한 번 */
 function group(fn) { const n = past.length; fn(); if (past.length > n + 1) past.length = n + 1; }
@@ -75,14 +81,14 @@ const ui = {
   page: '이벤트', view: 'map', db: '멤버', item: null, dbItem: null, sel: null, path: null, pick: null, map: '전체', chip: '전체', week: 1, day: 0, check: '',
   f: { how: '', place: '', ch: '', who: '', edit: false }, q: '', dbq: '', detail: false, peek: null, picks: new Set(), multi: false, anchor: null,
   open: new Set(), by: new Set(), acc: new Set(), playAs: '', cam: { x: 0, y: 0, z: 1 }, camSet: false, paneId: null, scroll: {},
-  lw: null, rw: null, lc: false, rc: false, lo: false, panel: null, want: null, full: false,
+  lw: null, rw: null, lc: false, rc: false, lo: false, wrail: false, panel: null, want: null, full: false,
 };
 /** day = 0(1주 월)~755, week = 1~108. 둘은 늘 여기 두 함수로 같이 바꾼다 */
 function setDay(day) { ui.day = Math.min(755, Math.max(0, Math.round(day))); ui.week = Math.floor(ui.day / 7) + 1; }
 /** 주를 바꿔도 요일은 그대로 */
 const setWeek = (week) => setDay((Math.min(108, Math.max(1, Math.round(week))) - 1) * 7 + (ui.day % 7));
 const UIKEY = 'debut.tool.ui';
-const KEPT = ['page', 'view', 'db', 'item', 'dbItem', 'sel', 'path', 'pick', 'map', 'chip', 'week', 'day', 'check', 'f', 'q', 'dbq', 'detail', 'multi', 'playAs', 'cam', 'camSet', 'paneId', 'peek', 'scroll', 'lw', 'rw', 'lc', 'rc', 'dbf', 'dbShow', 'dbFrom', 'dbForm', 'dbSel', 'mbView', 'mbStat', 'mbWear', 'mbEx', 'mbDay', 'lf', 'lsort', 'lcols'];
+const KEPT = ['page', 'view', 'db', 'item', 'dbItem', 'sel', 'path', 'pick', 'map', 'chip', 'week', 'day', 'check', 'f', 'q', 'dbq', 'detail', 'multi', 'playAs', 'cam', 'camSet', 'paneId', 'peek', 'scroll', 'lw', 'rw', 'lc', 'rc', 'wrail', 'dbf', 'dbShow', 'dbFrom', 'dbForm', 'dbSel', 'mbView', 'mbStat', 'mbWear', 'mbEx', 'mbDay', 'lf', 'lsort', 'lcols'];
 const SETS = ['open', 'by', 'picks', 'acc'];
 function saveUi() {
   try { sessionStorage.setItem(UIKEY, JSON.stringify(Object.fromEntries([...KEPT.map((k) => [k, ui[k]]), ...SETS.map((k) => [k, [...ui[k]]])]))); } catch { /* 못 남기면 처음 화면으로 */ }
@@ -99,4 +105,4 @@ function loadUi() {
 function travelTo(x) { past.push(JSON.stringify(mine)); next.length = 0; load(x); }
 addEventListener('storage', (ev) => { if (ev.key === KEY && ev.newValue !== JSON.stringify(mine)) { past.length = next.length = 0; mine = shape(stored()); drafts.clear(); index(); paint(); } }); // 다른 탭에서 고치면 따라간다
 
-export { DB, draft, drafts, edit, editAll, editEvent, group, liveDB, loadUi, markSent, mine, next, own, past, redo, saveUi, savedAt, sentNow, setDay, setWeek, tidy, travelTo, ui, undo };
+export { DB, draft, drafts, edit, editAll, editEvent, group, liveDB, loadUi, markSent, mine, next, own, past, redo, saveSent, saveUi, savedAt, sentInfo, sentNow, setDay, setWeek, tidy, travelTo, ui, undo };

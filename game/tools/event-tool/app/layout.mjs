@@ -7,9 +7,11 @@ const narrow = () => innerWidth < 1000;
 const SIDE = { l: { key: 'lw', size: 184, min: 160, max: .35, label: '탐색 폭', shut: 'lc' }, r: { key: 'rw', size: 340, min: 300, max: .45, label: '속성 폭', shut: 'rc' } };
 const widthOf = (s) => { const x = SIDE[s], max = Math.max(x.min, Math.round(innerWidth * x.max)); return { max, min: x.min, now: Math.min(max, Math.max(x.min, Math.round(ui[x.key] ?? x.size))) }; };
 const handles = {};
+/** 캘린더는 카드가 넓게 보이게 주차 목록을 접은 채 시작한다. 연 것은 따로 기억한다(ui.wrail) */
+const calendar = () => ui.page === '이벤트' && ui.view === 'week';
 function applyLayout() {
   const root = document.documentElement, b = document.body.classList, n = narrow();
-  b.toggle('narrow', n); b.toggle('lc', !n && !!ui.lc); b.toggle('rc', !n && !!ui.rc); b.toggle('lo', n && !!ui.lo);
+  b.toggle('narrow', n); b.toggle('lc', !n && (calendar() ? !ui.wrail : !!ui.lc)); b.toggle('rc', !n && !!ui.rc); b.toggle('lo', n && !!ui.lo);
   for (const s of ['l', 'r']) {
     const w = widthOf(s); root.style.setProperty(`--${s}w`, w.now + 'px');
     const el = handles[s]; if (!el) continue;
@@ -35,7 +37,7 @@ function makeHandles() {
 }
 /** 접고 펴기. 좁은 화면의 왼쪽은 겹쳐 여는 칸이다 */
 function toggle(s) {
-  if (s === 'l' && narrow()) ui.lo = !ui.lo; else ui[SIDE[s].shut] = !ui[SIDE[s].shut];
+  if (s === 'l' && narrow()) ui.lo = !ui.lo; else if (s === 'l' && calendar()) ui.wrail = !ui.wrail; else ui[SIDE[s].shut] = !ui[SIDE[s].shut];
   paint();
 }
 

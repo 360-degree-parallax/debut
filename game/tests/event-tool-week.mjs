@@ -48,6 +48,8 @@ try {
   const btn = (name) => p.getByRole('button', { name, exact: true });
   const card = (id) => p.locator(`.wkv .wk-card[data-id="${id}"]`);
   const col = (day) => p.locator(`.wk-col[data-drop-day="${day}"]`);
+  // 요일 칸 안의 시간대 줄
+  const slot = (day, key) => col(day).locator(`.wk-slot.s-${key}`);
   const toast = () => p.locator('.toast').textContent();
   const shot = (name) => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/week-${name}.png` });
   const center = async (l) => { const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + Math.min(b.height / 2, 40)]; };
@@ -56,6 +58,13 @@ try {
     await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 20, y + 4); await p.mouse.move(a, b, { steps: 4 });
     if (drop) await p.mouse.up();
   };
+
+  // ── 주차 목록: 캘린더에서는 접힌 채 시작하고 주 화살표 옆에서 연다. 연 것은 새로 고쳐도 남는다
+  assert.equal(await p.locator('.rail').isVisible(), false);
+  await btn('주차 목록').click(); assert.equal(await p.locator('.rail').isVisible(), true);
+  await p.reload(); await p.waitForFunction(() => window.TOOL);
+  assert.equal(await p.locator('.rail').isVisible(), true, '접힘 상태 기억');
+  await p.evaluate(() => { TOOL.ui.week = 2; TOOL.ui.day = 7; TOOL.setView('week'); });
 
   // ── 주 옮기기
   await btn('다음 주').click(); assert.equal(await week(), 3);
@@ -69,19 +78,55 @@ try {
   assert.deepEqual(await p.evaluate(() => [TOOL.ui.view, TOOL.ui.day]), ['day', 8]);
   await p.evaluate(() => TOOL.setView('week'));
 
-  // ── 화면 구성: 배지 · 접힌 채널 · 종속형은 앞 카드 안
+  // ── 카드 → 타임라인: 고른 날과 이벤트를 넘기고, 돌아오면 거르기 · 스크롤 · 고른 이벤트가 그대로
+  {
+    const tab = (v) => p.locator(`.vtabs button[data-v="${v}"]`), sc = p.locator('.wk-scroll');
+    await p.evaluate(() => { TOOL.ui.f.ch = '본편'; TOOL.ui.day = 7; TOOL.setView('week'); });
+    await card('e.a').click(); // 2주 금(DAY 12)
+    await sc.evaluate((e) => { e.scrollTop = 120; });
+    await p.waitForFunction(() => TOOL.ui.scroll.week.all === 120);
+    await tab('day').click();
+    assert.deepEqual(await p.evaluate(() => [TOOL.ui.view, TOOL.ui.day, TOOL.ui.sel, TOOL.ui.f.ch]), ['day', 11, 'e.a', '본편']);
+    assert.ok(await p.locator('.box [data-id="e.a"]').first().isVisible(), '타임라인에 고른 것이 보인다');
+    await p.locator('.pane [aria-label="닫기"]').click();
+    assert.equal(await p.evaluate(() => TOOL.ui.sel), null);
+    await tab('week').click();
+    assert.deepEqual(await p.evaluate(() => [TOOL.ui.week, TOOL.ui.sel, TOOL.ui.f.ch]), [2, 'e.a', '본편']);
+    assert.equal(await sc.evaluate((e) => e.scrollTop), 120, '보던 자리');
+    assert.ok(await card('e.a').evaluate((e) => e.classList.contains('sel')));
+    assert.ok(await p.locator('.pane .wk-detail').isVisible());
+    await p.evaluate(() => { TOOL.ui.f.ch = ''; TOOL.ui.scroll.week = 0; TOOL.ui.sel = null; TOOL.setView('day'); TOOL.ui.day = 7; TOOL.setView('week'); });
+    await p.locator('.pane [aria-label="닫기"]').click();
+  }
+
+  // ── 화면 구성: 시간대 줄 × 요일 · 배지 · 종속형은 앞 카드 안
+  assert.deepEqual(await p.locator('.wk-axis>span[class^="s-"]').allTextContents(), ['아침', '연습 전', '점심', '연습 끝', '밤', '시각 없음']);
+  assert.equal(await slot(9, 'noon').locator('.wk-card[data-id="e.m"]').count(), 1);
+  // 빈 줄은 낮다
+  assert.ok((await slot(9, 'morning').boundingBox()).height < 44 || await p.locator('.wk-slot.s-morning .wk-card').count() > 0);
   assert.ok(await card('e.m').locator('.place').textContent().then((t) => t.startsWith('독립형')));
   assert.equal(await card('e.b').count(), 0);
-  // 묶음 안의 카드는 채널 그림 없이 두 줄, 못 옮기는 것은 자물쇠 하나(읽기 도구용 이름은 남긴다)
-  assert.equal(await p.locator('.wk-grp .wk-card .wk-ci').count(), 0);
+  // 카드는 채널 그림 없이(색 줄과 글자) 두 줄, 못 옮기는 것은 자물쇠 하나(읽기 도구용 이름은 남긴다). 「메인」은 적지 않는다
+  assert.equal(await p.locator('.wk-slot .wk-card .wk-ci').count(), 0);
+  assert.ok(!(await card('e.m').locator('.wk-meta').textContent()).includes('메인')); // 제목 「시험 메인」은 빼고 배지 · 세부만 본다
   assert.ok((await card('e.m').boundingBox()).height <= 52);
   assert.equal(await p.locator('.wk-notyet').first().getAttribute('aria-label'), '아직 옮길 수 없음');
   await p.getByRole('button', { name: /^종속형 1/ }).first().click();
   assert.match(await p.locator('.wk-kid').textContent(), /시험 뒤.*종속형.*앞 이벤트: 시험 앞/);
-  await p.getByRole('button', { name: /^LINK .*펼치기$/ }).first().click(); // 펼침은 기억한다
+  // 한 칸에 많으면 처음 몇 장과 「n개 더」. 펼침은 기억한다
+  let many = 0;
+  for (let w = 2; w <= 12 && !many; w++) {
+    await p.getByLabel('주차 바로 가기').fill(String(w)); await p.keyboard.press('Enter');
+    many = await p.locator('.wk-more', { hasText: /개 더$/ }).count() ? w : 0;
+  }
+  assert.ok(many, '「n개 더」가 있는 주');
+  const cardsNow = () => p.locator('.wkv .wk-card').count(), folded = await cardsNow();
+  await p.locator('.wk-more', { hasText: /개 더$/ }).first().click();
+  assert.ok(await cardsNow() > folded);
   await btn('다음 주').click(); await btn('이전 주').click();
-  assert.ok(await p.getByRole('button', { name: /^LINK .*접기$/ }).count());
-  await p.getByRole('button', { name: /^LINK .*접기$/ }).first().click();
+  assert.ok(await p.locator('.wk-more', { hasText: /^접기$/ }).count());
+  await p.locator('.wk-more', { hasText: /^접기$/ }).first().click(); assert.equal(await cardsNow(), folded);
+  await p.getByLabel('주차 바로 가기').fill('2'); await p.keyboard.press('Enter');
   await shot('open');
 
   // ── 거르기: 배치 유형과 갈래를 함께
@@ -92,20 +137,46 @@ try {
   await filter('배치 유형', '종속형'); await filter('종류', '전체');
   assert.equal(await card('e.m').count(), 0);
   await filter('배치 유형', '전체'); await filter('채널', 'LINK');
-  assert.equal(await p.locator('.wk-ghead, .wk-fold').evaluateAll((l) => l.every((e) => e.textContent.includes('LINK'))), true);
+  const chls = await p.locator('.wkv .wk-card .wk-chl').allTextContents();
+  assert.ok(chls.length > 0 && chls.every((t) => t === 'LINK'), chls.join());
   await filter('채널', '전체'); await p.keyboard.press('Escape');
 
   // ── 끌기: 날만 바뀌고 분 · 기간 길이 그대로, 되돌리기 한 번
-  await drag(card('e.m'), col(12), false);
+  await drag(card('e.m'), slot(12, 'noon'), false);
   assert.match(await p.locator('.mv-ghost').textContent(), /2주 토|2주 금/);
   await p.keyboard.press('Escape'); await p.mouse.up();
   assert.equal(await p.locator('.mv-ghost').count(), 0); assert.equal((await days())['e.m'].day, 9);
-  await drag(card('e.m'), col(11), false);
+  await drag(card('e.m'), slot(11, 'noon'), false);
   assert.match(await p.locator('.mv-ghost b').textContent(), /2주 금 · 12:07/);
-  assert.ok(await col(11).evaluate((e) => e.classList.contains('mv-drop')));
+  assert.ok(await slot(11, 'noon').evaluate((e) => e.classList.contains('mv-drop')));
   await shot('drag'); await p.mouse.up();
   assert.deepEqual([(await days())['e.m'].day, (await days())['e.m'].time, (await days())['e.m'].spot], [11, '12:07', 'noon']);
   await p.keyboard.press('Control+z'); assert.equal((await days())['e.m'].day, 9);
+  // 다른 시간대 줄로 끌면 시간대도 바뀐다. 시각이 줄에 안 맞으면 그 줄의 기본 시각. 되돌리기 한 번
+  await slot(9, 'night').scrollIntoViewIfNeeded(); // 놓을 줄이 표 아래에 있으면 먼저 보이게
+  await drag(card('e.m'), slot(9, 'night'), false);
+  assert.match(await p.locator('.mv-ghost b').textContent(), /2주 수 · 밤 19:00/);
+  await p.mouse.up();
+  assert.deepEqual([(await days())['e.m'].day, (await days())['e.m'].spot, (await days())['e.m'].time], [9, 'night', '19:00']);
+  await p.keyboard.press('Control+z'); assert.deepEqual([(await days())['e.m'].spot, (await days())['e.m'].time], ['noon', '12:07']);
+  // 표의 아래 가장자리에 머물면 표가 밀려 안 보이던 줄에도 놓는다
+  {
+    const sc = p.locator('.wk-scroll');
+    await sc.evaluate((e) => { e.scrollTop = 0; });
+    const from = await center(card('e.m')), box = await sc.boundingBox();
+    await p.mouse.move(...from); await p.mouse.down(); await p.mouse.move(from[0] + 20, from[1] + 4); await p.mouse.move(from[0], box.y + box.height - 10, { steps: 3 });
+    await p.waitForFunction(() => { const e = document.querySelector('.wk-scroll'); return e.scrollTop > 0; });
+    await p.keyboard.press('Escape'); await p.mouse.up();
+    await sc.evaluate((e) => { e.scrollTop = 0; });
+  }
+  // 제 칸에 다시 놓으면 그대로
+  const same = JSON.stringify(await days());
+  await drag(card('e.m'), slot(9, 'noon')); assert.equal(JSON.stringify(await days()), same);
+  // 못 놓는 줄은 흐리게(주말에는 연습 전 · 점심 · 연습 끝이 없다)
+  await drag(card('e.m'), slot(11, 'noon'), false);
+  assert.deepEqual(await col(12).locator('.wk-slot.mv-no').evaluateAll((l) => l.map((e) => e.className.match(/s-(\w+)/)[1])), ['start', 'noon', 'end']);
+  assert.equal(await col(11).locator('.wk-slot.mv-no').count(), 0);
+  await p.keyboard.press('Escape'); await p.mouse.up();
   // 기간 띠는 잡은 칸에서 두 칸
   await p.locator('.wk-morel').click();
   const band = p.locator('.wk-band[data-id="e.p"]'), bb = await band.boundingBox(), one = (await col(8).boundingBox()).width;
@@ -118,6 +189,7 @@ try {
   assert.match(await p.locator('.mv-ghost').textContent(), /따라오는 1개/);
   await p.keyboard.press('Escape'); await p.mouse.up();
   await p.getByRole('button', { name: /^종속형 1/ }).first().isVisible();
+  await p.locator('.wk-kname[data-id="e.b"]').scrollIntoViewIfNeeded();
   await drag(p.locator('.wk-kname[data-id="e.b"]'), col(12));
   assert.match(await toast(), /앞 이벤트를 옮기면 함께 이동해요/); assert.equal((await days())['e.b'], undefined);
 
@@ -134,6 +206,8 @@ try {
   assert.deepEqual([d['e.m'].day, d['e.a'].day], [9, 11], '한 번에 되돌림');
   // 하나: 시각을 분 단위로
   await btn('취소').click(); await card('e.m').click();
+  assert.equal(await p.locator('.pane').getByRole('button', { name: '다른 주로' }).count(), 0);
+  await p.locator('.pane .wk-detail').getByRole('button', { name: '날짜 옮기기' }).click();
   await p.locator('.pane').getByRole('button', { name: '다른 주로' }).click();
   await cal.getByLabel('시각', { exact: true }).fill('09:07'); await cal.getByLabel('시각', { exact: true }).press('Enter');
   await cal.getByRole('button', { name: '4주 뒤로' }).click();
@@ -151,7 +225,7 @@ try {
   assert.ok(await cal.locator('.mv-go').textContent().then((t) => t.startsWith('1개만')));
   await p.keyboard.press('Escape'); assert.equal(await cal.count(), 0);
   // 끌 때도 묻고 나머지만
-  await drag(card('e.m'), col(11));
+  await drag(card('e.m'), slot(11, 'noon'));
   await btn('1개만 옮기기').click();
   assert.equal((await days())['e.m'].day, 11); await p.keyboard.press('Control+z');
 
@@ -179,13 +253,13 @@ try {
   await btn('기본').click(); await btn('닫기').click();
 
   // ── 하나는 바로, 새 충돌 · 함께 이동 · 여럿이면 미리보기를 보이고 묻는다
-  await drag(card('e.a'), col(10));
+  await drag(card('e.a'), slot(10, 'noon'));
   assert.match(await cal.textContent(), /2주 목 \d+개 → \d+개.*함께 이동 1개/);
   assert.match(await cal.locator('.mv-path b').textContent(), /2주 금 → 2주 목/);
   assert.match(await cal.locator('.mv-follow').textContent(), /함께 · 시험 뒤 2주 금 → 2주 목/);
   await shot('confirm');
   await btn('그만하기').click(); assert.equal((await days())['e.a'].day, 11);
-  await drag(card('e.a'), col(10)); await btn('이동').click(); assert.equal((await days())['e.a'].day, 10);
+  await drag(card('e.a'), slot(10, 'noon')); await btn('이동').click(); assert.equal((await days())['e.a'].day, 10);
   await p.keyboard.press('Control+z');
 
   // ── 왼쪽 주차 위에 놓으면 그 주 같은 요일
@@ -206,6 +280,20 @@ try {
   const tb = await card('e.m').boundingBox(), touch = { pointerType: 'touch', pointerId: 7, button: 0, clientX: tb.x + 20, clientY: tb.y + 20, bubbles: true };
   await card('e.m').dispatchEvent('pointerdown', touch); await p.waitForTimeout(450); await card('e.m').dispatchEvent('pointerup', touch);
   assert.equal(await menu.count(), 1, '터치로 길게');
+  await p.keyboard.press('Escape');
+  // 바빠서 타이머보다 움직임(뗌)이 먼저 처리돼도, 길게 누른 뒤면 끌기(메뉴)이고 곧바로 밀면 밀기다
+  const press = (hold, move) => card('e.m').evaluate((el, [hold, move]) => {
+    const b = el.getBoundingClientRect(), at = (type, dx) => new PointerEvent(type, { pointerType: 'touch', pointerId: 9, button: 0, clientX: b.x + 20 + dx, clientY: b.y + 20, bubbles: true });
+    el.dispatchEvent(at('pointerdown', 0));
+    const t = performance.now(); while (performance.now() - t < hold);
+    if (move) window.dispatchEvent(at('pointermove', move));
+    const lifted = !!document.querySelector('.mv-ghost');
+    if (move) window.dispatchEvent(at('pointercancel', move)); else window.dispatchEvent(at('pointerup', 0));
+    return lifted;
+  }, [hold, move]);
+  assert.equal(await press(450, 40), true, '길게 누른 뒤 움직이면 끌기');
+  assert.equal(await press(0, 40), false, '곧바로 밀면 밀기');
+  await press(450, 0); assert.equal(await menu.count(), 1, '타이머 전에 뗌');
   await p.keyboard.press('Escape');
 
   // ── 보관함: 갈래 · 찾기 · 거르기 · 보이는 줄만 · 끌어 놓기
@@ -247,15 +335,18 @@ try {
   let fixed = 0;
   for (let w = 1; w <= 20 && !fixed; w++) {
     await p.getByLabel('주차 바로 가기').fill(String(w)); await p.keyboard.press('Enter');
-    fixed = await p.locator('.wk-fix').count() ? w : 0;
+    fixed = await p.locator('.wk-slot .wk-card.fixed').count() ? w : 0;
   }
-  assert.ok(fixed, '고정형 띠가 있는 주');
-  await p.locator('.wk-fix').first().click(); // 하나면 상세, 여럿이면 펼침
-  if (await p.locator('.wk-col .wk-fixhead').count()) {
-    const before = JSON.stringify(await days());
-    await drag(p.locator('.wk-fixhead + .wk-stack .wk-card').first(), p.locator('.wk-col').nth(3));
-    assert.match(await toast(), /게임에서 정한 일정이라 옮길 수 없어요/); assert.equal(JSON.stringify(await days()), before);
-  }
+  assert.ok(fixed, '고정형 카드가 있는 주');
+  const fx = p.locator('.wk-slot .wk-card.fixed').first();
+  assert.equal(await fx.locator('.wk-meta svg').count() > 0, true, '자물쇠');
+  assert.match(await fx.locator('.place').textContent(), /^고정형/);
+  // 고정형이 있는 날에는 「본편 없음」을 붙이지 않는다
+  assert.ok(!(await p.locator(`.wk-dh[data-drop-day="${await fx.evaluate((e) => e.closest('.wk-col').dataset.dropDay)}"]`).textContent()).includes('본편 없음'));
+  const beforeFix = JSON.stringify(await days());
+  await fx.scrollIntoViewIfNeeded(); // 「시각 없음」 줄은 표 아래에 있다
+  await drag(fx, p.locator('.wk-col').nth(3));
+  assert.match(await toast(), /게임에서 정한 일정이라 옮길 수 없어요/); assert.equal(JSON.stringify(await days()), beforeFix);
 
   // ── 글쇠
   await p.getByLabel('주차 바로 가기').fill('2'); await p.keyboard.press('Enter');
@@ -285,11 +376,15 @@ try {
     const { c, p } = await open(w, h);
     const over = await p.evaluate(() => {
       const box = document.querySelector('.wkv'), r = box.getBoundingClientRect();
-      const out = [...box.querySelectorAll('button')].filter((e) => !e.closest('.wk-tabs, .wk-find, .wk-act') && e.offsetParent && e.getBoundingClientRect().right > r.right + 1).map((e) => e.className);
+      const out = [...box.querySelectorAll('button')].filter((e) => !e.closest('.wk-scroll, .wk-tabs, .wk-find, .wk-act') && e.offsetParent && e.getBoundingClientRect().right > r.right + 1).map((e) => e.className);
       const small = [...box.querySelectorAll('button')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.className);
-      return { page: document.documentElement.scrollWidth - innerWidth, box: box.scrollWidth - box.clientWidth, out, small };
+      const sc = box.querySelector('.wk-scroll');
+      return { page: document.documentElement.scrollWidth - innerWidth, box: box.scrollWidth - box.clientWidth, out, small, side: sc.scrollWidth - sc.clientWidth };
     });
-    assert.deepEqual(over, { page: 0, box: 0, out: [], small: [] }, `${w}x${h}`);
+    const { side, ...rest } = over;
+    assert.deepEqual(rest, { page: 0, box: 0, out: [], small: [] }, `${w}x${h}`);
+    // 일곱 요일이 다 들어가지 않는 폭에서만 표를 좌우로 민다
+    assert.equal(side > 0, w < 836, `${w}x${h} 좌우 밀기 ${side}`);
     if (w >= 667) assert.ok((await p.locator('.wk-card[data-id="e.m"]').boundingBox()).height <= 52, `${w}x${h} 카드 두 줄`);
     // 아래 줄은 표를 덮지 않고, 보기 줄 단추는 서로 붙지 않는다
     const at = await p.evaluate(() => {
@@ -317,7 +412,8 @@ try {
     await p.evaluate(() => { TOOL.ui.week = 4; TOOL.setView('day'); TOOL.setView('week'); });
     const doha = p.locator('.wk-card[data-id="TUT/d2.doha"]');
     const text = await doha.textContent();
-    for (const want of ['본편', '15:10', '독립형', '메인', '진짜 재하예요?', '답 3개 중 하나', '수치 4개 더']) assert.ok(text.includes(want), want + ' / ' + text);
+    for (const want of ['본편', '15:10', '독립형', '진짜 재하예요?', '답 3개 중 하나', '수치 4개 더']) assert.ok(text.includes(want), want + ' / ' + text);
+    assert.ok(!text.includes('메인'), '카드에 메인은 적지 않는다');
     // 자료의 답 세 개: 신뢰 +2 / 호감 +2 / 호감 +1 · 경계 -1. 더하지 않고 폭으로
     assert.deepEqual(await doha.locator('.wk-v').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label'))), ['남도하 신뢰 0~+2', '남도하 호감 0~+2']);
     assert.equal(await doha.locator('.wk-face').count() >= 4, true, '얼굴');
@@ -329,9 +425,10 @@ try {
       return { n: list.length, ch: by((e) => e.ch), type: by((e) => e.place.type), fx };
     });
     const sum = await p.locator('.wk-sum').textContent(), rail = await p.locator('[data-drop-week="4"] span').textContent();
-    assert.equal(data.n, +rail); assert.ok(sum.includes(`이번 주 ${data.n}개`), sum);
+    const tail = data.type.chain ?? 0;
+    assert.equal(data.n, +rail); assert.ok(sum.includes(`이번 주 ${data.n - tail}개${tail ? ` · 종속형 ${tail}` : ''}`), sum);
     for (const [ch, n] of Object.entries(data.ch)) assert.ok(sum.includes(`${ch} ${n}`), ch);
-    for (const [k, name] of [['free', '독립형'], ['fixed', '고정형'], ['chain', '종속형']]) if (data.type[k]) assert.ok(sum.includes(`${name} ${data.type[k]}`), name);
+    for (const [k, name] of [['free', '독립형'], ['fixed', '고정형']]) if (data.type[k]) assert.ok(sum.includes(`${name} ${data.type[k]}`), name);
     // 멤버별 한 이벤트에서 가장 크게: 글에서 따로 셈한다
     const NAMES = { 표승재: '승재', 진태건: '태건', 남도하: '도하', 안준희: '준희' }, SHORT = { 신뢰도: '신뢰', 호감도: '호감', 경계심: '경계', 의욕: '의욕' };
     const range = new Map();
@@ -356,11 +453,21 @@ try {
     await doha.click();
     const detail = p.locator('.pane .wk-detail');
     const d = await detail.textContent();
-    for (const want of ['4주 목', '나오는 때', '남도하', '답마다 수치', '남도하 경계심 −1', '날짜 옮기기', '전문 열기']) assert.ok(d.includes(want), want);
+    for (const want of ['4주 목', '남도하', '답마다 수치', '남도하 경계심 −1', '날짜 옮기기', '전문 열기']) assert.ok(d.includes(want), want);
     assert.equal(await detail.locator('li').count(), 3);
+    // 「나오는 때」는 조건이 있을 때만
+    const conds = await p.evaluate(() => { const has = (e) => !!(e.v.cond || e.v.add); const c = TOOL.entries().find((e) => has(e) && e.t.day >= 21 && e.t.day <= 27 && e.place.type !== 'chain'); return { own: has(TOOL.entries().find((e) => e.v.id === 'TUT/d2.doha')), other: c?.v.id }; });
+    assert.equal(d.includes('나오는 때'), conds.own);
+    assert.ok(conds.other, '조건이 있는 4주 이벤트');
+    await p.evaluate((id) => TOOL.openEvent(id), conds.other);
+    assert.match(await detail.textContent(), /나오는 때/);
+    await doha.click();
     await detail.getByRole('button', { name: '전문 열기' }).click();
     assert.ok(await p.locator('.pane details[data-key="body"]').evaluate((e) => e.open));
-    await p.locator('.pane .wk-detail').getByRole('button', { name: '날짜 옮기기' }).click();
+    assert.equal(await p.locator('.pane .seat').count(), 0);
+    await detail.getByRole('button', { name: '날짜 옮기기' }).click();
+    assert.equal(await p.locator('.pane .seat').count(), 1, '그 자리에 자리 바꾸기 칸');
+    await p.locator('.pane .seat').getByRole('button', { name: '다른 주로' }).click();
     assert.equal(await p.locator('.mv-pop').count(), 1);
     await c.close();
   }
@@ -369,7 +476,9 @@ try {
     await p.evaluate(() => { TOOL.ui.week = 4; TOOL.setView('day'); TOOL.setView('week'); });
     const check = () => p.evaluate(() => {
       const root = document.querySelector('.wkv'), r = root.getBoundingClientRect();
-      const out = [...root.querySelectorAll('.wk-card, .wk-v, .wk-sum')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > r.right + 1).map((e) => e.className);
+      // 836px 아래에서는 일곱 요일 표를 좌우로 민다. 표 안의 것은 밀어서 닿는 끝까지, 합계는 늘 화면 안
+      const sc = root.querySelector('.wk-scroll'), end = sc.getBoundingClientRect().left - sc.scrollLeft + sc.scrollWidth;
+      const out = [...root.querySelectorAll('.wk-card, .wk-v, .wk-sum')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > (e.closest('.wk-grid') ? Math.max(r.right, end) : r.right) + 1).map((e) => e.className);
       const small = [...document.querySelectorAll('.wkv button, .wk-detail button')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.className);
       const spill = [...root.querySelectorAll('.wk-card')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.dataset.id);
       return { page: document.documentElement.scrollWidth - innerWidth, out, small, spill };
@@ -389,7 +498,7 @@ try {
     // 30주는 빈 주다. 이미 둔 것을 옮긴다(처음 놓을 때의 규칙 안내가 섞이지 않게)
     assert.deepEqual(await p.evaluate((id) => TOOL.moveEvents([id], { day: 204 }).done, id), [id]);
     await p.evaluate(() => { TOOL.ui.week = 30; TOOL.setView('day'); TOOL.setView('week'); });
-    await p.locator('.wk-col[data-drop-day="204"] .wk-fold').click(); // 채널 묶음을 편다
+    for (const more of await p.locator('.wk-col[data-drop-day="204"] .wk-more').all()) await more.click(); // 접힌 칸을 편다
     const a = await p.locator(`.wkv .wk-card[data-id="${id}"]`).boundingBox(), b = await p.locator('.wk-col[data-drop-day="205"]').boundingBox();
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 20, a.y + 4);
     await p.mouse.move(b.x + b.width / 2, b.y + 40, { steps: 4 }); await p.mouse.up();

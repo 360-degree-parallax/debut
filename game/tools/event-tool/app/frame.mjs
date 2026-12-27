@@ -1,6 +1,7 @@
 // 틀: 위 줄, 세 칸, 보기 전환, 다시 그리기(paint · repaint), 글쇠.
 import { $, app, h, icon, iconBtn } from './dom.mjs';
 import { next, past, redo, savedAt, sentNow, ui, undo } from './state.mjs';
+import { sendState } from './github.mjs';
 import { onView, setView, view, views } from './views.mjs';
 import { applyLayout, makeHandles, narrow, toggle } from './layout.mjs';
 import { hitList } from './search.mjs';
@@ -43,10 +44,10 @@ function syncTop() {
   top.tabs.forEach((b) => { const on = b.textContent === ui.page; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   const n = changes().length; top.undo.disabled = !past.length; top.redo.disabled = !next.length; top.count.textContent = String(n); top.mine.classList.toggle('has', !!n);
   const at = savedAt(), time = at ? new Date(at).toLocaleTimeString('ko-KR', { hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }) : '';
-  const git = !n ? '' : sentNow() ? 'GitHub 제출 화면을 열었어요' : 'GitHub에는 아직 제출 안 했어요';
-  const state = ui.full ? '저장 못 함' : `이 기기에 저장됨${time && ` ${time}`}${git && ` · ${git}`}`;
+  const [label, short] = sendState(n), git = !n ? '' : label !== '내 작업에만 저장됨' ? '' : sentNow() ? 'GitHub 제출 화면을 열었어요 · PR 확인 전' : 'GitHub에는 아직 제출 안 했어요';
+  const state = ui.full ? '저장 못 함' : [label, `이 기기에 저장됨${time && ` ${time}`}`, git].filter(Boolean).join(' · ');
   const want = onView('list') ? ui.q : ''; if (document.activeElement !== top.q) top.q.value = want;
-  top.state.replaceChildren(...(ui.full ? [state] : [h('span.long', {}, '이 기기에 '), '저장됨', time && h('span.long', {}, ` ${time}`), n > 0 && h('span.long', {}, sentNow() ? ' · 제출 확인 필요' : ' · 제출 전')].filter(Boolean))); top.state.classList.toggle('bad', !!ui.full); top.state.title = state; top.mine.setAttribute('aria-label', `내 변경 ${n}개 · ${state}`);
+  top.state.replaceChildren(...(ui.full ? [state] : [h('span.long', {}, label), h('span.short', {}, short)])); top.state.classList.toggle('bad', !!ui.full); top.state.title = state; top.mine.setAttribute('aria-label', `내 변경 ${n}개 · ${state}`);
 }
 function rail() {
   const r = $('.rail'); r.setAttribute('aria-label', ui.page); r.replaceChildren();

@@ -13,6 +13,7 @@ import { bar, dropMap, openPane, panel } from './panel.mjs';
 import { dropEvent, dropStat, isNew, openItem } from './database.mjs';
 import { playAs } from './event-page.mjs';
 import { blockProblems } from './blocks.mjs';
+import { checkSent, sendLine } from './github.mjs';
 
 // ── 내 변경 · 파일 · GitHub · 테스트 플레이
 /** 고친 원래 수치: 이벤트 이름과 답, 바뀌기 전 → 뒤 */
@@ -47,7 +48,7 @@ const changeRow = (c) => h('div.cut', {}, h('button', { onclick: () => (c.open ?
 function changesPane() {
   ui.sel = ui.path = null;
   openPane(() => { const l = changes(), file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: () => loadFile(file.files[0]) });
-    return [bar('이 브라우저에 저장돼 있어요'), h('article.post', {}, h('h2', {}, `내 변경 ${l.length}`), h('div.why.mine', {}, l.length ? l.map(changeRow) : h('p.none', {}, '아직 바꾼 것이 없어요.')),
+    return [bar('이 브라우저에 저장돼 있어요'), h('article.post', {}, h('h2', {}, `내 변경 ${l.length}`), sendLine(l.length), h('div.why.mine', {}, l.length ? l.map(changeRow) : h('p.none', {}, '아직 바꾼 것이 없어요.')),
       h('div.foot.wrap', {}, h('button.btn.main', { disabled: !l.length, onclick: savePane }, icon('save'), 'GitHub에 저장'),
         h('button.btn.line', { disabled: !l.length, onclick: saveFile }, icon('down'), '파일로 받기'), h('button.btn.line', { onclick: () => file.click() }, icon('open'), '파일 불러오기'),
         l.length > 1 && h('button.btn.line', { onclick: () => { travelTo({}); toast('모두 되돌렸어요.', '되돌리기', undo); } }, icon('undo'), '모두 되돌리기'), file))]; });
@@ -85,13 +86,14 @@ function savePane() {
     const why = (list) => h('div.why.bad', {}, list.map((b) => { const id = whereId(b.where); return h(id ? 'button' : 'div', id ? { onclick: () => openItem('이벤트', id) } : {}, h('span.two2', {}, id && h('b', {}, EV.get(id).title), h('small', {}, b.text)), id && icon('next')); }));
     if (json !== from) { from = json; link = null; if (l.length && !bad.length) sendLink().then((x) => { if (from === json) { link = x; panel(); } }); }
     return [bar('GitHub에 저장'), h('article.post', {}, h('h2', {}, bad.length ? `고칠 것이 ${bad.length}개 있어요` : l.length ? `${l.length}가지를 저장해요` : '바꾼 것이 없어요'),
+      sendLine(l.length),
       bad.length ? why(bad)
         : l.length ? [h('p.none', {}, link?.way === 'copy' ? '내용이 길어서 누르면 복사해 둬요. GitHub에 붙여 넣고 「Commit changes」 → 「Propose changes」 → 「Create pull request」를 눌러요. 검사가 통과하면 병합해 주세요.' : 'GitHub에서 「Commit changes」 → 「Propose changes」 → 「Create pull request」를 눌러요. 검사가 통과하면 병합해 주세요. 게임에 들어간 것은 내 변경에서 저절로 빠져요.'),
-          h('div.foot', {}, h('a.btn.main', { href: link?.url ?? null, target: '_blank', rel: 'noopener', 'data-way': link?.way, 'aria-disabled': String(!link), onclick: () => { markSent(); syncTop(); if (link?.text) { copyText(link.text); toast('내용을 복사했어요. GitHub에 붙여 넣어 주세요.'); } } }, icon('out'), link?.way === 'copy' ? '복사하고 GitHub 열기' : 'GitHub에서 열기')),
+          h('div.foot', {}, h('a.btn.main', { href: link?.url ?? null, target: '_blank', rel: 'noopener', 'data-way': link?.way, 'aria-disabled': String(!link), onclick: () => { markSent(new URL(link.url).searchParams.get('filename')); syncTop(); if (link?.text) { copyText(link.text); toast('내용을 복사했어요. GitHub에 붙여 넣어 주세요.'); } } }, icon('out'), link?.way === 'copy' ? '복사하고 GitHub 열기' : 'GitHub에서 열기')),
           soft.length ? [h('h3', {}, `저장은 되지만 알려 드려요 ${soft.length}`), why(soft)] : null,
           h('div.why.mine', { style: 'margin-top:28px' }, l.map(changeRow))] : h('p.none', {}, '이벤트나 지표를 고치면 여기에서 저장할 수 있어요.'))];
   };
-  openPane(make); render();
+  openPane(make); render(); checkSent();
 }
 /** 지금 고른 이벤트 */
 const current = () => (ui.page !== '이벤트' ? '' : (ui.view === 'list' ? ui.item : ui.sel) ?? '');

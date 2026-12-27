@@ -1,4 +1,4 @@
-// 캘린더: 요일 머리(개수 · 예상 분량) · 고정형 띠 · 나올 수 있는 기간 띠 · 요일마다 채널 묶음 · 보관함(drawer.mjs). 분량은 stats.mjs, 옮기기는 move.mjs.
+// 캘린더: 시간대 줄 × 요일. 요일 머리(개수 · 예상 분량) · 나올 수 있는 기간 띠 · 시간대 칸의 카드 · 보관함(drawer.mjs). 분량은 stats.mjs, 옮기기는 move.mjs.
 import { P, h, icon, svg } from './dom.mjs';
 import { DATA, MEMBERS, NAME, SPOTS, WEEK } from './data.mjs';
 import { setDay, setWeek, ui } from './state.mjs';
@@ -7,7 +7,7 @@ import { entries, passes } from './entries.mjs';
 import { CHANNELS, clashes, inWeek, toTime } from './time.mjs';
 import { effects, parseFx, reading, timeText, widestFx } from './stats.mjs';
 import { reader, tone } from './db-count.mjs';
-import { setText } from './text.mjs';
+import { rows, setText, textOf } from './text.mjs';
 import { TIPS } from './place.mjs';
 import { drawer } from './drawer.mjs';
 import { spanOf } from './span.mjs';
@@ -19,7 +19,7 @@ import { openPane, panel } from './panel.mjs';
 import { setView } from './views.mjs';
 import { paint } from './frame.mjs';
 import { filterButton } from './weekbar.mjs';
-import { narrow } from './layout.mjs';
+import { narrow, toggle } from './layout.mjs';
 import { chevron, copyWeek, counter, dragMove, duplicate, openMenu, pickDay, setValues, stuck } from './move.mjs';
 
 const MORE = {
@@ -30,6 +30,7 @@ const MORE = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
   view: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
   warn: 'M12 3l9.5 17h-19zM12 10v4.5M12 17.2v.1',
+  weeks: 'M4 5h16v14H4zM10 5v14M6 9h2M6 12h2M6 15h2',
 };
 const mark = (n) => { const s = svg('svg', { viewBox: '0 0 24 24', class: 'i', 'aria-hidden': 'true' }); s.append(svg('path', { d: MORE[n] ?? P[n] ?? P.이벤트 })); return s; };
 const chIcon = (ch) => h('span.wk-ci.c-' + ch, {}, mark(ch));
@@ -74,7 +75,7 @@ const castOf = (v) => (v.who ?? []).filter((x) => NAME[x]);
 // ── 펼친 것 기억
 const KEY = 'debut.tool.week';
 const stored = () => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } };
-const fold = { 본편: true, ...stored() };
+const fold = { ...stored() };
 const isOpen = (k) => !!fold[k];
 function flip(k) {
   fold[k] = !fold[k];
@@ -132,7 +133,13 @@ function weekData(week) {
 const when = (t) => (t.minute !== null && t.minute !== undefined ? (t.from === 'text' ? '글 ' : '') + toTime(t.minute) : SPOTS[t.spot] ?? '시각 미정');
 let shownIds = [];
 const picked = (id) => ui.picks.has(id) || ui.sel === id && !ui.picks.size;
+/** 누른 카드의 날을 함께 고른다. 타임라인으로 가면 그 날이 열린다(지난 주부터 걸친 띠는 이 주의 첫날) */
+function pickOwnDay(id) {
+  const day = entries().find((e) => e.v.id === id)?.t.day;
+  if (day !== null && day !== undefined) setDay(Math.max(day, ui.week * 7 - 7));
+}
 function press(ev, id) {
+  pickOwnDay(id);
   const multi = choose(ev, id, shownIds);
   // 좁은 화면에서 여러 개를 고르는 동안은 오른쪽 칸이 표를 가리지 않게
   if (multi && narrow()) { openPane(null); paint(); }
@@ -148,12 +155,13 @@ function info(e) {
   const who = (e.v.who ?? []).map((x) => NAME[x]).filter(Boolean);
   return h('span.wk-info', {}, [who.join(' · '), (e.v.cond || e.v.add) && '조건 있음', `예상 ${timeText(reading([e], readSpeed()))}`].filter(Boolean).join(' · '));
 }
-/** 채널 · 시각 · 배치 유형과 세부. 좁은 칸에서는 채널 글과 세부를 접는다(색 줄과 툴팁은 남는다) */
-function metaLine(e, grouped, kids) {
+/** 채널 · 시각 · 배치 유형. 세부는 메인이면 적지 않는다. 좁은 칸에서는 채널 글과 세부를 접는다(색 줄과 툴팁은 남는다) */
+const subText = (place) => place.sub && place.sub !== '메인' && h('span.wk-sub', {}, place.sub);
+function metaLine(e, kids) {
   const { v, t, place } = e;
-  return h('span.wk-meta', {}, !grouped && chIcon(e.ch), h('span.wk-chl.c-' + e.ch, {}, e.ch), h('b', {}, when(t)),
+  return h('span.wk-meta', {}, h('span.wk-chl.c-' + e.ch, {}, e.ch), (t.spot || t.minute !== null && t.minute !== undefined) && h('b', {}, when(t)), (v.cond || v.add) && h('span.wk-cond', {}, '조건'),
     h('span.wk-end', {}, kids > 0 && h('span.wk-follow', { title: `뒤에 이어지는 이벤트 ${kids}개` }, `↳${kids}`), place.type === 'free' && place.why && h('span.wk-notyet', { role: 'img', 'aria-label': '아직 옮길 수 없음', title: `아직 옮길 수 없음 · ${place.why}` }, mark('lock')),
-      place.type === 'fixed' && mark('lock'), placeBadge(v), place.sub && h('span.wk-sub', {}, place.sub)));
+      place.type === 'fixed' && mark('lock'), placeBadge(v), subText(place)));
 }
 /** 큰 값 둘 · 고르는 자리 · 남은 수 */
 function valueLines(v) {
@@ -161,12 +169,11 @@ function valueLines(v) {
   return [rows.length > 0 && h('span.wk-vals', {}, ranked(rows).slice(0, 2).map(chip)),
     (ask || more > 0) && h('span.wk-ask', {}, [ask, more > 0 && `수치 ${more}개 더`].filter(Boolean).join(' · '))];
 }
-/** grouped = 채널 묶음 안: 채널 그림은 묶음 머리에 있다 */
-function card(e, data, grouped) {
+function card(e, data) {
   const { v, t } = e, on = picked(v.id), kids = data.kids.get(v.id) ?? [], key = 'kid:' + v.id;
   shownIds.push(v.id);
-  const el = draggable(h(`button.wk-card.how-${t.how}.ch-${e.ch}${on ? '.sel' : ''}`, { 'data-id': v.id, 'aria-pressed': String(on), onclick: (ev) => press(ev, v.id) },
-    pref.density !== 'brief' && metaLine(e, grouped, kids.length),
+  const el = draggable(h(`button.wk-card.how-${t.how}.ch-${e.ch}${e.place.type === 'fixed' ? '.fixed' : ''}${on ? '.sel' : ''}`, { 'data-id': v.id, 'aria-pressed': String(on), onclick: (ev) => press(ev, v.id) },
+    pref.density !== 'brief' && metaLine(e, kids.length),
     h('span.wk-line', {}, h('span.wk-tt', { title: v.title }, v.title), pref.density !== 'brief' && faces(castOf(v))),
     pref.density !== 'brief' && valueLines(v), pref.density === 'detail' && info(e), on && h('span.wk-ck', {}, mark('check'))), v.id);
   return h('div.wk-stack', {}, el, kids.length > 0 && [
@@ -178,17 +185,11 @@ function kid(e, data) {
   const from = e.place.from, up = from && data.byId.get(from.id);
   shownIds.push(e.v.id);
   return h('div.wk-kid', {},
-    draggable(h('button.wk-kname' + (picked(e.v.id) ? '.sel' : ''), { 'data-id': e.v.id, title: TIPS.chain, onclick: (ev) => press(ev, e.v.id) }, chIcon(e.ch), h('span', {}, e.v.title), placeBadge(e.v), e.place.sub && h('span.wk-sub', {}, e.place.sub), pref.density !== 'brief' && valueLines(e.v)), e.v.id),
+    draggable(h('button.wk-kname' + (picked(e.v.id) ? '.sel' : ''), { 'data-id': e.v.id, title: TIPS.chain, onclick: (ev) => press(ev, e.v.id) }, chIcon(e.ch), h('span', {}, e.v.title), placeBadge(e.v), subText(e.place), pref.density !== 'brief' && valueLines(e.v)), e.v.id),
     h('button.wk-from', { onclick: () => up && openEvent(from.id), disabled: !up }, up ? `앞 이벤트: ${up.v.title}` : '앞 이벤트를 확인할 수 없어요'));
 }
 
-// ── 고정형 띠 · 기간 띠
-function fixedCell(day, list) {
-  if (!list.length) return h('span');
-  const key = 'fix:' + day;
-  return h('button.wk-fix', { 'aria-expanded': String(isOpen(key)), onclick: () => (list.length === 1 ? openEvent(list[0].v.id) : flip(key)) },
-    h('span', {}, mark('lock'), list.length === 1 ? list[0].v.title : `고정형 ${list.length}`));
-}
+// ── 기간 띠
 function bandRows(bands, start) {
   const rows = [];
   for (const b of [...bands].sort((a, c) => a.t.day - c.t.day)) {
@@ -206,7 +207,7 @@ function bandEl({ b, s, e }, start) {
   const long = spanOf(v, (id) => EV.get(id));
   const tip = `${v.title} · ${dayText(t.day)}~${dayText(t.until)} 가운데 한 번 ${long ? '시작할 수 있어요. ' + long.text : '나올 수 있어요.'}`;
   const el = h(`button.wk-band${fixed ? '.fixed' : ''}${on ? '.sel' : ''}${prev ? '.from-prev' : ''}${next ? '.to-next' : ''}`, { 'data-id': v.id, style: `grid-column:${s + 1}/${e + 2}`, title: tip, 'aria-label': `${v.title}, 나올 수 있는 기간 ${dayText(t.day)}부터 ${dayText(t.until)}까지`, onclick: (ev) => press(ev, v.id) },
-    prev && chevron('left'), chIcon(b.ch), fixed && mark('lock'), h('span', {}, v.title), ranked(fxOf(v).rows).slice(0, 1).map(chip), h('small', {}, `${prev ? '지난 주부터 ' : ''}${span} 중 한 번${next ? ' · 다음 주로' : ''}`), placeBadge(v), next && chevron('right'));
+    prev && chevron('left'), chIcon(b.ch), fixed && mark('lock'), h('span.wk-bt', {}, v.title), h('small', {}, `${prev ? '지난 주부터 ' : ''}${span} 중 한 번${next ? ' · 다음 주로' : ''}`), ranked(fxOf(v).rows).slice(0, 2).map(chip), placeBadge(v), next && chevron('right'));
   // 띠는 잡은 칸의 날을 기준으로 옮긴다
   return draggable(el, v.id, (ev) => { const r = el.parentElement.getBoundingClientRect(); return start + Math.max(0, Math.min(6, Math.floor((ev.clientX - r.left) / (r.width / 7)))); });
 }
@@ -219,7 +220,7 @@ function dayHead(day, items, time, scale, warns) {
   // 개수는 로드맵 · 주차 목록과 같이 종속형을 따로 센다. 읽는 시간에는 모두 들어간다
   const tail = items.filter((e) => e.place.type === 'chain').length, n = items.length - tail, w = warns.get(day) ?? 0, rec = pref.rec * 60;
   const over = rec && time.min > rec ? '분량 초과' : rec && time.max > rec ? '답에 따라 초과' : '';
-  const flags = [w && `겹침 ${w}`, over, items.length && !items.some((e) => e.ch === '본편') && '본편 없음'].filter(Boolean);
+  const flags = [w && `겹침 ${w}`, over, items.length && !items.some((e) => e.ch === '본편' || e.place.type === 'fixed') && '본편 없음'].filter(Boolean);
   const pct = (x) => `${Math.min(100, (x / scale) * 100)}%`;
   return h('button.wk-dh', { 'data-drop-day': day, onclick: () => { setDay(day); setView('day'); }, 'aria-label': `${WEEK[day % 7]}요일 DAY ${day + 1}, ${n}개${tail ? `, 종속형 ${tail}개` : ''}, 예상 ${timeText(time)}${flags.length ? ', ' + flags.join(', ') : ''}. 타임라인 열기` },
     h('span', {}, h('b', {}, WEEK[day % 7]), ` DAY ${day + 1}`),
@@ -228,26 +229,27 @@ function dayHead(day, items, time, scale, warns) {
     flags.length > 0 && h('small.wk-flags', {}, h('i', { title: flags.join(' · ') }, mark('warn'), flags.join(' · '))));
 }
 
-// ── 채널 묶음
-const LIMIT = 4;
-function group(ch, list, data) {
-  const key = ch, shown = isOpen(key), allKey = 'all:' + ch;
-  if (!shown) {
-    shownIds.push(...[]);
-    return h('button.wk-fold', { 'aria-expanded': 'false', 'aria-label': `${ch} ${list.length}개 펼치기`, onclick: () => flip(key) }, chIcon(ch), h('span', {}, ch), h('b', {}, String(list.length)), chevron('down'));
-  }
-  const all = isOpen(allKey) || list.length <= LIMIT + 1, some = all ? list : list.slice(0, LIMIT);
-  return h('div.wk-grp', {},
-    h('button.wk-ghead', { 'aria-expanded': 'true', 'aria-label': `${ch} ${list.length}개 접기`, onclick: () => flip(key) }, chIcon(ch), h('span', {}, ch), h('b', {}, String(list.length)), chevron('up')),
-    some.map((e) => card(e, data, true)),
-    list.length > LIMIT + 1 && h('button.wk-more', { onclick: () => flip(allKey) }, all ? '접기' : `${list.length - LIMIT}개 더`));
+// ── 시간대 줄 × 요일 ──
+const SLOTS = [['morning', '아침'], ['start', '연습 전'], ['noon', '점심'], ['end', '연습 끝'], ['night', '밤'], ['none', '시각 없음']];
+/** 놓을 줄. 시간대가 없으면 시각으로, 둘 다 없으면 「시각 없음」. 외부 이야기는 밤 줄 */
+const slotOf = ({ spot, minute }) => (spot ? (spot === 'side' ? 'night' : spot) : minute === null || minute === undefined ? 'none' : minute < 600 ? 'morning' : minute < 660 ? 'start' : minute < 900 ? 'noon' : minute <= 1080 ? 'end' : 'night');
+const LIMIT = 2;
+/** 한 칸: 처음 몇 장과 「n개 더」. 고른 것과 잠깐 보이는 것은 접지 않는다. 시각 없는 줄은 고정형 · 값이 있는 것부터 */
+function cell(day, key, list, data, empty) {
+  const more = 'more:' + day + ':' + key, all = isOpen(more) || list.length <= LIMIT;
+  const rank = (e) => (e.place.type === 'fixed' ? 0 : fxOf(e.v).rows.length ? 1 : 2);
+  const sorted = key === 'none' ? [...list].sort((a, b) => rank(a) - rank(b)) : list;
+  const some = all ? sorted : sorted.filter((e, i) => i < LIMIT || e.v.id === ui.sel || e.v.id === ui.peek || ui.picks.has(e.v.id)), left = sorted.length - some.length;
+  return h('div.wk-slot.s-' + key, key === 'none' ? {} : { 'data-drop-day': day, 'data-drop-slot': key }, // 「시각 없음」 줄에 놓으면 요일 칸이 받아 날만 바뀐다
+    some.map((e) => card(e, data)),
+    (left > 0 || all && list.length > LIMIT) && h('button.wk-more', { onclick: () => flip(more) }, left > 0 ? `${left}개 더` : '접기'),
+    empty && h('button.wk-empty', { onclick: () => newEventAt({ day }), 'aria-label': `${WEEK[day % 7]}요일에 새 이벤트` }, icon('plus')));
 }
-function column(day, list, data) {
-  const by = new Map();
-  for (const e of list) (by.get(e.ch) ?? by.set(e.ch, []).get(e.ch)).push(e);
-  return h('div.wk-col', { 'data-drop-day': day },
-    CHANNELS.filter((c) => by.has(c)).map((c) => group(c, by.get(c), data)),
-    !list.length && h('button.wk-empty', { onclick: () => newEventAt({ day }), 'aria-label': `${WEEK[day % 7]}요일에 새 이벤트` }, icon('plus'), h('span', {}, '새 이벤트')));
+/** 요일 머리 · 기간 자리 · 시간대 칸. 세로 줄은 subgrid로 요일끼리 맞춘다 */
+function column(day, head, list, data) {
+  // 기간 띠와 겹쳐 놓이므로 칸 번호를 적는다(자동 배치는 띠를 피해 밖으로 밀린다)
+  return h('div.wk-col', { 'data-drop-day': day, style: `grid-column:${(day % 7) + 2}` }, head, h('div.wk-gap'),
+    SLOTS.map(([key]) => cell(day, key, list.filter((e) => slotOf(e.t) === key), data, !list.length && key === 'night')));
 }
 
 // ── 여러 개 고른 것
@@ -266,7 +268,9 @@ const tally = (list, key) => list.reduce((m, x) => m.set(key(x), (m.get(key(x)) 
 function weekSum(data) {
   const all = [...data.cards, ...data.bands, ...[...data.kids.values()].flat()];
   const fx = all.map((e) => fxOf(e.v)), top = widestFx(fx), named = top.filter((x) => /^T\d+$/.test(x.who)), other = top.filter((x) => !/^T\d+$/.test(x.who));
-  const channels = tally(all, (e) => e.ch), types = tally(all, (e) => e.place.type), open = isOpen('sum') !== innerHeight >= 560;
+  // 개수는 로드맵 · 요일 머리와 같이 종속형을 따로 센다
+  const own = all.filter((e) => e.place.type !== 'chain'), tail = all.length - own.length;
+  const channels = tally(own, (e) => e.ch), types = tally(own, (e) => e.place.type), open = isOpen('sum') !== innerHeight >= 560;
   const typeText = (k, name) => {
     const subs = [...tally(all.filter((e) => e.place.type === k && e.place.sub), (e) => e.place.sub)].map(([s, n]) => `${s} ${n}`).join(' · ');
     return types.has(k) && h('span.wk-type.p-' + k, {}, `${name} ${types.get(k)}`, subs && h('small', {}, ` (${subs})`));
@@ -274,8 +278,8 @@ function weekSum(data) {
   return h('div.wk-sum' + (open ? '.open' : ''), { role: 'group', 'aria-label': '이번 주 합계' },
     h('button.wk-sumb', { 'aria-expanded': String(open), onclick: () => flip('sum') }, '이번 주 수치', chevron(open ? 'up' : 'down')),
     open && h('div.wk-sumc', {},
-      h('p', {}, h('b', {}, `이번 주 ${all.length}개`), CHANNELS.filter((c) => channels.has(c)).map((c) => h('span.wk-chc.c-' + c, {}, `${c} ${channels.get(c)}`)),
-        typeText('free', '독립형'), typeText('fixed', '고정형'), typeText('chain', '종속형')),
+      h('p', {}, h('b', {}, `이번 주 ${own.length}개${tail ? ` · 종속형 ${tail}` : ''}`), CHANNELS.filter((c) => channels.has(c)).map((c) => h('span.wk-chc.c-' + c, {}, `${c} ${channels.get(c)}`)),
+        typeText('free', '독립형'), typeText('fixed', '고정형')),
       h('p', {}, h('span.wk-lab', {}, '한 이벤트에서 가장 크게'), MEMBERS.map((m) => {
         const rows = ranked(named.filter((x) => x.who === m.id));
         return rows.length > 0 && h('span.wk-mem', {}, face(m.id), h('b', {}, m.name.slice(1)), rows.map((x) => h('span.wk-v.' + toneOf(x), {}, `${statName(x.stat)} ${spread(x)}`)));
@@ -289,16 +293,21 @@ function fxLine(f) {
   const k = tools(), text = typeof f === 'string' ? f : setText(f), x = parseFx(f, k.read, k.kindOf)[0];
   return h('span.wk-v.' + (x ? toneOf({ stat: x.stat, min: x.delta, max: x.delta }) : 'mix'), {}, text);
 }
-function weekDetail(v) {
+/** 「날짜 옮기기」를 눌러 자리 바꾸기 칸을 연 이벤트 */
+let seatFor = null;
+const condText = (c) => (c.any?.length > 1 ? c.any.map(textOf).join(' 또는 ') : textOf(c));
+/** placing = 오른쪽 칸의 자리 바꾸기 칸(panel.mjs). 옮길 수 있으면 눌렀을 때만, 아니면 까닭이 바로 보인다 */
+function weekDetail(v, placing) {
   const e = entries().find((x) => x.v.id === v.id);
   if (!e) return null;
   const day = e.t.day, why = stuck(v.id), asks = v.pages.flatMap((p) => p.list.filter((c) => c.c === 'ask').map((c) => c.opts.filter((o) => o.id !== 'line'))).filter((l) => l.length);
+  const conds = [...rows(v.cond), ...rows(v.add)], free = e.place.type === 'free' && !why, open = free && seatFor === v.id;
   const end = v.pages.flatMap((p) => [...(p.end ?? []), ...p.list.filter((c) => c.c === 'set')]);
   const row = (k, ...kids) => [h('dt', {}, k), h('dd', {}, kids)];
   return h('section.wk-detail', { 'aria-label': '캘린더 요약' },
     h('dl', {},
       row('언제', day === null ? '날이 정해지지 않았어요' : `${dayText(day)}${e.t.until > day ? '~' + dayText(e.t.until) : ''} · ${when(e.t)}`),
-      row('나오는 때', v.when || '조건이 맞으면'),
+      conds.length > 0 && row('나오는 때', conds.map((c) => h('span', {}, condText(c)))),
       row('멤버', castOf(v).length ? castOf(v).map((id) => h('span.wk-mem', {}, face(id), NAME[id])) : '정해지지 않음')),
     h('h3', {}, '답마다 수치'),
     asks.length ? asks.map((opts, i) => h('ul', { 'aria-label': `고르기 ${i + 1}` }, opts.map((o) => {
@@ -306,9 +315,9 @@ function weekDetail(v) {
       return h('li', {}, h('b', {}, o.label || '빈 답'), h('span', {}, fx.length ? fx.map(fxLine) : h('small', {}, '바뀌는 값 없음')));
     }))) : h('p.none', {}, '고르는 답이 없어요.'),
     end.length > 0 && h('p.wk-end-fx', {}, h('b', {}, '지나가면'), end.map(fxLine)),
-    h('div.wk-acts', {}, h('button.btn.main', { disabled: !!why, title: why || null, onclick: () => pickDay([v.id]) }, '날짜 옮기기'),
+    h('div.wk-acts', {}, h('button.btn.main', { disabled: !free, title: why || null, 'aria-expanded': String(open), onclick: () => { seatFor = open ? null : v.id; panel(); } }, '날짜 옮기기'),
       h('button.btn.line', { onclick: () => { ui.acc.add('body'); panel(); document.querySelector('.pane details[data-key="body"]')?.scrollIntoView({ block: 'start' }); } }, '전문 열기')),
-    why && h('p.none.lock', {}, why));
+    (open || !free) && placing?.());
 }
 
 // ── 그리기
@@ -318,44 +327,33 @@ function draw(box) {
   for (const c of clashes([...cards, ...bands])) if (c.level === 'warn') warns.set(c.day, (warns.get(c.day) ?? 0) + 1);
   shownIds = [];
   const days = [0, 1, 2, 3, 4, 5, 6].map((i) => start + i);
-  const fixed = days.map((d) => cards.filter((e) => e.t.day === d && e.place.type === 'fixed'));
-  const free = days.map((d) => cards.filter((e) => e.t.day === d && e.place.type !== 'fixed'));
-  const rows = bandRows(bands, start), MAX = isOpen('bands') ? rows.length : innerHeight < 560 ? 0 : 1, hidden = rows.slice(MAX).reduce((n, r) => n + r.list.length, 0);
-  const openFix = days.filter((d, i) => isOpen('fix:' + d) && fixed[i].length > 1);
-  const scroll = ui.scroll.week && typeof ui.scroll.week === 'object' && ui.scroll.week.week === ui.week ? ui.scroll.week : { week: ui.week, at: [], all: 0, band: 0 };
+  const lines = bandRows(bands, start), MAX = isOpen('bands') ? lines.length : innerHeight < 560 ? 0 : 1, hidden = lines.slice(MAX).reduce((n, r) => n + r.list.length, 0);
+  const scroll = ui.scroll.week && typeof ui.scroll.week === 'object' && ui.scroll.week.week === ui.week ? ui.scroll.week : { week: ui.week, all: 0, left: 0 };
   ui.scroll.week = scroll;
-  const cols = days.map((d, i) => {
-    const col = column(d, free[i], data);
-    if (openFix.includes(d)) col.prepend(h('div.wk-grp', {}, h('p.wk-fixhead', {}, mark('lock'), '고정형'), fixed[i].map((e) => card(e, data))));
-    col.addEventListener('scroll', () => { scroll.at[i] = col.scrollTop; });
-    return col;
-  });
-  const bandBox = bands.length > 0 && h('div.wk-bands', {},
-    rows.slice(0, MAX).map((r) => h('div.wk-bl', {}, r.list.map((x) => bandEl(x, start)))),
-    (rows.length > 1 || !MAX) && h('button.wk-morel', { 'aria-expanded': String(isOpen('bands')), onclick: () => flip('bands') }, hidden ? (MAX ? `기간 ${hidden}개 더 보기` : `이 주에 걸친 기간 ${hidden}개 보기`) : '기간 접기'));
   const items = days.map((d) => inDay(data, d)), times = items.map((l) => reading(l, readSpeed()));
   const scale = Math.max(60, pref.rec * 90, ...times.map((x) => x.max));
-  const scroller = h('div.wk-scroll', {},
-    h('div.wk-top', {},
-      weekSum(data),
-      h('div.wk-gh', {}, days.map((d, i) => dayHead(d, items[i], times[i], scale, warns))),
-      fixed.some((l) => l.length) && h('div.wk-fixrow', {}, days.map((d, i) => fixedCell(d, fixed[i]))),
-      bandBox),
-    h('div.wk-cols', {}, cols));
+  const bandBox = bands.length > 0 && h('div.wk-bands', {}, lines.slice(0, MAX).map((r) => h('div.wk-bl', {}, r.list.map((x) => bandEl(x, start)))));
+  const label = h('div.wk-axis', {}, h('span.wk-corner'),
+    h('div.wk-gap', {}, bands.length > 0 && (lines.length > 1 || !MAX
+      ? h('button.wk-morel', { 'aria-expanded': String(isOpen('bands')), 'aria-label': hidden ? `기간 ${hidden}개 더 보기` : '기간 접기', onclick: () => flip('bands') }, h('b', {}, '기간'), h('small', {}, hidden ? `${hidden}개 더` : '접기'))
+      : h('b', {}, '기간'))),
+    SLOTS.map(([key, name]) => h('span.s-' + key, {}, name)));
+  const grid = h('div.wk-grid', {}, label,
+    days.map((d, i) => column(d, dayHead(d, items[i], times[i], scale, warns), cards.filter((e) => e.t.day === d), data)),
+    bandBox);
+  const scroller = h('div.wk-scroll', {}, weekSum(data), grid);
   const root = h(`div.wkv.d-${pref.density}`, { onkeydown: arrows }, h('div.wk-main', {}, scroller, actBar()), drawer(data));
-  if (bandBox) bandBox.addEventListener('scroll', () => { scroll.band = bandBox.scrollTop; });
-  scroller.addEventListener('scroll', () => { scroll.all = scroller.scrollTop; });
+  scroller.addEventListener('scroll', () => { scroll.all = scroller.scrollTop; scroll.left = scroller.scrollLeft; });
   box.replaceChildren(root);
-  cols.forEach((c, i) => { c.scrollTop = scroll.at[i] ?? 0; });
-  if (bandBox) bandBox.scrollTop = scroll.band;
-  scroller.scrollTop = scroll.all;
+  scroller.scrollTop = scroll.all; scroller.scrollLeft = scroll.left;
 }
 
 /** 화살표로 카드 사이를 옮긴다. 위아래는 같은 요일, 좌우는 옆 요일 */
 function arrows(ev) {
-  const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[ev.key], el = ev.target.closest('.wk-col button');
+  const CARDS = 'button:not([disabled]):not(.wk-dh)';
+  const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[ev.key], el = ev.target.closest('.wk-slot button');
   if (!d || !el || ev.ctrlKey || ev.metaKey) return;
-  const cols = [...ev.currentTarget.querySelectorAll('.wk-col')].map((c) => [...c.querySelectorAll('button:not([disabled])')]);
+  const cols = [...ev.currentTarget.querySelectorAll('.wk-col')].map((c) => [...c.querySelectorAll(CARDS)]);
   const i = cols.findIndex((c) => c.includes(el)), j = cols[i].indexOf(el);
   let next;
   if (d[1]) next = cols[i][j + d[1]];
@@ -364,9 +362,12 @@ function arrows(ev) {
   next?.focus();
 }
 
+/** 왼쪽 주차 목록: 캘린더에서는 접힌 채 시작한다(layout.mjs) */
+const railOpen = () => (narrow() ? !!ui.lo : !!ui.wrail);
 function weekStepper(mid) {
   const go = (w) => { setWeek(w); ui.lo = false; ui.scroll.week = 0; paint(); };
   const step = (cls, label, dir, to) => h('button.ib.' + cls, { onclick: () => go(to), 'aria-label': label, title: label, disabled: to < ui.week ? ui.week === 1 : ui.week === 108 }, chevron(dir));
+  mid.append(h('button.ib.wk-rail' + (railOpen() ? '.on' : ''), { onclick: () => toggle('l'), 'aria-label': '주차 목록', title: '주차 목록', 'aria-expanded': String(railOpen()) }, mark('weeks')));
   mid.append(step('wk-far-prev', '4주 앞으로', 'back', ui.week - 4), step('wk-prev', '이전 주', 'left', ui.week - 1), h('b.week', {}, `${ui.week}주차`),
     step('wk-next', '다음 주', 'right', ui.week + 1), step('wk-far-next', '4주 뒤로', 'skip', ui.week + 4));
 }
@@ -393,6 +394,14 @@ function bar(mid, end) {
 setValues((v) => ranked(fxOf(v).rows).slice(0, 3).map((x) => `${NAME[x.who]?.slice(1) ?? whoName[x.who] ?? ''} ${statName(x.stat)} ${spread(x)}`.trim()).join(', '));
 // 옮기기 미리보기의 개수도 요일 머리와 같은 셈
 counter.day = (d) => inDay(weekData(Math.floor(d / 7) + 1), d).filter((e) => e.place.type !== 'chain').map((e) => e.v.id);
-const weekView = { id: 'week', name: '캘린더', draw, bar };
+/** 다른 보기에서 고른 것을 풀고 돌아오면 캘린더에서 고르던 이벤트를 다시 연다. 거르기(ui.f)와 보던 자리(ui.scroll.week)는 그대로 남는다 */
+let kept = null;
+function keep() { kept = ui.sel; }
+function enter() {
+  if (ui.sel || ui.picks.size || !EV.has(kept)) return false;
+  openEvent(kept);
+  return true;
+}
+const weekView = { id: 'week', name: '캘린더', draw, bar, keep, enter };
 
 export { chIcon, fxOf, mark, weekData, weekDetail, weekView };

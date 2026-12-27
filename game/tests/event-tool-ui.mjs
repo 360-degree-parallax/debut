@@ -272,7 +272,12 @@ try {
       days: { 'e.a': { ...at, sub: '수', day: 9 }, 'e.p': { ...at, sub: '화', day: 8, until: 11 } } });
     await p.reload(); await p.waitForFunction(() => window.TOOL);
     const info = (id) => p.evaluate((id) => { const e = TOOL.entries().find((x) => x.v.id === id); return { type: e.place.type, sub: e.place.sub, day: e.t.day, row: TOOL.DB.days[e.v.id.replace('TUT/', '')] }; }, id);
-    const pick = (day) => p.locator('.pane').getByRole('group', { name: '요일' }).getByRole('button', { name: day, exact: true }).click();
+    const pick = async (day) => {
+      // 캘린더의 오른쪽 칸은 「날짜 옮기기」를 눌러야 자리 바꾸기 칸이 열린다
+      const open = p.locator('.pane .wk-detail button[aria-expanded="false"]', { hasText: '날짜 옮기기' });
+      if (await open.count()) await open.click();
+      await p.locator('.pane').getByRole('group', { name: '요일' }).getByRole('button', { name: day, exact: true }).click();
+    };
     // 메인을 옮기고 새로 고쳐도 남고, 친밀도 조건도 그대로
     await p.evaluate(() => TOOL.openEvent('e.a')); await pick('금'); assert.equal((await mine()).days['e.a'].day, 11);
     assert.match(await p.locator('.toast').textContent(), /함께 이동 2개/);
@@ -350,8 +355,9 @@ try {
 
   // ── 왼쪽 주차 수는 주간표가 그리는 카드와 띠 수와 같다
   {
-    const { c, p } = await open(1363, 800);
+    const { c, p, by } = await open(1363, 800);
     await p.evaluate(() => TOOL.setView('week'));
+    await by('주차 목록').click(); // 캘린더의 주차 목록은 접힌 채 시작한다
     for (const w of [1, 2, 9]) {
       await p.locator('.rail button.wk').nth(w - 1).click();
       // 접힌 띠 · 채널 · 고정형 · 「n개 더」를 모두 펼친다
@@ -631,6 +637,80 @@ try {
     await p.locator('.pane .whens').last().getByRole('button', { name: '기간' }).click(); await look('period');
     await p.keyboard.press('Escape'); await look('faint');
     await c.close();
+  }
+  // ── 「새 이벤트」 창: 제목 · 종류 · 첫 대사로 시작하고, 답 · 조건 · 지표는 더할 때 펼친다. 접으면 한 줄 요약
+  for (const [w, h] of [[720, 406], [1363, 800]]) {
+    const { c, p, by, mine } = await open(w, h);
+    await p.evaluate(() => TOOL.setView('list'));
+    await by('새 이벤트').click();
+    const box = p.locator('.newbox'), head = (k) => box.locator(`[data-sec="${k}"] .sech`);
+    for (const name of ['새 이벤트 제목', '첫 대사']) assert.ok(await box.getByLabel(name).isVisible(), name);
+    assert.ok(await box.getByRole('group', { name: '종류' }).isVisible());
+    assert.equal(await box.locator('.secb').count(), 0, '처음에는 접혀 있다');
+    assert.match(await head('when').textContent(), /독립형 · 메인 · 날은 나중에/);
+    await box.getByLabel('새 이벤트 제목').fill('연습실의 밤'); await box.getByLabel('첫 대사').fill('불이 켜져 있다.');
+    await head('ask').click(); await box.getByLabel('답 1').fill('한 번 더'); await box.getByLabel('답 2').fill('그만'); await head('ask').click();
+    await head('cond').click(); await box.locator('.adds').getByRole('button', { name: '＋ 지표' }).click(); await box.locator('.cmd.mini').getByRole('button', { name: '넣기' }).click(); await head('cond').click();
+    await head('set').click(); await box.getByRole('button', { name: '＋ 하나 더' }).click(); await head('set').click();
+    assert.match(await head('ask').textContent(), /한 번 더 \/ 그만/);
+    assert.match(await head('cond').textContent(), /신뢰도 50 이상/);
+    assert.match(await head('set').textContent(), /신뢰도 \+1/);
+    assert.equal(await box.evaluate((e) => e.scrollWidth - e.clientWidth), 0, `${w} 넘침`);
+    assert.deepEqual(await box.evaluate((e) => [...e.querySelectorAll('button,select,input')].filter((x) => x.offsetParent && x.getBoundingClientRect().height < 43.5).map((x) => x.textContent || x.ariaLabel)), [], `${w} 누르는 자리`);
+    await by('만들기').click();
+    const e = Object.values((await mine()).events)[0];
+    assert.deepEqual([e.title, e.cmds.map((x) => x.c), e.cmds[0].text, e.cmds[1].opts.map((o) => o.label)], ['연습실의 밤', ['say', 'ask', 'set'], '불이 켜져 있다.', ['한 번 더', '그만']]);
+    assert.equal(e.cond.min, 50);
+    // 고치기 칸: 조건 칸이 접혀 있어도 한 줄로 보인다
+    await p.evaluate(() => { TOOL.setView('map'); TOOL.openEvent(Object.keys(TOOL.mine.events)[0]); });
+    assert.match(await p.locator('.pane details[data-key="cond"] summary').textContent(), /신뢰도 50 이상/);
+    await c.close();
+  }
+  // ── 저장 상태: 내 작업에만 저장됨 → 검토 요청됨 → 배포됨. GitHub에서 확인한 것만 올려 적는다
+  {
+    const { c, p, by } = await open(1363, 800);
+    const gh = { pr: null, merged: false, left: false, deployed: false, down: false };
+    await c.route('https://api.github.com/**', (r) => {
+      const path = new URL(r.request().url()).pathname.replace('/repos/360-degree-parallax/debut', '');
+      const json = (x, status = 200) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(x) });
+      const pr = gh.pr && { number: 7, title: `Create ${gh.pr}`, created_at: new Date().toISOString(), state: gh.merged ? 'closed' : 'open', merged_at: gh.merged ? new Date().toISOString() : null, merge_commit_sha: 'abc', base: { ref: 'main' } };
+      if (gh.down) return json({}, 403);
+      if (path === '/pulls') return json(pr ? [pr] : []);
+      if (path === '/pulls/7') return json(pr);
+      if (path.startsWith('/contents/')) return gh.left ? json({}) : json({}, 404);
+      if (path.endsWith('/runs')) return json({ workflow_runs: [{ head_sha: gh.deployed ? 'def' : 'old' }] });
+      if (path.startsWith('/compare/')) return json({ status: path.endsWith('def') ? 'ahead' : 'behind' });
+      return json([]);
+    });
+    await c.route('https://github.com/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
+    await p.evaluate(() => localStorage.setItem('debut.tool.2', JSON.stringify({ events: { 'e.s': { title: '상태 확인', kind: '장면', who: [], cmds: [{ c: 'say', who: '', text: '빈 연습실.' }] } } })));
+    await p.reload(); await p.waitForFunction(() => window.TOOL);
+    const state = p.locator('.top .state'), line = p.locator('.pane .sendst'), check = () => by('상태 확인').click();
+    assert.equal(await state.locator('.long').textContent(), '내 작업에만 저장됨');
+    await p.locator('.tosave').click(); await p.locator('.pane a[data-way]').waitFor();
+    const [tab] = await Promise.all([c.waitForEvent('page'), p.locator('.pane a[data-way]').click()]); await tab.close();
+    // 제출 화면을 연 것만으로는 검토 요청이 아니다
+    await p.locator('.tosave').click(); await check();
+    await p.waitForFunction(() => /PR을 아직 찾지 못했어요/.test(document.querySelector('.sendst')?.textContent));
+    assert.equal(await state.locator('.long').textContent(), '내 작업에만 저장됨');
+    gh.pr = await p.evaluate(() => JSON.parse(localStorage['debut.tool.2.pr']).file);
+    const shows = async (label, note) => { await check(); await p.waitForFunction(([a, b]) => document.querySelector('.sendst b')?.textContent === a && document.querySelector('.sendst').textContent.includes(b), [label, note]); assert.equal(await state.locator('.long').textContent(), label); };
+    await shows('검토 요청됨', 'PR #7');
+    await p.reload(); await p.waitForFunction(() => window.TOOL); assert.equal(await state.locator('.long').textContent(), '검토 요청됨'); // 다시 열어도 남는다
+    await p.locator('.tosave').click();
+    gh.merged = true; await shows('검토 요청됨', '배포는 아직 확인되지 않았어요');
+    gh.left = true; gh.deployed = true; await shows('검토 요청됨', '게임 자료에 들어가지 않았어요');
+    gh.left = false; gh.down = true; await shows('검토 요청됨', '확인할 수 없어요');
+    gh.down = false; await check();
+    await p.waitForFunction(() => document.querySelector('.sendst b')?.textContent === '배포됨');
+    assert.equal(await state.locator('.long').textContent(), '배포됨'); assert.equal(await by('상태 확인').count(), 0);
+    // 그 뒤에 더 고치면 그것은 내 작업에만 있다
+    await p.evaluate(() => TOOL.newEventAt?.({ day: 0 }) ?? TOOL.openItem('이벤트', 'e.s'));
+    await p.locator('input[maxlength="40"]').first().fill('상태 확인 2'); await p.keyboard.press('Tab');
+    assert.equal(await state.locator('.long').textContent(), '내 작업에만 저장됨');
+    await c.close();
+    // 없는 파일(404)과 막힘(403)은 이 시험이 일부러 준 답이라 브라우저가 적은 것만 뺀다
+    for (let i = errors.length - 1; i >= 0; i--) if (/Failed to load resource.*api\.github\.com/.test(errors[i])) errors.splice(i, 1);
   }
   assert.deepEqual(errors, []);
   console.log('ok event-tool-ui');

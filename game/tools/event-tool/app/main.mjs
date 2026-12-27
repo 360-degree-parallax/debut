@@ -22,6 +22,7 @@ import { roadView } from './roadmap.mjs';
 import { pickDay } from './move.mjs';
 import { findings } from './check-page.mjs';
 import { apply, fromHash } from './nav.mjs';
+import { checkSent } from './github.mjs';
 
 addView(dayView);
 addView(weekView); hooks.pickDay = pickDay; hooks.weekDetail = weekDetail;
@@ -42,3 +43,4 @@ addEventListener('pagehide', saveUi);
 addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveUi());
 document.fonts?.ready.then(() => { if (ui.page === '이벤트' && ui.view === 'map' && !ui.sel) { render(); if (ui.map === '전체' && !kept) home(); } });
 window.TOOL = { ui, DATA, outlook: (id, at) => outlook(EV.get(id), at), entries, moveEvents, go, toMap, show, setView, openEvent, openItem, fit, EV, lockText, sendLink, problems, findings, undo, redo, saveUi, get mine() { return mine; }, get DB() { return DB; }, get nodes() { return nodes; } }; // 화면 시험용
+checkSent(); // 올려 둔 것이 있으면 그 뒤 상태를 다시 본다
