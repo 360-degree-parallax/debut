@@ -78,12 +78,14 @@ function post(v) {
   // 목록에서는 표에 보이는 차례대로
   const ids = writing ? listOrder() : entries().filter((x) => passes(x, ui.f, '')).map((x) => x.v.id), at = ids.indexOf(v.id);
   const side = (name, dir, label) => { const to = at < 0 ? null : ids[at + dir]; return h('button.ib', { 'aria-label': label, title: label, disabled: !to, onclick: () => openEvent(to) }, chevron(name)); };
+  // 시간 요약이 있으면 못 옮기는 까닭은 거기 한 번만
+  const head = hooks.head?.(v), put = placing(v), seat = head && put?.classList?.contains('lock') ? null : put;
   return [bar(spotLine(v), side('left', -1, '앞 이벤트'), side('right', 1, '뒤 이벤트')),
-    h('article.post', {}, h('h2', {}, v.title), hooks.head?.(v), h('div.by', {}, avatar(v), h('span', {}, h('b', {}, (v.who ?? []).map(nameOf).join(' · ') || v.kind), h('small', {}, `${v.when} · ${v.kind}`)), placeBadge(v, true)),
+    h('article.post', {}, h('h2', {}, v.title), head, h('div.by', {}, avatar(v), h('span', {}, h('b', {}, (v.who ?? []).map(nameOf).join(' · ') || v.kind), h('small', {}, `${v.when} · ${v.kind}`)), placeBadge(v, true)),
       e && h('p.none.readtime', {}, `읽기 예상 ${timeText(reading([e]))} · 대사 ${measure(v).max.l || written(v.pages)}개`),
       v.own && h('button.btn.main.blue.write', { onclick: () => openWriter({ id: v.id }) }, icon('edit'), '글 쓰기'),
       spanLine(v),
-      onView('week') && hooks.weekDetail ? hooks.weekDetail(v, () => placing(v)) : placing(v),
+      onView('week') && hooks.weekDetail ? hooks.weekDetail(v, () => placing(v)) : seat,
       hooks.facts?.(v),
       // 이벤트 목록에서는 접지 않고 바로 쓴다
       writing ? [h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '크게 보기'), eventPage(v.id, true), next.length ? [h('h3', {}, '이 이벤트를 보면 이어지는 것'), next.map((x) => card(x))] : null, fold('why', '왜 이때 나오나요', explained(v))]

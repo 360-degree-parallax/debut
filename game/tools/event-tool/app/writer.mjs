@@ -254,12 +254,13 @@ function mount() {
   draw();
 }
 /** to = { id } 있던 것 고쳐 쓰기 | { day, spot?, minute?, channel? } 새로 쓰기 */
-function openWriter({ id, day = ui.day, spot = 'night', minute, channel: ch = '본편' }) {
+/** at = 열자마자 볼 칸: 'title' 또는 대본 줄 번호(data-line) */
+function openWriter({ id, day = ui.day, spot = 'night', minute, channel: ch = '본편', at }) {
   ui.lo = false;
   ui.writer = { id: id ?? null, day, spot, minute, channel: ch, virt: null, pv: 0 };
   if (id) ui.writer.pv = Math.max(0, draft(id).cmds.findIndex((c) => c.c === 'say'));
   mount();
-  focusLine(ui.writer.pv);
+  if (at === 'title') node.querySelector('.wr-title').focus(); else focusLine(at ?? ui.writer.pv);
 }
 function resumeWriter() {
   if (!W()) return;
