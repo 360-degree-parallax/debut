@@ -167,9 +167,12 @@ export function finishDaily(t: ChatThread,choice: string,at: number) {
   t.status='done'; t.turn=-1; t.read=true;
   return true;
 }
+// 매니저가 먼저 건넨 말에서 이어진 수신만 해당한다. 기존 저장본도 같은 기준으로 판별한다.
+export const isDailyPing = (t: ChatThread) => t.kind==='life' && !!t.vars.daily && t.tpl===prefix+t.vars.daily;
 export function dailyPing(s: GameState,at: number,tail:(room:string)=>number=()=>at) {
   const ch=s.chat;
-  if(!ch) return false;
+  // 일반 생활 연락과 별도로 네 방 합산 하루 한 번. 답장을 마쳐도 당일에는 추가 발송하지 않는다.
+  if(!ch || ch.threads.some(t=>isDailyPing(t) && dayOf(t)===s.day)) return false;
   for (const source of ch.threads) {
     const {room}=source;
     if(!source.vars.daily || ch.closed[room]!==undefined || !s.members.some(m=>m.id===room)) continue;

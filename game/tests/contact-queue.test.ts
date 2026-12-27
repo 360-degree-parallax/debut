@@ -1,3 +1,5 @@
+import {pulseLinkLife} from '../src/core/link-life';
+import {isDailyPing} from '../src/core/link-daily';
 import {expect,test} from 'vitest';
 import {act,enterMain,newStoryGame,R} from '../src/game';
 import {answerCall,declineCall,laterCall,ringing,arrived,ensureChat,readRoom,replyChat,threadOptions} from '../src/core/chat';
@@ -129,4 +131,67 @@ test('답해야 하루가 이어지는 메일은 다른 연락이 먼저여도 �
   syncContacts(s);
   expect(s.chat!.delivery!.wait).toContain('post:inc:i7');
   expect(postRows(s,R).some(r=>r.id==='inc:i7')).toBe(true);
+});
+
+
+function callbackDay(){
+  const s=setup(), ch=s.chat!;
+  const at=(s.day-1)*1440+1200;
+  ch.threads=['T02','T03'].map(room=>({
+    id:'first-'+room,room,members:[room],kind:'first',tpl:'first-daily:'+room+'-21',
+    lines:[{at,from:room,text:'어제'}],at,read:true,status:'done',turn:-1,
+    vars:{daily:room+'-21'},chosen:['daily:'+room+'-21','daily-1']
+  }));
+  ch.life={used:[],pushDay:s.day,pushWeek:{week:1,count:2}};
+  return s;
+}
+
+for(const first of ['POST','LINK'])test(first+' 먼저 회신해도 다른 쪽이 남는다 · 생활 연락 한도 소진 및 저장 복귀',()=>{
+  let s=callbackDay();
+  syncContacts(s);
+  const offer=postRows(s,R).find(r=>r.state==='need')!;
+  expect(offer).toBeDefined();
+  const left=s.chat!.firstLeft;
+  pulseLinkLife(s,R,'morning');
+  syncContacts(s);
+  const ping=s.chat!.threads.find(isDailyPing)!;
+  expect(ping?.tpl).toBe('daily:T02-53');
+  expect(s.chat!.delivery!.active).toBe('post:'+offer.id);
+  expect(arrived(s,ping)).toBe(true);
+  expect(threadOptions(s,ping)).toHaveLength(2);
+  expect(postRows(s,R).some(r=>r.id===offer.id)).toBe(true);
+  const link=()=>expect(replyChat(s,ping.id,'daily-0',R)).toBe(true);
+  const post=()=>expect(sendReply(s,R,offer.id,{kind:'hold'}).ok).toBe(true);
+  (first==='POST'?post:link)();
+  s=deserialize(serialize(s));
+  syncContacts(s);
+  (first==='POST'?link:post)();
+  pulseLinkLife(s,R,'night');
+  expect(s.chat!.threads.filter(isDailyPing)).toHaveLength(1);
+  expect(s.chat!.firstLeft).toBe(left);
+  expect(s.chat!.life!.pushWeek).toEqual({week:1,count:2});
+  s.day++;
+  s.minute=600;
+  pulseLinkLife(s,R,'morning');
+  expect(s.chat!.threads.filter(isDailyPing).map(t=>t.room)).toEqual(['T02','T03']);
+  expect(s.chat!.life!.pushDay).toBe(s.day-1);
+});
+
+test('기존 저장의 POST 뒤에 있던 선연락을 복원하고 같은 방의 다음 질문은 순서를 지킨다',()=>{
+  const s=callbackDay();
+  pulseLinkLife(s,R,'morning');
+  const ch=s.chat!, ping=ch.threads.find(isDailyPing)!;
+  syncContacts(s);
+  ch.delivery!.wait.push('link:'+ping.id);
+  const other={...structuredClone(setup().chat!.threads[1]!),room:ping.room,members:[ping.room]};
+  ch.threads.push(other);
+  const restored=deserialize(serialize(s));
+  syncContacts(restored);
+  expect(arrived(restored,ping)).toBe(true);
+  expect(arrived(restored,other)).toBe(false);
+  expect(replyChat(restored,ping.id,'daily-0',R)).toBe(true);
+  expect(arrived(restored,other)).toBe(false);
+  const mail=postRows(restored,R).find(r=>r.state==='need')!;
+  expect(sendReply(restored,R,mail.id,{kind:'hold'}).ok).toBe(true);
+  expect(arrived(restored,other)).toBe(true);
 });
