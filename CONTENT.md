@@ -1,6 +1,8 @@
 # DEBUT 콘텐츠 실측
 
 2026-12-27 · Claude · `card-art-2` ([DEC-422](06-decisions/decision-log.md)) · 월~금 카드 그림 7 → 22장, 연습 그림 123 → 133장, 팬 프로필 사진 68 → 72장(전체 84계정), 장면 2장 · 일정 카드 1장 · 연습 그림 6장 교체. 새 원고 없음.
+2026-12-26 · Codex · codex/link-reply-hint · LINK 멤버 카드에 「답장 가능」 문구 1종을 추가했다. 일상 연락 224편과 선택지, 제작 수는 그대로다.
+
 2026-12-26 · Codex · codex/weekend-schedule-fix · HOME 확인창에 일정 추가 불가 안내와 닫기 문구를 추가했다. 기존 data/home-a.json을 사용한다. 원고 수와 이미지 수, 데이터 파일 수는 그대로다.
 
 2026-12-27 · Claude · [DEC-420](06-decisions/decision-log.md) · 그림 수는 그대로. 지나온 길과 사진첩의 연결만 옛 원화에서 data/scene-stand.json의 지금 멤버 그림으로 바뀜.
