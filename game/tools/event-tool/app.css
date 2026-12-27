@@ -384,3 +384,26 @@ input:disabled{background:#f6f8fa;color:var(--sub);-webkit-text-fill-color:curre
 .route-group>.adds{display:flex;flex-wrap:wrap}
 .route-group .cut{flex-wrap:wrap}
 .route-group>.slot:empty{display:none}
+/* 종류 색: 막대 · 글(--k), 상자 글(--kt), 상자(--kb), 옅은 바탕(--kbg). 종류를 보이는 화면이 같이 쓴다 */
+:is([data-ch="본편"],.c-본편,.ch-본편){--k:#333840;--kt:#333840;--kb:#e3e7ec;--kbg:#f3f5f7}
+:is([data-ch="활동"],.c-활동,.ch-활동){--k:#0b7285;--kt:#09606f;--kb:#d3eff3;--kbg:#eff9fa}
+:is([data-ch="PULSE"],.c-PULSE,.ch-PULSE){--k:#6a3fc9;--kt:#5f36b8;--kb:#e6ddfb;--kbg:#f6f2fe}
+:is([data-ch="LINK"],.c-LINK,.ch-LINK){--k:#246aff;--kt:#1a4fc4;--kb:#d9e6ff;--kbg:#f0f5ff}
+:is([data-ch="POST"],.c-POST,.ch-POST){--k:#9a5b00;--kt:#805000;--kb:#ffe6bd;--kbg:#fff8ec}
+:is([data-ch="돌발"],.c-돌발,.ch-돌발){--k:#b3261e;--kt:#a3221b;--kb:#fbdcd9;--kbg:#fef3f2}
+:is([data-ch="서브"],.c-서브,.ch-서브){--k:#0c7a4d;--kt:#0a6540;--kb:#d5f0e1;--kbg:#f0faf5}
+.kbox{display:inline-block;padding:0 6px;border-radius:5px;background:var(--kb);color:var(--kt);font-size:11px;font-weight:800;line-height:17px;white-space:nowrap}
+/* 원래 조건의 등급 연동: 조건 하나에 한 줄 */
+.gr{margin:4px 0;padding:0 8px;border:1px solid var(--line2);border-radius:10px}
+.gr-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:44px}
+.gr-row>b{font-size:13px}
+.gr-row input[type=number]{width:64px;height:36px;padding:0 8px;border:1px solid var(--line2);border-radius:8px}
+.gr-grades{display:flex}
+.gr-g{display:grid;place-items:center;width:32px;height:44px}
+.gr-g>span{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line2);font-size:13px;font-weight:800;color:var(--sub)}
+.gr-g[aria-pressed=true]>span{background:var(--dark);color:#fff;box-shadow:none}
+.gr-g[disabled]{cursor:default}.gr-g[disabled][aria-pressed=false]{opacity:.45}
+.gr-now{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}
+.gr-toggle{margin-left:auto;min-width:44px;height:44px;font-size:12px;color:var(--mute);text-align:center}
+.gr-row>.gr-save{min-width:44px;height:44px}
+.gr-more{flex-wrap:wrap;padding-bottom:6px}

@@ -33,7 +33,7 @@
 .lt .cwh strong{display:block;white-space:nowrap}.lt .num{text-align:right;font-variant-numeric:tabular-nums}
 .lt .cco{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical}.lt .mute{color:var(--faint)}
 .lt .first{display:flex!important;gap:4px;align-items:center}.lt .first>i{font-style:normal}
-.chname{display:block;font-weight:700;font-size:12px;white-space:nowrap}
+.chname[class]{display:block;width:max-content;padding:0 6px;border-radius:5px;background:var(--kb);color:var(--kt);font-weight:800;font-size:11px;line-height:17px;white-space:nowrap}
 .stack{display:flex!important}.stack img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--soft);margin-right:-6px}
 .cfx .al{display:flex;gap:4px;align-items:center;height:19px;white-space:nowrap;overflow:hidden}.cfx .al>*{flex:none}.lt .items .cfx .al i{width:auto;font-style:normal;color:var(--mute);font-size:11px}
 .cfx .c{padding:0 5px;border-radius:4px;font-size:12px;font-weight:700;line-height:17px;background:var(--soft)}

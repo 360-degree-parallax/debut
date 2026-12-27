@@ -13,7 +13,7 @@ import { paint } from './frame.mjs';
 import { chevron, dragMove } from './move.mjs';
 import { fxTexts } from './map.mjs';
 import { measure, reading, timeText, total } from './stats.mjs';
-import { expected, fromText, fxSummary, possible, ro, toTime, written } from './time.mjs';
+import { expected, fromText, fxSummary, possible, ro, toTime, written, chName } from './time.mjs';
 import { blocks } from './blocks.mjs';
 
 /** 따로 보는 채널: 날이 정해져도 표가 아니라 아래에 */
@@ -36,7 +36,7 @@ function faces(v) {
   if (!who.length && DATA.faces[v.room]) who = [v.room]; // 새 LINK는 방 주인이 멤버
   return h('span.tv-who', { title: who.map((x) => NAME[x]).join(' · ') }, who.slice(0, 4).map((x) => h('img', { src: DATA.faces[x], alt: NAME[x] })));
 }
-const chTag = (ch) => h('span.chtag.c-' + ch, {}, ch);
+const chTag = (ch) => h('span.chtag.c-' + ch, {}, chName(ch));
 function timeText2(e) {
   const t = e.t;
   if (t.minute === null) return h('span.tv-none', {}, '—');

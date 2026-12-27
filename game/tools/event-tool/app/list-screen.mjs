@@ -1,4 +1,5 @@
 // 이벤트 목록 화면: 거르기 줄 · 표(보이는 줄만 그림) · 크게 보기.
+import { chName } from './time.mjs';
 import { reading, timeText } from './stats.mjs';
 import { $, comma, h, icon, toast } from './dom.mjs';
 import { DATA, MEMBERS, NAME, SPOTS } from './data.mjs';
@@ -106,7 +107,7 @@ function filterRow() {
   const places = h('div.chips.only', { role: 'group', 'aria-label': '배치 유형' }, [['', '전체'], ...Object.entries(TYPES)].map(([k, t]) => h('button' + (f.place === k ? '.on' : ''), { 'aria-pressed': String(f.place === k), onclick: () => { f.place = k; changed(); } }, t)));
   const more = ['gate', 'sched', 'trig', 'wk', 'spot', 'cs', 'asks', 'len', 'nocond', 'broken', 'noold'].filter((k) => l[k]).length + (f.edit ? 1 : 0);
   return h('div.howrow', {}, places, howSelect(),
-    pick('채널', f.ch, [['', '채널 전체'], ...['본편', '활동', 'PULSE', 'LINK', 'POST', '돌발', '서브'].map((c) => [c, c])], (v) => { f.ch = v; changed(); }),
+    pick('채널', f.ch, [['', '채널 전체'], ...['본편', '활동', 'PULSE', 'LINK', 'POST', '돌발', '서브'].map((c) => [c, chName(c)])], (v) => { f.ch = v; changed(); }),
     pick('멤버', f.who, [['', '멤버 전체'], ...MEMBER_IDS.map((id) => [id, NAME[id]])], (v) => { f.who = v; changed(); }),
     popButton('fx', '바꾸는 지표', !!l.fx), popButton('more', more ? `거르기 더 ${more}` : '거르기 더', !!more));
 }
@@ -129,7 +130,7 @@ function fxCell(r) {
 const faces = (r) => (r.who.length ? h('span.stack', {}, r.who.slice(0, 4).map((id) => h('img', { src: DATA.faces[id], alt: NAME[id] }))) : h('span.mute', {}, '—'));
 function cell(key, r, side) {
   const v = r.v, p = r.e.place;
-  if (key === 'ch') return h('span.cch', {}, h('span.chname.c-' + r.e.ch, {}, r.e.ch), side && [placeBadge(v), sub(r)]);
+  if (key === 'ch') return h('span.cch', {}, h('span.chname.c-' + r.e.ch, {}, chName(r.e.ch)), side && [placeBadge(v), sub(r)]);
   if (key === 'pc') return h('span.cpc', {}, placeBadge(v), sub(r));
   if (key === 'sc') return h('span.csc', {}, h('span', {}, r.sched), h('small', {}, r.trig), p.type === 'free' && p.why && h('small', { title: p.why }, '아직 못 옮김'));
   if (key === 'wh') { const [a, b] = whenCell(r.e.t, v); return h('span.cwh', {}, h('strong', {}, a), h('small', {}, b)); }

@@ -8,7 +8,7 @@ import { STAT, armText, atoms, readable, textOf } from './text.mjs';
 import { entry, passes } from './entries.mjs';
 import { placeBadge } from './badge.mjs';
 import { face, fxChips, textBox } from './form.mjs';
-import { josa, toMinute, toTime } from './time.mjs';
+import { josa, toMinute, toTime, chName } from './time.mjs';
 import { editable, setValue } from './edit.mjs';
 import { fxTexts } from './map.mjs';
 import { openEvent } from './select.mjs';
@@ -113,7 +113,7 @@ function drawLanes(box, ctx) {
     const stuck = e.place.type === 'free' && !e.t.edit, broken = !now && R.broken.filter((x) => x.id === b.id).length, texts = R.texts.get(b.id);
     const parts = b.said && saidParts(b.said, L.cols, L.every(b));
     const said = parts && h('span.fl-said', { title: parts.join('') }, parts[0] && h('span', {}, parts[0]), h('i', {}, parts[1]));
-    const head = h('span.r1', {}, h('em.fl-ch', { 'data-ch': e.ch }, e.ch), placeBadge(v, true), stuck && h('span.fl-flag', { title: e.place.why }, '아직 못 옮겨요'));
+    const head = h('span.r1', {}, h('em.fl-ch', { 'data-ch': e.ch }, chName(e.ch)), placeBadge(v, true), stuck && h('span.fl-flag', { title: e.place.why }, '아직 못 옮겨요'));
     const meta = h('span.r3', {}, h('span.when', {}, now ? `${e.t.day === null || e.t.day === undefined ? '' : `${Math.floor(e.t.day / 7) + 1}주 ${WEEK[e.t.day % 7]} · `}${when(e)}` : when(e)), chips(fxOf(v)),
       h('span', {}, `원고 ${says(v.pages.flatMap((p) => p.list)).length}줄`), asks > 0 && h('span', {}, `답 ${asks}개`),
       broken > 0 && h('span.fl-flag.bad', {}, '끊어짐'), now && texts && h('span', { title: texts.join('\n') }, `글 조건 ${texts.length}`));

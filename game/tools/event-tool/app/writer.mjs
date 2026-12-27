@@ -5,7 +5,7 @@ import { DATA, MEMBERS, WEEK } from './data.mjs';
 import { DB, draft, drafts, edit, editEvent, group, mine, past, setDay, ui } from './state.mjs';
 import { EV } from './model.mjs';
 import { putRow, rowOf, moveEvent, orderIn } from './seat.mjs';
-import { CLOCK, SPOTS, channelOf, check, move, toMinute, toTime } from './time.mjs';
+import { CLOCK, SPOTS, channelOf, check, move, toMinute, toTime, chName } from './time.mjs';
 import { keepTokens, nameOf, readable, rows, setText, textOf } from './text.mjs';
 import { face, sel } from './form.mjs';
 import { entries, entry, passes } from './entries.mjs';
@@ -75,7 +75,7 @@ function act(fn) {
 const at = (e, i) => (e.cmds[i] ??= blankLine());
 function setChannel(ch) {
   const w = W(), e = cur(), kind = NEW[ch][0], same = e.kind === kind;
-  if (!same && !canAsk(kind) && e.cmds.some((c) => c.c === 'ask')) return toast(`${ch}에는 답 고르기를 넣을 수 없어요. 답 고르기를 먼저 빼 주세요.`);
+  if (!same && !canAsk(kind) && e.cmds.some((c) => c.c === 'ask')) return toast(`${chName(ch)}에는 답 고르기를 넣을 수 없어요. 답 고르기를 먼저 빼 주세요.`);
   if (!alive()) w.channel = ch;
   group(() => {
     act((x) => { if (!same) changeKind(x, kind); });
@@ -231,7 +231,7 @@ function draw() {
     h('header', {}, h('button.btn.soft', { onclick: () => finish() }, `‹ ${view().id === 'week' ? `${ui.week}주차 캘린더` : view().name}`), title, h('span.wr-state', { role: 'status' }),
       h('button.btn.soft.wr-drop', { onclick: () => { if (dropEvent(w.id)) shut(); } }, '지우기'), h('button.btn.main.blue', { onclick: () => finish() }, '다 썼어요')),
     dayList(),
-    h('div.wr-mid', {}, h('div.wr-seg', { role: 'group', 'aria-label': '종류' }, CHANNELS.map((c) => h('button' + (c === channel() ? '.on' : ''), { 'aria-pressed': String(c === channel()), onclick: () => c !== channel() && setChannel(c) }, c))), script(e)),
+    h('div.wr-mid', {}, h('div.wr-seg', { role: 'group', 'aria-label': '종류' }, CHANNELS.map((c) => h('button' + (c === channel() ? '.on' : ''), { 'aria-pressed': String(c === channel()), onclick: () => c !== channel() && setChannel(c) }, chName(c)))), script(e)),
     h('aside.wr-pv', { 'aria-label': '게임에서 보이는 모습' }, screen(), meta()));
   live();
   node.querySelectorAll('textarea').forEach(grow);

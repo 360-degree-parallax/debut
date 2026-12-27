@@ -1,6 +1,7 @@
 import { reachTable } from './reach.mjs';
 // 데이터베이스 「멤버」: 큰 처음 옷 그림 + 「설정」(보기만) / 「이벤트와 이어진 값」(바로 고침).
 // 설정 글은 build가 원본에서 읽어 온 것(member-data.mjs). 셈 · 돌아오기는 지표 화면(db-stat.mjs)의 것을 그대로 쓴다.
+import { chName } from './time.mjs';
 import { $, comma, h, icon, toast, uniq } from './dom.mjs';
 import { DATA, MEMBERS, optsOf } from './data.mjs';
 import { editable, resetValue, setValue } from './edit.mjs';
@@ -92,7 +93,7 @@ function preview(m, s, see) {
     h('button.btn.soft', { onclick: () => go({ mbDraft: null }) }, '그만두기'), h('button.btn.main', { onclick: () => { ui.mbDraft = null; putStart(m.id, s.id, v); } }, '저장'));
 }
 const back = (m) => ({ db: '멤버', member: m.id, label: m.name });
-const tags = (id) => [h('span.dbtag', { 'data-ch': entry(id)?.ch ?? '본편' }, entry(id)?.ch ?? '본편'), EV.has(id) && placeBadge(EV.get(id))];
+const tags = (id) => [h('span.dbtag', { 'data-ch': entry(id)?.ch ?? '본편' }, chName(entry(id)?.ch ?? '본편')), EV.has(id) && placeBadge(EV.get(id))];
 /** 이 줄의 값을 edit.mjs에 묻는다. 무엇을 고칠 수 있는지는 거기서만 정하고, 여기는 받은 칸(fields)을 그릴 뿐 */
 function ask(s, r, how) {
   const beat = r.place.beat, ans = r.place.kind === 'answer' ? r.place.ans : '';

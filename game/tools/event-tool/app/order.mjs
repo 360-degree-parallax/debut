@@ -2,7 +2,7 @@
 import { h, icon } from './dom.mjs';
 import { SPOTS } from './data.mjs';
 import { placeBadge } from './badge.mjs';
-import { conditional, expected, toTime } from './time.mjs';
+import { conditional, expected, toTime, chName } from './time.mjs';
 import { reading, timeText } from './stats.mjs';
 import { chevron } from './move.mjs';
 
@@ -13,7 +13,7 @@ export function orderPanel(at, ctx) {
   const list = expected(at), all = [...list.map((x) => x.e), ...ctx.untimed];
   const row = (e, time, extra, note) => h('button.orow' + (ctx.sel === e.v.id ? '.sel' : ''), { 'data-id': e.v.id, onclick: (ev) => { if (!ev.target.closest('.place')) ctx.onOpen(e.v.id); } },
     h('span.otime', {}, time), h('span.obody', {}, h('span.tt', {}, e.v.title),
-      h('span.ometa', {}, h('small', {}, e.ch), note && h('small', {}, note), conditional(e.v) && h('em.ocond', {}, '조건부'), ctx.forked.has(e.v.id) && h('em.ofork', {}, '갈림'), extra)));
+      h('span.ometa', {}, h('small', {}, chName(e.ch)), note && h('small', {}, note), conditional(e.v) && h('em.ocond', {}, '조건부'), ctx.forked.has(e.v.id) && h('em.ofork', {}, '갈림'), extra)));
   const items = [];
   for (const it of list) {
     const { e } = it, send = e.t.send;

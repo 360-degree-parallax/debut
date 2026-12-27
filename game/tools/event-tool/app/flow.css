@@ -37,9 +37,7 @@
 .fl-card:hover{border-color:var(--ink)}
 .fl-card .r1,.fl-card .r2,.fl-card .r3,.fl-ans .r3{display:flex;align-items:center;gap:6px;min-width:0}
 .fl-card .r1{white-space:nowrap}
-.fl-ch{font-size:11px;font-style:normal;font-weight:800;line-height:18px;color:var(--sub);display:flex;align-items:center;gap:4px}
-.fl-ch::before{content:"";width:8px;height:8px;border-radius:2px;background:#3668e8}
-.fl-ch[data-ch="활동"]::before{background:#c67a1d}.fl-ch[data-ch="PULSE"]::before{background:#8a5fd0}.fl-ch[data-ch="LINK"]::before{background:#1f9d68}.fl-ch[data-ch="POST"]::before{background:#0f8aa0}.fl-ch[data-ch="돌발"]::before{background:#c9433a}.fl-ch[data-ch="서브"]::before{background:#7d8794}
+.fl-ch{flex:none;padding:0 6px;border-radius:5px;background:var(--kb);color:var(--kt);font-size:11px;font-style:normal;font-weight:800;line-height:18px}
 .fl-card .place{font-size:11px;line-height:18px}.fl-card .place .tip{display:none!important}
 .fl-flag{font-size:11px;font-weight:700;line-height:18px;color:var(--orange);overflow:hidden;text-overflow:ellipsis}.fl-flag.bad{color:var(--red,#b3261e)}
 .fl-faces{display:flex;flex:none}.fl-faces img,.fl-faces i{width:26px;height:26px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px #fff;background:#e6e9ee}

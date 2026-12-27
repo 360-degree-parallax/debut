@@ -1,5 +1,5 @@
 // 오른쪽 칸: 읽기, 나오는 때와 자리, 맵 고치기.
-import { written } from './time.mjs';
+import { written, chName } from './time.mjs';
 import { $, app, h, icon, iconBtn, timeBox, toast, uid, uniq } from './dom.mjs';
 import { SPOTS, WEEK, sceneOf } from './data.mjs';
 import { DB, edit, group, mine, own, ui, undo } from './state.mjs';
@@ -177,7 +177,7 @@ function seatForm(v) {
     v.own && branch !== 'main' && v.kind === '장면' && h('p.none', {}, '같은 멤버의 장면이 겹치면 다음 날 나와요.'),
     mapSeat(
   h('div.fields', {},
-      v.own && [field('맵', sel('맵', v.area, maps().map((m) => [m.id, m.name]), (m) => seat(v.id, m === '본편' && fixed ? seatOf(r.day) : { area: m, lane: laneNames(m)[0] ?? '첫째', sub: subNames(m, laneNames(m)[0])[0] }, undefined, keep))),
+      v.own && [field('맵', sel('맵', v.area, maps().map((m) => [m.id, chName(m.name)]), (m) => seat(v.id, m === '본편' && fixed ? seatOf(r.day) : { area: m, lane: laneNames(m)[0] ?? '첫째', sub: subNames(m, laneNames(m)[0])[0] }, undefined, keep))),
         field('가지', sel('가지', v.lane, laneNames(v.area), (l) => seat(v.id, { area: v.area, lane: l, sub: subNames(v.area, l)[0] }, undefined, keep))),
         subs.length > 1 && field(isWeekday(v.sub) ? '요일' : '작은 가지', sel('작은 가지', v.sub ?? '', subNames(v.area, v.lane).map((s) => [s, s || '그 밖']), (s) => seat(v.id, { ...at, sub: s }, undefined, keep)))],
       field('순서', iconBtn('up', '앞으로 옮기기', () => seat(v.id, at, list[i - 1].id, keep), 'x', { disabled: i < 1 }), iconBtn('dn', '뒤로 옮기기', () => seat(v.id, at, list[i + 2]?.id, keep), 'x', { disabled: i < 0 || i > list.length - 2 }),

@@ -80,7 +80,7 @@ try {
   await center('TUT/d2.junhee');
   assert.equal(await p.locator('.fl-ans').count(), 3);
   assert.equal(await overlap(), false);
-  assert.match(await p.locator('.fl-box.now').textContent(), /본편/);
+  assert.match(await p.locator('.fl-box.now').textContent(), /STORY/);
   const n = await p.locator('.fl-card').count();
   await p.getByRole('button', { name: /옛 저장 전용 \d+개 보기/ }).click();
   assert.ok(await p.locator('.fl-card').count() > n, '옛 저장 전용 펼치기');

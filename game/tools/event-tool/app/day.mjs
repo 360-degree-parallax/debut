@@ -12,7 +12,7 @@ import { filterButton } from './weekbar.mjs';
 import { chevron } from './move.mjs';
 import { paint } from './frame.mjs';
 import { onView } from './views.mjs';
-import { AT, BAND_START, CHANNELS, before, bundle, clashes, conditional, forks, move, onDay, stack, toMinute, toTime } from './time.mjs';
+import { AT, BAND_START, CHANNELS, before, bundle, clashes, conditional, forks, move, onDay, stack, toMinute, toTime, chName } from './time.mjs';
 import { orderPanel } from './order.mjs';
 import { dayFacts, drawTable, split } from './daytable.mjs';
 import { hooks } from './panel.mjs';
@@ -420,11 +420,11 @@ function draw(box) {
         add(ch, Math.min(1439, Math.max(0, Math.floor(inv(ev.clientX - track.getBoundingClientRect().left) / unit) * unit)));
       },
     }, gaps(), list.map((it) => card(it, ctx)), groups.map((g) => h('button.more', {
-      style: `left:${g.x}px;top:${GAP + (MAXL - 1) * (CARD_H + GAP)}px;width:${w}px`, 'aria-label': `${ch} 겹친 ${g.list.length}개 펼치기`,
+      style: `left:${g.x}px;top:${GAP + (MAXL - 1) * (CARD_H + GAP)}px;width:${w}px`, 'aria-label': `${chName(ch)} 겹친 ${g.list.length}개 펼치기`,
       onclick: () => { wide.add(ch); paint(); },
     }, `${g.list.length}개 더`, chevron('down'))));
     return h('div.drow' + (empty ? '.low' : ''), { 'data-ch': ch, style: `height:${empty ? 44 : GAP + lanes * (CARD_H + GAP)}px` },
-      h('span.lab', {}, h('span.c-' + ch, {}, pic(ch)), h('b', {}, ch), over && wide.has(ch) && h('button.fold', { 'aria-label': `${ch} 겹친 것 접기`, onclick: () => { wide.delete(ch); paint(); } }, chevron('up'))),
+      h('span.lab', {}, h('span.c-' + ch, {}, pic(ch)), h('b', {}, chName(ch)), over && wide.has(ch) && h('button.fold', { 'aria-label': `${chName(ch)} 겹친 것 접기`, onclick: () => { wide.delete(ch); paint(); } }, chevron('up'))),
       h('span.none', {}, chipBtn(ch, '시각 미정'), chipBtn(ch, '기간')), track);
   });
   const condRow = cond.length > 0 && h('div.drow.dcond', {}, h('span.lab', {}, h('b', {}, '조건부')),
@@ -467,18 +467,18 @@ function menu() {
   const v = view(), list = channels();
   const flag = (key, text) => h('label.vopt', {}, h('input', { type: 'checkbox', checked: !!v[key], onchange: (ev) => { if (key === 'busy') zoomTo = centerNow(); v[key] = ev.target.checked; paint(); } }), h('span', {}, text));
   const swap = (i, d) => { const o = [...list]; [o[i], o[i + d]] = [o[i + d], o[i]]; v.order = o; paint(); };
-  const move1 = (i, d, label, dir) => h('button.ib', { 'aria-label': `${list[i]} ${label}`, title: label, disabled: i + d < 0 || i + d >= list.length, onclick: () => swap(i, d) }, chevron(dir));
+  const move1 = (i, d, label, dir) => h('button.ib', { 'aria-label': `${chName(list[i])} ${label}`, title: label, disabled: i + d < 0 || i + d >= list.length, onclick: () => swap(i, d) }, chevron(dir));
   const mode = (m, text) => h('button' + (v.mode === m ? '.on' : ''), { 'aria-pressed': String(v.mode === m), onclick: () => { pend = null; open = null; v.mode = m; paint(); } }, text);
   const modes = h('div.zseg.modes', { role: 'group', 'aria-label': '보기 방식' }, mode('table', '표'), mode('axis', '시간축'));
   if (v.mode === 'table') return h('div.djump.dmenu', { role: 'dialog', 'aria-label': '보기 설정' }, modes, h('div.foot', {}, h('button.btn.soft', { onclick: () => { menuOpen = false; paint(); } }, '닫기')));
   return h('div.djump.dmenu', { role: 'dialog', 'aria-label': '보기 설정' }, modes,
     flag('busy', '이벤트가 있는 구간만'), flag('hide', '빈 채널 숨기기'),
-    h('h4', {}, '채널 차례'), list.map((ch, i) => h('div.ord', { 'data-ch': ch }, h('span', {}, ch), move1(i, -1, '위로', 'up'), move1(i, 1, '아래로', 'down'))),
+    h('h4', {}, '채널 차례'), list.map((ch, i) => h('div.ord', { 'data-ch': ch }, h('span', {}, chName(ch)), move1(i, -1, '위로', 'up'), move1(i, 1, '아래로', 'down'))),
     h('div.foot', {}, h('button.btn.soft', { onclick: () => { delete v.order; paint(); } }, '처음 차례'), h('button.btn.soft', { onclick: () => { menuOpen = false; paint(); } }, '닫기')));
 }
 function add(channel, minute) {
   if (channel === '돌발') return toast('돌발은 게임이 정한 때에 나와서 여기서 만들 수 없어요.');
-  if (channel === '서브') return toast('서브 줄에는 새로 만들 수 없어요. 본편이나 LINK 줄에서 만들어 주세요.');
+  if (channel === '서브') return toast('서브 줄에는 새로 만들 수 없어요. STORY나 LINK 줄에서 만들어 주세요.');
   open = null;
   lastSel = null;
   openWriter({ day: ui.day, channel, minute, spot: move(undefined, { day: ui.day, minute }).spot });

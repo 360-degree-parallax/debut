@@ -1,5 +1,6 @@
 // 「새 이벤트」 창: 제목 · 종류 · 첫 대사로 시작한다. 언제 · 답 · 조건 · 지표는 더할 때 펼치고, 접으면 정해 둔 것을 한 줄로 보여 준다.
 // 언제 = 독립형(날 · 기간 · 조건) 또는 종속형(앞 이벤트의 답 뒤에). 고정형은 만들 수 없어 고르는 칸에 없다.
+import { chName } from './time.mjs';
 import { h, iconBtn, toast, uid } from './dom.mjs';
 import { DATA, MEMBERS, SPOTS, WEEK } from './data.mjs';
 import { draft, edit, group, mine, ui } from './state.mjs';
@@ -75,7 +76,7 @@ export function newDialog() {
           : h('p.none', {}, '답 고르기가 있는 새 이벤트를 먼저 만들어 주세요. 게임에 있던 이벤트의 답 뒤에는 그 답 아래 「이어지는 이벤트」로 만들어요.')];
     box.replaceChildren(h('div.dhead', {}, h('h2', {}, '새 이벤트'), iconBtn('x', '닫기', close)),
       row('제목', title),
-      row('종류', s.type === 'chain' ? h('p.none', {}, '앞 이벤트와 같아요.') : seg('종류', s.ch, CHANNELS.map((c) => [c, c]), (v) => { s.ch = v; draw(); })),
+      row('종류', s.type === 'chain' ? h('p.none', {}, '앞 이벤트와 같아요.') : seg('종류', s.ch, CHANNELS.map((c) => [c, chName(c)]), (v) => { s.ch = v; draw(); })),
       row('첫 대사', lineIn('첫 대사', s.line, '나중에 적어도 돼요', (v) => { s.line = v; })),
       sec('when', '언제', whenText(), when),
       canAsk() && sec('ask', '답', labels().join(' / '), () => [s.answers.map((x, n) => lineIn(`답 ${n + 1}`, x, `답 ${n + 1}`, (v) => { s.answers[n] = v; })),

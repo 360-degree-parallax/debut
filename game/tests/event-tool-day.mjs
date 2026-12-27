@@ -73,7 +73,7 @@ try {
   };
 
   // ── 처음 화면: 일곱 줄, 07~22시
-  assert.deepEqual(await p.locator('.drow .lab b').allTextContents(), ['본편', '활동', 'PULSE', 'LINK', 'POST', '돌발', '서브']);
+  assert.deepEqual(await p.locator('.drow .lab b').allTextContents(), ['STORY', 'WORK', 'PULSE', 'LINK', 'POST', '돌발', '서브']);
   let a = await axis();
   assert.ok(Math.abs(a.left - 420) < 2 && a.right >= 1319, `처음 보이는 시각 ${a.left}~${a.right}`);
   // 늦은 밤 알림, 겹침 까닭, 기간
@@ -227,7 +227,7 @@ try {
     await menu(); await p.getByLabel('빈 채널 숨기기').check(); assert.ok(!(await names()).includes('돌발'));
     await p.getByLabel('빈 채널 숨기기').uncheck();
     await p.getByRole('button', { name: 'LINK 위로' }).click();
-    assert.deepEqual((await names()).slice(0, 4), ['본편', '활동', 'LINK', 'PULSE']);
+    assert.deepEqual((await names()).slice(0, 4), ['STORY', 'WORK', 'LINK', 'PULSE']);
     await shot(p, 'menu-1363x800');
     await p.getByRole('button', { name: '처음 차례' }).click(); assert.deepEqual((await names()).slice(2, 4), ['PULSE', 'LINK']);
     await p.locator('.dmenu').getByRole('button', { name: '닫기' }).click();

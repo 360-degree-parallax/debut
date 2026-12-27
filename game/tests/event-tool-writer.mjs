@@ -96,7 +96,7 @@ try {
   await box.locator('[data-line="2"]').locator('xpath=ancestor::*[contains(@class,"wr-line")]').getByRole('button', { name: '이 줄 지우기' }).click();
   await btn('PULSE').click();
   [, e] = await only(); assert.equal(e.kind, 'PULSE'); assert.equal(await btn('+ 답 고르기').count(), 0);
-  await btn('본편').click();
+  await btn('STORY').click();
   [, e] = await only(); assert.equal(e.kind, '장면'); assert.equal((await mine()).days[id].map, '본편');
 
   // ── 되돌리기: 집필 화면도 그 상태로

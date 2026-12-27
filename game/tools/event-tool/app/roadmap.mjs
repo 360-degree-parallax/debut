@@ -10,11 +10,11 @@ import { setView } from './views.mjs';
 import { paint } from './frame.mjs';
 import { openWriter } from './writer.mjs';
 import { fxOf } from './week.mjs';
-import { CHANNELS, clashes, inWeek } from './time.mjs';
+import { CHANNELS, clashes, inWeek, chName } from './time.mjs';
 import { CHARS_PER_MINUTE, WEEKS, byWeek, cast, chainByWeek, counts, memberStats, summary, timeText, weeksOf, widestFx } from './stats.mjs';
 
 const MONTHS = WEEKS / 4;
-const METRICS = [['must', '필수 원고', '예상 읽는 시간'], ['count', '이벤트 수', '카드와 기간'], ['time', '읽는 시간', '모든 채널 · 예상'], ['main', '본편 분량', '예상 읽는 시간'], ['lines', '대사 수', '가장 많을 때'], ['answers', '답 수', '가장 많을 때'], ['issues', '겹침 · 오류', '검수에서 센 수']];
+const METRICS = [['must', '필수 원고', '예상 읽는 시간'], ['count', '이벤트 수', '카드와 기간'], ['time', '읽는 시간', '모든 채널 · 예상'], ['main', 'STORY 분량', '예상 읽는 시간'], ['lines', '대사 수', '가장 많을 때'], ['answers', '답 수', '가장 많을 때'], ['issues', '겹침 · 오류', '검수에서 센 수']];
 const ROWS = [['who', '멤버'], ['ch', '종류'], ['type', '배치 유형']];
 const TYPES = [['free', '독립형'], ['fixed', '고정형'], ['chain', '종속형']];
 /** 후보 막대는 이 수까지만 높이로 그린다(넘으면 ▲) */
@@ -108,7 +108,7 @@ function laneCount(d, weeks, rows, key) {
   return (rows === 'ch' ? s.all : s.events).filter((e) => keyOf(e, rows) === key).length;
 }
 const lanes = (rows) => (rows === 'who' ? MEMBERS.filter((m) => !ui.f.who || ui.f.who === m.id).map((m) => [m.id, m.name])
-  : rows === 'ch' ? CHANNELS.filter((c) => !ui.f.ch || ui.f.ch === c).map((c) => [c, c]) : TYPES.filter(([k]) => !ui.f.place || ui.f.place === k));
+  : rows === 'ch' ? CHANNELS.filter((c) => !ui.f.ch || ui.f.ch === c).map((c) => [c, chName(c)]) : TYPES.filter(([k]) => !ui.f.place || ui.f.place === k));
 /** 주의 이벤트 수. 종속형은 따로(캘린더와 같은 꼴) */
 const countText = (s) => `${s.count}개${s.chain ? ` · 종속형 ${s.chain}` : ''}`;
 /** 고른 칸의 한 줄 설명. 올리거나 누르면 바뀐다 */
@@ -246,7 +246,7 @@ function zoom(d, st, info) {
       h('span', {}, `필수 ${s.mustCount}개 · ${timeText(s.mustTime)}`),
       h('span.rd-n', {}, `후보 ${s.cand}개`),
       h('span.rd-x', {}, countText(s)),
-      h('span.rd-x', {}, tallyText(s.all, 'ch', CHANNELS.map((c) => [c, c])) || '이벤트 없음'),
+      h('span.rd-x', {}, tallyText(s.all, 'ch', CHANNELS.map((c) => [c, chName(c)])) || '이벤트 없음'),
       h('span.rd-x', {}, tallyText(s.events, 'type', TYPES)),
       fx.rows.length > 0 && h('span.rd-x', {}, fx.rows.join(' · ') + (fx.rest ? ` · ${fx.rest}개 더` : '')));
   });
@@ -254,7 +254,7 @@ function zoom(d, st, info) {
     h('button.btn.main.rd-more', { 'data-at': 'detail', onclick: () => change({ pop: 'detail' }) }, icon('next'), h('span', {}, `${month + 1}달 자세히`)));
 }
 
-const HEAD = ['주', '이벤트', '필수', '후보', '읽는 시간(예상)', '본편(예상)', '대사', '답', '겹침 · 오류'];
+const HEAD = ['주', '이벤트', '필수', '후보', '읽는 시간(예상)', 'STORY(예상)', '대사', '답', '겹침 · 오류'];
 function table(d, weeks, label) {
   const issues = issuesByWeek(d);
   const cells = (s, n) => [s.chain ? `${s.count} · 종속형 ${s.chain}` : s.count, `${s.mustCount} · ${timeText(s.mustTime)}`, s.cand, timeText(s.time), timeText(s.main), range(s.lines, ''), range(s.answers, ''), n].map((x) => h('td', {}, String(x)));
@@ -275,7 +275,7 @@ function detailPanel(d, st) {
   return [`${month + 1}달 자세히`, [
     table(d, monthWeeks(month), `${month + 1}달`),
     h('div.rd-weeks', {}, seg('주', monthWeeks(month).map((x) => [x, `${x}주`]), w, (x) => change({ week: x }))),
-    chips('종류', CHANNELS.map((c) => [c, c]), (e, k) => e.ch === k, (ch) => ({ ch, week: w })),
+    chips('종류', CHANNELS.map((c) => [c, chName(c)]), (e, k) => e.ch === k, (ch) => ({ ch, week: w })),
     chips('배치 유형', TYPES, (e, k) => e.place.type === k, (place) => ({ place, week: w }), events),
     chips('멤버', MEMBERS.map((m) => [m.id, m.name]), (e, k) => cast(e.v).named.includes(k), (who) => ({ who, week: w })),
     note(`${w}주 바뀌는 수치`, events),

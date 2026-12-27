@@ -1,4 +1,5 @@
 // 데이터베이스 「지표」: 왼쪽 묶음 목록 + 오른쪽 상세(처음 값 · 보는 조건 · 바꾸는 곳). 세는 것은 db-count.mjs.
+import { chName } from './time.mjs';
 import { $, comma, h, icon, iconBtn, uniq } from './dom.mjs';
 import { BASE, DATA, MEMBERS, NAME, optsOf } from './data.mjs';
 import { DB, drafts, edit, own, ui } from './state.mjs';
@@ -95,7 +96,7 @@ function starts(s) {
 const weekText = (id) => { const w = entry(id) ? weeksOf(entry(id)) : []; return w.length ? `${w[0]}주${w.length > 1 ? '~' : ''}` : '주 없음'; };
 const firstWeek = (id) => (entry(id) ? weeksOf(entry(id))[0] : undefined) ?? 999;
 const chOf = (id) => entry(id)?.ch ?? '본편';
-const tags = (id) => [h('span.dbtag', { 'data-ch': chOf(id) }, chOf(id)), EV.has(id) && placeBadge(EV.get(id))];
+const tags = (id) => [h('span.dbtag', { 'data-ch': chOf(id) }, chName(chOf(id))), EV.has(id) && placeBadge(EV.get(id))];
 const whoText = (r) => (r.day ? '그날의 멤버' : !r.who ? '' : r.who.length === MEMBERS.length ? '모두' : r.who.map((x) => NAME[x]).join(' · '));
 const KIND = { beat: '대목 조건', answer: '답 조건', line: '글 조건', branch: '갈래 조건' };
 const plus = (n) => (n > 0 ? `+${n}` : `−${-n}`);

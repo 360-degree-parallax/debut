@@ -415,9 +415,9 @@ try {
     await by('주차 목록').click(); // 캘린더의 주차 목록은 접힌 채 시작한다
     for (const w of [1, 2, 9]) {
       await p.locator('.rail button.wk').nth(w - 1).click();
-      // 접힌 띠 · 채널 · 고정형 · 「n개 더」를 모두 펼친다
+      // 접힌 띠 · 채널 · 고정형 · 요일의 「+n」을 모두 펼친다
       for (let n = 0; n < 80; n++) {
-        const shut = p.locator('.wkv .wk-morel[aria-expanded="false"], .wkv .wk-fold, .wkv .wk-fix[aria-expanded="false"]:has-text("고정형 "), .wkv .wk-more:has-text("개 더")').first();
+        const shut = p.locator('.wkv .wk-morel[aria-expanded="false"], .wkv .wk-fold, .wkv .wk-fix[aria-expanded="false"]:has-text("고정형 "), .wkv .wk-plus[aria-expanded="false"]').first();
         if (!(await shut.count())) break;
         await shut.click();
       }
