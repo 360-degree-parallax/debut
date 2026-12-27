@@ -16,8 +16,6 @@
 .mood.m-mid b { height: 0; border-bottom: 1.5px solid var(--t-text); bottom: 4px; }
 .mood.m-tense { background: var(--t-warn-soft); border-color: var(--t-warn); }
 .mood.m-tense b { border-top: 1.5px solid var(--t-text); border-radius: 6px 6px 0 0; bottom: 3px; }
-
-.wc-gut { display: flex; align-items: center; }
 .pv-line { margin: 0; font-size: var(--fs-xs); color: var(--t-text-2); line-height: var(--lh-tight); font-family: var(--font-num); }
 .tile .pv-line { font-size: var(--fs-2xs); }
 

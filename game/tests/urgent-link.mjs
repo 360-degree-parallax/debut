@@ -232,7 +232,7 @@ try {
     await t.shot('6-week2-day-chip');
     assert.equal(await g.locator('.nm-item[data-room="T02"]').count(),0,'답하기 단추와 목록이 겹치지 않음');
     await chip.click();
-    // DEC-422: 대화창을 띄우지 않고 LINK 방으로 감
+    // DEC-423: 대화창을 띄우지 않고 LINK 방으로 감
     await g.locator('.pane-chat .lkx-answer-row button').first().waitFor({timeout:30000});
     assert.equal(await g.locator('.df-talk').count(),0,'밤에 옆 대화창이 뜨지 않음');
     await t.close();
@@ -342,7 +342,7 @@ try {
     if(await photo.waitFor({timeout:5000}).then(()=>true,()=>false)){await photo.getByRole('button',{name:/닫기|×/}).first().click();await photo.waitFor({state:'detached',timeout:10000})}
     await row('11-company-night','.nm-todo',true);
     await g.locator('[data-chip=talk]').first().click();
-    // DEC-422: 대화창을 띄우지 않고 LINK 방으로 감
+    // DEC-423: 대화창을 띄우지 않고 LINK 방으로 감
     await g.locator('.pane-chat .lkx-answer-row button').first().waitFor({timeout:30000});
     assert.equal(await g.locator('.df-talk').count(),0,'밤에 옆 대화창이 뜨지 않음');
     await t.close();

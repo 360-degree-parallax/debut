@@ -1,4 +1,4 @@
-// HOME 「알림」(DEC-422): 보낸 사람 네 장. 급한 사람이 가장 넓고, 누르면 그 화면(LINK 방 · POST 메일 · PULSE 글)으로 간다.
+// HOME 「알림」(DEC-423): 보낸 사람 네 장. 급한 사람이 가장 넓고, 누르면 그 화면(LINK 방 · POST 메일 · PULSE 글)으로 간다.
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import DAY from '../../data/home-day.json';

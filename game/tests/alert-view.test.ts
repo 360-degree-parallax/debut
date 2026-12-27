@@ -1,4 +1,4 @@
-// HOME 「알림」(DEC-422): 보낸 사람마다 한 장, 본문 대신 짧은 정리, 누르면 갈 곳
+// HOME 「알림」(DEC-423): 보낸 사람마다 한 장, 본문 대신 짧은 정리, 누르면 갈 곳
 import { expect, it } from 'vitest';
 import { act, newStoryGame, R } from '../src/game';
 import type { GameState } from '../src/core/model';

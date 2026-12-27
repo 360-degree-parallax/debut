@@ -12,8 +12,22 @@
   "way": "방식 변경",
   "back": "돌아가기",
   "alerts": "알림",
-  "alertCard": { "_about": "HOME 「알림」(DEC-422) 한 장의 짧은 글. 본문은 싣지 않는다.", "need": "답할 것 {n}", "note": "오늘 정리 ›", "more": "그 밖 {n} ›", "today": "오늘까지",
+  "alertCard": { "_about": "HOME 「알림」(DEC-423) 한 장의 짧은 글. 본문은 싣지 않는다.", "need": "답할 것 {n}", "note": "오늘 정리 ›", "more": "그 밖 {n} ›", "today": "오늘까지",
     "urgent": "급한 톡이 왔어요", "wait": "답을 기다려요", "talk": "새 톡 {n}개", "review": "게시물 검수", "mail": "새 메일 {n}통", "pulse": "새 글 {n}개", "offer": "제안 {n}건", "todo": "할 일", "incident": "일이 생겼어요", "ceo": "대표" },
+  "pickArt": {
+    "_about": "일정 고르기 카드의 그림(DEC-423): 하는 일이 맞으면 그림 속 사람은 달라도 된다(사용자 2026-12-27). 앞에서부터, 고른 사람과 맞는 그림이 있으면 그것 먼저. 표에 없으면 activity-art.json. old = 옛 얼굴이라 쓰지 않는 그림. four = 지금 네 멤버를 세우는 일.",
+    "old": ["A02", "A04", "A05", "A07", "A09", "H03", "H07", "H10", "M05", "S05", "S06", "S09", "T11", "T14"],
+    "four": ["practice_group", "train_team4", "song_rehearsal"],
+    "tasks": {
+      "train_solo:vocal": ["T01", "A06", "S03", "C05"], "train_solo:dance": ["T02", "C02"], "train_solo:charm": ["T04", "C07", "A08"],
+      "lesson_ext:vocal": ["T10", "T13", "A06"], "lesson_ext:dance": ["C03", "T02"], "lesson_ext:rap": ["T03"], "lesson_ext:stage": ["C03"], "lesson_ext:variety": ["T06"], "lesson_ext:comm": ["C12", "C08"], "lesson_ext:allure": ["T04", "A08"],
+      "train_variety:drill": ["T06"], "train_variety:camera": ["C04", "T04"], "train_variety:talk": ["C12"], "train_variety:concept": ["C07", "A08"],
+      "rel_meal:their": ["H01"], "care_talk:deep": ["S01"], "care_dinner": ["S04"], "rel_mediate": ["S01"],
+      "rest_dorm": ["H04", "H05"], "rest_one": ["H04", "H05", "H09"], "rest_out": ["H08"], "sched_rest": ["H05", "H04", "H08"],
+      "field_escort": ["C14"], "pr_fan:live": ["C01", "C12"], "pr_fan:letter": ["C09", "S11"], "pr_fan:concept": ["C08"], "pr_monitor": ["M03"]
+    }
+  },
+  "planPick": { "_about": "HOME에서 일정 고르기(DEC-423).", "more": "다른 일 {n} ›", "reroll": "새로 받기 {n}", "skills": "실력", "off": { "member": "사람이 모자라요", "money": "돈이 모자라요", "limit": "이번 주는 다 했어요" } },
   "risks": "살필 일",
   "resources": "재화 · 능력치",
   "week": "주간표",

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACT_TASKS, FIXED_TASKS, TASKS } from '../src/core/tasks';
 import home from '../data/home-day.json';
-import { peopleOf, pickArt } from '../src/ui/day-arc-art';
+import { cardCode, peopleOf, pickArt } from '../src/ui/day-arc-art';
 
 const TEAM = ['T01', 'T02', 'T03', 'T20'];
 const cast = home.cards.cast as Record<string, string>;
@@ -40,5 +40,26 @@ describe('회사 일정 HOME 그림', () => {
     expect(pickArt('field_escort', 'x', ['T01'], 4, has).code).toBeUndefined();
     expect(pickArt('rest_dorm', null, TEAM, 4, has).code).toBe('H10');
     expect(pickArt('act_prerec', 'greet', TEAM, 4, has).code).toBe('A09');
+  });
+});
+
+describe('일정 고르기 카드 그림(DEC-423)', () => {
+  const T = home.pickArt as { old: string[]; four: string[]; tasks: Record<string, string[]> };
+  it('표의 업무 · 방식 · 파일이 모두 있고 옛 얼굴 그림은 없음', () => {
+    for (const [k, codes] of Object.entries(T.tasks)) {
+      const [task, way] = k.split(':'), t = list.find((x) => x.id === task);
+      if (!task!.startsWith('rest_')) expect(t, k).toBeTruthy();
+      if (way) expect(t!.approaches.some((a) => a.id === way), k).toBe(true);
+      for (const c of codes) { expect(has(`activity-cards/${c}.webp`), c).toBe(true); expect(T.old, k).not.toContain(c); }
+    }
+  });
+  it('어떤 업무 · 방식 · 사람이어도 옛 얼굴 그림이 나오지 않음', () => {
+    for (const t of TASKS) for (const a of t.approaches) for (const ids of subsets) expect(T.old).not.toContain(cardCode(t.id, a.id, ids, [], has));
+  });
+  it('사람이 달라도 하는 일이 맞는 그림, 맞는 사람 그림이 있으면 그것 먼저, 옆 카드와는 다른 그림', () => {
+    expect(cardCode('care_clinic', 'together', ['T01'], [], has)).toBe('H06');
+    expect(cardCode('train_solo', 'vocal', ['T01'], [], has)).toBe('A06');
+    expect(cardCode('train_solo', 'vocal', ['T20'], ['T01'], has)).toBe('A06');
+    expect(cardCode('practice_group', null, TEAM, [], has)).toBeNull();
   });
 });

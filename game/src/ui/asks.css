@@ -1,0 +1,12 @@
+/* 주간 요청(DEC-120): 「오늘 정리」 안의 줄. 상자 없이 얇은 줄로만 나눔(DEC-423) */
+.asks { display: grid; gap: 6px; }
+.wrap.app .asks ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.asks li { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid #ffffff1f; }
+.ask-face { display: inline-block; width: 32px; height: 32px; flex: none; overflow: hidden; }
+.ask-face img { width: 100%; height: 100%; object-fit: cover; }
+.ask-txt { flex: 1; min-width: 0; font-size: max(13px, var(--fs-sm)); line-height: 1.35; overflow-wrap: anywhere; word-break: keep-all; }
+.ask-n { flex: none; font-size: max(13px, var(--fs-sm)); color: #cdbfe8; }
+.asks li:is(.done, .ok) :is(.ask-n, .ask-n b, .ask-txt) { color: var(--fl-mint); }
+.ask-rhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ask-rh { font-size: 13px; color: #cdbfe8; }
+.wrap.app .ask-ok { min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 0; background: var(--px-btn-sub); color: #e6dcf7; }

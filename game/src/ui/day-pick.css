@@ -1,0 +1,34 @@
+/* HOME에서 일정 고르기(DEC-423): 그림은 위, 글은 그림 아래에만. 테두리는 네 모서리의 꺾인 선 */
+.wrap.app .arc button.dp-card{--l:12px;--w:1.5px;--a:#cdbfe8;--b:#a890d8;--c:#8d74c4;--d:#6f58a8;position:absolute;z-index:8;padding:0;border:0;border-radius:0;background:none;box-shadow:0 0 0 1px #ffffff2e;color:#fff;text-align:left;overflow:visible;transition:left .28s ease-out,top .28s ease-out,width .28s ease-out,height .28s ease-out}
+.wrap.app .arc button.dp-card.on{--l:24px;--w:2.5px;--a:#fff;--b:#c9a8ff;--c:#a673ff;--d:#7b45e0;z-index:9;box-shadow:0 0 0 1px #ffffff66,0 12px 28px #0a0518cc}
+.dp-card::after{content:'';position:absolute;inset:-6px;pointer-events:none;background:
+  linear-gradient(var(--a),var(--a)) 0 0/var(--l) var(--w),linear-gradient(var(--a),var(--a)) 0 0/var(--w) var(--l),
+  linear-gradient(var(--b),var(--b)) 100% 0/var(--l) var(--w),linear-gradient(var(--b),var(--b)) 100% 0/var(--w) var(--l),
+  linear-gradient(var(--c),var(--c)) 0 100%/var(--l) var(--w),linear-gradient(var(--c),var(--c)) 0 100%/var(--w) var(--l),
+  linear-gradient(var(--d),var(--d)) 100% 100%/var(--l) var(--w),linear-gradient(var(--d),var(--d)) 100% 100%/var(--w) var(--l);background-repeat:no-repeat}
+.dp-in{position:absolute;inset:0;overflow:hidden;background:#170e30}
+.dp-card.on .dp-in{background:linear-gradient(0deg,#4a249a,#22114e 32%)}
+.dp-art{position:absolute;left:0;right:0;top:0;overflow:hidden}
+.dp-art>.pick-pic{position:absolute;inset:0;background-repeat:no-repeat;overflow:hidden}
+.dp-card:not(.on) .dp-art{filter:brightness(.72) saturate(.85)}
+.dp-t{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 max(9px,calc(12 * var(--u)));font-family:var(--px-ui-font);letter-spacing:var(--px-track)}
+.dp-t b{font-size:max(var(--min),calc(17 * var(--u)));font-weight:var(--px-w-strong);line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.dp-card.on .dp-t b{font-size:max(19px,calc(23 * var(--u)));-webkit-line-clamp:1}
+.dp-t span{font-size:max(var(--min),calc(16 * var(--u)));line-height:1.25;color:var(--fl-mint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dp-t span.off{color:#cdbfe8}
+.dp-t small{position:absolute;right:14px;top:12px;font-size:var(--min);color:#e6dcf7}
+.wrap.app .arc button.dp-card:disabled{opacity:.6}
+/* 아래 한 줄: 시각과 고른 일 · 얼굴 · 방식 · 다른 일 */
+.dp-row{position:absolute;z-index:9;left:calc(28 * var(--u));right:calc(200 * var(--u));display:flex;align-items:center;gap:max(8px,calc(16 * var(--u)))}
+.wrap.app .arc .dp-now{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:#fff;text-align:left;align-content:center;min-height:52px;width:max(116px,calc(140 * var(--u)));flex:none;display:grid;line-height:1.35;font-family:var(--px-ui-font);text-shadow:var(--px-ui-shadow)}
+.wrap.app .arc button.dp-now{background:var(--px-btn-sub)}
+.dp-now time{font-size:var(--min);color:var(--fl-mint)}
+.dp-now b{font-size:max(var(--min),calc(18 * var(--u)));font-weight:var(--px-w-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap.app .dp-who{list-style:none;margin:0;padding:0;display:flex;gap:max(2px,calc(10 * var(--u)))}
+.dp-who li{opacity:.42;transition:opacity .2s}
+.dp-who li.on{opacity:1}
+.wrap.app .arc .dp-who :is(button,span[role=img]){display:grid;place-items:center;min-width:44px;min-height:56px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.wrap.app .arc button.dp-sub{flex:none;min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub);color:#e6dcf7;font-size:max(var(--min),calc(16 * var(--u)));font-weight:var(--px-w-strong);white-space:nowrap}
+.wrap.app .arc.picking .arc-go.dp-go{position:absolute;z-index:10;right:calc(28 * var(--u));min-width:max(130px,calc(160 * var(--u)))}
+.wrap.app .arc.picking .arc-dome{filter:brightness(.6) saturate(.8)}
+@media (prefers-reduced-motion:reduce){.wrap.app .arc button.dp-card{transition:none}}

@@ -1,4 +1,4 @@
-// HOME 「알림」(DEC-422): 온 소식을 보낸 사람마다 한 장으로 모은다. 본문은 싣지 않고 무슨 일인지만 짧게 적는다. 화면 · DOM 없음, 읽기만.
+// HOME 「알림」(DEC-423): 온 소식을 보낸 사람마다 한 장으로 모은다. 본문은 싣지 않고 무슨 일인지만 짧게 적는다. 화면 · DOM 없음, 읽기만.
 import DAY from '../../data/home-day.json';
 import { roomName } from '../core/chat';
 import type { Rules } from '../core/config';

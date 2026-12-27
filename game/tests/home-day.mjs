@@ -78,23 +78,32 @@ try {
         assert.deepEqual(bad, [], `${width} ${kind} ${label}`);
       };
       await check('아침');
+      let picked = [];
       const saved = () => p.evaluate(() => localStorage.getItem('debut-save'));
       if (kind === 'prep') {
         assert.match(await at('.arc-dday').innerText(), /쇼케이스까지/);
-        const cards = await at('.arc-card').count();
-        assert.ok(cards >= 1 && cards <= 3);
-        await at('[data-more]').click();
-        await ready('.wf-cards');
-        await at('.pickback').click();
-        await ready('[data-arc="home"]');
-        // DEC-308: 카드는 누르면 고르기만, 넣기는 단추로
-        await at('.arc-card').last().click();
-        assert.equal(await at('.arc-card').last().getAttribute('aria-pressed'), 'true');
-        await at('[data-arc-put]').click();
-        await at('.arc-card').first().waitFor({ state: 'detached' });
-        await at('.arc-chips button', ).filter({ hasText: '다시 고르기' }).click();
-        await at('[data-arc-put]').click();
-        await at('.arc-card').first().waitFor({ state: 'detached' });
+        // DEC-423: 카드 · 직접 잡는 일을 HOME에서 세 장씩. 고르기만 해서는 저장이 바뀌지 않음
+        const seen = new Set(), names = () => at('.dp-card').evaluateAll((l) => l.map((x) => x.dataset.card));
+        const kept = await saved();
+        assert.equal(await at('.dp-card').count(), 3);
+        for (let i = 0; i < 12; i++) { const now = await names(); if (now.every((x) => seen.has(x))) break; now.forEach((x) => seen.add(x)); await check(`고르기 ${i + 1}쪽`); await at('[data-more]').click(); }
+        assert.ok([...seen].some((x) => x.startsWith('h')) && ['prog:camera', 'prog:meal', 'prog:talk'].every((x) => seen.has(x)), [...seen].join());
+        for (let i = 0; i < 8 && !(await at('[data-card="prog:meal"]').count()); i++) await at('[data-more]').click();
+        await at('[data-card="prog:meal"]').click();
+        assert.equal(await at('[data-card="prog:meal"]').getAttribute('aria-pressed'), 'true');
+        assert.equal(await at('.dp-card[aria-pressed="true"]').count(), 1);
+        // 얼굴을 누르면 사람이 바뀌고 늘 둘
+        const who = () => at('[data-who][aria-pressed="true"]').evaluateAll((l) => l.map((x) => x.dataset.who));
+        const other = await at('[data-who][aria-pressed="false"]').first().getAttribute('data-who');
+        await at(`[data-who="${other}"]`).click();
+        picked = await who();
+        assert.equal(picked.length, 2);
+        assert.ok(picked.includes(other));
+        const way = await at('[data-way-next]').innerText();
+        await at('[data-way-next]').click();
+        assert.notEqual(await at('[data-way-next]').innerText(), way);
+        assert.equal(await saved(), kept);
+        assert.equal(await at('[data-arc-put]').count(), 0); // 빈 칸이 하나면 바로 「하루 시작」
         await check('고른 뒤');
       } else {
         assert.match(await at('.arc-dday').innerText(), /활동/);
@@ -122,6 +131,12 @@ try {
       await ready('[data-arc="run"]');
       await check('진행');
       const before = await saved();
+      if (kind === 'prep') { // 고른 일 · 사람 · 방식 그대로 시작
+        const am = await p.evaluate(() => { const find = (o) => o && typeof o === 'object' ? (o.hand?.slots ? o : Object.values(o).map(find).find(Boolean)) : null; return find(JSON.parse(localStorage.getItem('debut-save'))).hand.slots.am; });
+        assert.equal(am.task, 'rel_meal');
+        assert.deepEqual([...am.members].sort(), [...picked].sort());
+        assert.equal(am.approach, 'store');
+      }
       assert.ok(before);
       await p.reload({ timeout: 120000 });
       await ready('[data-arc="run"], [data-arc="night"]');
@@ -148,22 +163,28 @@ try {
       await ctx.close();
     }
   }
-  // 손패가 0장: 기울어진 카드 없이 「다른 선택지 보기」로 카드 고르기 화면(연습 맡기기 · 직접 일정 · 쉬기)이 열림
-  {
+  // 카드가 0장이어도 직접 잡는 일을 바로 고름 · 두 칸이 비면(옛 저장) 「오전에 넣기」 뒤 오후로, 「다시 고르기」로 되돌림
+  for (const two of [false, true]) {
     const ctx = await browser.newContext({ viewport: { width: 568, height: 320 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
     await p.goto(new URL('?dev&layoutProbe&seed=31', server.resolvedUrls.local[0]).href, { timeout: 120000 });
     await p.locator('iframe, .start-photo').first().waitFor({ timeout: 120000 });
     await p.evaluate(make, 'prep');
-    await p.evaluate(() => { const v = JSON.parse(localStorage.getItem('debut-save')); const find = (o) => o && typeof o === 'object' ? (o.hand?.cards ? o : Object.values(o).map(find).find(Boolean)) : null; find(v).hand.cards = []; localStorage.setItem('debut-save', JSON.stringify(v)); });
+    await p.evaluate((two) => { const v = JSON.parse(localStorage.getItem('debut-save')); const find = (o) => o && typeof o === 'object' ? (o.hand?.cards ? o : Object.values(o).map(find).find(Boolean)) : null; const st = find(v); st.hand.cards = []; if (two) { delete st.firstWeek08; st.hand.slots = { am: null, pm: null }; } localStorage.setItem('debut-save', JSON.stringify(v)); }, two);
     await p.reload({ timeout: 120000 });
     const game = () => p.frames().find((f) => f !== p.mainFrame()) ?? p.mainFrame();
     for (let i = 0; i < 300 && !(await game().locator('[data-arc="home"]').isVisible().catch(() => false)); i++) await p.waitForTimeout(200);
     await game().addStyleTag({ content: '.devdock{display:none!important}' });
-    assert.equal(await game().locator('.arc-card').count(), 0);
-    await game().locator('[data-more]').click();
-    await game().locator('.wf-cards .choices .choice').first().waitFor();
-    console.log('손패 0장 통과');
+    const at = (sel) => game().locator(sel);
+    assert.equal(await at('.dp-card').count(), 3);
+    assert.equal(await at('.dp-card').evaluateAll((l) => l.every((x) => x.dataset.card.startsWith('prog:'))), true);
+    if (two) {
+      await at('[data-arc-put]').click();
+      await at('[data-arc-start]').waitFor();
+      await at('.arc-chips button').filter({ hasText: '다시 고르기' }).click();
+      await at('[data-arc-put]').waitFor();
+    }
+    console.log('카드 0장', two ? '두 칸' : '한 칸', '통과');
     await ctx.close();
   }
 } finally {

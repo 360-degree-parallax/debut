@@ -869,7 +869,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.locator('[data-chip=all]').click(); await page.waitForTimeout(80);
       await rec('회사 일정 HOME 알림 창');
       if (!await page.locator('[data-alert], .al-none').count()) errs.push('회사 일정 HOME 알림: 보낸 사람도 빈 글도 없음');
-      await page.locator('[data-alert-note]').click(); await page.waitForTimeout(80); // DEC-422 숫자와 안내는 「오늘 정리」
+      await page.locator('[data-alert-note]').click(); await page.waitForTimeout(80); // DEC-423 숫자와 안내는 「오늘 정리」
       await rec('회사 일정 HOME 오늘 정리');
       await page.locator('[data-arc-res]').click(); await page.locator('.tr-money').waitFor();
       await rec('팀 기록 통장');
@@ -1233,56 +1233,34 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec('오늘 홈(두 타일)');
     await mainBtn('오늘 홈');
   } else await rec('오늘 홈(안 보임)');
-  // ② 카드 목록: 빈 칸 타일 → 카드(은박 고름) → 주 버튼 · 직접 일정 잡기(DEC-101) · 대상 고르기
-  if (await page.locator('[data-arc=home] [data-more]').count() || await page.locator('.tile:not(.locked)').count()) {
-    if (await page.locator('[data-arc=home] [data-more]').count()) await page.locator('[data-arc=home] [data-more]').click(); // 「더 보기」 = 카드 고르기 전체
-    else await page.locator('.tile:not(.locked)').last().click();
-    await page.waitForTimeout(60);
-    const nCard = await page.locator('.wcard').count();
-    await rec(nCard ? '오늘 카드 목록(②)' : '오늘 카드 목록(오늘 들어온 카드 없음)');
-    await mainBtn('오늘 카드 목록');
-    if (nCard > 1) { await page.locator('.wcard').nth(1).click(); await page.waitForTimeout(40); await rec('오늘 카드 목록 · 두 번째 고름(펼침)'); }
-    const progRow = page.locator('.choices .choice.k-program', { hasText: '직접 일정 잡기' });
-    if (await progRow.count()) {
-      await progRow.first().click();
-      await page.waitForTimeout(60);
-      const nProg = await page.locator('.choices .choice.k-program').count();
-      await rec(nProg >= 3 && nProg <= 9 ? '직접 일정 잡기 목록' : `직접 일정 잡기 목록(프로그램 ${nProg}개 — 3~9개가 아님)`); // 5개 + DEC-129 레슨 · 케어 4줄(기능이 열린 뒤)
-      if (nProg > 1) {
-        await page.locator('.choices .choice.k-program').nth(1).click(); // 대상이 있는 프로그램이면 멤버 고르기
-        await page.waitForTimeout(60);
-        await rec('직접 일정 잡기 · 다음 단계');
+  // ② 고르기(DEC-423): 카드와 직접 잡는 일을 HOME에서 세 장씩 · 쪽마다 큰 카드 셋을 모두 · 사람 · 방식까지
+  if (await page.locator('[data-arc=home] .dp-card').count()) {
+    const seen = new Set();
+    for (let k = 0; k < 8; k++) {
+      const ids = await page.locator('.dp-card').evaluateAll((l) => l.map((x) => x.dataset.card));
+      if (ids.every((x) => seen.has(x))) break;
+      ids.forEach((x) => seen.add(x));
+      for (let i = 0; i < ids.length; i++) {
+        const c = page.locator('.dp-card').nth(i);
+        if (await c.isDisabled()) continue;
+        await c.click(); await page.waitForTimeout(330);
+        await rec(`일정 고르기 ${k + 1}쪽 · ${i + 1}번째(${ids[i]})`);
       }
-      for (let i = 0; i < 2 && (await page.locator('.choices .choice.k-back').count()); i++) { await page.locator('.choices .choice.k-back').first().click(); await page.waitForTimeout(40); }
-      // DEC-129 돈으로 사는 일: (카드 목록으로 돌아온 뒤) 직접 일정 잡기 → 레슨 줄(돈 · 설명) → 대상 고르기 → 레슨 방식(축) 고르기
-      if (await progRow.count()) {
-        await progRow.first().click();
-        await page.waitForTimeout(60);
-        const lessonRow = page.locator('.choices .choice.k-program', { hasText: '외부 레슨' });
-        if (await lessonRow.count()) {
-          await rec('직접 일정 잡기 · 레슨 · 케어 줄');
-          await lessonRow.first().click();
-          await page.waitForTimeout(60);
-          await rec('외부 레슨 · 대상 고르기');
-          await page.locator('.choices .choice:not([disabled])').first().click();
-          await page.waitForTimeout(60);
-          if (await page.locator('.choices .choice').count() > 2) await rec('외부 레슨 · 방식(축) 고르기');
-          await page.locator('.choices .choice:not([disabled])').first().click(); // 방식 하나 → 칸이 채워짐
-          await page.waitForTimeout(60);
-          if (await page.locator('.wf-home').count()) await rec('오늘 홈(레슨 칸 채움 · 잔고 줄 미리 보기)');
-        } else for (let i = 0; i < 2 && (await page.locator('.choices .choice.k-back').count()); i++) { await page.locator('.choices .choice.k-back').first().click(); await page.waitForTimeout(40); }
-      }
-    } else await rec('직접 일정 잡기(고정 일정이 칸을 잠금 · 안 보임)');
-    if (await page.locator('.pickback').count()) { await page.locator('.pickback').first().click(); await page.waitForTimeout(40); }
-  } else await rec('오늘 칸(고정 일정이 두 칸을 잠금)');
+      await mainBtn('일정 고르기');
+      if (await page.locator('[data-who][aria-pressed=false]').count()) { await page.locator('[data-who][aria-pressed=false]').first().click(); await page.waitForTimeout(40); await rec('일정 고르기 · 사람 바꿈'); }
+      if (!(await page.locator('[data-more]').count())) break;
+      await page.locator('[data-more]').click(); await page.waitForTimeout(330);
+    }
+    const nProg = [...seen].filter((x) => x.startsWith('prog:')).length;
+    if (nProg < 3) errs.push(`일정 고르기: 직접 잡는 일 ${nProg}개(3개보다 적음)`);
+  } else await rec('일정 고르기(고정 일정이 칸을 잠금 · 안 보임)');
+  for (let k = 0; k < 2 && (await page.locator('[data-arc=home] [data-arc-put]').count()); k++) { await page.locator('[data-arc=home] [data-arc-put]').click(); await page.waitForTimeout(330); await rec('오늘 홈(한 칸 넣은 뒤)'); }
   // 빈 칸을 모두 채움: 카드가 있으면 고르고 주 버튼, 없으면 직접 일정 잡기 · 방식 고르기는 첫 번째
   for (let k = 0; k < 3 && (await page.locator('.tile.empty').count()); k++) {
     if (await page.locator('[data-arc=home] [data-arc-put]').count()) { await page.locator('[data-arc=home] [data-arc-put]').click(); await page.waitForTimeout(300); continue; }
     await page.locator('.tile.empty').first().click();
     await page.waitForTimeout(60);
-    if (await page.locator('[data-arc=home]').count()) await page.locator('[data-arc=home] [data-more]').click();
-    if (await page.locator('.wcard').count()) { await page.locator('.mainbtn:not([disabled])').first().click(); }
-    else await page.locator('.choices .choice.k-program').first().click();
+    await page.locator('.choices .choice.k-program').first().click();
     await page.waitForTimeout(60);
     for (let i = 0; i < 8 && !(await page.locator('.wf-home').count()) && (await page.locator('.choices .choice:not([disabled])').count()); i++) {
       await page.locator('.choices .choice:not([disabled])').first().click();

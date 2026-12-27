@@ -246,7 +246,7 @@ try {
     for (const to of ['joint', 'duo']) {
       if (to === 'duo') { p = await open('night'); await (await eveRow()).click(); await ask('duo'); }
       assert.equal(await p.locator('.df-talk').count(), 0, '밤에 옆 대화창이 뜸'); await say(to).click(); await done(); await shot('11-night-' + to);
-      // DEC-422: LINK 방에서 뒤로 가면 방 목록이 아니라 밤 HOME
+      // DEC-423: LINK 방에서 뒤로 가면 방 목록이 아니라 밤 HOME
       await p.locator('.lkx-room .lkx-back').first().click(); await p.locator('.nm-todo').waitFor();
     }
     for (const to of ['joint', 'duo']) { p = await open('next-' + to); await p.locator('.md-line[data-note]').waitFor(); await shot('12-next-' + to, '[data-morning]'); }
