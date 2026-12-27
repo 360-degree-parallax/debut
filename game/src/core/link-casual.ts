@@ -1,3 +1,4 @@
+import endings from '../../data/link-casual-end.json';
 import bank from '../../data/link-casual.json';
 import type {GameState} from './model';
 import type {ChatThread} from './chat-model';
@@ -49,6 +50,21 @@ export function answerCasual(s:GameState,id:string,index:number){
   return true;
 }
 
+// 전날 마지막으로 답할 수 있었던 안부만 다음 날 개인 연락 한 자리에 놓는다.
+// 결말을 따로 보내지 않는 소재는 새 일상 대화로 넘어간다.
+function yesterday(s:GameState,blocked:Set<string>):Row|undefined {
+  const ch=s.chat!;
+  for(const room of cast){
+    if(blocked.has(room))continue;
+    const t=ch.threads.filter(x=>x.room===room).at(-1);
+    const id=t?.vars.casual;
+    if(!t || !id || t.chosen.length || Math.floor(t.at/1440)!==s.day-1 || !Object.hasOwn(endings,id))continue;
+    if(s.inbox.some(m=>m.channel==='dm'&&m.from===room&&m.day*1440+m.minute>=t.at))continue;
+    const text=endings[id as keyof typeof endings];
+    return {room,id:'end:'+id,lines:text.split('\n').map(line=>[room,line])};
+  }
+}
+
 // Each window can deliver once. No progression RNG, quota, action ticket or message sequence is consumed.
 export function pulseCasual(s:GameState){
   if(!ready(s)||!['morning','running','night'].includes(s.phase))return;
@@ -85,7 +101,7 @@ export function pulseCasual(s:GameState){
     // Reserve the evening for promises. Prefer a member who has been quiet.
     const rank=(r:Row)=>(r.after?0:100)+recent(r.room);
     candidates.sort((a,b)=>rank(a)-rank(b)||hashStr(key+a.id+s.group.name)-hashStr(key+b.id+s.group.name));
-    const row=candidates[0];
+    const row=(slot==='personal'?yesterday(s,blocked):undefined)??candidates[0];
     if(!row)continue;
     const room=row.room;
     const time=Math.max(Math.min(now,at),...today.map(t=>t.at+15),

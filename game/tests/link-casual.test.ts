@@ -117,3 +117,20 @@ it('카드의 답장 가능 표시는 읽고 복귀해도 남고 답장하거나
  s.day++;
  expect(roomCasualOptions(s,dm.room)).toBeUndefined();
 });
+
+it('어제 못 답한 카메라 안부는 수리 소식으로 닫고 이미 답했거나 뒤에 다른 대화가 있으면 보내지 않는다',()=>{
+ for(const mode of ['missed','answered','later']){
+  const s=setup();
+  const at=s.day*1440+s.minute;
+  const ch=s.chat!;
+  ch.threads=[{id:'old',room:'T01',members:['T01'],tpl:'casual:p01',kind:'member',at,turn:-1,status:'read',read:false,chosen:[],vars:{casual:'p01'},lines:[{from:'T01',text:'카메라',at}]}];
+  ch.used['casual:p01']=s.day;
+  if(mode==='answered')expect(answerCasual(s,'old',0)).toBe(true);
+  if(mode==='later')ch.threads.push({...ch.threads[0]!,id:'new',at:at+1,vars:{}});
+  s.day++;s.minute=660;s.phase='morning';
+  pulseCasual(s);pulseCasual(s);
+  const ends=ch.threads.filter(t=>t.vars.casual==='end:p01');
+  expect(ends.length).toBe(mode==='missed'?1:0);
+  if(ends.length)expect(casualOptions(s,'T01')).toBeUndefined();
+ }
+});

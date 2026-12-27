@@ -1,5 +1,5 @@
 import {pulseCasual} from './link-casual';
-import { dailyChoices, dailyKey, dailyText, dailyReplies, beginDaily, finishDaily } from './link-daily';
+import { dailyChoices, dailyKey, dailyText, dailyReplies, settleDaily, beginDaily, finishDaily } from './link-daily';
 import {queued,syncContacts} from './contact-queue';
 import {advance,branches,freeLink,memoryTick} from './link-memory';
 import { isUrgentLink, replyUrgent, syncUrgentLink, urgentHeld, urgentOptions } from './urgent-link';
@@ -372,6 +372,7 @@ function newDay(st: GameState, ch: ChatState, rng: Rng, R: Rules): void {
   const X = C(R);
   // 지난날 남은 답: 읽씹 처리 · 울리던 통화는 부재중
   settleOverdue(st, R, true);
+  closeVocal(st);
   if (ch.call && isTutCall(ch.call.script) && ['ring', 'later', 'live'].includes(ch.call.status) && dayOf(ch.call.at) < st.day) tutCallClose(st); // 첫 주 대본 전화는 날이 넘어가면 부재중 없이 마무리
   if (ch.call && !ch.call.waitingForLink && (ch.call.status === 'ring' || ch.call.status === 'later') && dayOf(ch.call.at) < st.day) missCall(st, R);
   if (ch.call?.status === 'live' && dayOf(ch.call.at) < st.day) { // 받고 끝맺지 않은 통화는 그냥 끊김
@@ -583,7 +584,7 @@ function arcStep(st: GameState, ch: ChatState, rng: Rng, R: Rules): ChatThread |
 }
 
 /** 아침 · 칸 끝 · 밤 뽑기 한 번. when: morning · slot · night. 이미 한 뽑기는 다시 안 함(새로고침 재추첨 없음). */
-import {offerVocal} from './weekly-link';
+import {offerVocal,closeVocal} from './weekly-link';
 import { isLifeThread, lifeOptions, linkLifeSection, placeLifeInvite, pulseLinkLife, rememberLifeSources, replyLife } from './link-life';
 export function drawChat(st: GameState, when: 'morning' | 'slot' | 'night', R: Rules, ctx: Ctx = {}, key?: string): ChatThread[] {
   if (!chatOpen(st, R)) return [];
@@ -962,7 +963,11 @@ export function settleOverdue(st: GameState, R: Rules, force = false): number {
   const I = C(R).ignore;
   let n = 0;
   for (const t of ch.threads) {
-    if (t.vars.daily || t.vars.page || isLifeThread(t) || t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:') || t.tpl.startsWith('lk:') || t.tpl.startsWith('ma:') || t.tpl.startsWith('rt:') || isUrgentLink(t)) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
+    if(t.vars.daily){
+      if(force && t.status==='wait' && arrived(st,t)) settleDaily(st,t,Math.max(absNow(st),roomTail(st,t.room)));
+      continue;
+    }
+    if (t.vars.page || isLifeThread(t) || t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:') || t.tpl.startsWith('lk:') || t.tpl.startsWith('ma:') || t.tpl.startsWith('rt:') || isUrgentLink(t)) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
     const who = t.kind === 'member' || t.kind === 'arc' ? t.members[0] : undefined;
     const m = who ? member(st, who) : undefined;
     const late = absNow(st) - t.at;

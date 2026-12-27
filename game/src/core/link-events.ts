@@ -1,3 +1,4 @@
+import {recentDailyPing} from './link-daily';
 // LINK 관계 사건 · 전화 · 개인톡(Codex LINK 대본, data/link-events.json · 틀 'lk:'). 화면 · 브라우저 API를 쓰지 않는다.
 // 사건 하나 = 장면(beat) 줄기. 장면은 개인톡 · 단톡 · 전화 중 하나, 매니저의 답(opts)이 있으면 고를 때까지 기다림(없으면 읽기만).
 // 앞 장면을 정리한 날 + 간격(rules link.gap)이 되면 다음 장면이 아침(톡) · 밤(전화) 뽑기에서 한 통씩 들어옴. 하루에 이 틀은 perDay통만(전화는 하루 1통 상한 안).
@@ -554,7 +555,9 @@ export function lkDraw(st: GameState, R: Rules, when: 'morning' | 'night'): void
   const fits = (b: LkBeat) => when === 'night' ? b.ch === 'call' || !!b.night : b.ch !== 'call' && !b.night;
   const callOk = !(ch.callDay === st.day || !callOpen(st, R) || hasBlocking(st) || (ch.call && ['ring', 'live', 'later'].includes(ch.call.status)));
   const groupOk = featureOpen(st, 'social', R) && st.members.length >= 2;
-  const ok = (b: LkBeat) => fits(b) && !closedFor(st, b) && (b.ch === 'call' ? callOk && td.c < 1 : msgOk) && (b.ch !== 'group' || groupOk);
+  // 같은 방의 선연락 뒤에 숨겨진 채 답장 기한이 지나지 않도록 발송 전부터 기다린다.
+  const busyRooms=new Set(ch.threads.filter(t=>recentDailyPing(t,absNow(st))).map(t=>t.room));
+  const ok = (b: LkBeat) => fits(b) && (b.ch==='call'||!busyRooms.has(roomOf(b))) && !closedFor(st, b) && (b.ch === 'call' ? callOk && td.c < 1 : msgOk) && (b.ch !== 'group' || groupOk);
   const order=allEvents();
   const rank = (e: LkEvent) => order.indexOf(e);
   // 1) 이미 시작한 사건의 다음 장면

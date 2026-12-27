@@ -3,7 +3,7 @@ import {act,newStoryGame,R} from '../src/game';
 import {serialize,deserialize} from '../src/core/save';
 import {ensureHand} from "../src/core/hand";
 import {finishPersonalDay,confirmWeek,editCost,saveEdit,settlePlan,planScore} from "../src/core/week-plan";
-import {acceptVocal,vocalRequest,offerVocal} from "../src/core/weekly-link";
+import {acceptVocal,vocalRequest,offerVocal,closeVocal} from "../src/core/weekly-link";
 import {ensureChat} from "../src/core/chat";
 import {replaceJob} from "../src/core/week-grid";
 import {changeLoss} from "../src/core/studio-loss";
@@ -110,4 +110,18 @@ it('녹화 사건의 잠금만 이행률에서 빼며 경로를 바꾸면 다음
  expect(planScore(current.plan!).total).toBe(6);
  chooseRoute(s,current,1,R);
  expect(planScore(current.plan!).total).toBe(8);
+});
+
+it('미처리 보컬 요청은 금요일까지 유효하고 토요일에 한 번만 마무리한다',()=>{
+ const s=setup();s.calendar={day0Weekday:0,comebacks:[28]};
+ const ch=ensureChat(s);ch.threads=[];
+ offerVocal(s,ch,R);
+ const t=ch.threads[0]!;
+ s.day=11;closeVocal(s);
+ expect(t.lines).toHaveLength(1);
+ s.day++;closeVocal(s);closeVocal(s);
+ expect(t.status).toBe('done');
+ expect(t.lines).toHaveLength(3);
+ expect(t.chosen).toEqual([]);
+ expect(vocalRequest(s,R)).toBeUndefined();
 });

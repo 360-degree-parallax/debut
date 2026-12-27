@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-27 · Codex · [#452](https://github.com/360-degree-parallax/debut/pull/452) · LINK 후속 선연락 각 15편, 총 60편. 신규 44편과 미답장 시 재연락·종결 분기 검토본. 본편 제작 집계와 판정 유지. 다음 검수는 선연락 다음 날 답장·이틀째 미답장 결말과 보컬 요청 후 이월 확인.
+
 2026-12-27 · Codex · codex/first-exam-training · 첫 월말과 초반 훈련 조정안 검토 중. [12주 비교](game/docs/first-exam-training.md)에서 첫 평가 통과가 100판 중 4판에서 22판으로 늘었다.
 
 2026-12-27 · Codex · 프롤로그~w1.fall 검수 반영. 새 첫 팀 편성은 week1-day, week2-8-day와 주간 프롤로그를 합친 이벤트맵 vnCalendar 참조.

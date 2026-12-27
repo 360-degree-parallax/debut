@@ -240,7 +240,9 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
     if (t.vars.casual || t.read || known.current.has(t.id)) continue;
     known.current.add(t.id);
     const own = t.tpl===LINK_THREAD||t.tpl===LEGACY_LINK||t.id===pollId||t.id===ticketId; // useLinkLines가 따로 한 줄씩 보여 줌
-    const hide = t.lines.length - 1 - t.lines.map(l => l.from).lastIndexOf('manager');
+    // 다음 날 덧붙인 말만 순차 재생한다. 전날부터 보이던 말풍선은 숨기지 않는다.
+    const hide = t.vars.again ? t.lines.filter(l=>Math.floor(l.at/1440)===s.day).length
+      : t.lines.length - 1 - t.lines.map(l => l.from).lastIndexOf('manager');
     if (!own && !focus?.startsWith(t.id + '#') && t.kind !== 'call' && t.status !== 'ignored' && hide > 0) held.current.push({ id: t.id, hide });
   }
   const typing = held.current[0] ?? null;
@@ -602,7 +604,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
       {!seq.more&&(personal||asked||choices.some(c=>c.key.startsWith('w09:')))&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<Answers note={personal?'오늘 안에 답장':asked?undefined:'태건의 질문 · 다음 주 촬영 전까지 답장'}>
         {choices.map(c=><ChipBtn key={c.key} c={c} pick={pick}/>)}
       </Answers>}
-      {!seq.more&&plan&&!typing&&<div class={'chat-opts'+(ticket?' lkx-plan':'')}>
+      {!seq.more&&plan&&!waiting?.vars.daily&&!typing&&<div class={'chat-opts'+(ticket?' lkx-plan':'')}>
         {!ticket?<button class="chat-opt" onClick={()=>{showPlanError('');reviewTicket(plan.token)}}>금요일 오전 일정 확인　›</button>:<>
           <small>DAY {plan.day+1}　{plan.from} → 승재 보컬 연습</small>
           {plan.cost.text&&<small>{plan.cost.text}</small>}
