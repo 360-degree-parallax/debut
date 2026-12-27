@@ -304,7 +304,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   }, []);
   const run: Run = (f) => { f(st.current); redraw(); };
   /** 사건 선택: 판정은 엔진(act.choose)이 끝냄. 결과 창 없이 받은 곳에 남음(DEC-213). */
-  const choose: Choose = (inc, opt) => { justAnswered(inc.uid); run((x) => { const r = act.choose(x, inc.uid, opt); if (r) for (const c of x.results.slice(-1)) seen.add(c.id); }); };
+  // 누른 순간 바로 붙잡음: 다시 그리기 전에 하루가 먼저 이어져 반응이 건너뛰어지지 않게. 붙잡을 것이 없으면 다음 그림에서 풀림
+  const choose: Choose = (inc, opt) => { reading.current = true; justAnswered(inc.uid); run((x) => { const r = act.choose(x, inc.uid, opt); if (r) for (const c of x.results.slice(-1)) seen.add(c.id); }); };
 
   // 실제 시계: 시험판은 게임 1시간 = 실제 3초(DEC-073). 창을 닫았다 열면 지난 만큼 따라잡음.
   useEffect(() => {
