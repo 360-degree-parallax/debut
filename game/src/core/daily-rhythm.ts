@@ -23,10 +23,11 @@ export function restAfterBroadcast(s:GameState){
  return seen.some(d=>s.day-d<=1)||seen.some(recent)&&
    (!!s.duo?.some(e=>recent(e.day))||!!s.studio?.stories?.some(e=>recent(e.day)));
 }
-export function busyForExtras(s:GameState){
+export function busyForExtras(s:GameState,kind:'regular'|'callback'='regular'){
  const call=s.chat?.call;
  return !!s.pendingScene||!!(call&&(call.status==='ring'||call.status==='live'||call.status==='later'))||
-   s.incidents.some(i=>i.status==='open'&&(i.blocking||i.day===s.day))||
+   s.incidents.some(i=>i.status==='open'&&(i.blocking||(i.day===s.day &&
+     !(kind==='callback' && s.inbox.some(m=>m.incident===i.uid && m.channel==='mail')))))||
    s.studio?.checkIn?.day===s.day||s.studio?.stories?.some(e=>e.day===s.day)===true;
 }
 

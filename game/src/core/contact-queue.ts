@@ -1,6 +1,7 @@
 import {availableReplies,casualTemplates} from './chat';
 import type {GameState} from './model';
 import type {ChatThread} from './chat-model';
+import {isDailyPing} from './link-daily';
 import {freeLink} from './link-memory';
 import {rawPostRows} from './post';
 import {dayStop} from './incidents';
@@ -29,12 +30,15 @@ export function syncContacts(s:GameState){
   if(free)ch.delivery=q;
   const previous=new Set(q.wait);
   const list:Ticket[]=[];
+  const callbacks=new Map<string,ChatThread>();
   const eve=s.studio?.eve;
   for(const t of ch.threads){
     if(t.kind==='call'||t.kind==='first'||t.heldForReply)continue; // 내가 먼저 보낸 대화는 받을 차례를 기다리지 않는다(DEC-414)
     const plan=eve?.chat===t.id&&eve.day===s.day&&eve.pick===undefined&&night;
     if(!plan&&(t.status!=='wait'||(t.vars.card&&t.turn===1)))continue;
     if(!plan&&!availableReplies(s,t).length)continue;
+    // 후속 선연락은 POST와 별도로 답한다. 같은 방의 다른 질문은 답을 마칠 때까지 보류한다.
+    if(isDailyPing(t)){ callbacks.set(t.room,t); continue; }
     const card=t.vars.card?s.hand?.cards.find(c=>c.uid===t.vars.card):undefined;
     const fixed=t.kind==='life'||!!card||plan||!!t.vars.page||t.tpl.startsWith('lk:');
     list.push({id:key(t),at:t.at,due:card?.expires??s.day,fixed,urgent:!!card});
@@ -42,7 +46,7 @@ export function syncContacts(s:GameState){
   // 일반 연락 간격은 LINK끼리만 적용한다. 마지막 답의 같은 틱에서 수신을 연다.
   const due=(at:number)=>at<=now||(night&&at<start+1440);
   if(call?.status==='ring'&&due(call.at)){
-    if(list.some(x=>due(x.at)||x.id===q.active)){
+    if(list.some(x=>due(x.at)||x.id===q.active)||Array.from(callbacks.values()).some(t=>due(t.at))){
       call.waitingForLink=true;
     }else if(call.waitingForLink){
       delete call.waitingForLink;
@@ -63,13 +67,14 @@ export function syncContacts(s:GameState){
     const msg=s.inbox.find(m=>m.incident===inc.uid&&(m.channel==='dm'||m.channel==='group'));
     if(msg)list.push({id,at:msg.day*1440+msg.minute,due:Math.floor(inc.deadline/1440),fixed:true});
   }
+  const behind=new Set(ch.threads.filter(t=>t.status==='wait' && callbacks.has(t.room) && !isDailyPing(t)).map(key));
   // 시간표가 진행되는 동안 새 연락 사이 한 시간. 편성 화면과 밤에는 시계가 멎어 답한 뒤 다음 건을 연다.
   if(old&&old.day!==s.day&&list.some(x=>x.id===old.active))q.active=old.active;
-  const current=list.find(x=>x.id===q.active);
+  const current=list.find(x=>x.id===q.active && !behind.has(x.id));
   if(!current){
     q.active='';
     list.sort((a,b)=>Number(b.id.startsWith('link:fw.'))-Number(a.id.startsWith('link:fw.'))||Number(!!b.urgent)-Number(!!a.urgent)||a.due-b.due||Number(b.fixed)-Number(a.fixed)||a.at-b.at);
-    const next=list.find(x=>(night||x.at<=now)&&(s.phase!=='running'||now-q.last>=60));
+    const next=list.find(x=>!behind.has(x.id)&&(night||x.at<=now)&&(s.phase!=='running'||now-q.last>=60));
     if(next&&!(call?.status==='ring'&&due(call.at)&&!call.waitingForLink)&&call?.status!=='live'){
       q.active=next.id;q.last=now;
       const thread=ch.threads.find(t=>key(t)===next.id);
@@ -89,7 +94,8 @@ export function syncContacts(s:GameState){
   for(const t of ch.threads){
     if(t.read||t.status!=='read'||t.at<start||t.at>=start+1440||t.heldForReply)continue;
     if(!(t.tpl.startsWith('ma:cross:')||casualTemplates.has(t.tpl)))continue;
-    if(active&&active.room===t.room&&active!==t&&(t.at>=active.at||previous.has(key(t)))){
+    const question=callbacks.get(t.room) ?? active;
+    if(question?.room===t.room && question!==t && (t.at>=question.at||previous.has(key(t)))){
       q.wait.push(key(t));
     }else if(previous.has(key(t))){
       const tail=ch.threads.reduce((end,x)=>x.room===t.room&&x.read?Math.max(end,x.lines.at(-1)?.at??0):end,now-1);
@@ -98,6 +104,7 @@ export function syncContacts(s:GameState){
   }
   // 선택이 없는 메일과 생활 연락은 같은 시간표의 빈 칸에 놓는다. 이미 보여 준 연락은 옮기지 않는다.
   const busy=new Set(Object.values(q.slots).map(x=>Math.floor(x/60)));
+  for(const t of callbacks.values())busy.add(Math.floor(t.at/60));
   for(const item of list)busy.add(Math.floor(item.at/60));
   function slot(id:string,at:number){
     if(q.slots[id]!==undefined)return q.slots[id]!;
