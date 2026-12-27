@@ -1,4 +1,4 @@
-/* 주간 요청(DEC-120): 「오늘 정리」 안의 줄. 상자 없이 얇은 줄로만 나눔(DEC-423) */
+/* 주간 요청(DEC-120): 「오늘 정리」 안의 줄. 상자 없이 얇은 줄로만 나눔(DEC-424) */
 .asks { display: grid; gap: 6px; }
 .wrap.app .asks ul { list-style: none; margin: 0; padding: 0; display: grid; }
 .asks li { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid #ffffff1f; }

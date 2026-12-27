@@ -43,7 +43,7 @@ describe('회사 일정 HOME 그림', () => {
   });
 });
 
-describe('일정 고르기 카드 그림(DEC-423)', () => {
+describe('일정 고르기 카드 그림(DEC-424)', () => {
   const T = home.pickArt as { old: string[]; four: string[]; tasks: Record<string, string[]> };
   it('표의 업무 · 방식 · 파일이 모두 있고 옛 얼굴 그림은 없음', () => {
     for (const [k, codes] of Object.entries(T.tasks)) {

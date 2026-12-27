@@ -1,4 +1,4 @@
-/* HOME 「알림」(DEC-423): 그림이 주인공. 글은 얼굴 아래에만 */
+/* HOME 「알림」(DEC-424): 그림이 주인공. 글은 얼굴 아래에만 */
 .wrap.app .arc.al{display:flex;flex-direction:column;overflow:hidden;background:#150d28;color:#fff;font-family:var(--px-ui-font);letter-spacing:var(--px-track);word-break:keep-all}
 .wrap.app .al>header{border:0;background:none}
 .al>header{flex:none;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 max(20px,var(--game-right,0px)) 0 max(16px,var(--game-left,0px))}

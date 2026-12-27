@@ -1,4 +1,4 @@
-// 체력 고리(DEC-409 · DEC-423): 270도 호 + SD 얼굴, 숫자는 원 아래. 아침 HOME · 하루 진행 · 회사 일정 HOME이 같이 쓴다.
+// 체력 고리(DEC-409 · DEC-424): 270도 호 + SD 얼굴, 숫자는 원 아래. 아침 HOME · 하루 진행 · 회사 일정 HOME이 같이 쓴다.
 import {FaceCrop} from './DayParts';
 import {PX_FACES,TILES} from './pixel';
 import './stamina-ring.css';

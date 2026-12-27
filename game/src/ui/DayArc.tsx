@@ -201,7 +201,7 @@ export function ArcHome(p: ArcHomeProps) {
   const { s, run, plans } = p;
   const [picked, setPicked] = useState<SlotId | null>(null);
   const [view, setView] = useState<null | { t: 'mail' | 'pulse'; id: string }>(null);
-  const [alerts, setAlerts] = useState<null | 'wall' | 'note'>(null); // DEC-423 알림 네 장 · 오늘 정리
+  const [alerts, setAlerts] = useState<null | 'wall' | 'note'>(null); // DEC-424 알림 네 장 · 오늘 정리
   const openPost = useContext(WeekPost); // POST가 잠긴 때는 없음
   const [asking, setAsking] = useState<SlotId[] | null>(null);
   const [grown, setGrown] = useState<SlotId | null>(null);
@@ -210,7 +210,7 @@ export function ArcHome(p: ArcHomeProps) {
   const slot = (id: SlotId) => plans.find((x) => x.slot === id)!;
   const empties = SLOTS.filter((id) => slot(id).kind === 'empty');
   const choosing: SlotId | null = picked && empties.includes(picked) ? picked : empties[0] ?? null;
-  const v = useDayPick(s, choosing); // DEC-423 카드와 직접 잡는 일을 HOME에서 바로
+  const v = useDayPick(s, choosing); // DEC-424 카드와 직접 잡는 일을 HOME에서 바로
   const freeSlots = SLOTS.filter((id) => !slot(id).locked);
   const mirrored = choosing === 'pm';
   const split = freeSlots.length === 0 ? 650 : choosing ? (choosing === 'pm' ? W - 690 : 690) : !freeSlots.includes('am') ? W - 572 : 572;
@@ -267,7 +267,7 @@ export function ArcHome(p: ArcHomeProps) {
         : <Detail title={HT.detail.pulse} onBack={back}>{post ? <article class="hm-post bf"><PostBody p={post} setAlbum={() => undefined} /></article> : <p class="hm-empty">{HT.news.empty}</p>}</Detail>}</div>;
   }
 
-  // DEC-423: 창 대신 화면. 알림 네 장 → 누르면 그 화면으로, 숫자와 안내는 「오늘 정리」
+  // DEC-424: 창 대신 화면. 알림 네 장 → 누르면 그 화면으로, 숫자와 안내는 「오늘 정리」
   if (alerts === 'wall') return <AlertWall cards={cards0} back={() => setAlerts(null)} open={openAlert} note={() => setAlerts('note')} />;
   if (alerts === 'note') return <AlertNote back={() => setAlerts(null)}>
       <GroupLevel s={s} />

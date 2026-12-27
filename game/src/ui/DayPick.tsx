@@ -1,4 +1,4 @@
-// HOME에서 일정 고르기(DEC-423): 그림 세 장 · 네 모서리의 꺾인 선. 얼굴을 누르면 함께할 사람이 바뀐다.
+// HOME에서 일정 고르기(DEC-424): 그림 세 장 · 네 모서리의 꺾인 선. 얼굴을 누르면 함께할 사람이 바뀐다.
 import { useState } from 'preact/hooks';
 import type { GameState, SlotId } from '../core/model';
 import { R } from '../game';

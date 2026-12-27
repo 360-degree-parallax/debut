@@ -1,4 +1,4 @@
-// HOME에서 일정 고르기(DEC-423): 오늘 들어온 카드와 직접 잡는 일을 한 줄로. 사람 · 방식을 바꿔도 저장은 넣을 때만 바뀐다. 화면 · DOM 없음.
+// HOME에서 일정 고르기(DEC-424): 오늘 들어온 카드와 직접 잡는 일을 한 줄로. 사람 · 방식을 바꿔도 저장은 넣을 때만 바뀐다. 화면 · DOM 없음.
 import { HAND_DATA, SUPPORT_TEXT, SLOTS, cardTitle, defaultApproach, leaveConflict, previewOrder, programsFor, type ProgramView } from '../core/hand';
 import type { Rules } from '../core/config';
 import type { GameState, HandCard, SlotId } from '../core/model';

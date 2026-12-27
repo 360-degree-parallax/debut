@@ -85,7 +85,7 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
   const [boardOpen,setBoard]=useState(false);
   const [sceneFor,setScene]=useState<number|null>(null); // #378 영상 티저에 담을 장면
   useShellRequest(['weekly'],()=>setWeek(true));
-  // DEC-423: 밤에는 대화창을 따로 띄우지 않고 LINK 방으로 간다(뒤로 가면 다시 밤). LINK가 아직 잠긴 때만 옆에 연다
+  // DEC-424: 밤에는 대화창을 따로 띄우지 않고 LINK 방으로 간다(뒤로 가면 다시 밤). LINK가 아직 잠긴 때만 옆에 연다
   const openRoom=(room:string)=>{setToast(undefined);if(linkOpen(s,R)&&goLink){setTalk('');goLink(room)}else setTalk(room)};
   const chips=useHomeChips(s,openRoom,run),half=urgentLine(s);
   const say=urgentSay(s),asking=say?.ask?say:null; // DEC-274: 급한 톡은 말풍선으로

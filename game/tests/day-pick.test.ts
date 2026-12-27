@@ -1,4 +1,4 @@
-// DEC-423 HOME에서 일정 고르기: 줄 순서 · 사람 고르기 · 넣은 값이 화면과 같음
+// DEC-424 HOME에서 일정 고르기: 줄 순서 · 사람 고르기 · 넣은 값이 화면과 같음
 import { describe, expect, it } from 'vitest';
 import { act, newStoryGame, R } from '../src/game';
 import { ensureHand, programsFor, slotOrder } from '../src/core/hand';
