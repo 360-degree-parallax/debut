@@ -1,3 +1,4 @@
+import { note } from '../core/story-mark';
 import {link,mail} from '../core/story-inbox';
 import {meeting} from '../core/weekend';
 import script from '../../data/first-team-final.json';
@@ -66,6 +67,7 @@ export function finishChapter(s:GameState,key:string,index?:number){
   if(current.options){
     if(index===undefined||!current.options[index])return;
     f['answer:'+key]=String(index);
+    note(s,RULES,'FINAL/'+key,String(index),key==='seat'?'7':key==='time'?'5':'main');
   }else switch(key){
     case 'month':{
       const rows=script.month.map(l=>l.replaceAll('{그룹}',s.group.name));
@@ -83,4 +85,5 @@ export function finishChapter(s:GameState,key:string,index?:number){
     case 'shoot':f['shoot:done']='1';break;
   }
   delete f['page:'+key];
+  if(!current.options)note(s,RULES,'FINAL/'+key.split('.')[0]!);
 }

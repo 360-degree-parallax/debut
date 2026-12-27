@@ -460,7 +460,11 @@ export function sendReply(s: GameState, R: Rules, uid: string, r: Reply, dn: Day
   const rec = ensurePost(s).cases[uid]!;
   rec.read = true;
   // 이미 보류한 메일에 또 보류하면 새 답이 아니다
-  if (r.kind !== rec.status) for (const ev of ['OFFER/' + card.task, 'POST/offer']) { note(s, R, ev, r.kind); note(s, R, ev); }
+  if (r.kind !== rec.status) {
+    for (const ev of ['OFFER/' + card.task, 'POST/offer']) { note(s, R, ev, r.kind); note(s, R, ev); }
+    if (r.kind === 'accept' && r.move) note(s, R, 'POST/offer', 'move', 'overlap');
+    if (card.partner && r.kind !== 'hold') { note(s, R, 'SHOOT/offer', r.kind === 'accept' ? 'yes' : 'no'); note(s, R, 'SHOOT/offer'); }
+  }
   if (r.kind === 'accept' && applied) {
     applied.next = s.studio!;
     rec.status = 'booked';

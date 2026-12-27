@@ -70,7 +70,9 @@ function append(p:FeedPost,text:string,at:number){
   p.replyAt??=p.lines.map(()=>p.at);
   p.replyAt.push(at);p.lines.push(text);
 }
-function remember(state:PersonalState,id:string,p:FeedPost){
+function remember(s:GameState,id:string,p:FeedPost){
+  const state=s.feed!.personal!;
+  note(s,RULES,evOf(id));
   state.public[id]={at:p.at,post:p.id};
   if(p.attachment||Object.values(parents).includes(id)||fanTalk[id]) (state.archive??={})[p.id]=p;
 }
@@ -80,8 +82,7 @@ function publish(s:GameState,id:string,at:number,send:Publish,policy:Rules["feed
   const early=id==='J41'&&state.archive?.[prev?.post??'']?.lines.includes('일어났다 준희야');
   if(early)text='저도 일어났어요! 지금 씻으러 가세요? 저 십 분만 더 있다가 가려고요';
   const p=send({personalId:id,at,kind:'member',author:story.member,text:text??story.text,photo:null,attachment:attachment??media[id],quote:prev?.post,signal:null,lines:[]});
-  remember(state,id,p);
-  note(s,RULES,evOf(id));
+  remember(s,id,p);
   let t=at;
   const reply=(line:string)=>append(p,line,t+=policy.replyGap);
   for(const l of prompts[id]??[])reply(l);
@@ -121,7 +122,7 @@ function fanQuote(s:GameState,id:string,at:number,send:Publish){
   const [first,...rest]=exchanges[id]!.slice(id==='F01'?1:0);
   const name=pack(s,first!.name),handle=pack(s,handles[first!.name]!);
   const p=send({personalId:id,byline:{name,handle},at,kind:'fan',author:'personal:'+handle,photo:null,quote:parent.post,signal:null,text:pack(s,first!.text),lines:[]});
-  remember(state,id,p);
+  remember(s,id,p);
   rest.forEach((l,i)=>append(p,pack(s,l.name+(l.label??'')+'　'+(id==='F18'&&i===1?'맞아요 그거!!':l.text)),at+4+i*6));
 }
 function contact(s:GameState,id:string,at:number){
@@ -317,7 +318,7 @@ export function releasePersonal(s:GameState,R:Rules,until:number,send:Publish){
   for(const p of fs.posts){
     const id=p.cutId?.replace(/^PULSE-V1-/,'');
     if(!id||!['J01','S02','T05','S05'].includes(id)||p.at>until||state.public[id]||p.signal==='draft_fix')continue;
-    remember(state,id,p);
+    remember(s,id,p);
     for(const [i,l] of prompts[id]!.entries())append(p,l,p.at+10+i*3);
   }
   if(state.day!==s.day){
@@ -340,9 +341,9 @@ export function releasePersonal(s:GameState,R:Rules,until:number,send:Publish){
       if(at>until){state.queue.push({id,at});continue}
     }
     if(id==='portrait'){
-      if(state.private.S41?.answer===0)remember(state,id,send({personalId:id,kind:'member',at,author:'T01',text:'아까 찍은 거 한 장 먼저 올려요',attachment:'카메라를 정면으로 본 승재의 단독 사진',photo:null,signal:null,lines:[]}));
+      if(state.private.S41?.answer===0)remember(s,id,send({personalId:id,kind:'member',at,author:'T01',text:'아까 찍은 거 한 장 먼저 올려요',attachment:'카메라를 정면으로 본 승재의 단독 사진',photo:null,signal:null,lines:[]}));
     }else if(id==='notice'){
-      remember(state,id,send({at,personalId:id,kind:'official',author:'official',photo:null,text:'오늘 준희의 라이브는 밤 10시 30분에 시작합니다.',lines:[],signal:null}));
+      remember(s,id,send({at,personalId:id,kind:'official',author:'official',photo:null,text:'오늘 준희의 라이브는 밤 10시 30분에 시작합니다.',lines:[],signal:null}));
     }else if(id.startsWith('F'))fanQuote(s,id,at,send);
     else if(choices[id])contact(s,id,at);
     else if(stories[id]&&!postChecks[id])publish(s,id,at,send,R.feed.personal);

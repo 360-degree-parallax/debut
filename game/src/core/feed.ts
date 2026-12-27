@@ -534,7 +534,14 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   const T = R.feed;
   const mult = T.times[time].mult * T.tone[tone].mult * (tiredOne ? T.tired.mult : 1);
   const at = st.day * 1440 + (immediate?st.minute:Math.max(st.minute, T.times[time].minute));
-  if(photo==='intro08'&&st.firstWeek08)st.firstWeek08.decision='posted';
+  if(photo==='intro08'&&st.firstWeek08){
+    st.firstWeek08.decision='posted';
+    note(st,R,'STORY/first-post',time==='morning'?'posted':'evening','올리기');note(st,R,'STORY/first-post');
+  }else{
+    const ev=photo.startsWith('clip:')?'PULSE/clip':'PULSE/official';
+    note(st,R,ev,photo);note(st,R,ev);
+    note(st,R,'PULSE/official',tone,'tone');note(st,R,'PULSE/official',time,'time');note(st,R,'PULSE/official');
+  }
   const members = who ? [who] : [];
   const ver=filmVer(photo),film=ver?filmOriginal(st,R):null;
   // 예약만 기록: 신호 · BUZZ · 여론 · 인기 · 팬덤 · 좋아요는 공개 시각을 지날 때 feedRelease가 한 번만 만듦(P0-1).

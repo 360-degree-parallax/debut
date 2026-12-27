@@ -1,6 +1,7 @@
 // DEC-129 ④ 숙소 개선 · 팬 이벤트 · 대표 품의. 화면 · 브라우저 API를 쓰지 않는다.
 // 큰돈은 대표 결재(공용 판정 budget.ts ceoApprove — 제작 예산(②)과 같은 길), 작은 돈은 매니저 재량. 결재받은 큰 지출의 결과는 대표 신임으로.
 // 대표 성향 · 신임 숫자 · 결재 점수는 화면으로 안 나감: 대표 말 한 줄 + 이유 한 줄만. 값은 rules.json dorm · fanEvent(가안), 글은 data/dorm.json(자리글).
+import { note } from './story-mark';
 import { recordPerformance } from './group-level';
 import { ensureActivity } from './activity';
 import { ceoApprove, type Verdict } from './budget';
@@ -56,16 +57,18 @@ export function upgradeDorm(st: GameState, R: Rules = RULES): SpendResult {
   const extraFixed = Math.round(dormRule(to, R).upkeep * tierMult(st, R)) - dormUpkeep(st, R);
   let lines: string[] = [];
   let verdict: SpendVerdict = 'direct';
+  const said = () => { note(st, R, 'DORM/upgrade', String(to), 'pick'); note(st, R, 'DORM/upgrade'); };
   if (needsApprovalCost(st, fee, R)) {
     const v = ceoApprove(st, { cost: fee, bias: R.dorm.bias[styleOf(st)] + (R.dorm.size[to] ?? 0), extraFixed }, R);
     lines = ceoSay('dorm', st, v);
     verdict = v.verdict;
     if (v.verdict === 'hold') d.held[upKey(to)] = st.day + R.dorm.holdDays;
-    if (v.verdict !== 'approve') { setSay(st, 'dorm', lines); return { ok: false, verdict, lines }; }
+    if (v.verdict !== 'approve') { said(); setSay(st, 'dorm', lines); return { ok: false, verdict, lines }; }
   } else if (st.company.balance - fee < R.support.minBalance) {
     return { ok: false, verdict: 'blocked', lines: [DORM_TEXT.dorm.noMoney] };
   }
   spend(st, R, `dorm:up${to}:${st.day}`, 'dorm_up', '숙소 개선', fee);
+  said();
   d.level = to; d.since = st.day; d.judged = false; d.ups += 1;
   delete d.held[upKey(to)];
   brief(st, DORM_TEXT.dorm.upMorning[to - 1] ?? ''); // DEC-165 A2: 올린 다음 날 아침 브리핑에 한 줄(글은 자리글)
@@ -146,6 +149,7 @@ export function openFanEvent(st: GameState, id: FanId, R: Rules = RULES): SpendR
   if (cooling(st, id, R)) return { ok: false, verdict: 'blocked', lines: [T.cooling] };
   if (st.day < (F.held[id] ?? 0)) return { ok: false, verdict: 'blocked', lines: [T.held] };
   const cost = fanCost(st, id, R);
+  const picked = () => { note(st, R, 'DORM/fan', id.slice(5), 'pick'); note(st, R, 'DORM/fan'); };
   let lines: string[] = [];
   let verdict: SpendVerdict = 'direct';
   const approval = needsApprovalCost(st, cost, R);
@@ -154,10 +158,11 @@ export function openFanEvent(st: GameState, id: FanId, R: Rules = RULES): SpendR
     lines = ceoSay('fan', st, v);
     verdict = v.verdict;
     if (v.verdict === 'hold') F.held[id] = st.day + R.dorm.holdDays;
-    if (v.verdict !== 'approve') { setSay(st, 'fan', lines); return { ok: false, verdict, lines }; }
+    if (v.verdict !== 'approve') { picked(); setSay(st, 'fan', lines); return { ok: false, verdict, lines }; }
   } else if (st.company.balance - cost < R.support.minBalance) {
     return { ok: false, verdict: 'blocked', lines: [T.noMoney] };
   } else lines = [T.direct];
+  picked();
   // 행사날 컨디션 → 잘됨 · 보통 · 망함
   const M = R.fanEvent.mood;
   const mood = moodNow(st);

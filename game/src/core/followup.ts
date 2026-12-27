@@ -213,7 +213,7 @@ function makeDm(st: GameState, ch: ChatState, f: FollowUp, when: string, roll: (
   const other = f.members.find((x) => x !== f.target);
   const t: ChatThread = {
     id, kind: 'member', room: f.target!, tpl: `fu:${kind}`, members: [f.target!], at, lines, turn: 0, status: 'wait', read: false, chosen: [],
-    vars: other ? { ...v, _other: other } : v,
+    vars: { ...v, ...(other ? { _other: other } : {}), ...(T.byTask?.[f.task] ? { _task: f.task } : {}) },
   };
   ch.threads.push(t);
   ch.used[t.tpl] = st.day;

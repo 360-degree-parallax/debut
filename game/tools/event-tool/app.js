@@ -258,6 +258,11 @@ const markKey = (id, beat = 'main') => `${id}#${beatOf(id, beat)}`;
 const gatePage = (v) => v.pages.find((p) => p.id === 'main') ?? v.pages[0];
 /** 「이 답을 고름」 조건. 같은 답이 여러 대목에 있을 때만 대목을 적는다. CONTACT는 넘기기 단추도 답으로 적혀 늘 적는다 */
 const picked = (v, o) => ({ ev: v.id, ...(v.id.startsWith('CONTACT/') || uniq(optsOf(v).filter((x) => x.id === o.id).map((x) => beatOf(v.id, x.beat))).length > 1 ? { beat: o.beat } : {}), ans: o.id });
+/** 게임이 따로 적지 않는 것(check-db.mjs의 DEAF). 지표를 더하거나 조건으로 고를 수 없다 */
+const DEAF = (DATA.deaf ?? []).map((r) => new RegExp(r));
+const deafEnd = (id) => DEAF.some((r) => r.test(id + '#main'));
+const deafAns = (id, beat, ans) => DEAF.some((r) => r.test(`${id}#${beatOf(id, beat)}=${ans}`));
+const answersOf = (v) => optsOf(v).filter((o) => o.id !== 'line' && !deafAns(v.id, o.beat, o.id));
 /** 고친 줄 · 더한 지표 · 옮긴 날을 입힌 이벤트. 바뀐 것이 없으면 바탕 그대로 */
 function dress(v, touched) {
   const sc = sceneOf(v.id), lines = sc && DB.lines[sc], moved = sc && mine.days[sc];
@@ -843,12 +848,12 @@ function condBox(cond, putCond, fixed = [], none) {
     '가진 돈': () => { const n = startOf('balance', 'company'); statForm({ stat: 'balance', who: 'company', n, m: n }); },
     '팀에 있는지': () => openForm(slot, miniForm({ who: firstWho(), not: '' }, (c) => [kindTag('팀'), sel('누구', c.who, memberOpts(), (v) => { c.who = v; }), sel('있는지', c.not, [['', '팀에 있으면'], ['1', '팀에 없으면']], (v) => { c.not = v; })],
       ({ who, not }) => add({ in: who, ...(not ? { not: true } : {}) }))),
-    답: () => { const row = h('div.cmd.mini', {}, kindTag('답'), eventPick('어느 이벤트의 답', (v) => optsOf(v).some((o) => o.id !== 'line'), (v) => {
-      const os = optsOf(v).filter((o) => o.id !== 'line'), i = sel('어느 답', '', [['', '답 고르기'], ...os.map((o, n) => [String(n), readable(o.label) || '빈 답'])], () => {}), not = sel('골랐는지', '', [['', '고름'], ['1', '안 고름']], () => {});
+    답: () => { const row = h('div.cmd.mini', {}, kindTag('답'), eventPick('어느 이벤트의 답', (v) => answersOf(v).length > 0, (v) => {
+      const os = answersOf(v), i = sel('어느 답', '', [['', '답 고르기'], ...os.map((o, n) => [String(n), readable(o.label) || '빈 답'])], () => {}), not = sel('골랐는지', '', [['', '고름'], ['1', '안 고름']], () => {});
       const by = v.for && sel('누가', '', [['', inFor() ? '이 멤버' : '아무나'], ...v.for.map((m) => [m, NAME[m]])], () => {});
       row.replaceChildren(...[kindTag('답'), h('b', {}, v.title), by, i, not, h('button.btn.soft', { onclick: () => { const o = os[i.value]; if (!i.value || !o) return i.focus(); add({ ...picked(v, o), ...(by?.value ? { ev: `${v.id}@${by.value}` } : {}), ...(not.value ? { not: true } : {}) }); } }, '넣기'), iconBtn('x', '그만두기', () => row.remove())].filter(Boolean)); i.focus();
     }), iconBtn('x', '그만두기', () => row.remove())); openForm(slot, row); },
-    '본 이벤트': () => { const row = h('div.cmd.mini', {}, kindTag('본 이벤트'), eventPick('어느 이벤트', () => true, (v) => {
+    '본 이벤트': () => { const row = h('div.cmd.mini', {}, kindTag('본 이벤트'), eventPick('어느 이벤트', (v) => !deafEnd(v.id), (v) => {
       if (!v.for) return add({ ev: v.id, ...($('select', row).value ? { not: true } : {}) });
       const by = sel('누가 봤는지', '|' + $('select', row).value, seenOpts(v), () => {});
       row.replaceChildren(kindTag('본 이벤트'), h('b', {}, v.title), by, h('button.btn.soft', { onclick: () => { const [m, not] = by.value.split('|'); add({ ev: m ? `${v.id}@${m}` : v.id, ...(not ? { not: true } : {}) }); } }, '넣기'), iconBtn('x', '그만두기', () => row.remove())); by.focus();
@@ -1237,7 +1242,7 @@ function oldPage(v) {
     v.add && branchOf(v) === 'main' && warnCond(),
     h('h3', {}, '내용'), h('div.cmds', {}, v.pages.map((p) => h('div.page', {}, !p.first && [h('h3', {}, [p.wait, p.kind].filter(Boolean).join(' · ')), p.cond && h('div.why', {}, rows(p.cond).map(why))],
       p.list.map((c, i) => (c.c === 'say' ? oldSay(v, c, `${p.id}:${i}`, i) : h('div.branch', {}, h('div.cmd', {}, h('span.tag.k-답', {}, '답 고르기')), c.opts.map((o) => oldOpt(v, p, o)))))))),
-    !v.old && [h('h3', {}, '다 보면'), fxChips([], gatePage(v).end, editFx(gate, ''), v.who)]);
+    !v.old && [h('h3', {}, '다 보면'), deafEnd(v.id) && !gatePage(v).end?.length ? h('p.none', {}, '게임이 이 이벤트를 다 본 것을 따로 적지 않아서 지표를 더할 수 없어요.') : fxChips([], gatePage(v).end, editFx(gate, ''), v.who)]);
 }
 function oldSay(v, c, at, i) {
   const only = c.only && h('i', {}, c.only);
@@ -1254,7 +1259,7 @@ function oldOpt(v, p, o) {
   const key = markKey(v.id, p.id), to = (byAns.get(v.id + '|' + o.id) ?? []).filter((x) => EV.has(x) && !EV.get(x).old), fold = `${key}=${o.id}`;
   const rename = (t) => (typeof o.at === 'number' ? editText({ ...o, text: undefined }, t) : editLine(v.id, o, (s) => { s.first = '▸ ' + t; }, true));
   return h('div.arm', {}, h('div.cmd', {}, o.at === undefined ? h('b', {}, o.label) : typed('b', o.label, '답', rename, { must: true })), rows(o.cond).map((c) => h('i.when', {}, textOf(c))),
-    v.old || o.id === 'line' ? h('div.fxs', {}, (o.fx ?? []).map((f) => h('span.tag.k-지표.set', {}, f))) : fxChips(o.fx, o.more, editFx(key, o.id), v.who, plus('이어지는 이벤트', () => follow(v, p, o))),
+    v.old || o.id === 'line' || (deafAns(v.id, p.id, o.id) && !o.more?.length) ? [h('div.fxs', {}, (o.fx ?? []).map((f) => h('span.tag.k-지표.set', {}, f))), !v.old && o.id !== 'line' && h('p.none', {}, '게임이 이 답을 따로 적지 않아서 지표를 더할 수 없어요.')] : fxChips(o.fx, o.more, editFx(key, o.id), v.who, plus('이어지는 이벤트', () => follow(v, p, o))),
     to.length ? h('small.none', {}, '이어짐: ' + to.map((x) => EV.get(x).title).join(', ')) : null,
     o.list.length ? h('details', { open: ui.open.has(fold), ontoggle: (ev) => (ev.target.open ? ui.open.add(fold) : ui.open.delete(fold)) }, h('summary', {}, `고른 뒤 ${o.list.length}줄`), o.list.map((c, i) => oldSay(v, c, `${p.id}:${o.id}:${i}`, i))) : null);
 }

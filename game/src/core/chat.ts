@@ -959,7 +959,7 @@ export function dismissJunk(st: GameState): number {
 function look(st: GameState, R: Rules, t: ChatThread, key = threadKey(t)): void {
   if (!key) return;
   const [ev, beat = 'main'] = key;
-  if (beat === 'main' || beat === t.room || t.tpl.startsWith('studio:') || !has(st, { ev })) note(st, R, ev);
+  if (beat === 'main' || beat === t.room || beat.startsWith('task-') || t.tpl.startsWith('studio:') || !has(st, { ev })) note(st, R, ev);
   if (!has(st, { ev, beat })) note(st, R, ev, undefined, beat);
 }
 

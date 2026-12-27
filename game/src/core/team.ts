@@ -7,6 +7,7 @@
 // - 날짜: 데뷔 평가 통과 다음 아침 = 역할 회의(game.ts endDay).
 // - 곡마다 센터를 다시 고르고, 파트를 다시 나눌 수 있음(콘셉트 회의 첫 단계, concept.ts). 리더 바꾸기는 없음.
 // 이 파일은 다른 엔진(activity · incidents · bonds)이 읽는 작은 도우미만 둔다 — chat · feed를 부르지 않음(고리 import 막기).
+import { note } from './story-mark';
 import conceptsJson from '../../data/concepts.json';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
@@ -268,6 +269,9 @@ export function setRoles(st: GameState, d: RoleDraft, R: Rules): string | null {
   const line = fillT(CONCEPT_DATA.roles.done, { 리더: nm(st, d.leader), 센터: nm(st, d.center) });
   st.briefing.push(line);
   st.log.push({ day: st.day, minute: st.minute, eventId: `team:roles:${st.day}`, text: line });
+  note(st, R, 'TEAM/roles', d.leader!, 'leader'); note(st, R, 'TEAM/roles', d.center!, 'center');
+  for (const ax of PART_AXES) for (const m of st.members) if (roles[m.id]!.parts[ax] === '메인') note(st, R, 'TEAM/roles', m.id, 'main-' + ax);
+  note(st, R, 'TEAM/roles');
   return null;
 }
 

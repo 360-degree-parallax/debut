@@ -1,3 +1,5 @@
+import { RULES } from './config';
+import { note } from './story-mark';
 import {weekly,ticketDay} from './weekly-prologue';
 import copy from '../../data/event-copy.json';
 import script from '../../data/day7.json';
@@ -44,6 +46,7 @@ export function answerTicket(s:GameState,id:string){
   const t=ticketThread(s),answer=script.answers.find(a=>a.id===id);
   if(!sundayEvening(s)||!t||!answer||t.chosen.length||t.lines.at(-1)?.kind!=='photo')return false;
   t.chosen.push(id);
+  note(s,RULES,'FIRST/day7',id,'4');
   t.lines.push({from:'manager',at:t.at,text:answer.label},
     ...answer.lines.map(l=>({...l,at:t.at})));
   return true;

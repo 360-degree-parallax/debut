@@ -1,3 +1,4 @@
+import { note } from './story-mark';
 import {closeYear} from './career-history';
 import { syncTrophies } from './trophies';
 import { closeLevelDay, recordPerformance } from './group-level';
@@ -796,6 +797,7 @@ export function proposeShift(st: GameState, dir: ShiftDir, R: Rules, F: Fixture 
   if (block || !a || a.comeback === null) return { ok: false, accepted: false, line: block ?? '' };
   const S = A(R).shift;
   apply(st, `act:shift:${a.cycle}:${a.shifts}:${st.day}`, [{ kind: 'company', key: 'trust', by: -S.trustCost[dir] }], R);
+  note(st, R, 'SHOW/shift', dir, 'ask'); note(st, R, 'SHOW/shift');
   const B = R.company.breakdown;
   const broken = st.members.some((m) => m.state.stamina < B.stamina * 2 || m.state.mental < B.mental * 2);
   const p = (S.accept[ceoStyleOf(st)]?.[dir] ?? 0.5) + (dir === 'push' && broken ? S.brokenPushBonus : 0);

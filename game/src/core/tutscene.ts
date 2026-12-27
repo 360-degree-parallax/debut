@@ -923,12 +923,13 @@ export function editIntro(s:GameState, action:'profile'|'team'|'ask'|'name'|'gro
  const w=s.firstWeek08;
  if(!w||s.day<(weekly(s)?32:2)||firstWeekend(s)||w.decision==='posted')return;
  if(action==='keep'){
-  if(s.day>=4&&w.draft)w.decision='keep';
+  if(s.day>=4&&w.draft){w.decision='keep';note(s,RULES,'STORY/first-post','keep','올리기');note(s,RULES,'STORY/first-post');}
   return;
  }
  if(action==='profile'||action==='team'){
   if((action==='team'&&!w.video)||action===w.draft)return;
   w.draft=action;
+  note(s,RULES,'STORY/first-post',action,'자료');note(s,RULES,'STORY/first-post');
   delete w.review;
   delete w.decision;
   return;

@@ -2,6 +2,14 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { act, F, newTestGame, R } from '../src/game';
 import { ensureActivity, resolveOrder } from '../src/core/activity';
+import { answerTier, chooseCut, declineOffer, ensureOps } from '../src/core/company';
+import { ensureBonds } from '../src/core/bonds';
+import { pickNoon, sendBirthday } from '../src/core/birthday';
+import { openFanEvent } from '../src/core/dorm';
+import { ensureDorm } from '../src/core/dorm-state';
+import { ensureCareer, raiseSalary } from '../src/core/manager-career';
+import { devShow, rescueShow } from '../src/core/shows';
+import { setRoles } from '../src/core/team';
 import { closeFansign, fansignScene, giveNote } from '../src/core/activity-scenes';
 import { chooseAfter, readAfter, recordAfterBroadcast } from '../src/core/after-broadcast';
 import { recordMasked } from '../src/core/annual';
@@ -32,7 +40,7 @@ import { pairKey, type GameState } from '../src/core/model';
 import { morningKinds } from '../src/core/morning';
 import { buildMonthReport, chooseSettle } from '../src/core/notebook';
 import { chooseField, completeAssignment, currentField } from '../src/core/personal-settlement';
-import { choices, pending, respond } from '../src/core/personal-pulse';
+import { choices, pending, respond, reviewPersonal } from '../src/core/personal-pulse';
 import { offerCards, sendReply } from '../src/core/post';
 import { confirmCasting, contractKey, interveneCasting, recordRequest } from '../src/core/project-casting';
 import { deliverDm } from '../src/core/realtime-dm';
@@ -256,6 +264,20 @@ const CASES: [string, () => GameState, (s: GameState) => string[]][] = [
     (s) => { act.life.talk(s, 'promise'); return ['LIFE/exit#talk=promise']; }],
   ['SONG', () => { const s = team(60, 5); s.company.debutDay = null; act.song.devOpen(s); return s; },
     (s) => { const id = s.song!.cands[0]!; expect(act.song.demo(s, id)).toBeNull(); expect(act.song.arrange(s, 'original')).toBeNull(); return [`SONG/demo#demo=${id}`, `SONG/demo#arrange-${id}=original`]; }],
+  ['COMPANY', () => { const s = team(30); ensureOps(s).offer = { kind: 'restructure' }; return s; },
+    (s) => { expect(chooseCut(s, R, 'room')).toBe(true); ensureOps(s).offer = { kind: 'invest' }; declineOffer(s); ensureOps(s).offer = { kind: 'tier', to: s.company.tier }; answerTier(s, R, true); return ['COMPANY/cut#main=room', 'COMPANY/invest#main=no', 'COMPANY/tier#main=go', 'COMPANY/tier#main']; }],
+  ['CAREER 연봉', () => { const s = team(60); ensureCareer(s).review = { negotiated: false } as never; return s; },
+    (s) => { raiseSalary(s, 5, R); return ['CAREER/pay#ask=5', 'CAREER/pay#main']; }],
+  ['DORM 팬 이벤트', () => { const s = team(90); s.company.balance = 90_000_000; s.group.popularity = s.group.fandom = 100; ensureDorm(s).dev = true; return s; },
+    (s) => { openFanEvent(s, 'host_small', R); return ['DORM/fan#pick=small', 'DORM/fan#main']; }],
+  ['TEAM', () => team(30),
+    (s) => { expect(setRoles(s, { leader: 'T01', center: 'T02', parts: { vocal: { T03: '메인' }, dance: { T02: '메인' }, rap: { T20: '메인' } } }, R)).toBeNull(); return ['TEAM/roles#leader=T01', 'TEAM/roles#center=T02', 'TEAM/roles#main-vocal=T03', 'TEAM/roles#main']; }],
+  ['BDAY', () => { const s = team(30); ensureBonds(s).party = { id: 'T01', year: 1, day: 31, open: 'eve' }; return s; },
+    (s) => { expect(sendBirthday(s, R, 'exact', 1)).toBe(true); s.day = 31; ensureBonds(s).party!.open = 'noon'; expect(pickNoon(s, 1)).toBe(true); return ['BDAY/T01.eve#wait=exact', 'BDAY/T01.noon#after=after1', 'BDAY/T01.noon#main']; }],
+  ['SHOW 살리기', () => { const s = team(60); devShow(s, true, 0.1); return s; },
+    (s) => { expect(rescueShow(s, R, 'invite')).toBe(true); return ['SHOW/rescue#pick=invite', 'SHOW/rescue#main']; }],
+  ['PP 확인 글', () => { const s = debuted(); ensureChat(s); s.feed!.personal = { public: {}, private: { S45: { day: s.day } }, queue: [] } as never; s.inbox.push({ id: 'personal:S45', day: s.day, minute: 0, channel: 'link', from: 'T01', to: 'manager', text: '', read: false } as never); s.chat!.threads.push({ id: 'personal:S45', room: 'T01', at: 0, lines: [], chosen: [], status: 'done' } as never); return s; },
+    (s) => { reviewPersonal(s, R, 'S45', false, () => ({ id: 'p', at: 0, lines: [] }) as never); return ['PP/S45#main=0', 'PP/S45#main']; }],
 ];
 
 describe('그 밖의 종류', () => {
@@ -327,6 +349,10 @@ describe('여덟 주에 나오지 않는 종류의 조건', () => {
     DB.stats['v.a'] = { ...STAT, init: 1 };
     expect(draw()).toEqual(all);
   }, 60000);
+});
+
+it('일에 따라 글이 다른 후속 톡은 그 대목으로 적는다', () => {
+  expect(threadKey({ tpl: 'fu:public_botch', room: 'T01', vars: { _task: 'pr_fan' } } as never)).toEqual(['FOLLOW/public_botch', 'task-pr_fan']);
 });
 
 // 겹치지 않으면 같이 나온다. 이벤트 톡이 온 날에도 있던 생활 연락을 막지 않고, 같은 방의 겹침은 contact-queue가 미룬다(event-overlap.test)

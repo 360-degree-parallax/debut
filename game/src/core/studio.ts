@@ -1,3 +1,5 @@
+import missions from '../../data/weekly-missions.json';
+import { note } from './story-mark';
 import {duoActOf} from './duo-practice';
 import { WORK_TASK, openWork, workCardLock } from './member-work';
 import { collectPractice } from './gallery';
@@ -477,6 +479,8 @@ export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
   }
   w.selectedReply=undefined;w.replyEnd=endOfDay(s,R);w.paused=false;
   c.answer=accept?'yes':'no';
+  const aside=missions.find(m=>m.legacy===w.goal);
+  if(aside){note(s,R,'ASIDE/'+aside.id,c.special?'special':c.answer);note(s,R,'ASIDE/'+aside.id);}
   return true;
 }
 /** 검증은 복제한 큐에서 끝내고, 모든 일정이 유효할 때만 제안을 소모한다.

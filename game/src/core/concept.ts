@@ -1,3 +1,4 @@
+import { note } from './story-mark';
 import { validAim } from './album-aim';
 import { startProduction } from './album-producing';
 import { startTeaserPlan } from './teaser-plan';
@@ -147,6 +148,7 @@ export function pickCenter(st: GameState, center: string, parts: Record<PartAxis
     for (const id of ch.down) mt.lines.push(fillT(R2.partDown, { 이름: nm(st, id) }));
   }
   apply(st, `team:center:${mt.comeback}`, deltas, R);
+  note(st, R, 'SHOW/meeting', old === center ? 'keep' : 'change', 'center'); note(st, R, 'SHOW/meeting');
   mt.step = 'concept';
   // DEC-218: 제작 예산은 콘셉트를 고른 뒤. 「크게」가 열던 카드는 처음부터 보이고, 고르면 크게 결재가 나야 확정
   if (mt.budgetOn && mt.extra && !mt.cards.includes(mt.extra)) mt.cards.push(mt.extra);
@@ -208,6 +210,7 @@ export function decideConcept(st: GameState, how: 'push' | 'members' | 'ceo', ca
   mt.lines.push(`대표: ${fillT(said, { 콘셉트: approvedAlbum(mt)?.visual??nameOfConcept(chosen) })}`);
   if (how === 'members') mt.lines.push(chosen === target ? M.membersHappy : M.membersTried);
   delete mt.extraWanted;
+  note(st, R, 'SHOW/meeting', how, 'concept'); note(st, R, 'SHOW/meeting');
   mt.step = mt.budgetOn && !mt.budget ? 'budget' : 'title';
   return null;
 }
@@ -216,6 +219,7 @@ export function decideConcept(st: GameState, how: 'push' | 'members' | 'ceo', ca
 export function meetingBudget(st: GameState, level: BudgetLevel, R: Rules): string | null {
   const err = submitBudget(st, level, R);
   const mt = st.team?.meeting;
+  if (!err) { note(st, R, 'SHOW/meeting', level, 'budget'); note(st, R, 'SHOW/meeting'); }
   if (err || !mt?.extraWanted || !mt.budget) return err;
   delete mt.extraWanted;
   if (mt.budget.level === 'big') return decideConcept(st, 'push', mt.extra!, R);
@@ -287,6 +291,7 @@ export function pickTitle(st: GameState, title: TitleId, R: Rules): string | nul
   startTeaserPlan(st, mt.comeback, R);
   st.briefing.push(`다음 앨범 콘셉트는 「${display}」, 타이틀곡은 ${td.name}. 프로듀서: ${producer}`);
   st.log.push({ day: st.day, minute: st.minute, eventId: `team:concept:${mt.comeback}`, text: `콘셉트 「${display}」 · 타이틀 ${td.name}` });
+  note(st, R, 'SHOW/meeting', title, 'title'); note(st, R, 'SHOW/meeting');
   mt.step = 'done';
   signpostAfterConcept(st, R); // DEC-131: 첫 콘셉트 회의가 끝나면 대표가 「다음엔 크게」
   return null;

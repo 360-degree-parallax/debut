@@ -13,6 +13,24 @@ const AREAS = ['본편', 'LINK', '관계', '돌발', 'PULSE', '활동', '데뷔 
 const KINDS = ['장면', 'LINK', 'PULSE', '메일'];
 const SPOTS = ['morning', 'start', 'noon', 'end', 'night', 'side'];
 
+// ── 게임이 따로 적지 않는 것 ──
+// 여기에 맞으면 「다 보면」 · 답 지표를 넣을 수 없고 조건으로도 고를 수 없다. 「다 보면」은 `id#main`, 답은 `id#대목=답`과 견준다.
+// 게임 코드에 note를 더해 이었으면 그 줄을 뺀다.
+export const DEAF = [
+  // 종류 전체
+  '^(EARLY|STILL|PRACTICE|LATER|GOAL|CEO|CLOSER|VISIT|TAKE|DUET|COMBO|LIVE|RIVAL|PRESS|DEBT|BORED|MILE|FAME|FREE|HISTORY|RECALL|EXIT|OFFICIAL|FANPOST|WATCH|FANLIFE|FANACC|TREND|BUZZ|SCOOP|NEWS|ASK|PRIZE|ALBUM|SOLO)/',
+  // 일부만 적는 종류
+  '^STORY/(?!first-post#)', '^FIRST/(offer|day5)#', '^END/(year|show|last-look)#', '^BYE/(T\\d\\d|lights)#', '^MONTH/(found|grade)#', '^SETTLE/(?!sheet#)',
+  '^SEEN/(promise|photo-talk)#', '^JOB/[^/]+/(release|fan)#', '^CAST/reply#', '^PHOTO/record:', '^LIFE/press#', '^SONG/(rehearsal|release)#', '^STAGE/(rank|next)#',
+  '^SHOW/(teaser-post|parts-talk|result|offer|wrap)#', '^SHOOT/done#', '^WEEKEND/action#', '^WORK/[^/]+/(release|meeting)#', '^ALUMNI/(?![^/]+/link#)', '^PULSE/(A|L14|L12|E|B)#',
+  // 아직 올라오지 않는 글(personal-pulse.ts의 waiting)
+  '^PP/(S19|S23|S34|S52|T16|T25|T30|T36|T44|D18|D19|D20|D36|J17|J29)#',
+  // 답만 안 적는 것. 점심 표 · 평가 컷 · 기념 자리는 고른 쪽에 따라 저장이 달라지면 안 되는 곳이다
+  '^FIRST/day6#main=', '^EVAL/month1#.*=(four|photo)$', '^STAGE/seat#.*=none$',
+];
+/** 게임이 안 적는가. ans가 없으면 「다 보면」 */
+const deaf = (ev, ans, beat = 'main') => DEAF.some((r) => new RegExp(r).test(ev + (ans ? `#${beat}=${ans}` : '#main')));
+
 // ── 게임 코드가 묶어 둔 자리 ──
 // 본편 장면이 원래 놓인 자리. 'day[-until] spot': 장면들 (! = LINK · 메일로 감). 게임에 장면을 더하거나 자리를 옮겨 정하면 여기도 고친다.
 const HOME = {
@@ -126,7 +144,10 @@ export function check(db, days, ids) {
     const list = c.all ?? c.any, empty = () => bad(where, '빈 조건이 있어요. 조건을 넣거나 빼 주세요.');
     if (list) return list.length ? list.forEach((x) => cond(where, x)) : empty();
     if (c.in !== undefined) return void (TEAM.includes(c.in) || bad(where, '없는 멤버를 가리키고 있어요. 다른 멤버를 골라 주세요.'));
-    if (c.ev !== undefined) return ref(where, c);
+    if (c.ev !== undefined) {
+      if (deaf(c.ev.split('@')[0], c.ans, c.beat)) bad(where, c.ans === undefined ? '게임이 이 이벤트를 본 것을 따로 적지 않아서 조건으로 쓸 수 없어요. 다른 이벤트를 골라 주세요.' : '게임이 이 답을 따로 적지 않아서 조건으로 쓸 수 없어요. 다른 답을 골라 주세요.');
+      return ref(where, c);
+    }
     if (c.stat === undefined) return empty();
     const d = pick(where, c);
     if (c.cmp !== undefined) return compare(where, c, d);
@@ -294,7 +315,10 @@ export function check(db, days, ids) {
     ref(key, { ev });
     cond(key, m.if);
     if (m.if && LOCK[ev.slice(4)] && ev.startsWith('TUT/')) bad(key, '조건을 걸 수 없는 장면이에요. ' + LOCK[ev.slice(4)]);
-    for (const [ans, l] of Object.entries(m.fx ?? {})) { ref(key, { ev, ...(ans ? { ans } : {}) }); answer(key, l); }
+    for (const [ans, l] of Object.entries(m.fx ?? {})) {
+      if (l.length && deaf(ev, ans, key.slice(ev.length + 1))) bad(key, ans ? '게임이 이 답을 따로 적지 않아서 지표를 더할 수 없어요. 그 지표를 빼 주세요.' : '게임이 이 이벤트를 다 본 것을 따로 적지 않아서 「다 보면」 지표를 더할 수 없어요. 그 지표를 빼 주세요.');
+      ref(key, { ev, ...(ans ? { ans } : {}) }); answer(key, l);
+    }
   });
   each(lines, (id, l) => {
     ref(tool(id), { ev: tool(id) });

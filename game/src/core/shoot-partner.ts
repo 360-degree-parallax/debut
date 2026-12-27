@@ -2,6 +2,8 @@
 // 새 상태 칸을 따로 만들지 않는다: 사건은 incidents.ts(급한 현장 사건)에, 기록은 그 제안의 POST 기록(PostCase, 건 ID = 카드 uid)에 남는다.
 // 제작팀 표(partner)는 카드가 처음 만들어질 때만 붙는다. 옛 메일 · 보낸 이 이름으로 추정하지 않는다.
 // 보수 · 단골 등급 · 판정은 읽지도 바꾸지도 않는다(recognition-state.ts · tasks.ts 그대로). 화면 · 브라우저 API 없음.
+import { RULES } from './config';
+import { note } from './story-mark';
 import data from '../../data/shoot-partner.json';
 import type { Rules } from './config';
 import { applyEvent } from './events';
@@ -102,9 +104,10 @@ export function prepPicks(format: ShootFormat): string[] {
 export function setPrep(s: GameState, uid: string, pick: string | null): boolean {
   const rec = caseOf(s, uid), from = followOf(s, uid);
   if (!rec || !from || rec.prep?.used || s.running?.order.card === uid) return false;
-  if (pick === null || rec.prep?.pick === pick) { delete rec.prep; return true; }
+  if (pick === null || rec.prep?.pick === pick) { delete rec.prep; note(s, RULES, 'SHOOT/next', 'plain', from.shoot!.format); note(s, RULES, 'SHOOT/next'); return true; }
   if (!prepPicks(from.shoot!.format).includes(pick)) return false;
   rec.prep = { from: from.uid, pick };
+  note(s, RULES, 'SHOOT/next', 'prep', from.shoot!.format); note(s, RULES, 'SHOOT/next');
   return true;
 }
 /** 촬영이 실제로 시작된 순간(day.startNext). 여기서만 지난 기록을 쓴 것으로 한다. 개인 지면은 시간과 돈이 될 때만. */

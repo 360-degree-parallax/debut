@@ -1,6 +1,7 @@
 // POST 「이번 주에 넣어 보기」(기획 #370 M1): 받은 촬영 제안 한 건을 이번 주에 넣는 실제 안을 최대 두 개(빈 시간 · 가장 적게 옮기기) 견준다.
 // 새 자리를 만들지 않는다: 오늘은 post.planOffer · applyPlan, 금요일 여유 칸은 post-book.bookSlots가 허락한 것만. 확정도 sendReply · bookOffer가 한다.
 // 보기만 해서는 아무것도 바뀌지 않는다(돈 · 난수 · 일정 · 할 일 · 단골). 화면 · 브라우저 API 없음. 숨김 값은 읽지 않는다.
+import { note } from './story-mark';
 import { calOf, weekday } from './calendar';
 import { cashFlow } from './cash-flow';
 import type { Fixture, Rules } from './config';
@@ -164,9 +165,15 @@ export function confirmFit(s: GameState, R: Rules, uid: string, key: string, whe
     const place = (k: string) => k.split(':').slice(0, k.startsWith('book') ? 3 : 5).join(':');
     return { ok: false, error: !now.options.length ? now.blocked!.text : now.options.some((x) => place(x.key) === place(key)) ? PT.fit.changed : PT.fit.taken };
   }
-  if (o.via.by === 'book') return bookOffer(s, R, uid, 'fr', proposals(s, R).find((p) => p.job.card === uid)!.job.approach, when);
+  if (o.via.by === 'book') {
+    const booked = bookOffer(s, R, uid, 'fr', proposals(s, R).find((p) => p.job.card === uid)!.job.approach, when);
+    if (booked.ok) { note(s, R, 'POST/offer', 'empty', 'fit'); note(s, R, 'POST/offer'); }
+    return booked;
+  }
   const r = sendReply(s, R, uid, { kind: 'accept', move: o.via.move }, dn);
-  return r.ok ? { ok: true, day: o.day } : r;
+  if (!r.ok) return r;
+  note(s, R, 'POST/offer', o.kind === 'move' ? 'shift' : 'empty', 'fit');
+  return { ok: true, day: o.day };
 }
 /** 화면에 쓰는 요일 번호(월 = 0). */
 export const fitWeekday = (s: GameState, F: Fixture, day: number) => weekday(day, calOf(s, F));

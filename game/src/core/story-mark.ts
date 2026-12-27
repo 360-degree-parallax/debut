@@ -92,7 +92,7 @@ export function threadKey(t: ChatThread): [ev: string, beat?: string] | null {
     case 'scene': return a === 'next' || a === 'note' ? null : ['TALK/' + a, b === 'result' ? b + v.choice?.slice(1) : b || 'main'];
     case 'rt': return intro ? ['WEEK2/' + intro, 'aside' + (FIRST_ASIDE[intro] === room ? 0 : 1)] : pools[a]?.[+b] ? ['RETURN/' + pools[a]![+b]!.id] : null;
     case 'urgent': return [`URGENT/${a}:${room}`, turn === 1 ? 'late' : 'main'];
-    case 'fu': return ['FOLLOW/' + a, room];
+    case 'fu': return ['FOLLOW/' + a, v._task ? 'task-' + v._task : room];
     case 'eve': return ['EVE/' + a, room];
     case 'sj': return a === 'fu' ? null : ['SJ/' + a];
     case 'ma': return a === 'push' ? [`STATUS/ma:${room}`, 's' + b] : ['resolve', 'choice', 'cross'].includes(a) ? ['STATUS/ma:' + b, a] : null;

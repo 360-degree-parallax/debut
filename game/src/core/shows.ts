@@ -1,3 +1,4 @@
+import { note } from './story-mark';
 import demoSongs from '../../data/songs.json';
 import rules from '../../config/rules.json';
 import {announceShow} from './feed';
@@ -34,6 +35,8 @@ export function reserveShow(s:GameState,R:Rules,draft:ConcertPlan){
   p.bookedSell=baseSell(s,R,p);
   p.recording=recordMinutes(s,setlist.length);
   setPlan(s,p);
+  for(const [ans,beat] of [[(['small','mid','arena','dome','tour'])[tier-1]!,'hall'],[kind,'kind'],[price,'price']] as const)note(s,R,'SHOW/plan',ans,beat);
+  note(s,R,'SHOW/plan');
   announceShow(s,R,day,kind,p.bookedSell===1?'전석 매진':'예매 오픈');
   return true;
 }
@@ -46,6 +49,7 @@ export function rescueShow(s:GameState,R:Rules,choice:'discount'|'invite'|'cance
   const p=s.concert?.plan;
   if(!p||p.rescue||!isFlop(s,R,p)||s.day>p.day)return false;
   p.rescue=choice;
+  note(s,R,'SHOW/rescue',choice,'pick');note(s,R,'SHOW/rescue');
   announceShow(s,R,p.day,p.kind,({cancel:'공연 취소',invite:'초대권 신청 안내',discount:'추가 할인 안내'})[choice]);
   if(choice==='cancel')return applyConcert(s,R,p,options);
   return true;

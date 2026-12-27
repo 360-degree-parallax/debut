@@ -100,6 +100,7 @@ export function bookProject(st:GameState, month:number, member:string, day=dates
   if(!confirmCasting(st,month,job.id,member,day,RULES,extra)) return false;
   if(exclusive) signBrand(st,month,member);
   note(st,RULES,`JOB/${job.id}/cast`,member,'assign'); note(st,RULES,`JOB/${job.id}/cast`);
+  if(job.id==='advert')note(st,RULES,`JOB/${job.id}/cast`,exclusive?'exclusive':'single','contract');
   return true;
 }
 
