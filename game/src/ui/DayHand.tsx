@@ -601,7 +601,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     body = <WeekendRoom s={s} run={run} openRoom={home.goRoom}/>;
   } else if (s.phase === 'night' && dailyWeek(s)) {
     // DEC-197: 확정한 주는 하루 한 장면. 「○요일로」를 눌러야 날짜가 넘어감
-    body = <DayScreen s={s} run={run} onPick={home.goMember} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()}/>;
+    body = <DayScreen s={s} run={run} onPick={home.goMember} todo={todo} mailItem={home.mailItem} goLink={home.goRoom} goRoom={room=>room&&goRoom?goRoom(room):goChat()}/>;
   } else if (homeView && available(s,R)) {
     // 홈 A(2026-12-13): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 일정 시작. 옛 브리핑 카드 · 연락 줄 · 주간표 본문은 홈에서 빠지고(주간 일정 화면 · 소식 · 재화 시트로 옮김).
     body = <StudioHome s={s} run={run} c={{
@@ -642,7 +642,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
       studio={studio ? { paused: !!s.studio!.paused, resume: () => run(x=>{if(x.studio&&!pendingCheckIn(x))x.studio.paused=false}), line: checkInReaction(s) } : undefined}/>;
   } else if (s.phase === 'night') {
     // DEC-213: 「오늘의 정산」은 없음. 첫 주 밤도 하루 화면
-    body = <DayScreen s={s} run={run} onPick={home.goMember} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<><NightSound s={s} />{after}</>}
+    body = <DayScreen s={s} run={run} onPick={home.goMember} todo={todo} mailItem={home.mailItem} goLink={home.goRoom} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<><NightSound s={s} />{after}</>}
       guide={linkPrompt(s)?<FixedNight s={s} run={run} goRoom={goRoom} mode="link"/>:undefined}/>;
   } else {
     body = <div class="wf-pad scene-text">{planning ? lines.map((l, i) => <p key={i}>{l}</p>) : null}</div>;

@@ -9,7 +9,7 @@ import { RunFaces } from './day-grow';
 import { HAND_DATA } from '../core/hand';
 import { slotGain } from './sun-home-view';
 import type { ComponentChildren } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useContext, useRef, useState } from 'preact/hooks';
 import { activityArtFile, activityArt } from '../core/activity-art';
 import { bigGain } from '../core/cardboard';
 import { pulseView, reviewMail } from '../core/feed';
@@ -38,11 +38,12 @@ import URGENT from '../../data/home-a.json';
 import { HT, homeNews, nextIncident, incidentMsg, type NewsItem } from './home-view';
 import { Detail, MailBody } from './Home';
 import { GroupLevel } from './GroupLevel';
-import { NewsList } from './Home';
+import { AlertNote, AlertWall } from './AlertWall';
+import { alertCards, type AlertCard } from './alert-view';
 import { PostBody } from './post-body';
 import { WordReview } from './pulse/WordReview';
-import { Sheet } from './kit';
-import { requestShell } from './shell-nav';
+import { requestPulsePost, requestShell } from './shell-nav';
+import { WeekPost } from './WeekBlocks';
 import { colorOf } from './WeekBlocks';
 import type { CardRow } from './CardBoard';
 import {
@@ -202,7 +203,8 @@ export function ArcHome(p: ArcHomeProps) {
   const { s, run, plans } = p;
   const [picked, setPicked] = useState<SlotId | null>(null);
   const [view, setView] = useState<null | { t: 'mail' | 'pulse'; id: string }>(null);
-  const [alerts, setAlerts] = useState(false);
+  const [alerts, setAlerts] = useState<null | 'wall' | 'note'>(null); // DEC-422 알림 네 장 · 오늘 정리
+  const openPost = useContext(WeekPost); // POST가 잠긴 때는 없음
   const [asking, setAsking] = useState<SlotId[] | null>(null);
   const [grown, setGrown] = useState<SlotId | null>(null);
   const started = useRef(false);
@@ -226,7 +228,7 @@ export function ArcHome(p: ArcHomeProps) {
   const news = homeNews(s, R, { msg: im?.id, room: im?.channel === 'group' ? 'group' : im?.channel === 'dm' ? im.from : undefined }, p.todo, 30);
   const urgent = useHomeChips(s, p.goRoom, run); // DEC-227
   const openNews = (n: NewsItem) => {
-    setAlerts(false);
+    setAlerts(null);
     if (n.kind === 'todo' && n.todo) p.todo.find((t) => t.key === n.todo)?.on();
     else if (n.kind === 'link' && n.room) p.goRoom(n.room);
     else if (n.kind === 'mail' && n.msg) setView({ t: 'mail', id: n.msg });
@@ -235,7 +237,7 @@ export function ArcHome(p: ArcHomeProps) {
   const openIncident = () => {
     if (!inc) return;
     const m = incidentMsg(s, inc.uid);
-    setAlerts(false);
+    setAlerts(null);
     if (m?.channel === 'dm' || m?.channel === 'group') p.goRoom(m.channel === 'group' ? 'group' : m.from!);
     else if (m) setView({ t: 'mail', id: m.id });
   };
@@ -246,7 +248,17 @@ export function ArcHome(p: ArcHomeProps) {
       .map((n) => ({ key: n.key, kind: n.kind === 'link' ? 'talk' as const : n.kind === 'todo' ? 'todo' as const : 'post' as const, label: n.kind === 'todo' ? n.preview : `${n.label} · ${n.who}`, open: () => openNews(n) })),
   ];
   const risks = todayRisks(s, R);
-  const count = news.length + (inc ? 1 : 0) + p.guide.length;
+  const cards0 = alertCards(s, R, { chips: urgent, news, inc: inc?.uid });
+  const count = cards0.length;
+  const openAlert = ({ go: g }: AlertCard) => {
+    setAlerts(null);
+    if (g.t === 'room') p.goRoom(g.room);
+    else if (g.t === 'todo') p.todo.find((t) => t.key === g.key)?.on();
+    else if (g.t === 'chip') urgent.find((c) => c.key === g.key)?.open();
+    else if (g.t === 'pulse') requestPulsePost(g.id);
+    else if (openPost) openPost(g.id);
+    else if (g.msg) setView({ t: 'mail', id: g.msg });
+  };
 
   if (view) {
     const back = () => setView(null);
@@ -257,6 +269,19 @@ export function ArcHome(p: ArcHomeProps) {
       : view.t === 'mail' ? <Detail title={HT.detail.mail} onBack={back}><MailBody s={s} run={run} m={m} render={p.mailItem} /></Detail>
         : <Detail title={HT.detail.pulse} onBack={back}>{post ? <article class="hm-post bf"><PostBody p={post} setAlbum={() => undefined} /></article> : <p class="hm-empty">{HT.news.empty}</p>}</Detail>}</div>;
   }
+
+  // DEC-422: 창 대신 화면. 알림 네 장 → 누르면 그 화면으로, 숫자와 안내는 「오늘 정리」
+  if (alerts === 'wall') return <AlertWall cards={cards0} back={() => setAlerts(null)} open={openAlert} note={() => setAlerts('note')} />;
+  if (alerts === 'note') return <AlertNote back={() => setAlerts(null)}>
+      <GroupLevel s={s} />
+      <button type="button" class="hm-brief" data-arc-res onClick={() => { setAlerts(null); requestShell('resources'); }}>{T.resources} ₩{Math.round(s.company.balance).toLocaleString('ko-KR')}　›</button>
+      {risks.length > 0 && <ul class="arc-risks">{risks.map((r) => <li key={r.kind} class={`r-${r.kind}`}>{r.text}</li>)}</ul>}
+      <button type="button" class="hm-brief" onClick={() => { setAlerts(null); p.goNote(); }}>{HT.news.more}　›</button>
+      {p.briefing.map((l, i) => <p key={i} class="arc-brief">{l}</p>)}
+      {p.guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}
+      {p.links.length > 0 && <p class="scene-links">{p.links.map((l) => <button key={l.key} class="link" onClick={() => { setAlerts(null); l.on(); }}>{l.label}</button>)}</p>}
+      {p.more}
+  </AlertNote>;
 
   const hour = (id: SlotId) => hourOf(slotTime(s, R, id));
   const amHour = hour('am'), now = Math.max(4.8, Math.min(8, amHour - .1));
@@ -354,9 +379,9 @@ export function ArcHome(p: ArcHomeProps) {
       <div class="arc-news">
         {!!urgentLine(s) && <span class="arc-half" data-half-line role="status">{urgentLine(s)}</span>}
         {chips.map((c) => <button type="button" key={c.key} class={`arc-note k-${c.kind}`} data-chip={c.kind} onClick={c.open}>{c.label}</button>)}
-        {risks.length > 0 && <button type="button" class="arc-note k-risk" data-chip="risk" aria-label={`${T.risks} ${risks.map((r) => r.text).join(' ')}`} onClick={() => setAlerts(true)}>
+        {risks.length > 0 && <button type="button" class="arc-note k-risk" data-chip="risk" aria-label={`${T.risks} ${risks.map((r) => r.text).join(' ')}`} onClick={() => setAlerts('note')}>
           {[...new Set(risks.flatMap((r) => r.members))].slice(0, 4).map((id) => <FaceCrop key={id} id={id} size={26} round />)}<span>{T.risks}</span></button>}
-        <button type="button" class="arc-note k-all" data-chip="all" onClick={() => setAlerts(true)}>{T.alerts}{count > 0 && <b>{count}</b>}</button>
+        <button type="button" class="arc-note k-all" data-chip="all" onClick={() => setAlerts('wall')}>{T.alerts}{count > 0 && <b>{count}</b>}</button>
       </div>
       <Menu />
       {p.tutorial && <div class="arc-tut">{p.tutorial}</div>}
@@ -396,21 +421,6 @@ export function ArcHome(p: ArcHomeProps) {
       run((z) => p.onApproach(z, at0, id));
       if (asking.length > 1) setAsking(asking.slice(1)); else { setAsking(null); go(); }
     }} />}
-    {alerts && <Sheet class="hm-sheet arc-sheet" label={T.alerts} onDismiss={() => setAlerts(false)}>
-      <header class="hm-sheet-head"><b>{T.alerts}</b><button type="button" class="hm-x" aria-label={HT.res.close} onClick={() => setAlerts(false)}>×</button></header>
-      <div class="hm-sheet-body home-a">
-        <GroupLevel s={s} />
-        {/* 윗줄에 있던 재화 · 능력치(머리 띠를 숨기므로 여기서 엶) */}
-        <button type="button" class="hm-brief" data-arc-res onClick={() => { setAlerts(false); requestShell('resources'); }}>{T.resources} ₩{Math.round(s.company.balance).toLocaleString('ko-KR')}　›</button>
-        {risks.length > 0 && <ul class="arc-risks">{risks.map((r) => <li key={r.kind} class={`r-${r.kind}`}>{r.text}</li>)}</ul>}
-        {inc && incidentDef(inc.id) && <button type="button" class="hm-brief" data-hero="incident" onClick={openIncident}>{incidentDef(inc.id)!.title}　›</button>}
-        <NewsList items={news} onOpen={openNews} onMore={p.goNote} />
-        {p.briefing.map((l, i) => <p key={i} class="arc-brief">{l}</p>)}
-        {p.guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}
-        {p.links.length > 0 && <p class="scene-links">{p.links.map((l) => <button key={l.key} class="link" onClick={() => { setAlerts(false); l.on(); }}>{l.label}</button>)}</p>}
-        {p.more}
-      </div>
-    </Sheet>}
   </div></MemberScreen.Provider>;
 }
 

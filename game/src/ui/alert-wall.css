@@ -1,0 +1,36 @@
+/* HOME 「알림」(DEC-422): 그림이 주인공. 글은 얼굴 아래에만 */
+.wrap.app .arc.al{display:flex;flex-direction:column;overflow:hidden;background:#150d28;color:#fff;font-family:var(--px-ui-font);letter-spacing:var(--px-track);word-break:keep-all}
+.wrap.app .al>header{border:0;background:none}
+.al>header{flex:none;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 max(20px,var(--game-right,0px)) 0 max(16px,var(--game-left,0px))}
+.al>header small{margin-right:auto;font-size:14px;color:#cdbfe8}
+.wrap.app .al button.al-back{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 4px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-size:20px;font-weight:var(--px-w-strong)}
+.al-back:only-of-type,.al-back+.al-side{margin-left:auto}
+.wrap.app .al button.al-side{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub);color:#e6dcf7;font-size:15px;font-weight:var(--px-w-strong)}
+.al>ul{flex:1;min-height:0;display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.al li{flex:1 1 0;min-width:0;max-width:34%;display:flex;animation:al-in .32s ease-out both}
+.al li.lead{flex-grow:2.1;max-width:60%}
+.al li:nth-child(2){animation-delay:.05s}.al li:nth-child(3){animation-delay:.1s}.al li:nth-child(4){animation-delay:.15s}
+@keyframes al-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.wrap.app .al li>button{position:relative;display:block;width:100%;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:#fff;text-align:left;overflow:hidden}
+.al li img{position:absolute;left:0;top:0;width:100%;height:calc(100% - 62px);object-fit:cover;-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000)}
+.al li.lead img{height:calc(100% - 46px)}
+.al li>button>span{position:absolute;left:14px;right:8px;bottom:12px;display:grid;gap:2px;text-shadow:0 1px 8px #150d28,0 0 3px #150d28}
+.al li b{font-size:18px;font-weight:var(--px-w-strong);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al li.lead b{font-size:24px}
+.al li small{font-size:15px;line-height:1.35;color:#e6dcf7;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.al li em{font-style:normal;font-size:14px;font-weight:var(--px-w-strong);color:#ffb3b3}
+/* 가장 급한 한 장만 보라 밑줄 */
+.wrap.app .al li.lead>button::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--px-line)}
+.al li>button:active img{filter:brightness(1.12)}
+.al-none{margin:auto;font-size:16px;color:#cdbfe8}
+@media (max-width:760px){.al>header small,.wrap.app .al button.al-side,.al li small,.al li em{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.al li{animation:none}}
+/* 밤에 잠깐 내려오는 톡 · 옆에 여는 창(LINK가 아직 잠긴 때 · 저녁 이야기)도 같은 재질 */
+.wrap.app .df.sun-night .df-toast{border:0;border-radius:0;box-shadow:none;background:var(--px-line) left bottom/100% 2px no-repeat,#2a1a58f5;color:#fff;font-family:var(--px-ui-font)}
+.wrap.app .df.sun-night .df-toast>span b{color:#cdbfe8}
+.wrap.app .df.sun-night>.df-talk{border-left:0;background:#150d28}
+.wrap.app .df.sun-night .df-talk .df-later{align-self:flex-end;margin:4px 16px 8px;padding:0 16px;border:0;border-radius:0;background:var(--px-btn-sub);color:#e6dcf7;font-size:15px;font-weight:var(--px-w-strong)}
+/* 오늘 정리 */
+.al-body{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:4px max(28px,var(--game-right,0px)) 20px max(28px,var(--game-left,0px));font-size:15px;line-height:1.55}
+.wrap.app .al-body,.wrap.app .al-body :is(p,li,small,span,b,summary,div){color:#e6dcf7}
+.wrap.app .al-body button{min-height:44px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub);color:#fff}

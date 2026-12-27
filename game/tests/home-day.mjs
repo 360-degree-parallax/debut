@@ -103,7 +103,8 @@ try {
       }
       // 알림 창을 열고 닫아도 저장은 그대로
       await at('[data-chip="all"]').click();
-      await at('.arc-sheet .hm-x').click();
+      assert.ok(await at('[data-alert],.al-none').count() > 0);
+      await at('[data-alert-back]').click();
       await at('[data-arc-start]').dblclick();
       if (kind === 'show') {
         await ready('[data-arc="depart"]');

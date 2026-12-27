@@ -12,6 +12,8 @@
   "way": "방식 변경",
   "back": "돌아가기",
   "alerts": "알림",
+  "alertCard": { "_about": "HOME 「알림」(DEC-422) 한 장의 짧은 글. 본문은 싣지 않는다.", "need": "답할 것 {n}", "note": "오늘 정리 ›", "more": "그 밖 {n} ›", "today": "오늘까지",
+    "urgent": "급한 톡이 왔어요", "wait": "답을 기다려요", "talk": "새 톡 {n}개", "review": "게시물 검수", "mail": "새 메일 {n}통", "pulse": "새 글 {n}개", "offer": "제안 {n}건", "todo": "할 일", "incident": "일이 생겼어요", "ceo": "대표" },
   "risks": "살필 일",
   "resources": "재화 · 능력치",
   "week": "주간표",

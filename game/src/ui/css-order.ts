@@ -199,3 +199,4 @@ import './bx-flat.css';
 import './week-pick-lines.css';
 import './flat-cards.css';
 import './free-eight.css';
+import './alert-wall.css';

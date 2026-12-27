@@ -868,6 +868,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await inView('회사 일정 HOME', '[data-arc-start]');
       await page.locator('[data-chip=all]').click(); await page.waitForTimeout(80);
       await rec('회사 일정 HOME 알림 창');
+      if (!await page.locator('[data-alert], .al-none').count()) errs.push('회사 일정 HOME 알림: 보낸 사람도 빈 글도 없음');
+      await page.locator('[data-alert-note]').click(); await page.waitForTimeout(80); // DEC-422 숫자와 안내는 「오늘 정리」
+      await rec('회사 일정 HOME 오늘 정리');
       await page.locator('[data-arc-res]').click(); await page.locator('.tr-money').waitFor();
       await rec('팀 기록 통장');
       await closeRes(page);
