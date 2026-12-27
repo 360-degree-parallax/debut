@@ -125,7 +125,8 @@ export const slotNow=(s:GameState):'morning'|'night'=>
   s.phase==='night'||firstWeekend(s)&&s.firstWeek08!.weekend?.day===s.day&&!!s.firstWeek08!.weekend.pm?'night':'morning';
 /** 아침이나 밤에 차례로 볼 장면. 라이브가 없는 날 · 새로 고친 날은 낮의 이야기도 밤에 순서대로 읽는다 */
 export function weeklyScenes(s:GameState,slot:string):string[]{
-  if(slot!==slotNow(s)||s.phase==='running')return [];
+  // 하루가 흐르는 동안과 모르는 단계에서는 끼어들지 않는다
+  if(slot!==slotNow(s)||!['morning','queue','night'].includes(s.phase))return [];
   const ids=slot==='night'?(['start','noon','end','night','side'] as const).flatMap(k=>placed(s,k)):placed(s,'morning');
   return [...new Set([...dueScenes(s),...slot==='morning'&&s.day===32&&s.firstWeek08?.decision==='posted'?ids.filter(isEvent):ids])];
 }
