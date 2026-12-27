@@ -1,3 +1,4 @@
+import {roomCasualOptions} from '../src/ui/link-reply';
 import {linkTabBadge} from '../src/ui/link-rooms';
 import {it,expect} from 'vitest';
 import bank from '../data/link-casual.json';
@@ -99,4 +100,20 @@ it('안 읽은 일상 연락만 있으면 하단 LINK에 점으로 알린다',()
  s.inbox=[];
  pulseCasual(s);
  expect(linkTabBadge(s)?.kind).toBe('dot');
+});
+it('카드의 답장 가능 표시는 읽고 복귀해도 남고 답장하거나 날짜가 바뀌면 사라진다',()=>{
+ const s=setup();pulseCasual(s);
+ const dm=s.chat!.threads.find(t=>t.vars.casual&&t.room!=='group')!;
+ const before=serialize(s);
+ expect(roomCasualOptions(s,dm.room)).toHaveLength(2);
+ expect(roomCasualOptions(s,'group')).toBeUndefined();
+ expect(serialize(s)).toBe(before);
+ readRoom(s,dm.room);
+ const x=deserialize(serialize(s));
+ expect(roomCasualOptions(x,dm.room)).toHaveLength(2);
+ expect(answerCasual(x,dm.id,1)).toBe(true);
+ expect(roomCasualOptions(x,dm.room)).toBeUndefined();
+ expect(x.chat!.firstLeft).toBe(2);
+ s.day++;
+ expect(roomCasualOptions(s,dm.room)).toBeUndefined();
 });

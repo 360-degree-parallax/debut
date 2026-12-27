@@ -12,6 +12,7 @@ import { redialOpen } from '../core/chat';
 import { R } from '../game';
 import './link-call.css';
 import { linkLists, unreadLinkMessages, type RoomItem } from './link-rooms';
+import { roomCasualOptions } from './link-reply';
 import { Pfp } from './Pfp';
 import { memberColor } from './vn-logic';
 import { MANAGER_ART, ME, meCountLabel } from './me-room';
@@ -53,6 +54,8 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, me, meet 
         {s.members.map((m) => {
           const r = known.get(m.id);
           const n = r ? count(r) : 0;
+          const reply = r && !intro && roomCasualOptions(s, m.id);
+          const time = r && <time>{stamp(s, r.last)}</time>;
           const missed = s.chat?.callbacks?.filter((c) => c.member === m.id && redialOpen(s, c, R)).length ?? 0;
           return (
             <li key={m.id} style={{ '--mc': memberColor(m.id)?.bg ?? '#cdbfe6', '--lk-name': NAME_INK[m.id] ?? '#fff', ...placeStyle(m.id) } as Record<string, string>}>
@@ -62,7 +65,9 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, me, meet 
                   {missed > 0 && <i class="lk-missed-n">부재중 {missed}</i>}
                   <b>{m.name.slice(1)}{badge(n)}</b>
                   {r && <span class="chat-prev">{r.preview}</span>}
-                  {r && <time>{stamp(s, r.last)}</time>}
+                  {reply ? <span class="lkx-reply-meta">
+                    <span class="lkx-reply-hint">답장 가능</span>{time}
+                  </span> : time}
                 </span>
               </button>
             </li>

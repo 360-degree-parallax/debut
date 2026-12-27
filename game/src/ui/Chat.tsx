@@ -1,4 +1,5 @@
-import {casualOptions,answerCasual} from '../core/link-casual';
+import {roomCasualOptions} from './link-reply';
+import {answerCasual} from '../core/link-casual';
 import {allows8} from '../core/free-eight';
 import {queued} from '../core/contact-queue';
 import { urgentHeld } from '../core/urgent-link';
@@ -469,7 +470,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
     if (waiting&&!incs.length) for (const o of opts) choices.push({ key: `r:${o.id}`, label: o.label, run: () => reply(waiting, o.id) });
   }
   if (!choices.length && !seq.more && !inTicket && !talk && !typing && !waiting && !plan && !incs.length && !personal && !asked) {
-    for (const o of casualOptions(s,room) ?? []) {
+    for (const o of roomCasualOptions(s,room) ?? []) {
       choices.push({key:'casual:'+o.thread+o.index,label:o.label,run:()=>{
         play('send');
         run(x=>{answerCasual(x,o.thread,o.index);});
