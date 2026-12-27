@@ -13,8 +13,8 @@ import rival8 from '../data/rival-week8.json';
 const files=import.meta.glob('../public/art/story/*.webp');
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
-it('신규 원화 101장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{
-  expect(Object.keys(files)).toHaveLength(101);
+it('신규 원화 102장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{
+  expect(Object.keys(files)).toHaveLength(102);
   for(const key of ['w08','w10','w12','w13','w17','w34','w54','w68','w88','w104','w108']) exists('art/story/'+key+'.webp');
   let n=0;
   for(const id of ids){

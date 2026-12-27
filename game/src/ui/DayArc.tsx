@@ -170,7 +170,7 @@ const who = (s: GameState, task: string, members: string[]): string => {
 };
 /** 지금 공개된 말 · 값만: 오르는 것 한 줄. */
 export function gainOf(s: GameState, pv: TaskPreview | null, task: string, members: string[]): { text: string; /** 사람을 뺀 이름(의욕 · 보컬) */ word: string; value: string; rest: boolean } | null {
-  const g = bigGain(pv, R, { skill: '' }, FX);
+  const g = bigGain(pv, R, { skill: '' }, FX, s);
   if (!g || !pv) return null;
   const word = g.label || pv.grows.map((k) => SKILL_LABEL[k]).join(' · ');
   const personal = !!g.label && pv.effects.some((e) => (FX[e.key] ?? e.key) === g.label && e.who === 'group');
