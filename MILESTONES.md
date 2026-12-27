@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-27 · Codex · [#459](https://github.com/360-degree-parallax/debut/pull/459) · [이벤트 편집기와 하루 시간표 기획](game/docs/event-tool/editor-plan.md) 검토 중. M1~M2 실행 변경이 없어 플레이 판정과 합계 유지. 다음 검수는 주말·미답변 지연·기간 이동·저장 재개.
+
 2026-12-27 · Codex · codex/predebut-retention · 첫 팀 데뷔 전 이탈 상담에서 두 이유를 동등하게 인정한다. 신호 시점과 계약 조건은 유지한다.
 
 2026-12-27 · Codex · codex/debut-training-goals · 데뷔 평가 전후 각 200판에서 훈련 위주 0→5판, 목표 우선 2→11판 통과. 팀 인원과 인기 기준은 유지한다.
