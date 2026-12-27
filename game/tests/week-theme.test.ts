@@ -314,3 +314,15 @@ describe('직접 플레이에서 나온 오류',()=>{
   });
   it('이야기 판의 첫날은 월요일',()=>expect([0,4,7,21].map(d=>weekday(d,calOf(monday(21),F)))).toEqual([0,4,0,0]));
 });
+
+it('월요일 합동 연습 추천에도 초반 훈련 보너스를 반영하고 체력과 비용은 유지한다',()=>{
+  const s=monday(21);
+  const plan=goalPlan(s,draft(s,R),R,F,{id:'joint'});
+  expect(plan.ok).toBe(true);
+  const normal={...R,growth:{...R.growth,earlyTraining:1}};
+  const before=previewWeek(s,plan.next,normal,F).after;
+  const after=previewWeek(s,plan.next,R,F).after;
+  expect(after.average).toBeGreaterThan(before.average);
+  expect(after.balance).toBe(before.balance);
+  expect(after.members.map(m=>m.stamina)).toEqual(before.members.map(m=>m.stamina));
+});
