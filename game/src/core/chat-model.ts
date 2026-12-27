@@ -146,6 +146,8 @@ export interface ChatState {
     /** 고민 이야기 · 연습 불참 챙기기(DEC-416) */
     care?: import('./link-care').CareState;
     used: string[];
+    /** 원인 대화가 기록에서 사라져도 같은 방의 용건 때문에 미뤄진 선연락은 보관한다. */
+    deferredDaily?: string[];
     pushDay?: number;
     pushWeek?: { week: number; count: number };
     sources?: string[];

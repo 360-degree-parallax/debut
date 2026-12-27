@@ -1,3 +1,4 @@
+import {recentDailyPing} from './link-daily';
 import { calOf,weekday } from './calendar';
 import { TEST_FIXTURE,type Rules } from './config';
 import type { GameState } from './model';
@@ -25,7 +26,7 @@ function preview(s:GameState,R:Rules,day:number){
 // 본격 운영 첫 유효 월~목, 이번 주 금요일에 실제 편성이 가능할 때만 한 번 도착.
 export function offerVocal(s:GameState,ch:ChatState,R:Rules){
   if(s.day<7||s.opening?.flow!=='fixed4'||ch.threads.some(t=>t.id===id)||s.processed.includes(id)||
-    !s.members.some(m=>m.id==='T01')||ch.threads.some(t=>t.room==='T01'&&t.status==='wait'))return;
+    !s.members.some(m=>m.id==='T01')||ch.threads.some(t=>t.room==='T01'&&(t.status==='wait'||recentDailyPing(t,s.day*1440+s.minute))))return;
   const offset=4-weekday(s.day,calOf(s,TEST_FIXTURE));
   if(offset<1||offset>4)return;
   const day=s.day+offset, plan=preview(s,R,day);
@@ -34,6 +35,16 @@ export function offerVocal(s:GameState,ch:ChatState,R:Rules){
   ch.threads.push({id,kind:'member',room:'T01',tpl:id,members:['T01'],at,lines:[{at,from:'T01',text:copy.request}],
     turn:-1,status:'read',read:false,chosen:[],vars:{day:String(day)}});
   s.processed.push(id);
+}
+// 금요일이 지나면 보컬 편성 요청을 닫고 다음 주까지 미해결 버튼이 남지 않게 한다.
+export function closeVocal(s:GameState){
+  const t=s.chat?.threads.find(x=>x.id===id && !x.chosen.length && x.status!=='done');
+  if(!t || Number(t.vars.day)>=s.day) return;
+  t.status='done';
+  if(s.chat?.closed.T01!==undefined || !s.members.some(m=>m.id==='T01')) return;
+  t.lines.push({at:s.day*1440+s.minute,from:'T01',text:'금요일에 다시 불러 보고 싶다던 첫 소절이요'});
+  t.lines.push({at:s.day*1440+s.minute,from:'T01',text:'일단 제 폰에 두 개 녹음해 뒀어요'});
+  t.read=false;
 }
 export function vocalRequest(s:GameState,R:Rules){
   const t=s.chat?.threads.find(t=>t.id===id&&!t.chosen.length);

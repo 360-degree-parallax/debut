@@ -1,3 +1,4 @@
+import later from '../../data/link-daily-later.json';
 import bank from '../../data/link-daily.json';
 import type { GameState } from './model';
 import type { ChatThread } from './chat-model';
@@ -121,7 +122,7 @@ const profiles = {
 } satisfies Record<string, Profile>;
 type Profile = {tasks: Partial<Record<string,Key>>; everyday: Key[]; tired?: Key; quiet?: Key};
 // 승재의 기존 키는 그대로 두고 새 원고에만 방 이름을 붙인다.
-const owner = (id: Key) => id.includes('-') ? id.split('-')[0] : original;
+const owner = (id: Key) => id.includes('-') ? id.split('-')[0]! : original;
 const everyday: Key[] = ['E0','E14','E2','E3','E4','E5','E6','E7','E8','E9','E10','E11','E12','E13'];
 const questions: Key[] = ['P0','P1','P2','P3','P4','P5','P6','P7','P8','P9','P10','P11','P12','P13'];
 const spare: Key[] = ['D7','D9','D11','D12','D13'];
@@ -213,13 +214,21 @@ export function beginDaily(s: GameState,t: ChatThread,id: Key) {
   t.turn=0;
   for (const text of bank[id].answer.split('\n')) t.lines.push({at:t.at,from:room,text});
 }
+type Later = {again:string; options:string[][]; end:string; seenEnd?:string};
+function laterText(t: ChatThread): Later|undefined {
+  const id=t.vars.daily;
+  return id && Object.hasOwn(later,id) ? later[id as keyof typeof later] : undefined;
+}
+function answers(t: ChatThread) {
+  return t.vars.again ? laterText(t)?.options : dailyText(prefix+t.vars.daily)?.options;
+}
 export function dailyReplies(t: ChatThread) {
-  const row=dailyText(prefix+t.vars.daily);
-  return row ? row.options.map(([label],i)=>({id:'daily-'+i,label:label!,line:false})) : [];
+  if(t.status!=='wait') return [];
+  const key=t.vars.again?'again-':'daily-';
+  return answers(t)?.map(([label],i)=>({id:key+i,label:label!,line:false})) ?? [];
 }
 export function finishDaily(t: ChatThread,choice: string,at: number) {
-  const row=dailyText(prefix+t.vars.daily);
-  const opt=row && row.options[dailyReplies(t).findIndex(o=>o.id===choice)];
+  const opt=answers(t)?.[dailyReplies(t).findIndex(o=>o.id===choice)];
   if(!opt || t.status!=='wait') return false;
   t.lines.push({at,from:'manager',text:opt[0]!});
   for (const text of opt[1]!.split('\n')) t.lines.push({at,from:t.room,text});
@@ -229,10 +238,36 @@ export function finishDaily(t: ChatThread,choice: string,at: number) {
 }
 // 매니저가 먼저 건넨 말에서 이어진 수신만 해당한다. 기존 저장본도 같은 기준으로 판별한다.
 export const isDailyPing = (t: ChatThread) => t.kind==='life' && !!t.vars.daily && t.tpl===prefix+t.vars.daily;
+// 날짜가 바뀔 때만 진행한다. 원래 질문과 새 답장을 함께 보존하되 전날의 선택은 받지 않는다.
+export function settleDaily(s:GameState,t:ChatThread,at:number) {
+  if(t.status!=='wait' || dayOf(t)>=s.day || !t.vars.daily) return;
+  const age=s.day-dayOf(t);
+  const row=isDailyPing(t)?laterText(t):undefined;
+  if(row && age===1 && t.vars.again) return;
+  const open=s.chat?.closed[t.room]===undefined && s.members.some(m=>m.id===t.room);
+  if(row && open && age<=2){
+    const text=age===1 ? row.again : t.vars.again && t.read ? (row.seenEnd??row.end) : row.end;
+    for(const line of text.split('\n')) t.lines.push({from:t.room,text:line,at});
+    t.read=false;
+    if(age===1){t.vars.again='1';return;}
+  }
+  // 매니저가 먼저 물어본 대화는 마지막 답에서 끝난다. 답장을 골랐다고 간주하지 않는다.
+  t.status='done';
+  t.turn=-1;
+}
+
+export function recentDailyPing(t:ChatThread,at:number) {
+  return isDailyPing(t) && (t.status==='wait' || at-(t.lines.at(-1)?.at??t.at)<60);
+}
 export function dailyPing(s: GameState,at: number,tail:(room:string)=>number=()=>at) {
   const ch=s.chat;
   // 일반 생활 연락과 별도로 네 방 합산 하루 한 번. 답장을 마쳐도 당일에는 추가 발송하지 않는다.
-  if(!ch || ch.threads.some(t=>isDailyPing(t) && dayOf(t)===s.day)) return false;
+  if(!ch) return false;
+  const pending=new Set<Key>();
+  for(const saved of ch.life?.deferredDaily??[]){
+    const id=dailyKey(prefix+saved);
+    if(id && bank[id].tag==='선연락' && !used(s,id)) pending.add(id);
+  }
   for (const source of ch.threads) {
     const {room}=source;
     if(!source.vars.daily || ch.closed[room]!==undefined || !s.members.some(m=>m.id===room)) continue;
@@ -241,10 +276,25 @@ export function dailyPing(s: GameState,at: number,tail:(room:string)=>number=()=
     if(!rule) continue;
     const [index,delay,id]=rule;
     if(owner(id)!==room || !source.chosen.includes('daily-'+index) || age<delay || (id!=='joke' && age>7)) continue;
-    if(used(s,id) || ch.threads.some(t=>t.room===room && t.status==='wait')) continue;
+    if(!used(s,id)) pending.add(id);
+  }
+  if(!pending.size) return false;
+  const life=ch.life??={used:[]};
+  life.deferredDaily=[...pending];
+  if(ch.threads.some(t=>isDailyPing(t) && dayOf(t)===s.day)) return false;
+  for(const id of pending){
+    const room=owner(id);
+    if(ch.closed[room]!==undefined || !s.members.some(m=>m.id===room)) continue;
+    if(ch.threads.some(t=>t.room===room && (
+      t.status==='wait' || (t.id==='weekly-vocal:T01' && !t.chosen.length && Number(t.vars.day)>=s.day) ||
+      recentDailyPing(t,at) || (t.id==='weekly-vocal:T01' && at-(t.lines.at(-1)?.at??t.at)<60)
+    ))) continue;
+    if(s.inbox.some(m=>m.channel==='dm' && m.from===room && m.incident &&
+      s.incidents.some(i=>i.uid===m.incident && i.status==='open'))) continue;
     const t: ChatThread={id:'life:daily:'+ch.seq++,tpl:prefix+id,kind:'life',room,members:[room],at:Math.max(at,tail(room)),
       lines:[],turn:0,status:'wait',read:false,chosen:[],vars:{}};
     beginDaily(s,t,id);
+    life.deferredDaily=life.deferredDaily.filter(x=>x!==id);
     ch.threads.push(t);
     return true;
   }
