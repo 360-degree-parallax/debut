@@ -1,3 +1,4 @@
+import {notBefore} from './chat-model';
 import endings from '../../data/link-casual-end.json';
 import bank from '../../data/link-casual.json';
 import type {GameState} from './model';
@@ -14,6 +15,8 @@ type Row = {
   aside?:string; close?:boolean;
 };
 const rows:Row[]=bank;
+/** 글이 저녁 · 밤을 말하는 안부가 올 수 있는 가장 이른 분(양치 · 야식) */
+const from:Record<string,number>={g31:19*60+10};
 const lookup=new Map(rows.map(r=>[r.id,r]));
 const cast=['T01','T02','T03','T20'];
 const prefix='casual:';
@@ -87,7 +90,7 @@ export function casualForce(s:GameState,ev:string):Sent{
        (t.vars.daily===r.after?t.chosen.includes('daily-0'):t.vars.casual===r.after&&t.chosen.includes('0'))&&
        s.day-Math.floor(last(t)/1440)>=(r.days??2)))return false;
   if(s.pendingScene||ch.call?.status==='ring'||ch.call?.status==='live'||busy(s,r.room))return 'wait';
-  const at=Math.max(minute(s),...ch.threads.filter(t=>t.room===r.room).map(t=>last(t)+1));
+  const at=notBefore(s.day,Math.max(minute(s),...ch.threads.filter(t=>t.room===r.room).map(t=>last(t)+1)),from[r.id]??0);
   const lines=r.lines.map(([from,text])=>({from:from!,text:text!,at}));
   ch.threads.push({id:prefix+s.day+':moved:'+r.id,tpl:prefix+r.id,room:r.room,kind:r.room==='group'?'group':'member',
     members:[...new Set(lines.map(l=>l.from))],lines,at,turn:-1,status:'read',read:false,chosen:[],vars:{casual:r.id}});
@@ -135,9 +138,10 @@ export function pulseCasual(s:GameState){
     const row=(slot==='personal'?yesterday(s,blocked):undefined)??candidates[0];
     if(!row)continue;
     const room=row.room;
-    const time=Math.max(Math.min(now,at),...today.map(t=>t.at+15),
+    let time=Math.max(Math.min(now,at),...today.filter(t=>t.at<=now).map(t=>t.at+15),
       ...ch.threads.filter(t=>t.room===room&&last(t)<=now).map(t=>last(t)+1));
     if(time>now)continue;
+    time=notBefore(day,time,from[row.id]??0);
     const lines=row.lines.map(([from,text])=>({from:from!,text:text!,at:time}));
     const t:ChatThread={id:key,tpl:prefix+row.id,room,kind:room==='group'?'group':'member',
       members:[...new Set(lines.map(l=>l.from))],lines,at:time,turn:-1,status:'read',read:false,

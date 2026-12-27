@@ -1,3 +1,4 @@
+import {notBefore} from './chat-model';
 import {debutRooms,debutEpisode,debutStart,debutFinish,dueDebut,debutReady,debutOk,cardReply} from './contact-debut';
 import {contacts,requestMail,confirmation} from './contact-book';
 import type {GameState} from './model';
@@ -165,6 +166,9 @@ export function answerContact(s:GameState,t:ChatThread,id:string,at:number){
   t.turn++;
   if(p.to){
     const ch=s.chat!;
+    // 다음 장면이 「_ 23시 16분」처럼 시각으로 열리면 그때 옴
+    const clock=/^_ (\d\d)시 (\d\d)분/.exec(episode(t).parts[t.turn]?.lines??'');
+    if(clock)at=notBefore(s.day,at,Number(clock[1])*60+Number(clock[2]));
     const next:ChatThread={...t,id:'life:'+ch.seq++,at,room:p.to,lines:[],chosen:[...t.chosen],vars:{...t.vars},read:false};
     t.turn=-1;t.status='done';
     ch.threads.push(next);

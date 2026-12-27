@@ -1,3 +1,4 @@
+import {notBefore} from './chat-model';
 import {queued} from './contact-queue';
 import {answerWords,campaign,resultWords} from './link-scenes';
 // 결과를 후속 사건으로(DEC-100 P0-3, codex-first-week-experience §5). 화면 · 브라우저 API를 쓰지 않는다.
@@ -226,10 +227,13 @@ function makeDm(st: GameState, ch: ChatState, f: FollowUp, when: string, roll: (
     const alt=repeatPractice[f.target!]?.[kind];
     if(alt){if(n%2)own=alt;ch.used[key]=n+1;}
   }
-  const lines = (own?own.split('|'):voice(st, f.target, open, v, id, R)).map((text, i) => ({ at: at + i, from: f.target!, text }));
+  const texts = own?own.split('|'):voice(st, f.target, open, v, id, R);
+  // 연습 실패 톡(「오늘 연습 때」·「애들은 다 갔어요」)은 아침에 뽑혀도 연습이 끝난 저녁에
+  const sentAt = kind === 'practice_fail' ? notBefore(st.day, at, 20 * 60 + 10) : at;
+  const lines = texts.map((text, i) => ({ at: sentAt + i, from: f.target!, text }));
   const other = f.members.find((x) => x !== f.target);
   const t: ChatThread = {
-    id, kind: 'member', room: f.target!, tpl: `fu:${kind}`, members: [f.target!], at, lines, turn: 0, status: 'wait', read: false, chosen: [],
+    id, kind: 'member', room: f.target!, tpl: `fu:${kind}`, members: [f.target!], at: sentAt, lines, turn: 0, status: 'wait', read: false, chosen: [],
     vars: { ...v, ...(other ? { _other: other } : {}), ...(T.byTask?.[f.task] ? { _task: f.task } : {}) },
   };
   ch.threads.push(t);
