@@ -1,3 +1,4 @@
+import {withJosa} from '../../text/josa'
 import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
 import {openScene,placeActions,placeText} from './place'
 import {inviteLine,inviteNight} from './invite'
@@ -29,10 +30,10 @@ export const feature:Feature={title:'자유 시간',night(s,b,R){
  ...placeActions(s,b,m.id,R),
  {id:'alone',personal:true,label:'혼자 쉬기',run(){note(s,b,'오늘은 업무 연락을 내려놓고 쉬었다.');b.numbers.tired=Math.max(0,val(b,'tired')-2)}},
  {id:'visit',personal:true,label:place+' 들르기',run(){
- if(!rate){note(s,b,m.name+'와 잠깐 인사만 나눴다.');return}
+ if(!rate){note(s,b,withJosa(m.name,'과/와')+' 잠깐 인사만 나눴다.');return}
  b.text[k]=[...days,s.day].join(',')
- if(openScene(s,b,m.id,place,rate,R))note(s,b,place+'에서 '+m.name+'와 저녁을 보냈다.')
- else note(s,b,place+'에서 '+m.name+'와 '+(place==='연습실'?'안무 영상을 돌려 봤다.':place==='숙소'?'따뜻한 차를 마셨다.':'내일 먹고 싶은 메뉴를 골랐다.'))
+ if(openScene(s,b,m.id,place,rate,R))note(s,b,place+'에서 '+withJosa(m.name,'과/와')+' 저녁을 보냈다.')
+ else note(s,b,place+'에서 '+withJosa(m.name,'과/와')+' '+(place==='연습실'?'안무 영상을 돌려 봤다.':place==='숙소'?'따뜻한 차를 마셨다.':'내일 먹고 싶은 메뉴를 골랐다.'))
  change(s,R,'visit',[{kind:'mgr',member:m.id,axis:rest?'guard':practice?'rapport':'chemi',by:(rest?-1:practice?1:2)*rate}])
  }}]}
 }}

@@ -20,7 +20,7 @@ try {
   const make = await browser.newPage();
   await make.goto(base + '?dev&layoutProbe&freeze&seed=3', { timeout: 90000 });
   await make.locator('.start-photo').waitFor({ timeout: 90000 });
-  const [save, tale, spot, past] = await make.evaluate(async () => {
+  const [save, tale, spot, past, rift] = await make.evaluate(async () => {
     const { act, newStoryGame, R } = await import('/src/game.ts');
     const { serialize } = await import('/src/core/save.ts');
     const { ensureChat } = await import('/src/core/chat.ts');
@@ -45,10 +45,13 @@ try {
     const m = structuredClone(t);
     m.day = 44; m.checkpoint.day = 45; m.teamOps = { numbers: { memoSeq: 1 }, text: {}, journal: [], memos: [{ id: 1, member: 'T20', kind: 'leak', day: 40 }] };
     if (!sendMemo(m, R)) throw new Error('지난 일이 안 열림');
+    const c = structuredClone(t);
+    c.rel.pairs['T01|T03'].crack = 62;
+    const split = serialize(c);
     // 진태건의 네 번째 장(갈등)이 LINK로 와 있는 밤
     t.day = 44; t.teamOps = { numbers: { storyT02: 3, nextstoryT02: 44, storyAskT01: 44, storyAskT03: 44, storyAskT20: 44 }, text: { storyT02: '메인 안무 제안', outcomeT02: '메인 안무 제안 개인 무대 공개' }, journal: [] };
     if (!sendStory(t, R)) throw new Error('개인 이야기가 안 열림');
-    return [serialize(s), serialize(t), plain, serialize(m)];
+    return [serialize(s), serialize(t), plain, serialize(m), split];
   });
   await make.close();
   const SIZES = [[568, 320], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]];
@@ -173,6 +176,24 @@ try {
     await ctx.close();
     console.log(at, '업무 위임 통과');
   };
+  // 멤버 사이: 가장 걱정되는 둘과 할 수 있는 일이 보이고, 갈등을 풀면 바뀐다
+  const pairs = async ([width, height]) => {
+    const at = `${width}x${height}`;
+    const { ctx, p, g, errors } = await open(width, height, rift);
+    const box = g.locator('.life-box');
+    await g.locator('.life-open').click();
+    await box.getByText('갈등 조정으로 풀 수 있어요.').first().waitFor();
+    await box.locator('nav button', { hasText: '멤버 사이' }).click();
+    const mend = box.getByRole('button', { name: /남도하 · 갈등 조정/ });
+    await mend.waitFor();
+    if (dir) await p.screenshot({ path: join(dir, `${at}-9-사이.png`), animations: 'disabled' });
+    assert.deepEqual(await fits(g, '.life-box'), [], at + ' 사이');
+    await mend.click();
+    await box.getByText('갈등을 풀고 다시 맞추는 중이에요').first().waitFor();
+    assert.deepEqual(errors, [], at);
+    await ctx.close();
+    console.log(at, '멤버 사이 통과');
+  };
   // 답하지 않아도 다음 날로 넘어가고, 제안은 조용히 끝난다
   const skip = async () => {
     const { ctx, g, errors } = await open(844, 390);
@@ -183,8 +204,8 @@ try {
     console.log('답하지 않고 다음 날 통과');
   };
   await skip();
-  if (process.env.WORLD_ONLY) await entrust([568, 320]);
-  else for (let i = 0; i < SIZES.length; i += 3) await Promise.all(SIZES.slice(i, i + 3).map(async (x) => { await check(x); await chapter(x); await place(x); await recall(x); await entrust(x); }));
+  if (process.env.WORLD_ONLY) await pairs([568, 320]);
+  else for (let i = 0; i < SIZES.length; i += 3) await Promise.all(SIZES.slice(i, i + 3).map(async (x) => { await check(x); await chapter(x); await place(x); await recall(x); await entrust(x); await pairs(x); }));
 } finally {
   await browser?.close();
   await server.close();

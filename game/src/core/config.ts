@@ -88,6 +88,8 @@ export interface Rules {
   worldMemo: import('./life/memo').WorldMemoRules;
   /** 되풀이되는 일반 업무의 양(P1-05, 가안) */
   worldWork: import('./life/workload').WorldWorkRules;
+  /** 멤버 사이의 영향(P1-06, 가안) */
+  worldPair: import('./life/bond').WorldPairRules;
   opening: OpeningRules;
   /** 하루 업무 카드(DEC-078, con-05-task-cards 가안). */
   hand: HandRules;
@@ -443,6 +445,7 @@ export const RULES: Rules = {
   worldPlace: Object.fromEntries(Object.entries(r.worldPlace).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldPlace'],
   worldMemo: Object.fromEntries(Object.entries(r.worldMemo).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldMemo'],
   worldWork: Object.fromEntries(Object.entries(r.worldWork).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldWork'],
+  worldPair: Object.fromEntries(Object.entries(r.worldPair).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldPair'],
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
   feed: Object.fromEntries(Object.entries(r.feed).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FeedRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,

@@ -20,6 +20,9 @@ export function josa(word: string, pair: string): string {
   return j === 0 ? withoutB : withB;
 }
 
+/** 이름에 맞는 조사를 붙임. withJosa('진태건','과/와') = 진태건과 */
+export const withJosa = (word: string, pair: string): string => word + josa(word, pair);
+
 /** 틀 문장의 {칸}을 채움. 없는 칸이 있으면 null(호출하는 쪽이 중립 문장으로). */
 export function render(template: string, vars: Record<string, string>): string | null {
   let missing = false;

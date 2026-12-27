@@ -1,5 +1,6 @@
 // P1-03 방문한 장소에서 생기는 짧은 장면. 원고 = data/world-place.json(초안), 간격 · 효과 = rules worldPlace.
 // 방문 한 번에 한 장면이고, 저장에는 열쇠만 남긴다. 같은 날 다시 불러와도 장면과 받은 효과가 바뀌지 않는다.
+import {withJosa} from '../../text/josa'
 import script from '../../../data/world-place.json'
 import type {Rules} from '../config'
 import type {Delta} from '../events'
@@ -71,7 +72,7 @@ export function placeActions(s:State,b:Book,id:string,R:Rules):Action[]{
   b.numbers.placeTalk=pick
   if(pick===2&&!b.text.placeNext){b.text.placeNext=id+'|'+v.about;b.numbers.placeNextDay=s.day+1}
   change(s,R,'place'+pick,(Object.entries(gain) as ['chemi'|'rapport'|'guard',number][]).map(([axis,by]):Delta=>({kind:'mgr',member:id,axis,by:by*rate})))
-  note(s,b,v.place+' · '+selected(s,id)!.name+'와 이야기를 나눴다.')
+  note(s,b,v.place+' · '+withJosa(selected(s,id)!.name,'과/와')+' 이야기를 나눴다.')
  }
  return [{id:'placeAsk',label:v.scene.label,run:choose(1,R.worldPlace.ask)},{id:'placeTalk',label:v.talk.label,run:choose(2,R.worldPlace.talk)}]
 }

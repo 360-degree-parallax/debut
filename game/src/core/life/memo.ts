@@ -1,5 +1,6 @@
 // P1-04 약속과 비밀의 결과. 실제로 지키거나 어긴 일만 기억으로 남기고, 평가 전 · 불참 면담 전 · 개인 이야기 갈등에서 한 번씩 돌아온다.
 // 원고 = data/world-memo.json(초안), 조건 · 효과 = rules worldMemo. 14일 뒤 회상 보상(promise.ts)과 쓴 기록을 나눈다.
+import {withJosa} from '../../text/josa'
 import script from '../../../data/world-memo.json'
 import type {Rules} from '../config'
 import type {ChatThread} from '../chat-model'
@@ -90,7 +91,7 @@ export function sendMemo(s:State,R:Rules):boolean{
  if(mended&&word){
   delete b.numbers['mend'+mended.id];b.text['secret'+mended.id]='다시 믿음'
   push(s,mended.id,'mend',word,false);gain(s,b,mended.id,'mend',R)
-  note(s,b,mended.name+'와의 서운함이 풀렸다.')
+  note(s,b,withJosa(mended.name,'과/와')+'의 서운함이 풀렸다.')
   return true
  }
  const list=open.flatMap(m=>{

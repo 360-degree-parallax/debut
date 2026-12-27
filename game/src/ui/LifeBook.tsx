@@ -1,3 +1,4 @@
+import {riskLine} from '../core/life/bond'
 import {preview} from '../core/life/rubric'
 import {useState} from 'preact/hooks'
 import {chooseLife,views} from '../core/life/index'
@@ -13,7 +14,7 @@ export function LifeBook({s,run}:{s:GameState;run:(f:(x:GameState)=>unknown)=>vo
  <header><b>팀 운영 · D{s.day+1}</b><button onClick={()=>show(false)}>닫기</button></header>
  <div class="life-grid"><nav>{all.map((a,i)=><button key={a.title} aria-pressed={i===tab} onClick={()=>set(i)}>{a.title}</button>)}<button aria-pressed={!v} onClick={()=>set(-1)}>지난 기록</button></nav>
  <section key={tab}>{v?<><div>{s.members.map(m=><button key={m.id} aria-pressed={m.id===id} onClick={()=>pick(m.id)}>{m.name}</button>)}</div>
- <p>{preview(s,R)}</p><h3>{v.title}</h3><p>{v.detail}</p>
+ <p>{preview(s,R)}{s.opening?.stage==='play'&&v.title!=='멤버 사이'?'\n'+riskLine(s,R):''}</p><h3>{v.title}</h3><p>{v.detail}</p>
  {v.actions.map(a=><button key={a.id} disabled={a.personal&&s.teamOps?.personal===s.day} onClick={()=>run(x=>chooseLife(x,id,a.id,R))}>{a.label}{a.personal?' · 저녁 사용':''}</button>)}
  <p role="status">{s.teamOps?.journal[0]}</p></>:s.teamOps?.journal.length?s.teamOps.journal.map((l,i)=><p key={i}>{l}</p>):'아직 기록이 없습니다.'}</section></div></dialog>}
  </>}

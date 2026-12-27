@@ -1,3 +1,4 @@
+import {withJosa} from '../../text/josa'
 import {book,change,note,val,type State,type Feature} from './shared'
 export function previous(s:State,id:string){
  const b=s.teamOps
@@ -23,7 +24,7 @@ export const feature:Feature={title:'연습 불참',view(s,b,m,R){
   change(s,R,'absence'+id,rest?
    [{kind:'state',member:id,stat:'stamina',by:15},{kind:'state',member:id,stat:'motivation',by:5}]:
    [{kind:'mgr',member:id,axis:'guard',by:-5},{kind:'mgr',member:id,axis:'rapport',by:3}])
-  note(s,b,m.name+(rest?'의 저녁 연습을 쉬게 했다.':'와 트레이너 사이를 중재했다.')+' 4주 뒤 다시 확인한다.')
+  note(s,b,(rest?m.name+'의 저녁 연습을 쉬게 했다.':withJosa(m.name,'과/와')+' 트레이너 사이를 중재했다.')+' 4주 뒤 다시 확인한다.')
  }
  return {detail:m.name+' · '+reason+' 해결하면 28일간 불참 보고가 멈춥니다.',actions:[
   {id:'absRest',personal:true,label:'저녁 휴식 · 체력 +15, 의욕 +5',run:()=>solve(true)},

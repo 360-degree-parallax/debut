@@ -112,7 +112,14 @@ def work():
     return '\n'.join(out)
 
 
-pages = {'01-invite.md': invite, '02-story.md': story, '03-place.md': place, '04-memo.md': memo, '05-work.md': work}
+def pair():
+    d = read('world-pair')
+    label = {'crack': '갈등이 깊은 둘', 'battle': '경쟁이 커진 둘', 'far': '아직 서먹한 둘'}
+    return '\n'.join(['# P1-06 초안 · 평가 일주일 전 트레이너 메일\n', HEAD.format('world-pair'),
+                      '가장 걱정되는 둘이 있을 때만 한 번 온다.\n'] + [f'## {label[k]}\n\n> {x}\n' for k, x in d['mail'].items()])
+
+
+pages = {'01-invite.md': invite, '02-story.md': story, '03-place.md': place, '04-memo.md': memo, '05-work.md': work, '06-pair.md': pair}
 for name, make in pages.items():
     path, text = here / name, make().rstrip() + '\n'
     if '--check' in sys.argv:

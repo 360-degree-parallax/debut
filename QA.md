@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+2026-12-27 · Claude · codex/world-06 · tests/world-pair.test.ts 7건(가장 약한 둘 · 중재와 겨루기 기간 · 평가와 홈과 편성 예상 일치 · 센터 경쟁 · 한 번만 알림 · 연장 평가 · 떠난 멤버), tests/world-ui.mjs 가로 6크기에 멤버 사이 추가. 운영 기록에서 「진태건와」처럼 틀리던 조사를 고침. 실기기 미확인.
+
 2026-12-27 · Claude · codex/world-05 · tests/world-work.test.ts 9건(보존 사건 · 상한 · 묶기 · 빈자리 유지 · 위기 동시 발생 · 따로 맡기기 · 이전 저장 · 해결과 재발), tests/world-ui.mjs 가로 6크기에 업무 위임 추가. 실기기 미확인.
 
 2026-12-27 · Claude · codex/world-04 · tests/world-memo.test.ts 9건(겪지 않은 일 노출 · 중복 보상 · 누설 뒤 보상 차단 · 화해 취소 · 늦은 답 · 떠난 멤버 · 이전 저장), tests/world-ui.mjs 가로 6크기에 사과 답 추가. 실기기 미확인.

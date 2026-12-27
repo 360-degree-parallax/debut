@@ -1,3 +1,4 @@
+import {together} from './life/bond'
 import {fit} from './life/aptitude'
 import {gameYearDays} from './calendar';
 // 효과 사전(업무 · 사건 데이터의 effects)을 사건(GameEvent)으로 바꾼다.
@@ -52,6 +53,7 @@ export function buildEvent(
   const rivalry: { from: string; to: string }[] = [];
   const all = st.members.map((m) => m.id);
   const [a, b] = ctx.members;
+  const pairScale = together(st, ctx.members, base.kind, !!ctx.field, R); // P1-06: 함께 뛰는 사람 중 가장 약한 사이
 
   const memberDelta = (id: string, key: string, v: number) => {
     const m = st.members.find((x) => x.id === id);
@@ -67,10 +69,10 @@ export function buildEvent(
     } else if (key === 'loyal') deltas.push({ kind: 'loyal', member: id, by: v });
     else if (key.startsWith('grow@')) {
       const skill = key.slice(5) as SkillId; // 정해진 축으로 성장: m.grow@stage
-      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R, ctx.field)*fit(st,id,base.kind,ctx.field) });
+      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R, ctx.field)*fit(st,id,base.kind,ctx.field)*pairScale });
     } else if (key === 'grow') {
       const skill = ctx.grow === 'weakest' || !ctx.grow ? weakest(st, id) : ctx.grow;
-      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R, ctx.field)*fit(st,id,base.kind,ctx.field) });
+      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R, ctx.field)*fit(st,id,base.kind,ctx.field)*pairScale });
     }
   };
 
