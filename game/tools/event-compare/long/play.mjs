@@ -412,7 +412,7 @@ function advance(M, s, d, log) {
  * until 날까지 진행. 날을 넘기기 직전마다 rows에 저장 칸 해시와 그날 한 일을 적는다.
  * snapAt: 그 날 처음 왔을 때의 저장과 고르는 쪽 상태를 떼어 둔다.
  */
-export function play(M, run, until, { snapAt = [], dump } = {}) {
+export function play(M, run, until, { snapAt = [], dump, observe } = {}) {
   const { s, d } = run;
   const rows = [], weeks = [], snaps = {}, problems = [];
   let acts = [], still = 0, last = '';
@@ -432,6 +432,7 @@ export function play(M, run, until, { snapAt = [], dump } = {}) {
   const handlers = [call, incident, modal, scene, reply, pulse, evening];
   let weekDone = Math.floor(s.day / 7);
   for (let i = 0; i < until * 80 && s.day < until; i++) {
+    observe?.(s);
     if (snapDays.has(s.day)) { snapDays.delete(s.day); snaps[s.day] = { save: M.SAVE.serialize(s), d: JSON.parse(JSON.stringify(d)), acts: [] }; }
     try {
       if (handlers.some((h) => h(M, s, d, log))) continue;
