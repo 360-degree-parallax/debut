@@ -4,6 +4,8 @@
 
 2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴 검토 중. 배치와 이벤트를 한곳에서 고친다: 맵(메인 · 기간 · 조건)과 데이터베이스(멤버 · 지표 · 이벤트), 새 탭 테스트 플레이, GitHub 저장. 1주차와 2주차 이후의 배치 자료 셋은 [event-days.json](game/data/event-days.json) 한 표로, 툴에서 만든 이벤트와 지표는 [event-db.json](game/data/event-db.json)에 있다. 이벤트 자료는 [툴로만 고치게 잠근다](AGENTS.md). 이 PR이 main에 병합될 때 적용되는 기준이다. 있던 장면의 날 · 순서 · 글과 지표 값은 그대로다. 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 병합 뒤 main 가지 보호 켜기와 첫 저장 확인, 실기기 확인.
 
+2026-12-27 · Claude · [#464](https://github.com/360-degree-parallax/debut/pull/464) · `junhee-height` · 게임 프로필의 안준희 키가 177cm로 남아 있던 것을 확정값 181cm로 고침([DEC-357](06-decisions/decision-log.md), 2026-12-25 `member-height` 때 빠진 값). 병합되면 적용. 키는 저장에 들어가지 않아 하던 저장에도 181cm로 보임. 첫 팀 네 명의 키 검사 1건 추가. 산출물 수와 합계는 그대로.
+
 2026-12-27 · Codex · [#463](https://github.com/360-degree-parallax/debut/pull/463) · [집필 기준 개정](00-bible/03-scenario.md#review) 검토 중. 승인 이력과 문체 판정 분리. 문서만 변경하여 제작 산출물·합계 유지.
 
 2026-12-27 · Codex · codex/predebut-retention · #455 배포 완료. [데뷔 전 이탈 상담 비교](game/docs/predebut-retention.md)와 답변 판정 개선 검토 중.
