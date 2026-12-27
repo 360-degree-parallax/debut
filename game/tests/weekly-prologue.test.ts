@@ -1,3 +1,4 @@
+import { pinPlan } from './pin-plan';
 import {contactScene} from '../src/core/tutorial-b';
 import {deliverStory,answerTaegun,taegunOptions} from '../src/core/story-channels';
 import {postRows} from '../src/core/post';
@@ -14,6 +15,7 @@ import {ticketNarration,answerTicket,deliverTicket,openTicket,ticketThread} from
 import {skipDay} from '../src/core/weekend';
 import {serialize,deserialize} from '../src/core/save';
 import {sceneHeader} from '../src/ui/script-log';
+pinPlan();
 
 function main(){
  const s=newStoryGame(12345);

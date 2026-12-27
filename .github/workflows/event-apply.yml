@@ -1,0 +1,69 @@
+# 깃허브에서 올린 이벤트 글(04-scenario/event-inbox/*.txt)과 고친 배치(event-layout.txt)를 게임 자료에 적용한다.
+# 검사를 통과한 것만 같은 가지에 커밋한다. main이면 이어서 게임까지 올린다. 쓰는 법: 04-scenario/event-inbox/README.md
+name: 이벤트 반영
+on:
+  push:
+    paths: ['04-scenario/event-inbox/*.txt', '04-scenario/event-layout.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: event-apply-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  apply:
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+        working-directory: game
+      - id: apply
+        name: 글을 읽어 게임 자료에 적용
+        run: node 04-scenario/event-layout.mjs --inbox
+        env:
+          EVENT_TITLE: ${{ github.event.head_commit.message }}
+      - id: changed
+        run: test -z "$(git status --porcelain)" || echo "yes=1" >> "$GITHUB_OUTPUT"
+      - name: 형식 · 단위 시험 · 이벤트맵 검사
+        if: steps.changed.outputs.yes
+        run: node tools/verify.mjs --unit
+        working-directory: game
+      - name: 같은 가지에 저장
+        if: steps.changed.outputs.yes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add 04-scenario game/data
+          git commit -m '이벤트 반영'
+          # 그사이 다른 커밋이 올라왔으면 섞지 않고, 최신 상태에서 처음부터 다시 적용한다
+          if ! git push origin "HEAD:refs/heads/$BRANCH"; then
+            gh workflow run event-apply.yml --ref "$BRANCH"
+            echo '::error::그사이 다른 변경이 올라와 최신 상태에서 다시 반영합니다.'
+            exit 1
+          fi
+      # 자동 커밋은 다른 작업을 깨우지 않으므로 직접 부른다
+      - name: 전체 검사와 배포 시작
+        if: steps.changed.outputs.yes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          gh workflow run game-check.yml --ref "$BRANCH"
+          if [ "$BRANCH" = main ]; then gh workflow run pages.yml --ref main; fi
+      - name: 적용하지 못한 글이 있으면 알림
+        if: steps.apply.outputs.failed == 'true'
+        run: |
+          echo '::error::적용하지 못한 글이 있습니다. 위 결과에서 줄을 확인해 주세요.'
+          exit 1

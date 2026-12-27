@@ -1,3 +1,4 @@
+import { pinPlan } from './pin-plan';
 // DEC-393: 첫 주 월요일도 2주차부터와 같은 목표 카드 → 주간 일정. 안내는 그 차례대로 하나씩.
 import { expect, it } from 'vitest';
 import { act, answerStops, monday, R, toNight } from './week1';
@@ -17,6 +18,7 @@ import { dailyWeek } from '../src/core/day-flow';
 import { dismissLightsCoach, lightsCoach, syncLights } from '../src/core/first-week-lights';
 import { deserialize, serialize } from '../src/core/save';
 import { byeDue } from '../src/core/friday-bye';
+pinPlan();
 
 const open = (seed?: number) => { const s = monday(seed); prepareMissions(s, R); prepareThemes(s, R, F); syncLights(s, R); return s; };
 

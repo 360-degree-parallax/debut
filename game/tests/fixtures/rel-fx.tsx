@@ -8,12 +8,15 @@ import '../../src/ui/uxui.css';
 import '../../src/ui/ux-small.css';
 import { TutScene } from '../../src/ui/TutScene';
 import { VnStage, type VnLine, type VnRel } from '../../src/ui/VnStage';
+import edits from '../../data/event-edits.json';
 import { act, newStoryGame, R } from '../../src/game';
 import { deserialize, serialize } from '../../src/core/save';
 import { tutScene, tutView } from '../../src/core/tutscene';
 
 const query = new URLSearchParams(location.search);
 const num = (k: string) => (query.has(k) ? Number(query.get(k)) : undefined);
+// ?fx={멤버::지표+n} 답에 문법으로 적은 지표(tests/vn-gauge.mjs)
+if (query.has('fx')) (edits.lines as Record<string, unknown[]>)['d2.doha'] = [{ at: '▸ 솔직히 말하면 나도 기범이야. {남도하::신뢰도+2}{나::마음+1}', add: ['▸ 솔직히 말하면 나도 기범이야. ' + query.get('fx')] }];
 const newGame = () => {
   const s = newStoryGame(3);
   act.nameCompany(s, '일신기획'); act.prologue(s, '매니저', 'f', 'nerve'); act.t4.done(s, true); act.t4.nameGroup(s, 'OVERTIME'); act.t4.done(s, false);

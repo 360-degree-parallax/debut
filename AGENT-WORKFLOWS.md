@@ -54,6 +54,7 @@
 - [편성 DB](04-scenario/event-map.json)는 기존 게임의 사건·원고·업무 정의를 출처별로 모은 색인이다. 정의 수는 플레이 중 실제로 본 편수와 다르다. 미등재 사건도 원고와 엔진에서 찾는다. 미확정 24개월 개인 서사와 CG 후보는 편성·선행 조건·회수·집계에 넣지 않는다.
 - 입사 기준 날짜와 [실제 데뷔일 기준 첫 후보일](game/src/core/career-scenes.ts)을 구분한다. 첫 후보일에는 참여자·선택·완료·취소·기한을 다시 확인한다. 기간이 없는 사건을 상시 발생으로 간주하지 않는다.
 - 원본 편성이나 연결을 바꿀 때 같은 변경에서 저장소 루트 기준 `python3 04-scenario/event-map.py`로 JSON과 HTML을 함께 갱신한다. `python3 04-scenario/event-map.py --check`로 참조와 최신 여부를 확인한다. 새 원본이나 엔진 분기는 추출 규칙에도 반영한다.
+- 1~8주 첫 팀 배치는 [이벤트 관리자](04-scenario/event-admin.html)에서 보고 고친다. 적는 법은 [event-inbox](04-scenario/event-inbox/README.md)에 있다. 명령은 저장소 루트에서 `node 04-scenario/event-layout.mjs`(문서와 게임 대조), `--apply "변경 제목" --file 글.txt`(적용), `--pull`(게임의 배치를 문서로)이다. 장면 데이터나 원고를 직접 고쳤으면 `--pull`과 `event-map.py`를 돌린다. 무엇이 바뀌었는지 [변경 기록](04-scenario/event-changes.json)에 제목과 함께 남긴다.
 
 <a id="bible-maintenance"></a>
 

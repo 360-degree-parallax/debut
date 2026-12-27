@@ -50,7 +50,7 @@ const toVn = (l: TutLineView): VnLine => ({ standingCue: l.standingCue, page: l.
 /** 고른 답이 대본에 남는 줄: 「나」 대사(고른 글) + 공개 관계 값이 바뀌었으면 결과 줄(글 없음 · rel만, DEC-150). 바뀐 값이 없으면 결과 줄 없음 */
 function pickLines(s: GameState, v: TutView, label: string): VnLine[] {
   const rel: VnRel[] = (v.rel ?? []).map((d) => ({ ...v.relStage?.find((x) => x.id === d.who), id: d.who, name: given(s.members.find((m) => m.id === d.who)?.name ?? ''), ...(d.c ? { c: d.c } : {}), ...(d.r ? { r: d.r } : {}), ...(d.g ? { g: d.g } : {}) })).filter((d) => d.name);
-  return [{ who: 'manager', name: '', text: label }, ...(rel.length ? [{ who: '', text: '', kind: 'result' as const, rel }] : [])];
+  return [{ who: 'manager', name: '', text: label }, ...(rel.length || v.gauges?.length ? [{ who: '', text: '', kind: 'result' as const, rel, gauges: v.gauges?.map((g) => ({ ...g, name: g.who === 'manager' ? '나' : g.who === 'team' ? s.group.name : given(s.members.find((m) => m.id === g.who)?.name ?? '') })) }] : [])];
 }
 
 export interface TutSceneProps {

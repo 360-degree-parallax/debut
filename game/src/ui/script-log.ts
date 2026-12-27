@@ -71,6 +71,10 @@ export function buildRows(steps: readonly (readonly VnLine[])[], idx: number, o:
       } else if (k === 'result') {
         if (!o.showResult) continue;
         for (const r of l.rel ?? []) { const text = resultText(r); if (text) rows.push({ t: 'result', text, cur }); }
+        const rest = (l.gauges ?? []).filter((x) => !(x.key in REL_LABEL));
+        const more = [...new Set(rest.map((x) => x.who))].map((who) => { const mine = rest.filter((x) => x.who === who); return [mine[0]!.name, ...mine.map((x) => `${x.label} ${x.by > 0 ? '+' : ''}${x.by}`)].filter(Boolean).join(' · '); }).join('\n');
+        const last = rows.at(-1); // 관계 밖의 지표는 앞 결과 아래 줄에 이어 적는다
+        if (more) { if (l.rel?.length && last?.t === 'result') last.text += '\n' + more; else rows.push({ t: 'result', text: more, cur }); }
         prev = '';
       } else {
         const text = narrationName(l.text);

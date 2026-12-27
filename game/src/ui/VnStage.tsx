@@ -28,6 +28,8 @@ import { npcBodyPath } from './Npc';
 import { faceArt } from './new-art';
 import { EmoteIcon } from './EmoteIcon';
 import { readResultLines } from './result-pref';
+import { VnGauge } from './VnGauge';
+import { given } from '../core/talk';
 import { REL_FX_GUARD_MS, REL_FX_MS, relFxPlan, type RelFxPlan } from './rel-fx';
 import { RelFx } from './RelFx';
 import { tintBgm } from './bgm';
@@ -245,6 +247,10 @@ export function VnStage(p: VnStageProps) {
   useEffect(() => () => tintBgm(null), []);
   const relNow = relFx && relFx.at === idx && !artOnly && tab === null && !hold.paused ? relFx : null;
   const relBig = !!relNow?.big;
+  // 이번에 고른 답이 바꾼 지표. 돌아가 읽을 때와 새로 고친 뒤에는 기록의 결과 줄로만 남는다
+  const read = useRef(new Set<number>());
+  useEffect(() => () => { read.current.add(idx); }, [idx]);
+  const gauges = showResult && idx >= born.current && !read.current.has(idx) && !artOnly && tab === null && !hold.paused ? steps[idx]?.flatMap((l) => l.gauges ?? []) ?? [] : [];
   const endRel = () => { if (performance.now() - relAt.current >= REL_FX_GUARD_MS) setRelFx(null); };
 
   const fired = useRef(false); // 끝 누르기 한 번만
@@ -600,6 +606,7 @@ export function VnStage(p: VnStageProps) {
           {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}>{L.auto}</button>
             <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip} title={p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'}>건너뛰기</button></>}
         </div>
+        {gauges.length > 0 && <VnGauge key={'g' + idx} rows={gauges} nameOf={(id) => id === 'manager' ? '나' : id === 'team' ? p.state?.group.name || '우리 팀' : given(p.state?.members.find((m) => m.id === id)?.name ?? '')} />}
         {relNow && <RelFx key={relNow.at} plan={relNow} onTap={endRel}/>}
       </div>
       {artOnly && <button class="vn-return" aria-label="대화 화면으로 돌아가기" onClick={() => showArt(false)}/>}

@@ -1,4 +1,6 @@
 import rivalWeek from '../../data/rival-week8.json';
+import { addedScenes, applyEdits, optionText } from './event-edits';
+import { fxText, gaugeOf, payFx, type ChoiceFx, type FxGauge } from './choice-fx';
 import {pulseLinkLife} from './link-life';
 import {tutorialChannels} from './story-inbox';
 import {beatCopy,partScene,partSource,WEEK4_FLAG,WEEK8_FLAG} from './week-beats';
@@ -38,7 +40,7 @@ export type TutSlot = 'prologue' | 'intro' | 'morning' | 'night' | 'report';
 export type StandingCue = 'idle' | 'talk' | 'nod' | 'bounce' | 'shock' | 'flinch' | 'shake' | 'tilt' | 'lean' | 'sigh' | 'laugh' | 'freeze';
 export interface TutLine { standingCue?: StandingCue; page?: string; focus?: string; speakerphone?: boolean; who: string; text: string; mood?: string; when?: string; rec?: string; name?: string; note?: boolean; kind?: 'note' | 'inner'; emote?: string; cam?: string }
 /** 답 하나. sub = 고르기 버튼의 작은 글 · rel · skill = 이 답의 보상(관계 · 매니저 기술, 대본 효과표) · free = 하루 경험 한도 밖에서 줌 · noExp = 경험 없음 */
-export interface TutOpt { id: string; label: string; sub?: string; set?: Record<string, string>; apt?: string; when?: string; lines?: TutLine[]; _todo?: string; rel?: RelBy; skill?: string; free?: boolean; noExp?: boolean }
+export interface TutOpt { id: string; label: string; sub?: string; set?: Record<string, string>; apt?: string; when?: string; /** 문법으로 적은 지표. 있으면 rel · skill 대신 이것만 */ fx?: ChoiceFx[]; lines?: TutLine[]; _todo?: string; rel?: RelBy; skill?: string; free?: boolean; noExp?: boolean }
 export interface TutEnd { input?: string; go?: string; label?: string }
 export interface TutScene {
   id: string; day?: number; dayMin?: number; dayMax?: number; slot: TutSlot; art?: string; chapter?: string; when?: string; set?: Record<string, string>;
@@ -240,12 +242,15 @@ export interface TutView {
   rel?: TutRelDelta[];
   /** 고를 때의 관계 단계 전후 · 저장해 둔 이름(연출 DEC-195) */
   relStage?: TutRelStage[];
+  /** 고른 답으로 바뀐 지표(LINK 왼쪽 게이지와 같은 그림) */
+  gauges?: FxGauge[];
   /** 기록 한 줄(rec)이 이 장면에 보였나 — 끝나면 밤 화면의 「오늘 기록」 상자는 겹치지 않게 접음 */
   rec: boolean;
 }
 /** 멤버 한 명의 공개 관계 값 변화(0은 빠짐) */
 export interface TutRelDelta { who: string; c?: number; r?: number; g?: number }
 export interface TutRelStage { id: string; from: number; to: number; was: string; now: string }
+const parseGauges = (s: string | undefined): FxGauge[] => { try { return s ? (JSON.parse(s) as FxGauge[]) : []; } catch { return []; } };
 const parseRelStage = (s: string | undefined): TutRelStage[] => { try { return s ? (JSON.parse(s) as TutRelStage[]) : []; } catch { return []; } };
 /** 칸에 남긴 `T02:c1,r2;T03:g-1` 모양 글 → 변화 목록. 모양이 틀리면 건너뜀 */
 export function parseRel(s: string | undefined): TutRelDelta[] {
@@ -304,7 +309,7 @@ const lines = (st: GameState, R: Rules, ls: TutLine[] | undefined, out: { rec: b
 
 /** 장면 답의 보상 정보(대본 효과표의 rel · skill). 보상이 없는 답이면 null. */
 function optMeta(sc: TutScene, o: TutOpt, R: Rules): RewardMeta | null {
-  if (!sc.choice?.to || (!o.rel && !o.skill && !o.noExp)) return null;
+  if (o.fx || !sc.choice?.to || (!o.rel && !o.skill && !o.noExp)) return null;
   return rewardOf({ key: `tut:${sc.id}:${o.id}`, label: o.label, kind: 'member', topic: 'tutorial', inline: { skill: o.skill, rel: o.rel, free: o.free, noExp: o.noExp } }, R);
 }
 /** 장면 하나를 화면용으로(조건에 안 맞는 줄은 뺌, 이미 고른 답은 picked). */
@@ -365,7 +370,8 @@ function spoken(scene: string, rows: TutLine[] | undefined) {
 export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
   return tutorialChannels(st,fullView(st,R,sc));
 }
-function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
+/** 이 판에서 실제로 읽는 원고(자르기 · 고친 말까지). 이벤트맵 글 대조에도 쓴다 */
+export function sceneScript(st: GameState, sc: TutScene): TutScene {
   const first=week1Copy(st,sc);
   if(first)sc=first;
   else{
@@ -378,14 +384,29 @@ function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
   if(weekly(st)||(st.day===0&&sc.id.startsWith('d1.')&&(!st.firstWeek08||shortIntro(st))))sc=weeklyCopy(sc);
   if(weekly(st))sc=beatCopy(st,beat,laterCopy(st,adaptWeekly(st,sc,tutScene('d2.practice')!)));
   }
+  const script = sc;
+  return applyEdits(script, (o) => ownFx(script, o));
+}
+const AXIS = [['c', 'chemi'], ['r', 'rapport'], ['g', 'guard']] as const;
+/** 대본 효과표에 있던 지표를 문법으로 */
+function ownFx(sc: TutScene, o: TutOpt): string {
+  const meta = optMeta(sc, o, RULES), who = sc.choice?.to;
+  if (!meta || !who) return '';
+  return fxText([...AXIS.flatMap(([k, key]) => (meta.rel[k] ? [{ who, key, by: meta.rel[k]! }] : [])), ...(meta.noExp ? [] : [{ who: 'manager', key: meta.skill, by: RULES.talk.expPerTalk }])]);
+}
+/** 이벤트맵에 적는 답 한 줄 */
+export const choiceRow = (sc: TutScene, o: TutOpt) => optionText(o, (x) => ownFx(sc, x));
+function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
+  sc=sceneScript(st,sc);
   const out = { rec: false };
   const ch = sc.choice;
   const picked = ch ? tutFlags(st)[`c:${sc.id}.${ch.id}`] ?? null : null;
   const result = ch && picked ? tutFlags(st)[`r:${sc.id}.${ch.id}`] : undefined;
   const rel = ch && picked ? parseRel(tutFlags(st)[`rp:${sc.id}.${ch.id}`]) : [];
+  const gauges = ch && picked ? parseGauges(tutFlags(st)[`fx:${sc.id}.${ch.id}`]) : [];
   const relStage = rel.length ? parseRelStage(tutFlags(st)[`rs:${sc.id}.${ch!.id}`]) : [];
   return {
-    ...(sc.time ? { time: sc.time } : {}), ...(result ? { result } : {}), ...(rel.length ? { rel } : {}), ...(relStage.length ? { relStage } : {}),
+    ...(sc.time ? { time: sc.time } : {}), ...(result ? { result } : {}), ...(rel.length ? { rel } : {}), ...(relStage.length ? { relStage } : {}), ...(gauges.length ? { gauges } : {}),
     id: sc.id, slot: sc.slot, art: sc.art ?? 'tut/office', chapter: sc.chapter ?? '',
     lines: lines(st, R, spoken(sc.id,sc.lines), out),
     choice: ch ? { id: ch.id, picked, options: ch.options.filter((o) => o.id === picked || tutCond(st, R, o.when)).map((o) => ({ id: o.id, label: o.label, ...(o.sub ? { sub: o.sub } : {}), ...(picked ? {} : previewChoice(st, R, sc, o)), lines: lines(st, R, spoken(sc.id,o.lines), out) })) } : null,
@@ -395,7 +416,7 @@ function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
   };
 }
 const guestScenes: TutScene[] = rivalWeek as TutScene[];
-export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? guestScenes.find(s=>s.id===id) ?? scriptScene(id) ?? sideScene(id,TS.scenes) ?? week1Scene(id) ?? partScene(id);
+export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? guestScenes.find(s=>s.id===id) ?? addedScenes.find(s=>s.id===id) ?? scriptScene(id) ?? sideScene(id,TS.scenes) ?? week1Scene(id) ?? partScene(id);
 /** 하루 중간에 나올 첫 주 이야기 가운데 아직 안 본 것. 하루는 이미 끝나 있으므로 밤의 급한 일은 따지지 않는다 */
 export const beatView=(st:GameState,R:Rules,spot:Spot):TutView|null=>{
   const id=beatIds(st,spot).find(x=>!tutSeen(st,x));
@@ -540,6 +561,19 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
   for (const [k, v] of Object.entries(opt.set ?? {})) setFlag(st, k, v);
   if(weekly(st)&&sc.id==='d2.junhee')setFlag(st,'junhee.ansday',String(st.day));
   // 대본 효과표(DAY 2 15:10 · 18:12): 고른 답 하나의 관계 · 기술 경험을 한 번만(같은 키는 다시 안 줌 — 다시 읽기 · 불러오기에도)
+  const said = sceneScript(st, sc).choice?.options.find((o) => o.id === optId) ?? opt;
+  const relWas = Object.fromEntries(st.members.map((m) => { const n = stageOfMember(st, m.id, R ?? RULES); return [m.id, { n, name: savedName(st, m.id, stageDef(n).saved, R ?? RULES) }]; }));
+  const keep = (rows: (FxGauge | null)[]) => { const list = rows.filter((x) => x); if (list.length) setFlag(st, `fx:${sc.id}.${sc.choice!.id}`, JSON.stringify(list)); };
+  if (said.fx) {
+    const got = payFx(st, said.fx, R ?? RULES, said.label), short = { chemi: 'c', rapport: 'r', guard: 'g' } as Record<string, string>;
+    keep(got);
+    const who = [...new Set(got.filter((x) => short[x.key]).map((x) => x.who))];
+    if (who.length) {
+      setFlag(st, `rp:${sc.id}.${sc.choice.id}`, who.map((id) => `${id}:${got.filter((x) => x.who === id && short[x.key]).map((x) => short[x.key]! + x.by).join(',')}`).join(';'));
+      setFlag(st, `rs:${sc.id}.${sc.choice.id}`, JSON.stringify(who.map((id) => { const n = stageOfMember(st, id, R ?? RULES); return { id, from: relWas[id]!.n, to: n, was: relWas[id]!.name, now: savedName(st, id, stageDef(n).saved, R ?? RULES) }; })));
+    }
+    return true;
+  }
   const meta = R ? optMeta(sc, opt, R) : null;
   if (R && meta && sc.choice.to) {
     // 연출(DEC-195)용: 적용 전 단계와 저장해 둔 이름. 판정 함수는 게임과 같은 것(relStageOf · savedName)
@@ -547,6 +581,7 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
     const was = snap(sc.choice.to);
     const res = payTalk(st, R, { key: `tut:${sc.id}:${opt.id}`, talkId: `tut:${sc.id}`, label: opt.label, meta, targets: [sc.choice.to] });
     if (res?.text) setFlag(st, `r:${sc.id}.${sc.choice.id}`, res.text);
+    keep([...(res?.parts ?? []).flatMap((x) => AXIS.map(([k, key]) => (x[k] ? gaugeOf(st, R, x.member, key, x[k]!) : null))), ...(res?.exp ? [gaugeOf(st, R, 'manager', res.exp.skill, res.exp.by)] : [])]);
     // 공개 관계 값 변화만 구조로 남김(대본 로그 결과 줄 · DEC-150). 기술 · 숨김 값은 안 남김
     const rp = (res?.parts ?? []).flatMap((x) => { const b = (['c', 'r', 'g'] as const).filter((k) => x[k]).map((k) => `${k}${x[k]}`); return b.length ? [`${x.member}:${b.join(',')}`] : []; }).join(';');
     if (rp) {
@@ -565,7 +600,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   const sc = tutScene(id);
   if (!sc || !fixedOfT(st) || tutSeen(st, id)) return false;
   if ((id === 'd1.name' || id === 'd1.named') && week1Day(st) && !st.naming?.group) return false; // 이름을 지어야 넘어감(DEC-393)
-  if (guestScenes.includes(sc) && sc.choice && !tutFlags(st)[`c:${id}.${sc.choice.id}`]) return false;
+  if ((guestScenes.includes(sc) || addedScenes.includes(sc)) && sc.choice && !tutFlags(st)[`c:${id}.${sc.choice.id}`]) return false;
   if(shortIntro(st)){
     if(id==='d1.greet'&&(st.day!==2||!tutFlags(st)['c:d1.greet.greet']))return false;
     if(id==='d1.named'&&!st.naming?.group)return false;

@@ -1,3 +1,4 @@
+import { pinPlan } from './pin-plan';
 // DEC-391: 첫 주 이야기를 하루 중간중간에. 순서 · 새로 고침 · 두 번 나오지 않음 · 옛 저장
 import { expect, it } from 'vitest';
 import { monday, openMonday, confirm, answerStops, walkBye, weekend, act, R } from './week1';
@@ -6,6 +7,7 @@ import { beatView, tutPick, tutScene, tutSeen, tutView } from '../src/core/tutsc
 import { needsChoice } from '../src/core/week-auto';
 import { noonHold, type LivePart } from '../src/ui/practice-live';
 import type { GameState } from '../src/core/model';
+pinPlan();
 
 const read = (s: GameState, id: string) => { const v = tutView(s, R, tutScene(id)!); if (v.choice) expect(act.tut.choose(s, id, v.choice.options[0]!.id)).toBe(true); expect(act.tut.done(s, id), id).toBe(true); };
 const text = (s: GameState, id: string) => { const v = tutView(s, R, tutScene(id)!); return [...v.lines, ...v.after].map((l) => l.text); };

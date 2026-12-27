@@ -1,3 +1,4 @@
+import { pinPlan } from './pin-plan';
 import {expect,it} from 'vitest';
 import {act,enterMain,F,newStoryGame,R} from '../src/game';
 import {beginTutorialB} from '../src/core/tutorial-b';
@@ -7,6 +8,7 @@ import {serialize,deserialize} from '../src/core/save';
 import scenes from '../data/rival-week8.json';
 import { dialogueCut, storyPath } from '../src/ui/StoryArt';
 import { isScene } from '../src/ui/scene-focus';
+pinPlan();
 
 function start(){
  const s=newStoryGame(12345);

@@ -1,3 +1,4 @@
+import { pinPlan } from './pin-plan';
 // DEC-395: 2~8주차 이야기를 하루 중간중간에. 자리 · 빠지는 줄 없음 · 두 번 나오지 않음 · 옛 저장
 import { expect, it } from 'vitest';
 import { act, monday, R } from './week1';
@@ -8,6 +9,7 @@ import final from '../data/first-team-final.json';
 import plan from '../data/week2-8-day.json';
 import script from '../data/weekly-scripts.json';
 import type { GameState } from '../src/core/model';
+pinPlan();
 
 const text = (s: GameState, id: string) => { const v = tutView(s, R, tutScene(id)!); return [...v.lines, ...v.after].map((l) => l.text); };
 const read = (s: GameState, id: string, pick = 0) => { const v = tutView(s, R, tutScene(id)!); if (v.choice) expect(act.tut.choose(s, id, v.choice.options[pick]!.id), id).toBe(true); expect(act.tut.done(s, id), id).toBe(true); };

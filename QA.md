@@ -1,5 +1,12 @@
 # DEBUT 검수·결함 대장
 
+2026-12-27 · Claude · `claude/event-map-week` · 이벤트 관리자와 비주얼노벨 지표 게이지 검토 중
+
+- [이벤트 관리자](04-scenario/event-admin.html)에서 새 장면, 답과 지표, 줄 고치기를 넣고 「GitHub에 반영」이 여는 글을 그대로 적용한 게임에서 전체 시험을 통과했다. 옮길 수 있는 장면을 모두 옮긴 상태와 70장면의 줄을 모두 고친 상태도 같은 방법으로 본다.
+- 이야기 규칙 시험은 고정 배치(`game/tests/fixtures/event-plan.json`)로 돌고, 지금 배치가 문서대로 나오는지는 `event-play.test.ts`가 8주를 읽어 확인한다.
+- `cd game && node tests/vn-gauge.mjs`: 고르기 전에는 지표가 없고, 고르면 적은 만큼 한 번 바뀌며, 대사와 단추를 가리지 않는다. 720×406 · 844×390 · 932×430 · 1363×800.
+- main의 Actions에서 실제로 반영하는 것과 실기기는 확인 전이다.
+
 2026-12-27 · Codex · codex/debut-training-goals · [데뷔 평가 비교](game/docs/debut-training.md) · 5개 전략 × 40개 시드 전후 대조. 첫 두 월말 200쌍 일치. 날짜별 집계·저장 복귀·병행 성장·인기 중복·차감 상한·연장을 검사한다.
 
 2026-12-27 · Codex · codex/first-exam-training · [첫 팀 12주 재측정](game/docs/first-exam-training.md) · 변경 전후 각 100판. 첫 평가 경계, 첫 이틀과 9주차 제외, 성공·실패별 증가량, 주간 합동 연습 예상치와 소모량을 검사한다.

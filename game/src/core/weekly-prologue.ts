@@ -26,7 +26,7 @@ export const channelScene=(id:string)=>deliveries.has(id);
 export function weeklyScenes(s:GameState,slot:string){
   if(slot==='report')return [];
   if(week1Day(s)&&s.day<4)return slot==='night'?s.phase==='night'?week1Scenes(s,slot):[]:s.phase==='morning'||s.phase==='queue'?week1Scenes(s,slot):[];
-  if(slot==='night')return s.phase==='night'?[...nightBeats(s),...(night[s.day]??[]).filter(id=>!channelScene(id))]:[];
+  if(slot==='night')return s.phase==='night'?[...nightBeats(s),...(night[s.day]??[]).filter(id=>!channelScene(id)&&sceneOpen(s,id))]:[];
   if(s.phase!=='morning'&&s.phase!=='queue')return [];
   if(s.day===32&&s.firstWeek08?.decision==='posted')return [];
   return (morning[s.day]??[]).filter(id=>!channelScene(id)&&sceneOpen(s,id));

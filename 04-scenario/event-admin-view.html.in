@@ -1,0 +1,214 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEBUT 이벤트 관리자</title>
+<meta name="claude:search" content="첫 팀 1~8주 이벤트를 주간표와 배치 문법으로 보고 옮기는 관리자 페이지. 장면 글, 나오는 조건, 바뀐 글의 전후 비교와 미리보기가 있다. 어두운 3칸 작업 화면.">
+<meta name="asset" content="../game/public/">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--pane:#121317;--card:#1f2127;--line:#2b2e36;--ink:#f1f2f5;--sub:#a2a7b4;--key:#8f7bff;--name:#6fd6e6;--hot:#ff8fb4;--add:#7fdca4;--bad:#ff8f7a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:100dvh;background:var(--bg);color:var(--ink);font:14px/1.55 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 10px;min-height:34px}
+button{cursor:pointer}button:hover{border-color:var(--sub)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:2px solid var(--key);outline-offset:1px}
+button.go{background:var(--key);border-color:var(--key);color:#0c0d10;font-weight:700}
+h1{font-size:16px;margin:0}h2{font-size:19px;line-height:1.3;margin:0}small{color:var(--sub);font-size:12px}
+.top,.foot{display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--pane);flex-wrap:wrap}
+.top{border-bottom:1px solid var(--line)}.foot{border-top:1px solid var(--line)}.grow{flex:1}
+.top a{color:var(--sub)}
+main{display:grid;grid-template-columns:minmax(0,53fr) minmax(0,28fr) minmax(0,19fr)}
+main>section{overflow:auto;border-right:1px solid var(--line);background:var(--bg)}
+.bar{position:sticky;top:0;z-index:3;background:var(--pane);border-bottom:1px solid var(--line);display:flex;gap:4px;align-items:center;padding:6px 10px;flex-wrap:wrap}
+.tab{background:none;border:0;border-radius:0;color:var(--sub);padding:6px 8px}.tab[aria-selected=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px var(--key)}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--hot);margin-left:4px;vertical-align:middle}
+#board{display:grid;gap:1px;background:var(--line);min-width:620px}
+#board>*{background:var(--bg)}#board .h{padding:6px 7px;font-size:12px;color:var(--sub);background:var(--pane)}#board .h b{color:var(--ink);font-size:13px}
+.cell{padding:4px;min-height:54px}.cell.ok{background:#1b1930!important}.cell.over{background:#322b5e!important}.cell.over:not(.ok){background:#321c1c!important}
+.ev{display:block;width:100%;text-align:left;padding:5px 7px;margin:0 0 4px;border-radius:6px;min-height:0;line-height:1.35;font-size:12.5px;font-weight:600}
+.ev small{display:block;font-weight:400;font-size:11px}.ev[draggable=true]{cursor:grab}
+.ev.lock{background:#16171b;color:#c9ccd5}.ev.if{border-style:dashed}.ev.on{border-color:var(--ink);background:#343743}
+.ev.hot small.tag{color:var(--hot)}.ev.moved{border-color:var(--key)}.ev.bad{border-color:var(--bad)}
+#text{width:100%;height:calc(100vh - 242px);min-height:150px;border:0;border-radius:0;background:var(--bg);font:13.5px/1.75 ui-monospace,"D2Coding",Menlo,monospace;padding:12px 14px;resize:none;white-space:pre;overflow:auto;tab-size:2}
+.how{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--sub);font-size:13px}.how code{color:var(--ink);background:var(--card);padding:1px 6px;border-radius:4px;font-size:12.5px}
+#side .in{padding:14px}.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:10px 0 14px;font-size:13px}.meta dt{color:var(--sub)}.meta dd{margin:0}
+.move{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.move select,.move input{flex:1 1 78px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:3px 0;font-size:13.5px}.row i{font-style:normal;color:#6d7280;font-size:11px;text-align:right;padding-top:2px}
+.row.on{background:var(--card);border-radius:5px}.row b{color:var(--name);font-weight:600}.row em{font-style:normal;color:var(--sub);font-size:12px}.row.pick{color:#c9beff;font-weight:600}
+.row{cursor:pointer}.row:hover{background:var(--card)}.fx{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.fx span{font-size:12px;font-weight:600;border-radius:5px;padding:1px 7px;background:#173229;color:var(--add)}.fx span.dn{background:#371c21;color:var(--hot)}.fx small{color:#8d93a1}
+.row.cut{text-decoration:line-through;opacity:.55}.row.new>div{box-shadow:inset 2px 0 var(--key);padding-left:8px}
+.edit{border:1px solid var(--key);border-radius:8px;padding:10px;margin:6px 0;display:grid;gap:8px;background:var(--pane)}.edit textarea{width:100%;min-height:74px;resize:vertical}.edit .acts{display:flex;gap:6px;flex-wrap:wrap}
+.fxrow{display:grid;grid-template-columns:1fr 1fr 74px 34px;gap:5px}.fxrow>*{padding:5px 6px}
+#board .plus{display:none}
+.hunk{border-top:1px solid var(--line);padding:8px 0}.hunk p{margin:0;padding:2px 8px;font-size:13px}.hunk .c{color:var(--sub)}
+.hunk .d{color:var(--hot);background:#2b1620}.hunk .d::before{content:"− "}.hunk .a{color:var(--add);background:#12261b}.hunk .a::before{content:"+ "}
+.warn{color:var(--bad);font-size:13px;margin:4px 0}.log{width:100%;text-align:left;margin-bottom:6px}
+#view .in{padding:12px}.phone{position:relative;width:100%;aspect-ratio:16/9;border:5px solid #33363f;border-radius:16px;overflow:hidden;background:#23252c center/cover;display:block;padding:0;text-align:left}
+.phone img{position:absolute;left:50%;top:4%;height:150%;transform:translateX(-50%)}.phone p{position:absolute;inset:auto 0 0;margin:0;padding:22px 12px 9px;background:linear-gradient(transparent,#0c0d10e8 38%);font-size:12px;line-height:1.45;min-height:44%;display:flex;flex-direction:column;justify-content:flex-end}
+.phone b{color:var(--name)}#gauge{position:absolute;right:8px;top:8px;margin:0;padding:7px 9px;list-style:none;background:#140d28e0;border-radius:8px;display:grid;gap:4px;width:52%;font-size:11px}#gauge li{display:grid;grid-template-columns:1fr auto;gap:1px 6px}#gauge b{color:#bafffc}#gauge .dn b{color:#ffb3b3}#gauge u{grid-column:1/-1;height:4px;border-radius:3px;background:#ffffff26;overflow:hidden}#gauge i{display:block;height:100%;background:#7fd4dc}#gauge .dn i{background:#e58a98}#picks{display:grid;gap:5px;margin-top:8px}#picks button{text-align:left}
+#go{display:flex;gap:6px;align-items:center;margin-top:8px}
+#lines{display:grid;gap:2px}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}#view{display:none}}
+@media(max-width:760px){body{height:auto;display:block}main{display:block}main>section{overflow-x:auto;border:0}#side{border-top:1px solid var(--line)}.foot{position:sticky;bottom:0}.bar{position:static}#text{height:60vh}}
+@media(max-height:460px){.top{padding:4px 14px}.foot{padding:4px 14px}.how{display:none}#text{height:calc(100vh - 150px)}.top,.foot{flex-wrap:nowrap!important}.foot #state{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}.foot button,.top select,.top input{white-space:nowrap;min-height:30px;padding:3px 9px}.top select{min-width:0;flex:1 1 0}.top>*{white-space:nowrap;flex-shrink:0}.top>small,.top .grow,.foot .grow{display:none}.top label{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0}.top input{flex:0 1 150px}.foot #state small{display:none}}
+</style></head><body>
+<div class="top"><h1>이벤트 관리자</h1><small>첫 팀 1~8주</small><span class="grow"></span><label>표시 <select id="mark" aria-label="바뀐 장면 표시"></select></label><input id="find" type="search" placeholder="장면 · 대사 찾기" aria-label="장면이나 대사 찾기"><a id="all" href="event-map.html">전체 이벤트</a></div>
+<main>
+<section id="map"><div class="bar"><span id="weeks" role="tablist" aria-label="주"></span><span class="grow"></span><span role="tablist" aria-label="보기"><button class="tab" id="asBoard" role="tab">주간표</button><button class="tab" id="asText" role="tab">문법으로 쓰기</button></span><button id="fresh">새 장면</button></div>
+<div id="found" hidden></div><div id="board"></div>
+<div id="write" hidden><div class="how"><code>{2주 금}</code> 날 아래에 <code>밤 18:30::제목</code>. 적은 장면만 바뀌어요.<br><code>- 있는 줄</code> 다음 <code>+ 새 줄</code>은 바꾸기, <code>= 있는 줄</code> 다음 <code>+</code>는 뒤에 넣기, 새 장면의 글은 <code>&gt; 이름::말</code>.<br>답과 지표는 <code>&gt; * 네가 산 거야? {안준희::호감도+2, 체력-3}</code>. <code>모두</code> · <code>그룹</code> · <code>나</code>도 쓸 수 있어요.</div><textarea id="text" spellcheck="false" aria-label="배치 문법"></textarea></div></section>
+<section id="side"><div class="bar" role="tablist" aria-label="장면 상세" id="tabs"></div><div class="in" id="info"></div></section>
+<section id="view"><div class="bar"><b style="padding:6px 4px">미리보기</b></div><div class="in"><button class="phone" id="phone" aria-label="다음 줄"><img id="face" alt=""><ul id="gauge" hidden></ul><p><b id="who"></b><span id="say"></span></p></button><div id="picks" hidden></div><div id="go"><button id="prev">이전</button><button id="next">다음</button><small id="at"></small></div><p><small>장면 글과 장소를 확인하는 용도예요. 조건에 따라 갈리는 줄은 모두 이어서 나와요. 게이지는 값이 50일 때 모습이에요.</small></p></div></section>
+</main>
+<div class="foot"><div id="state" role="status"></div><span class="grow"></span><button id="undo">되돌리기</button><button id="reset">모두 되돌리기</button><button id="copy">글로 복사</button><button id="send" class="go">GitHub에 반영</button></div>
+<script type="application/json" id="data">DATAHERE</script>
+<script>
+{
+RULESHERE
+const $=id=>document.getElementById(id),db=JSON.parse($('data').textContent),{calendar,scenes}=db,base=entries(calendar)
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),asset=document.querySelector('meta[name=asset]').content
+const KEY='debut-event-layout',ROWS=['아침','연습 전','낮','연습 끝','밤'],FACE={표승재:'T01',진태건:'T02',남도하:'T03',안준희:'T20'}
+let list=base,problems=[],moved=[],past=[],week=1,sel='w1.fall',tab='글',mode='board',mark=0,step=0,draft=null,drag=null
+const get=id=>list.find(e=>e.id===id||e.ids.includes(id)),baseOf=id=>base.find(e=>e.id===id)
+const save=()=>{try{localStorage.setItem(KEY,patch(base,list))}catch{}}
+function take(text,keep){const r=parse(text,base,scenes);list=r.list;problems=r.problems;moved=r.moved;draft=keep?text:null;save()}
+const cutList=()=>base.filter(e=>!list.some(x=>x.id===e.id)).map(e=>`빼기::${e.title} @${e.id}\n`).join('')
+function change(fn){past.push(patch(base,list));let next=structuredClone(list);const r=fn(next);if(Array.isArray(r))next=r;const me=next.find(e=>e.id===sel),name=me?.title;take(cutList()+gone(next)+render(next));if(me?.fresh||!get(sel))sel=list.find(e=>e.title===name&&(!me||e.fresh===me.fresh))?.id??list[0].id;draw()}
+const gone=next=>list.filter(e=>e.added&&!next.includes(e)&&!next.some(x=>x.id===e.id)).map(e=>`빼기::${e.title} @${e.id}\n`).join('')
+const logOf=id=>db.changes.map((l,n)=>[n,l,l.items.find(i=>i.id===id)]).filter(x=>x[2])
+const marked=e=>mark>=0&&db.changes[mark]?e.ids.map(id=>db.changes[mark].items.find(i=>i.id===id)).find(Boolean):null
+const isMoved=e=>moved.some(m=>m.id===e.id)
+function tagOf(i){if(!i)return'';const a=[];if(!i.was)a.push('새 자리');else if(i.was!==i.now)a.push('자리 바뀜');if(i.renamed)a.push('제목 바뀜');if(i.cut||i.add)a.push([i.cut&&'−'+i.cut,i.add&&'+'+i.add].filter(Boolean).join(' ')+'줄');return a.join(' · ')}
+function card(e){const m=marked(e),bad=problems.some(p=>p.id===e.id)
+ return `<button class="ev ${e.lock?'lock':''} ${e.slot==='조건'?'if':''} ${m?'hot':''} ${isMoved(e)?'moved':''} ${bad?'bad':''} ${e.id===sel?'on':''}" data-id="${esc(e.id)}" ${e.lock?'':'draggable="true"'}>${esc(e.title)}<small>${esc([e.time,e.slot==='조건'&&'조건부',e.group&&'갈래 '+e.ids.length,e.channel!=='장면'&&e.channel,e.lock&&'고정'].filter(Boolean).join(' · '))}</small>${m?`<small class="tag">${esc(tagOf(m))}</small>`:''}${e.fresh?'<small>새 장면</small>':(m2=>m2?`<small>${m2.spot?esc(m2.from)+'에서':m2.text?'글 고침':'제목 고침'}</small>`:'')(moved.find(x=>x.id===e.id))}</button>`}
+const rowOf=e=>({프롤로그:'아침','첫 출근':'아침',조건:'밤',월말:'밤'})[e.slot]??e.slot
+function drawBoard(){
+ const here=list.filter(e=>Math.floor(e.day/7)===week-1),wide=d=>d<5||here.some(e=>e.day%7===d)
+ $('board').style.gridTemplateColumns='50px '+[0,1,2,3,4,5,6].map(d=>wide(d)?'minmax(84px,1fr)':'38px').join(' ')
+ $('board').innerHTML='<div class="h"></div>'+[...WEEKDAYS].map((w,d)=>`<div class="h"><b>${w}</b>${wide(d)?' DAY '+((week-1)*7+d+1):''}</div>`).join('')+ROWS.map(s=>`<div class="h">${s}</div>`+[0,1,2,3,4,5,6].map(d=>`<div class="cell" data-day="${(week-1)*7+d}" data-slot="${s}">${here.filter(e=>e.day%7===d&&rowOf(e)===s).map(card).join('')}</div>`).join('')).join('')
+}
+const fxHtml=t=>{const f=readFx(t);return f.list.length?`<span class="fx">${f.list.map(x=>`<span class="${(x.key==='경계심'?x.by>0:x.by<0)?'dn':''}">${esc(x.who)} ${esc(x.key)} ${x.by>0?'+':''}${x.by}</span>`).join('')}</span>`:'<span class="fx"><small>지표 없음</small></span>'}
+// 화면에 그릴 줄: {t, id, no, op, k}. no = 게임에 지금 있는 줄 번호, op · k = 이번에 고친 줄
+function rows(){const e=get(sel);if(e.body)return e.body.map((t,k)=>({t,k,body:true}))
+ return e.ids.flatMap(id=>{const all=(scenes[id]??[]).map((t,i)=>({t,id,no:i+1}))
+  for(const op of e.edits?.[id]??[]){const i=all.findIndex(r=>r.no===op.no);if(i<0)continue;all.splice(i,1,{...all[i],op,cut:!op.keep},...op.add.map((t,k)=>({t,id,op,k,fresh:true})))}
+  return (e.group?[{t:'갈래 · '+(calendar[id].title||id)+(calendar[id].when?' · '+calendar[id].when:''),head:true}]:[]).concat(all)})}
+const row=(r,n)=>{if(r.head)return `<h3 style="margin:14px 0 2px;font-size:13px;color:#c9beff">${esc(r.t)}</h3>`
+ const w=/^〔(.+?)〕/.exec(r.t),t=w?r.t.slice(w[0].length):r.t,i=t.indexOf('　'),pick=t.startsWith('▸ '),bg=r.body&&(t==='---'||t.startsWith('{장소'))
+ return `<div class="row ${pick?'pick':''} ${r.cut?'cut':''} ${r.fresh||r.body?'new':''}" data-n="${n}" tabindex="0" role="button"><i>${r.no??'+'}</i><div>${w?`<em>${esc(w[1])}</em> `:''}${pick?'* '+esc(readFx(t.slice(2)).label)+fxHtml(t.slice(2)):bg?`<em>${t==='---'?'여기부터 다시 함께':esc(t)}</em>`:i>0&&i<24?`<b>${esc(toLine(t).split('::')[0])}::</b>${esc(t.slice(i+1))}`:esc(t)}</div></div>`}
+const lines=()=>rows().filter(r=>!r.cut&&!(r.body&&(r.t==='---'||r.t.startsWith('{장소'))))
+let editing=null // {n, mode:'edit'|'after', text, fx}
+const who=['표승재','진태건','남도하','안준희','모두','그룹','나']
+const opts=(list,v)=>list.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')
+function editor(){const x=editing,pick=x.fx
+ return `<div class="edit"><textarea id="edText" aria-label="글">${esc(x.text)}</textarea><small>${pick?'고르는 답이에요. 고르면 아래 지표가 적은 만큼 바뀌어요.':'말은 「이름::말」, 지문은 이름 없이 적어요. 여러 줄도 돼요.'}</small>${pick?`<div id="edFx">${x.fx.map((f,i)=>`<div class="fxrow" data-fx="${i}"><select data-k="who" aria-label="누구">${opts(who,f.who)}</select><select data-k="key" aria-label="지표">${opts(FX[f.who]??FX.멤버,f.key)}</select><input data-k="by" type="number" min="-20" max="20" value="${f.by}" aria-label="변화"><button data-act="fxDel" data-i="${i}" aria-label="지표 빼기">×</button></div>`).join('')}</div>`:''}<div class="acts">${pick?'<button data-act="fxAdd">지표 넣기</button>':''}<button class="go" data-act="edSave">적용</button>${x.mode==='edit'&&!pick?'<button data-act="edAfter">뒤에 넣기</button><button data-act="edCut">빼기</button>':''}<button data-act="edNo">닫기</button></div></div>`}
+function readEditor(){if(!editing||!$('edText'))return;editing.text=$('edText').value;if(editing.fx)editing.fx=[...document.querySelectorAll('.fxrow')].map(r=>({who:r.querySelector('[data-k=who]').value,key:r.querySelector('[data-k=key]').value,by:+r.querySelector('[data-k=by]').value}))}
+function openEditor(n){const r=rows()[n];if(!r||r.head)return;if(r.cut){editing=null;return undo1(r)}
+ if(r.t.includes('(오늘 기록)')){editing=null;return}
+ const pick=r.t.startsWith('▸ '),f=pick&&readFx(r.t.slice(2));editing={n,mode:'edit',text:pick?f.label:r.t==='---'?'---':toLine(r.t).replace(/^〔.+?〕/,''),...(pick?{fx:f.list}:{})}}
+const undo1=r=>change(l=>{const e=l.find(x=>x.id===sel);e.edits[r.id]=e.edits[r.id].filter(o=>o.no!==r.op.no);if(!e.edits[r.id].length)delete e.edits[r.id]})
+function saveEditor(cut){readEditor();const x=editing,r=rows()[x.n],pick=!!x.fx
+ const add=cut?[]:pick?['▸ '+x.text.replace(/\s*\n\s*/g,' ').trim()+(x.fx.length?' '+x.fx.filter(f=>f.by).map(f=>`{${f.who}::${f.key}${f.by>0?'+':''}${f.by}}`).join(''):'')].map(t=>{const o=readFx(t.slice(2));return o.bad?t:'▸ '+o.label+(o.fx?' '+o.fx:'')}):x.text.split('\n').filter(t=>t.trim()).map(t=>r.body&&(t.trim()==='---'||/^\{장소::/.test(t.trim()))?t.trim():fromLine(t))
+ if(!cut&&!add.length)return
+ editing=null
+ change(l=>{const e=l.find(y=>y.id===sel),cond=/^〔.+?〕/.exec(r.t)?.[0]??'',put=add.map(t=>r.body||t.startsWith('▸')?t:cond+t)
+  if(r.body){e.body.splice(x.mode==='after'?r.k+1:r.k,x.mode==='after'?0:1,...put);return}
+  e.edits??={};const ops=e.edits[r.id]??=[]
+  if(r.fresh){const op=ops.find(o=>o.no===r.op.no);op.add.splice(x.mode==='after'?r.k+1:r.k,x.mode==='after'?0:1,...put);if(op.keep&&!op.add.length)ops.splice(ops.indexOf(op),1)}
+  else{const had=ops.find(o=>o.no===r.no);if(had&&x.mode==='after')had.add.unshift(...put);else if(had){had.keep=false;had.add=put.concat(had.add)}else if(x.mode==='after'||put.length!==1||put[0]!==r.t){ops.push({at:r.t,no:r.no,...(x.mode==='after'?{keep:true}:{}),add:put});ops.sort((a,b)=>a.no-b.no)}}
+  if(!ops.length)delete e.edits[r.id]})}
+function options(e){
+ const days=[];for(let d=0;d<56;d++)if((d<7)===e.week1&&(!e.week1||d<4))days.push(d)
+ return `<div class="move"><select id="mvDay" aria-label="날">${days.map(d=>`<option value="${d}" ${d===e.day?'selected':''}>${dayName(d)}</option>`).join('')}</select><select id="mvSlot" aria-label="시간대">${(e.night?['조건']:ROWS).map(s=>`<option ${s===e.slot?'selected':''}>${s}</option>`).join('')}</select>${e.timed?`<input id="mvTime" inputmode="numeric" maxlength="5" placeholder="18:30" aria-label="시각" value="${e.time}">`:''}<button id="mvGo">옮기기</button></div>${e.named?`<div class="move"><input id="mvName" aria-label="제목" maxlength="40" value="${esc(e.title)}"><button data-act="name">제목 고치기</button>${e.added||e.fresh?'<button data-act="drop">장면 빼기</button>':''}</div>`:''}`}
+function drawSide(){
+ const e=get(sel),logs=e.ids.flatMap(logOf)
+ $('tabs').innerHTML=['글','나오는 조건','바뀐 글'].map(t=>`<button class="tab" role="tab" aria-selected="${t===tab}" data-tab="${t}">${t}${t==='바뀐 글'&&logs.length?'<span class="dot"></span>':''}</button>`).join('')
+ const mine=problems.filter(p=>p.id===e.id),m=moved.find(x=>x.id===e.id),talk=m?.day?dated(e.ids.flatMap(id=>scenes[id]??[])):[]
+ let h=`<h2>${esc(e.title)}</h2><small>${esc(spotText(e))}${e.fresh?' · 새 장면':' · @'+esc(e.id)}</small>`+(e.lock?`<p><small>옮길 수 없어요. ${esc(e.lock)}</small></p>`:options(e))+mine.map(p=>`<p class="warn">${esc(p.text)}</p>`).join('')
+ if(talk.length)h+=`<details open><summary>날이 바뀌어 확인할 말 ${talk.length}줄</summary>${talk.map(t=>`<p class="warn">${esc(t)}</p>`).join('')}</details>`
+ if(tab==='글')h+='<p><small>줄을 누르면 고칠 수 있어요</small></p><div id="lines">'+rows().map((r,n)=>row(r,n)+(editing?.n===n?editor():'')).join('')+'</div>'
+ if(tab==='나오는 조건'){const next=list.filter(x=>x.after.some(id=>e.ids.includes(id))),link=x=>`<button data-id="${esc(x.id)}">${esc(x.title)} · ${esc(spotText(x))}</button>`,prev=[...new Set(e.after.map(get).filter(Boolean))].filter(x=>x!==e)
+  h+=`<dl class="meta"><dt>자리</dt><dd>${esc(spotText(e))}${e.until!==e.day?' ~ '+dayName(e.until):''}</dd><dt>매체</dt><dd>${esc(e.channel)}</dd>${e.ids.map(id=>`<dt>${e.group?esc(calendar[id].title):'조건'}</dt><dd>${esc(calendar[id]?.when||'그 자리에 오면 바로')}</dd>`).join('')}<dt>먼저 나올 장면</dt><dd>${prev.map(link).join(' ')||'없음'}</dd><dt>이어지는 장면</dt><dd>${next.map(link).join(' ')||'없음'}</dd></dl>`}
+ if(tab==='바뀐 글')h+=logs.map(([n,l,i])=>`<h3 style="margin:16px 0 4px;font-size:15px">${esc(l.date)} · ${esc(l.title)}</h3><small>${l.pr?`<a style="color:inherit" href="https://github.com/360-degree-parallax/debut/pull/${+l.pr}">PR ${+l.pr}</a> · `:''}${i.was!==i.now?esc((i.was??'새로 나눈 장면')+' → '+(i.now??'다른 장면에 합침'))+' · ':''}${i.lines[0]!==i.lines[1]?`${i.lines[0]}줄 → ${i.lines[1]}줄`:i.lines[1]+'줄'}${i.renamed?' · 전 제목 「'+esc(i.renamed)+'」':''}</small>`+(i.diff.map(u=>'<div class="hunk">'+u.map(t=>`<p class="${{' ':'c','-':'d','+':'a'}[t[0]]}">${esc(t.slice(1))}</p>`).join('')+'</div>').join('')||'<p><small>자리만 바뀌었어요.</small></p>')).join('')||'<p><small>기록된 변경이 없어요.</small></p>'
+ $('info').innerHTML=h
+}
+let taken={} // 미리보기에서 고른 답
+function script(){ // 답을 고르면 그 답의 글만 이어지게
+ const all=lines().filter(r=>!r.head),out=[],opts=[];let cur=null
+ for(const r of rows().filter(r=>!r.cut&&!r.head)){const t=r.t.replace(/^〔.+?〕/,'')
+  if(r.body&&t.startsWith('{장소'))continue
+  if(t.startsWith('▸ ')){cur={t:t.slice(2),rows:[],id:r.id};if(!out.at(-1)?.opts)out.push({opts:[]});out.at(-1).opts.push(cur)}
+  else if(t==='---'){cur=null;out.push({gap:true})}else if(cur&&(r.body))cur.rows.push(t);else if(cur)cur.rows.push(t);else out.push({t})}
+ return out.filter(x=>!x.gap)}
+function drawView(){
+ const e=get(sel),flat=[];for(const x of script()){if(!x.opts){flat.push(x);continue}const p=x.opts[taken[sel]];if(!p){flat.push(x);break}flat.push({t:'나　'+readFx(p.t).label,fx:readFx(p.t).list},...p.rows.map(t=>({t})))}
+ step=Math.min(step,Math.max(0,flat.length-1));const x=flat[step]??{t:'글이 없는 화면이에요.'},t=x.t??'',i=t.indexOf('　'),who=i>0&&i<24?t.slice(0,i):''
+ const place=e.body?.find(b=>b.startsWith('{장소'))?.match(/::\s*(.+?)\}/)?.[1],c=calendar[e.ids[0]]
+ const bg=db.pics[e.ids[0]]||db.places[(place?PLACES[place]:c?.art)==='tut/office'?'office':(place?PLACES[place]:c?.art??'').startsWith('tut/stairs')?'stairs':e.time>='18:00'?'night':'practice']
+ $('phone').style.backgroundImage=`url("${asset+bg}")`
+ const f=FACE[who]?`roster/pixel/member/${FACE[who]}-base-A0.webp`:who==='대표'?'roster/pixel/npc/ceo-half.webp':''
+ $('face').hidden=!f;if(f&&!$('face').src.endsWith(f))$('face').src=asset+f
+ $('who').textContent=who==='나'?'':who&&toLine(t).split('::')[0];$('say').textContent=who?t.slice(i+1):t
+ $('picks').hidden=!x.opts;$('picks').innerHTML=(x.opts??[]).map((o,n)=>`<button data-take="${n}">${esc(readFx(o.t).label)}</button>`).join('')
+ $('gauge').hidden=!x.fx?.length;$('gauge').innerHTML=(x.fx??[]).map(v=>{const up=v.by>0,good=v.key==='경계심'?!up:up,now=v.who==='나'?20:50+v.by;return `<li class="${good?'':'dn'}"><span>${esc(v.who==='나'?'':v.who+' ')}${esc(v.key)}</span><b>${up?'▲':'▼'} ${Math.abs(v.by)}</b><u><i style="width:${now}%"></i></u></li>`}).join('')
+ $('at').textContent=`${step+1} / ${flat.length}`;$('prev').disabled=!step;$('next').disabled=step>=flat.length-1;view=flat
+}
+let view=[]
+function draw(){
+ $('weeks').innerHTML=[1,2,3,4,5,6,7,8].map(w=>`<button class="tab" role="tab" aria-selected="${w===week}" data-week="${w}">${w}주${list.some(e=>Math.floor(e.day/7)===w-1&&marked(e))?'<span class="dot"></span>':''}</button>`).join('')
+ $('asBoard').ariaSelected=String(mode==='board');$('asText').ariaSelected=String(mode==='text')
+ $('board').hidden=mode!=='board';$('write').hidden=mode!=='text'
+ if(mode==='board')drawBoard();else if(draft===null)$('text').value=render(list)
+ drawSide();drawView();foot()
+}
+function foot(){
+ const p=problems[0]
+ $('state').innerHTML=p?`<span class="warn">${p.line&&draft!==null?p.line+'번째 줄 · ':''}${esc(p.text)}${problems.length>1?` 외 ${problems.length-1}건`:''}</span>`:moved.length?`<b>${moved.length}개 바뀜</b> <small>${moved.slice(0,3).map(m=>esc(m.title)).join(', ')}</small>`:'<small>게임에 있는 그대로예요</small>'
+ $('copy').disabled=$('send').disabled=!moved.length||!!problems.length;$('reset').disabled=!moved.length&&draft===null;$('undo').disabled=!past.length
+}
+function open(id,jump){const e=get(id);if(!e)return;sel=e.id;step=0;taken={};editing=null;if(jump)week=Math.floor(e.day/7)+1;draw()}
+function toWeek(w){week=w;draw();if(mode==='text'){const t=$('text'),i=t.value.indexOf(`{${w}주`);if(i>=0){const n=t.value.slice(0,i).split('\n').length-1;t.scrollTop=n*parseFloat(getComputedStyle(t).lineHeight)}}}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button,.row');if(!b)return
+ const act=b.dataset.act
+ if(b.dataset.take){taken[sel]=+b.dataset.take;drawView();return}
+ if(act==='edSave')return saveEditor();if(act==='edCut')return saveEditor(true);if(act==='edNo'){editing=null;return drawSide()}
+ if(act==='edAfter'){editing={n:editing.n,mode:'after',text:''};drawSide();$('edText').focus();return}
+ if(act==='fxAdd'){readEditor();editing.fx.push({who:'표승재',key:'호감도',by:1});return drawSide()}
+ if(act==='fxDel'){readEditor();editing.fx.splice(+b.dataset.i,1);return drawSide()}
+ if(act==='name'){const t=$('mvName').value.trim();if(t)change(l=>{l.find(e=>e.id===sel).title=t});return}
+ if(act==='drop')return change(l=>l.filter(e=>e.id!==sel))
+ if(b.dataset.week)toWeek(+b.dataset.week);else if(b.dataset.tab){tab=b.dataset.tab;drawSide();drawView()}
+ else if(b.dataset.id){$('found').hidden=true;$('find').value='';open(b.dataset.id,true)}
+ else if(b.dataset.n){openEditor(+b.dataset.n);drawSide();$('edText')?.focus()}
+ else if(b.id==='mvGo'){const d=+$('mvDay').value,s=$('mvSlot').value,t=$('mvTime')?.value??'';change(l=>Object.assign(l.find(e=>e.id===sel),{day:d,slot:s,time:t}));week=Math.floor(d/7)+1;draw()}
+})
+$('asBoard').onclick=()=>{mode='board';draw()};$('asText').onclick=()=>{mode='text';draw();toWeek(week)}
+let typing=false
+$('text').onfocus=()=>{typing=false}
+$('text').oninput=()=>{if(!typing){past.push(patch(base,list));typing=true}take($('text').value,true);drawSide();drawView();foot()}
+$('prev').onclick=()=>{if(view[step]?.fx||view[step-1]?.fx)taken={};step--;drawView()};$('next').onclick=$('phone').onclick=()=>{if(step<view.length-1){step++;drawView()}}
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.classList?.contains('row'))ev.target.click()})
+document.addEventListener('change',ev=>{if(ev.target.dataset?.k==='who'){readEditor();const f=editing.fx[+ev.target.closest('.fxrow').dataset.fx];const ok=FX[f.who]??FX.멤버;if(!ok.includes(f.key))f.key=ok[0];drawSide()}})
+$('fresh').onclick=()=>{const d=(week-1)*7+(week===1?1:4);let t='새 장면',n=1;while(list.some(e=>e.title===t))t='새 장면 '+ ++n
+ past.push(patch(base,list));take(cutList()+render(list)+`\n{${dayName(d)}}\n낮 13:00::${t}\n> 여기에 글을 적어 주세요.\n`);sel=list.find(e=>e.title===t)?.id??sel;tab='글';mode='board';editing=null;draw()}
+$('undo').onclick=()=>{take(past.pop()??'');typing=false;draw()};$('reset').onclick=()=>{past.push(patch(base,list));take('');draw()}
+const REPO='https://github.com/360-degree-parallax/debut'
+const paper=()=>{const m=moved;return '# '+(m.length===1?`${m[0].title} ${m[0].fresh?'추가':m[0].gone?'빼기':m[0].spot?'옮기기':'고치기'}`:`${m[0].title} 외 ${m.length-1}개`)+'\n'+patch(base,list)}
+async function copyText(b,t){try{await navigator.clipboard.writeText(t);const was=b.textContent;b.textContent='복사했어요';setTimeout(()=>b.textContent=was,1600);return true}catch{mode='text';draw();$('text').value=t;draft=t;$('text').select();return false}}
+$('copy').onclick=()=>copyText($('copy'),paper())
+// 새 파일 화면을 글이 채워진 채로 연다. 저장(Commit)은 GitHub에서 본인 계정으로 한다
+const go=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}
+$('send').onclick=()=>{const t=paper(),d=new Date(),z=n=>String(n).padStart(2,'0'),name=`${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.txt`
+ const url=`${REPO}/new/main/04-scenario/event-inbox?filename=${name}`,full=url+'&value='+encodeURIComponent(t)
+ if(full.length<7500){go(full);return}
+ copyText($('send'),t);go(url);$('state').innerHTML='글이 길어서 복사해 두었어요. 열린 화면에 붙여 넣어 주세요.'}
+const TIME={아침:'08:00','연습 전':'09:00',낮:'13:00','연습 끝':'17:00',밤:'19:00'}
+addEventListener('dragstart',ev=>{const b=ev.target.closest?.('.ev');if(!b)return;drag=b.dataset.id;ev.dataTransfer.setData('text/plain',drag);ev.dataTransfer.effectAllowed='move'
+ const e=get(drag);document.querySelectorAll('.cell').forEach(c=>{const d=+c.dataset.day,s=e.night?'조건':c.dataset.slot;if(e.night&&c.dataset.slot!=='밤')return;const next=list.map(x=>x.id===e.id?{...x,day:d,slot:s,time:s===x.slot?x.time:x.timed?TIME[s]:x.time}:x);const no=check(next,new Set([e.id]))[0];c.classList.toggle('ok',!no);c.dataset.no=no?.text??''})})
+addEventListener('dragover',ev=>{const c=ev.target.closest?.('.cell');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));if(c&&drag){ev.preventDefault();c.classList.add('over');if(c.dataset.no)$('state').innerHTML=`<span class="warn">${esc(c.dataset.no)}</span>`;else foot()}})
+addEventListener('drop',ev=>{const c=ev.target.closest?.('.cell');if(!c||!drag)return;ev.preventDefault();if(!c.classList.contains('ok'))return;const id=drag,e=get(id),s=e.night?'조건':c.dataset.slot;sel=id;step=0;change(l=>{const x=l.find(y=>y.id===id);if(s!==x.slot&&x.timed)x.time=TIME[s];x.day=+c.dataset.day;x.slot=s})})
+addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.ok,.over').forEach(c=>c.classList.remove('ok','over'))})
+$('mark').innerHTML=db.changes.map((l,n)=>`<option value="${n}">${esc(l.date.slice(5).replace('-','/'))} ${esc(l.title)} (${l.items.length})</option>`).join('')+'<option value="-1">바뀐 장면 표시 안 함</option>'
+$('mark').onchange=()=>{mark=+$('mark').value;draw()}
+$('find').oninput=()=>{const q=$('find').value.trim();$('found').hidden=!q;if(!q)return;const hit=list.flatMap(e=>{const t=e.ids.flatMap(id=>scenes[id]??[]).find(x=>x.includes(q));return e.title.includes(q)||t?[`<button class="ev" data-id="${esc(e.id)}">${esc(e.title)}<small>${esc(spotText(e))}${t?' · '+esc(t.slice(0,60)):''}</small></button>`]:[]});$('found').style.padding='8px';$('found').innerHTML=hit.join('')||'<small>찾는 장면이 없어요.</small>'}
+let kept='';try{kept=localStorage.getItem(KEY)??''}catch{}
+take(kept);draw()
+}
+</script></body></html>

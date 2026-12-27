@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-27 · Claude · `claude/event-map-week` · 이벤트 관리자와 배치 문법, GitHub 반영, 비주얼노벨 지표 게이지 검토 중. [이벤트 관리자](04-scenario/event-admin.html)에서 1~8주 장면을 옮기고 새 장면과 줄, 답의 지표를 적으면 Actions 「이벤트 반영」이 검사 뒤 게임에 넣는다. 이 PR이 main에 병합될 때 적용되는 기준이다. 기존 장면의 날과 글, 지표 값은 바꾸지 않았다. 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 지표가 없는 답 채우기, main에서 첫 반영 확인, 실기기 확인.
+
 2026-12-27 · Codex · codex/debut-training-goals · #453 배포 완료. 9~12주 훈련 효율과 데뷔 기준 가산 조정 검토 중. [전략별 원인과 비교](game/docs/debut-training.md).
 
 2026-12-27 · Codex · [#452](https://github.com/360-degree-parallax/debut/pull/452) · LINK 후속 선연락 각 15편, 총 60편. 신규 44편과 미답장 시 재연락·종결 분기 검토본. 본편 제작 집계와 판정 유지. 다음 검수는 선연락 다음 날 답장·이틀째 미답장 결말과 보컬 요청 후 이월 확인.

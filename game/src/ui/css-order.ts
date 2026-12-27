@@ -38,6 +38,7 @@ import './notebook.css';
 import './pixel.css';
 import './vn.css';
 import './rel-fx.css';
+import './vn-gauge.css';
 import './chapter.css';
 import './eval-scene.css';
 import './opening.css';

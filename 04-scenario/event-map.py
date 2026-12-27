@@ -1,4 +1,4 @@
-"""기존 게임 원본 → 편성 색인. python3 04-scenario/event-map.py [--check]"""
+"""기존 게임 원본 → 편성 색인. python3 04-scenario/event-map.py [--check | --record "바꾼 내용" [--pr 번호] [--base origin/main]]"""
 import json, re, sys
 from pathlib import Path
 
@@ -42,6 +42,7 @@ slots.update({k:(int(d),slot) for slot in ('start','noon','end') for d,ids in be
 # 새 첫 팀 저장의 순서. 같은 날 선택에 따라 갈리는 줄은 같은 묶음으로 표시한다.
 first=read('week1-day')
 guests={x['id']:x for x in read('rival-week8')}
+added={x['id']:x for x in read('event-edits')['scenes']} # 이벤트 관리자에서 넣은 장면
 vnCalendar={}
 def place(k,d,slot,until=None):
     if k in vnCalendar:return # 첫 주에 본 회상, 낮에 본 장면의 밤 재진입 제외
@@ -66,6 +67,10 @@ for d in range(56):
         if x.get('day',x.get('dayMin'))==d:place(k,d,'조건부',x.get('dayMax'))
     if d in (27,55):place('final.month' if d==27 else 'final.preview',d,'월말 정산 후')
 slots.update({k:(v['day'][0],v['slot']) for k,v in vnCalendar.items()})
+# 원고 색인에 없는 장면의 이름
+for k,x in guests.items():
+    if not vnCalendar[k]['title']:vnCalendar[k]['title']=x['chapter']
+for k,t in {'w02.link':'2주차 단톡','w08.link':'8주차 단톡','final.month':'첫 달 정산','final.preview':'둘째 달 정산'}.items():vnCalendar[k]['title']=t
 
 for x in tut:
     k=x['id']
@@ -89,10 +94,16 @@ for x in tut:
         c=vnCalendar[k]
         if a<4:cond=''
         chapter=c['title'] or chapter
+        c['title']=c['title'] or re.sub(r'^WEEK [0-9]+ · ','',chapter)
         slot=' · '.join(filter(None,[slot,c['time'],c['channel'],c['branch']]))
     add(group,'TUT/'+k,chapter,data('tutorial-scenes'),core('tutscene'),
         slot+' · '+(cond or '해당 순서 도달'),span(a,b),paths=paths,refs=['TUT/'+v for v in edges(cond) if v in tids],
         day=[a,b],flags=flags,action=x.get('end'),choice=x.get('choice',{}).get('id'))
+
+for k,x in added.items():
+    c=vnCalendar[k]
+    add('이벤트 관리자','TUT/'+k,c['title'],data('event-edits'),core('event-edits'),' · '.join(filter(None,[c['slot'],c['time'],c['channel']])),span(*c['day']),
+        paths=options(x.get('choice',{}).get('options',[])),day=list(c['day']),choice=x.get('choice',{}).get('id'))
 
 for x in read('firstweek')['scenes']:
     add('기존 선발 흐름','OLD/'+x['id'],x['id'],data('firstweek'),core('firstweek'),'선발 흐름의 단계별 원고 · 고정 팀과 구분',day(x['day']),
@@ -427,7 +438,7 @@ for r in rows:
     if r['group']=='조합극' and k=='도07' and '태05' not in r['refs']:r['refs'].append('태05')
     if k.startswith('TASK/act_prep_'):r['refs'].append('SHOW/meeting')
     if k.startswith('TUT/'):
-        r['cast']=sorted(set(z.get('who') for z in next(x['lines'] for x in tut if x['id']==k[4:]) if z.get('who') in ('T01','T02','T03','T20')))
+        r['cast']=sorted(set(z.get('who') for z in next(x['lines'] for x in tut+list(added.values()) if x['id']==k[4:]) if z.get('who') in ('T01','T02','T03','T20')))
     if r.get('lead') in ['T01','T02','T03','T20'] and r['lead'] not in r['cast']:r['cast'].append(r['lead'])
     if r['group']=='LINK 연속':
         for g in r['gate']:
@@ -448,7 +459,7 @@ for r in rows:
     elif r['group'] in ['공백기 생활','재평가','야간','조합극','개인 연습','주간 미션','성장 기록','관계 장면']:r['route']='육성·일상'
     elif r['group'] in ['돌발·요청','회사 운영'] or k in ['LIFE/exit','LIFE/press']:r['route']='회사·돌발 대응'
     elif r['group'] in ['PULSE 반응','PULSE 대화','POST']:r['route']='PULSE·POST'
-    elif r['group'] in ['첫 주 연락','연습 진행','기존 선발 흐름']:r['route']='도입·첫 주'
+    elif r['group'] in ['첫 주 연락','연습 진행','기존 선발 흐름','이벤트 관리자']:r['route']='도입·첫 주'
     elif k.startswith(('END/','MILE/','MONTH/','PRIZE/')):r['route']='결산·수상·졸업'
     elif r['group']=='주말':r['route']='주말'
     elif r['group']=='업무' and not k.startswith('TASK/act_'):r['route']='일반 업무'
@@ -476,7 +487,7 @@ catalog=json.loads((base/'event-types.json').read_text(encoding='utf8'),object_p
 types=catalog['types']
 if set(types)!=set('MAIN PERSONAL UNIT BOND PROMISE TRAINING CAREER MANAGEMENT CRISIS DAILY CALENDAR MILESTONE'.split()):
     raise ValueError('확정된 12개 유형을 확인하세요')
-by_id=catalog['byId']
+by_id=catalog['byId']|{'TUT/'+k:'MAIN-COMMON' for k in added}
 if set(index)!=set(by_id):
     raise ValueError(f'미분류 {sorted(index.keys()-by_id.keys())} · 원본 없음 {sorted(by_id.keys()-index.keys())}')
 for r in rows:
@@ -485,8 +496,49 @@ for r in rows:
     if primary not in types or sub not in types[primary]['subtypes']:
         raise ValueError(f"유형 오류 {r['id']} {code}")
     r.update(type=primary,subtype=code)
+# 배치 문법(event-layout-rules.mjs)이 읽는 제약. lock = 게임 코드가 그 날이나 앞뒤 장면에 묶어 둔 이유
+def lock_of(k,c):
+    d=c['day'][0]
+    if k in added:return ''
+    if c['slot'] in ('프롤로그','첫 출근'):return '게임을 시작하는 장면이에요.'
+    if c['slot']=='월말 정산 후':return '월말 정산 화면이에요.'
+    if c['channel']!='장면':return 'LINK와 메일은 앞 장면을 따라 보내져요.'
+    if c['day'][0]!=c['day'][1]:return '조건이 맞는 날에 나와요.'
+    if d==0:return '팀 이름 짓기와 첫 연습에 이어져 있어요.'
+    if d in (32,40,48):return {32:'첫 공식 글',40:'토요일 점심 약속',48:'일요일 대관 답변'}[d]+' 화면이 이 날에 맞춰 있어요.'
+    if k.startswith(('d3.time','d3.none','d3.front')):return '준희와 약속한 다음 날이에요.'
+    if k in ('w02.office','w02.link','d3.night','d4.group'):return '같은 날 LINK 대화가 이어져요.'
+    if k=='w04.open' or k.startswith(('d4.junhee','d4.first')):return '먼저 연락할 멤버를 고르는 밤이에요.'
+    if k=='d2.junhee':return '다음 날 아침 약속에 이어져 있어요.'
+    if k in ('w8.pay','w08','w8.again'):return '한 장면을 셋으로 나눈 날이에요.'
+    return ''
+chain={'w02.lesson':['w2.brow'],'d3.files':['w3.files'],'w3.retake':['d3.files'],'d3.time-a':['d2.junhee'],'w03.side-cover':['w3.files'],'w4.intro':['d4.morning'],'d2.office':['d2.morning'],'w02.office':['w02.monitor']}
+raw_when={x['id']:x.get('when','') for x in tut}|{k:x.get('when','') for k,x in guests.items()}
+stage={x['id']:x.get('art','') for x in tut}|{k:x.get('art','') for k,x in (guests|added).items()}
+for k,c in vnCalendar.items():
+    first_=c['day'][0]<7
+    night=beats['nights'].get(re.sub(r'^(d4\.(?:junhee|first)).*',r'\1',k))
+    c.update(when=raw_when.get(k,''),art=stage.get(k,''),lock=lock_of(k,c),named=k in (first if first_ else beats)['titles'],after=chain.get(k,[])+[v for v in re.findall(r'(?<!!)seen:([\w.-]+)',raw_when.get(k,'')) if v in vnCalendar and k!='w03.side-cover'])
+    c['timed']=c['named'] or (night is not None and not first_)
+    c['night']=c['slot']=='조건부'
+    if k in added:c['added']=True
+# 1~8주 장면의 글과 바뀐 기록
+sys.dont_write_bytecode = True
+import event_changes as changes
+assert all(c['title'] for c in vnCalendar.values())
+scenes=json.loads((base/'event-scenes.json').read_text(encoding='utf8'))
+assert scenes.keys()==vnCalendar.keys()-{'final.month','final.preview'},sorted(scenes.keys()^vnCalendar.keys())
+now=changes.state(vnCalendar,scenes)
+if '--record' in sys.argv:
+    opt=lambda k,d=None:sys.argv[sys.argv.index(k)+1] if k in sys.argv else d
+    changes.record(base,now,scenes,opt('--record'),int(opt('--pr',0)) or None,opt('--base','origin/main'),opt('--before'))
+book=json.loads((base/'event-changes.json').read_text(encoding='utf8'))
+moved=changes.drift(book['now'],now)
+if moved:
+    print('1~8주 장면이 기록과 다릅니다\n  '+'\n  '.join(moved)+'\n의도한 변경이면 python3 04-scenario/event-map.py --record "바꾼 내용"')
+    if '--check' in sys.argv:sys.exit(1)
 print({t:sum(r['type']==t for r in rows) for t in types})
-db=dict(version=3,vnCalendar=vnCalendar,types=types,scope='기존 정의 색인 · 동일 사건의 원고와 업무, 결과, 양식을 구분. 실플레이 발생 횟수와 다름.',clock='day는 입사일 0 기준, offset은 데뷔일 0 기준. 끝 포함. refs는 탐색용 관련 ID이며 필수 조건의 논리식이 아님.',month=rules['idol']['monthDays']['value'],live=rows)
+db=dict(version=4,vnCalendar=vnCalendar,types=types,scope='기존 정의 색인 · 동일 사건의 원고와 업무, 결과, 양식을 구분. 실플레이 발생 횟수와 다름.',clock='day는 입사일 0 기준, offset은 데뷔일 0 기준. 끝 포함. refs는 탐색용 관련 ID이며 필수 조건의 논리식이 아님.',month=rules['idol']['monthDays']['value'],live=rows)
 # 검토 중인 원고와 확정된 편성은 실플레이 원본 수에 합산하지 않는다.
 plan=json.loads((base/'bond-plan.json').read_text(),object_pairs_hook=unique_keys)
 for key,item in plan.items():
@@ -504,12 +556,20 @@ db['bondPlan']=plan
 sys.dont_write_bytecode = True
 from cg_index import inventory
 db['cg'] = inventory(game, index)
-raw=(dump({k:v for k,v in db.items() if k!='live'})[:-1]+',\n"live":[\n'+',\n'.join(map(dump,rows))+'\n]}').replace('</','<\\/')
+def pack(db):return (dump({k:v for k,v in db.items() if k!='live'})[:-1]+',\n"live":[\n'+',\n'.join(map(dump,rows))+'\n]}').replace('</','<\\/')
 template=(base/'event-map-view.html.in').read_text().rstrip()
 assert template.count('DATAHERE')==1
-for ext,value in [('json',raw),('html',template.replace('DATAHERE',raw))]:
-    path=base/('event-map.'+ext)
+places=read('scene-stand')['places']
+rules_js=re.sub(r'^export ','',(base/'event-layout-rules.mjs').read_text(encoding='utf8'),flags=re.M)
+admin=(base/'event-admin-view.html.in').read_text(encoding='utf8').rstrip()
+assert admin.count('RULESHERE')==admin.count('DATAHERE')==1
+pics={c['event'][4:]:c['file'] for c in db['cg'] if (c.get('event') or '').startswith('TUT/') and c.get('local')}
+admin_data=dump(dict(calendar=vnCalendar,scenes=scenes,changes=book['log'],places=places,pics=pics)).replace('</','<\\/')
+(outputs:=[]).append(('event-admin.html',admin.replace('RULESHERE',rules_js).replace('DATAHERE',admin_data)))
+outputs+=[('event-map.json',pack(db)),('event-map.html',template.replace('DATAHERE',pack(db)))]
+for name,value in outputs:
+    path=base/name
     if '--check' in sys.argv:
-        if path.read_text()!=value+'\n':sys.exit('갱신 필요 '+path.name)
+        if not path.exists() or path.read_text(encoding='utf8')!=value+'\n':sys.exit('갱신 필요 '+path.name)
     else:path.write_text(value+'\n',encoding='utf8')
 print(len(rows),'records,',len(set(x['group'] for x in rows)),'groups,',sum(len(x['refs']) for x in rows),'references')

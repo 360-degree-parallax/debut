@@ -1,3 +1,4 @@
+import { pinPlan } from './pin-plan';
 import {storyPages} from "../src/ui/short-story";
 import {it,expect} from 'vitest';
 import {act,enterMain,newStoryGame,R} from '../src/game';
@@ -7,6 +8,7 @@ import weekly from '../data/weekly-scripts.json';
 import {finalChapter,finishChapter} from '../src/ui/FinalChapter';
 import {weeklyStill} from '../src/ui/WeeklyStill';
 import {tutScene,tutView} from '../src/core/tutscene';
+pinPlan();
 
 function game(day:number){
  const s=newStoryGame(123);

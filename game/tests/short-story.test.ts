@@ -1,3 +1,4 @@
+import { pinPlan } from './pin-plan';
 import {dialogueCut} from '../src/ui/StoryArt';
 import {firstCeoCut,type VnLine} from '../src/ui/vn-logic';
 import {storyPages} from '../src/ui/short-story';
@@ -8,6 +9,7 @@ import {tutView,tutScene} from '../src/core/tutscene';
 import {ensureChat} from '../src/core/chat';
 import {read} from '../src/core/weekly-scripts';
 import script from '../data/first-team-final.json';
+pinPlan();
 
 function main(){
  const s=newStoryGame(12345);

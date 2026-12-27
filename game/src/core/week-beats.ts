@@ -1,5 +1,6 @@
 // 2~8주차 이야기를 하루 중간중간에 나눠 보여 준다(DEC-395). 자리 · 제목 · 시각과 자르는 곳만 정하고, 본문은 원고(weekly-scripts)에서 그대로 가져온다.
 import plan from '../../data/week2-8-day.json';
+import weekly from '../../data/weekly-prologue.json';
 import final from '../../data/first-team-final.json';
 import type {GameState} from './model';
 import type {TutLine,TutScene} from './tutscene';
@@ -70,7 +71,9 @@ export function beatCopy(s:GameState,id:string,sc:TutScene):TutScene{
   return {...out,time,slot:time!<'18:00'?'morning':'night',chapter:`WEEK ${String(weekOf(id)).padStart(2,'0')} · ${title}`,
     lines:[...split(s,source)?((plan.lead as Days)[id]??[]).map(tell):[],...out.lines.map(fix)]};
 }
-const weekOf=(id:string)=>/^w0?[5-8]/.test(id)?Number(/^w(\d+)/.exec(id)![1]):/^(w0?2|d2\.junhee|d3\.(time|front))/.test(id)?2:/^(w0?3|d1\.greet|d3)/.test(id)?3:4;
+/** 제목 앞의 주차 = 편성표에 놓인 날. 옮겨도 따라간다 */
+const tables=()=>[plan.start,plan.noon,plan.end,weekly.morning,weekly.night] as Days[];
+const weekOf=(id:string)=>{for(const days of tables())for(const [d,ids] of Object.entries(days))if(+d>=7&&ids.includes(id))return Math.floor(+d/7)+1;return 4;};
 const names:Record<string,string>={나:'manager',표승재:'T01',진태건:'T02',남도하:'T03',안준희:'T20'};
 const sceneFlash:TutLine[]=final.flash.map(row=>{
   const m=/^(나|표승재|진태건|남도하|안준희):(.*)$/.exec(row);
