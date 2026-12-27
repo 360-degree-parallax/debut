@@ -323,7 +323,7 @@ it('일자 전환에서 도하 사인 재연락과 결말이 나오기 전에 �
  act.nameCompany(s,'온결엔터');act.prologue(s,'한결','f','nerve');
  act.t4.done(s,true);act.t4.nameGroup(s,'온새미');act.t4.done(s,true);enterMain(s);
  s.firstWeek08={personal:[],free:true};s.hand=null;s.minute=1200;s.phase='night';
- const ch=ensureChat(s);ch.threads=[];ch.firstLeft=2;delete ch.call;
+ const ch=ensureChat(s);ch.threads=[];ch.firstLeft=2;ch.call=null;
  for(const i of s.incidents)i.status='done';
  s.day=s.chat!.day=21;
  const first=sendFirst(s,'T03','daily:T03-31',R)!;
