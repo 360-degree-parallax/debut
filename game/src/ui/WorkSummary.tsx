@@ -45,7 +45,7 @@ function Meter({label,from,to}:{label:ComponentChildren;from:number;to:number}) 
 }
 const cuts = [['C03','안무 영상'],['C02','숏폼 촬영'],['C01','비하인드']] as const;
 const image = (code:string)=>portraitUrl('activity-cards/'+code+'.webp');
-/** 지난 기록에서 다시 보는 그날의 일 하나. 하루를 진행할 때는 따로 뜨지 않고 진행 화면이 결과까지 보여 준다(DEC-426) */
+/** 지난 기록에서 다시 보는 그날의 일 하나. 하루를 진행할 때는 따로 뜨지 않고 진행 화면이 결과까지 보여 준다(DEC-427) */
 export function WorkResult({s,c,run,member}:{s:GameState;c:ResultCard;run:Run;member:(id:string)=>void}) {
   const [cut,setCut]=useState(0);
   const [sheet,setSheet]=useState(false);

@@ -139,7 +139,7 @@ describe('끝난 하루',()=>{
     const idle=finish(rest).filter(p=>p.task==='rest_dorm');
     expect(idle.length).toBeGreaterThan(0);
     for(const p of idle){expect(p.gains).toEqual([]);expect(p.result).toEqual([]);expect(p.notes.length).toBeGreaterThanOrEqual(2)}
-    // DEC-426 쉬는 날은 실력 대신 네 사람의 체력이 저장된 결과 그대로 보인다
+    // DEC-427 쉬는 날은 실력 대신 네 사람의 체력이 저장된 결과 그대로 보인다
     const am=idle[0]!,cards=rest.results.filter(c=>c.day===rest.day&&c.work);
     expect(am.states!.map(x=>x.id).sort()).toEqual(rest.members.map(m=>m.id).sort());
     for(const x of am.states!){
@@ -160,12 +160,12 @@ describe('끝난 하루',()=>{
     parts.forEach((_,i)=>{const own=list.filter(b=>b.part===i);expect(own.reduce((n,b)=>n+b.ms,0)).toBeGreaterThanOrEqual(PACE.minPart-1);expect(own.at(-1)!.done).toBe(true);expect(own[0]!.done).toBe(false)});
     expect(at).toBeLessThan(40000);
   });
-  it('방송 · 촬영에서 얻은 인기 · 팬덤 · 수입은 오른 것만, 실제 결과의 합으로 보이고 연습에는 없다(DEC-426)',()=>{
+  it('방송 · 촬영에서 얻은 인기 · 팬덤 · 수입은 오른 것만, 실제 결과의 합으로 보이고 연습에는 없다(DEC-427)',()=>{
     const card=(task:string,by:number)=>({work:{task},changes:[{label:'인기',by},{label:'팬덤',by:-2},{label:'잔고',by:70000}]}) as never;
     expect(teamOf([card('pr_fan',12),card('pr_fan',8)])).toEqual([{label:'인기',value:'+'+Math.round(displayChange({label:'인기',by:20} as never,R)).toLocaleString('ko-KR')},{label:'수입',value:'+140,000원'}]);
     expect(teamOf([card('solo_vocal',12)])).toEqual([]);
   });
-  it('하루가 멈추면 끝난 일정은 마지막 장면, 막 시작한 일정은 결과 없이 첫 장면으로 남는다(DEC-426)',()=>{
+  it('하루가 멈추면 끝난 일정은 마지막 장면, 막 시작한 일정은 결과 없이 첫 장면으로 남는다(DEC-427)',()=>{
     const s=day('duo');expect(stopPart(s,has)).toBeNull();
     s.studio=draft(s,R);confirmMorning(s,R);finish(s);
     const all=liveParts(s,new Set(),has),was=serialize(s);

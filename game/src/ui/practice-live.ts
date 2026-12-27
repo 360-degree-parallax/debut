@@ -162,7 +162,7 @@ export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), h
   return partsFrom(s, w.receipts.filter((r) => r.day === s.day && !r.urgentHalf && !seen.has(r.id))
     .flatMap((r) => { const c = s.results.find((x) => x.id === r.id); return c ? [{ r, c, start: c.minute - r.minutes }] : []; }), has);
 }
-/** 돌발 이야기나 연락으로 하루가 멈춘 자리(DEC-426). 끝난 일정이 있으면 그 마지막 장면, 없으면 막 시작한 일정의 첫 장면 */
+/** 돌발 이야기나 연락으로 하루가 멈춘 자리(DEC-427). 끝난 일정이 있으면 그 마지막 장면, 없으면 막 시작한 일정의 첫 장면 */
 export function stopPart(s: GameState, has: Has = hasArt): { part: LivePart; done: boolean } | null {
   const last = liveParts(s, new Set(), has).at(-1), r = s.running;
   if (last) return { part: last, done: true };

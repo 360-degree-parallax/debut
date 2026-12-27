@@ -1,4 +1,4 @@
-/* DEC-426 이후 주차에만 남아 있던 옛 모양을 1주차 화면과 같게: 어두운 면 · 각진 모서리 · 밑줄 단추 */
+/* DEC-427 이후 주차에만 남아 있던 옛 모양을 1주차 화면과 같게: 어두운 면 · 각진 모서리 · 밑줄 단추 */
 /* 진행 막대: 연습 진행 화면과 같은 얇은 선 */
 .wrap.app .arc .arc-progress.is-line{position:relative;width:max(150px,calc(250 * var(--u)));height:4px;border:0;border-radius:0;background:linear-gradient(90deg,#8f58f5,#d9c6ff) left/calc(var(--v) * 100%) 100% no-repeat,#ffffff45}
 .arc-progress.is-line::after{content:'';position:absolute;left:calc(var(--v) * 100%);top:-5px;width:3px;height:14px;background:#fff}

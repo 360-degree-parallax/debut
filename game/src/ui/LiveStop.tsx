@@ -1,4 +1,4 @@
-// 돌발 이야기 · 중간 연락으로 하루가 멈췄을 때(DEC-426). 다른 일정 화면으로 바꾸지 않고, 보던 진행 화면을 그대로 둔 채 답하러 가는 단추만 놓는다.
+// 돌발 이야기 · 중간 연락으로 하루가 멈췄을 때(DEC-427). 다른 일정 화면으로 바꾸지 않고, 보던 진행 화면을 그대로 둔 채 답하러 가는 단추만 놓는다.
 import { useMemo, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { GameState, Message } from '../core/model';
