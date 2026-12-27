@@ -41,7 +41,7 @@ function changes() {
 /** 저장소가 받을 때 돌리는 것과 같은 검사(check-db.mjs). 원래 글이 사라진 고침도 여기서 알린다 */
 function problems() {
   const { days, ...db } = DB, list = checkDb(db, days, Object.fromEntries(VIEWS.map((v) => [v.id, optsOf(v).map((o) => o.id)])), DATA.move, DATA.range);
-  return [...list, ...blockProblems().filter((b) => !list.some((x) => x.where === b.where && x.text === b.text)), ...changes().filter((c) => c.lost).map((c) => ({ where: '', text: `게임의 원래 글이 달라져서 넣을 수 없어요. 위의 「고칠 것」 단추를 눌러 “${c.name === '못 찾은 글' ? c.note.slice(0, 24) : c.name}” 줄을 되돌려 주세요.` }))];
+  return [...list, ...blockProblems().filter((b) => !list.some((x) => x.where === b.where && x.text === b.text)), ...changes().filter((c) => c.lost).map((c) => ({ where: '', text: `게임의 원래 글이 달라져서 넣을 수 없어요. 저장 창의 「바뀐 것」에서 “${c.name === '못 찾은 글' ? c.note.slice(0, 24) : c.name}” 줄을 되돌려 주세요.` }))];
 }
 const whereId = (w) => [w, 'TUT/' + w, String(w).split('#')[0]].find((x) => EV.has(x));
 /** done = 열러 가기 전에 할 일(창 닫기) */
@@ -82,12 +82,12 @@ function saveAt(n) {
   return { sent, bad, at: ui.full ? 'full' : sent === 'live' || sent === 'review' ? sent : bad ? 'bad' : sent || (n ? 'has' : 'none') };
 }
 const LABEL = { full: '저장 못 함', live: '게임에 들어갔어요', review: '검토 중', bad: '고칠 것', sent: '올리는 중', has: 'GitHub에 올리기', none: '변경 없음' };
-/** 다시 그릴 때마다(syncTop). 글을 치는 동안에는 검사를 잠깐 미룬다 */
+/** 다시 그릴 때마다(syncTop). 글을 치는 동안에는 검사를 잠깐 미루고, 집필 화면에서는 닫거나 창을 열 때 센다(막 만든 빈 줄은 문제가 아니다) */
 function drawSave(button, status) {
   btn = button; said = status;
   const n = changes().length, key = JSON.stringify(mine);
   clearTimeout(later);
-  if (n && key !== counted) { if (typing()) later = setTimeout(() => { recount(); syncTop(); }, 400); else recount(key); }
+  if (n && key !== counted && !(ui.writer && !pop)) { if (typing()) later = setTimeout(() => { recount(); syncTop(); }, 400); else recount(key); }
   const { sent, bad, at } = saveAt(n), when = savedAt(), time = when ? new Date(when).toLocaleTimeString('ko-KR', { hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }) : '';
   const git = !n || sent === 'live' || sent === 'review' ? '' : sentNow() ? 'GitHub 제출 화면을 열었어요 · PR 확인 전' : 'GitHub에는 아직 제출 안 했어요';
   const count = at === 'has' ? n : at === 'bad' ? bad : 0;

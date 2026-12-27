@@ -31,9 +31,9 @@ let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, env: { ...process.env, LC_ALL: 'C.UTF-8' } });
   const errors = [];
-  const open = async (width, height) => {
+  const open = async (width, height, seed = SEED) => {
     const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' }), p = await c.newPage();
-    await c.addInitScript((seed) => { if (!localStorage.getItem('debut.tool.2')) localStorage.setItem('debut.tool.2', seed); }, JSON.stringify(SEED));
+    await c.addInitScript((x) => { if (!localStorage.getItem('debut.tool.2')) localStorage.setItem('debut.tool.2', x); }, JSON.stringify(seed));
     p.setDefaultTimeout(5000);
     p.on('pageerror', (e) => errors.push(`${width} ${e.message}`));
     p.on('console', (m) => m.type() === 'error' && errors.push(`${width} ${m.text()}`));
@@ -48,7 +48,7 @@ try {
   const btn = (name) => p.getByRole('button', { name, exact: true });
   const box = p.locator('.writer'), line = (i) => box.locator(`[data-line="${i}"]`);
   const focused = () => p.evaluate(() => document.activeElement?.getAttribute('data-line'));
-  const count = () => p.locator('.top .mine b').textContent();
+  const count = () => p.evaluate(() => { const b = document.querySelector('.savebtn'); return b.dataset.at === 'none' ? '0' : b.querySelector('b').textContent; });
   const shot = (name) => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/writer-${name}.png` });
 
   // ── 눌러서 바로 쓰고, 빈 채로 닫으면 아무것도 남지 않는다
@@ -139,6 +139,18 @@ try {
   assert.deepEqual(await p.evaluate(() => [TOOL.ui.view, TOOL.ui.item]), ['list', 'e.b']); assert.equal(await box.count(), 0);
   after = (await mine()).events['e.b']; assert.deepEqual(after.cmds.filter((x) => x.c !== 'say'), [BRANCH, SET]);
   await c.close();
+
+  // ── 저장 단추: 막 만든 빈 줄은 「고칠 것」이 아니고, 눌러도 쓰던 화면이 그대로다
+  {
+    const { c: cc, p: pp } = await open(1363, 800, {}), save = pp.locator('.savebtn');
+    assert.equal(await save.textContent(), '변경 없음');
+    await pp.getByRole('button', { name: '새 이벤트', exact: true }).click(); await pp.keyboard.type('한 줄'); await pp.keyboard.press('Enter');
+    await pp.waitForTimeout(600); assert.match(await save.textContent(), /^GitHub에 올리기/);
+    await save.click(); await pp.locator('.savepop').waitFor(); assert.match(await save.textContent(), /^GitHub에 올리기/);
+    assert.equal(await pp.locator('.wr-line textarea').count(), 1); assert.equal(await pp.locator('.savepop .popgo a').count(), 1);
+    await pp.keyboard.press('Escape'); assert.equal(await pp.locator('.savepop').count(), 0); assert.equal(await pp.locator('.writer').count(), 1);
+    await cc.close();
+  }
 
   // ── 가로 세 크기: 넘침 없음, 단추 글자, 12px 이상
   for (const [w, hh] of [[1363, 800], [1024, 768], [844, 390]]) {

@@ -266,6 +266,12 @@ function resumeWriter() {
   if (W().id && !EV.has(W().id) && !W().made) ui.writer = null; else mount();
 }
 function shut() { behind(false); node?.remove(); node = null; ui.writer = null; run = null; }
+const isEmpty = (c) => c.c === 'say' && !c.text.trim() && Object.keys(c).every((k) => PLAIN.includes(k));
+/** 빈 대사 줄을 빼고 제목을 다듬는다 */
+function tidy(id) {
+  const e = draft(id), left = e.cmds.filter((c) => !isEmpty(c));
+  if (left.length < e.cmds.length || e.title !== e.title.trim()) editEvent(id, (x) => { x.title = x.title.trim() || '새 이벤트'; x.cmds = x.cmds.filter((c) => !isEmpty(c)); }, true);
+}
 /** select = 돌아가서 방금 쓴 이벤트를 골라 보인다 */
 function finish(select = true) {
   const w = W();
@@ -273,11 +279,10 @@ function finish(select = true) {
   const id = alive() ? w.id : null;
   let note = '';
   if (id && w.touched) {
-    const e = draft(id), empty = (c) => c.c === 'say' && !c.text.trim() && Object.keys(c).every((k) => PLAIN.includes(k));
-    if (w.made && !written({ ...e, cmds: e.cmds.filter((c) => !empty(c)) })) {
+    if (w.made && !written({ ...draft(id), cmds: draft(id).cmds.filter((c) => !isEmpty(c)) })) {
       edit(() => { mine.events[id] = null; mine.days[id] = null; drafts.delete(id); }, true);
       note = '쓴 글이 없어서 만들지 않았어요.';
-    } else if (e.cmds.some(empty) || e.title !== e.title.trim()) editEvent(id, (x) => { x.title = x.title.trim() || '새 이벤트'; x.cmds = x.cmds.filter((c) => !empty(c)); }, true);
+    } else tidy(id);
   }
   const kept = id && EV.has(id), t = kept ? when() : null;
   shut();
@@ -302,7 +307,11 @@ addEventListener('keydown', (ev) => {
   ev.stopPropagation(); ev.preventDefault();
   if (W().menu >= 0) { const i = W().menu; W().menu = -1; draw(); focusLine(i); } else finish();
 }, true);
-// 위 줄에서 다른 일을 누르면 먼저 마무리한다
-addEventListener('click', (ev) => { if (node && ev.target.closest?.('.top .tabs button,.top .mine,.top .tosave,.top .hits button')) finish(false); }, true);
+// 위 줄에서 다른 일을 누르면 먼저 마무리한다. 저장 단추는 빈 줄만 치우고 쓰던 자리를 지킨다
+addEventListener('click', (ev) => {
+  if (!node) return;
+  if (ev.target.closest?.('.top .tabs button,.top .hits button')) finish(false);
+  else if (ev.target.closest?.('.top .savebtn') && alive() && W().touched) { run = null; tidy(W().id); draw(); }
+}, true);
 
 export { openWriter, painted, resumeWriter };
