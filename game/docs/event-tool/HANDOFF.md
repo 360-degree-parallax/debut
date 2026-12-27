@@ -12,7 +12,7 @@
 | 2 | [#458](https://github.com/360-degree-parallax/debut/pull/458) → main | 툴 바탕, 배치 한 표, 테스트 플레이, 이벤트 잠금, 지표 게이지 | 검사 통과 |
 | 3 | [#465](https://github.com/360-degree-parallax/debut/pull/465) → 458 | 게임이 옮긴 날짜와 고친 수치를 읽음 | 검사 통과 |
 | 4 | [#467](https://github.com/360-degree-parallax/debut/pull/467) → 465 | 새 툴 화면, 날짜 옮길 때 안내 세 줄, 원래 수치 고치기 | 검사 통과 |
-| 5 | `claude/event-calendar-wip` → 467 | 캘린더 A, 화면 사이 이어짐, 새 이벤트 창, 저장 상태 | 화면 시험 12개 통과 |
+| 5 | [#469](https://github.com/360-degree-parallax/debut/pull/469) → 467 | 캘린더 A, 화면 사이 이어짐, 새 이벤트 창, 저장 상태 | 화면 시험 12개 통과 |
 | 6 | [#466](https://github.com/360-degree-parallax/debut/pull/466) | 연습 중에 LINK가 실시간으로 옴 | 검사 통과. 실기기 남음 |
 | 7 | [#468](https://github.com/360-degree-parallax/debut/pull/468) → 466 | 전화는 거는 멤버의 LINK만 기다림. 이야기 LINK는 답해야 평일을 마침 | 24주 6판 통과. 실기기 남음 |
 

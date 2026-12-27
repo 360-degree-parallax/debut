@@ -1,6 +1,6 @@
 # DEBUT 검수·결함 대장
 
-2026-12-27 · Claude · `claude/event-calendar-wip` · PRNO · 이벤트 툴 화면 시험 12개 통과(ui · week · span · day · day-table · db · flow · member · outlook · roadmap · play · perf). 저장 상태는 가짜 GitHub 응답으로만 확인했고 실제 제출은 미확인.
+2026-12-27 · Claude · `claude/event-calendar-wip` · [#469](https://github.com/360-degree-parallax/debut/pull/469) · 이벤트 툴 화면 시험 12개 통과(ui · week · span · day · day-table · db · flow · member · outlook · roadmap · play · perf). 저장 상태는 가짜 GitHub 응답으로만 확인했고 실제 제출은 미확인.
 
 2026-12-27 · Claude · `claude/event-tool-screens` · [#467](https://github.com/360-degree-parallax/debut/pull/467) · 화면별 시험 통과. `event-tool-ui.mjs` 끝까지 통과. 남은 확인: 5,000개와 10,000개 속도, 실기기, 옮긴 이벤트 일부가 나오지 않는 문제([인계 지시서](game/docs/event-tool/HANDOFF.md) 4절).
 
