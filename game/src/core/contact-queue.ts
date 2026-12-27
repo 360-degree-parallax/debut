@@ -6,6 +6,7 @@ import {freeLink} from './link-memory';
 import {rawPostRows} from './post';
 import {dayStop} from './incidents';
 import {RULES} from './config';
+import {ranDay} from './live-clock';
 
 // 한 사건의 여러 답은 한 자리. 읽음과 회신을 구분하고 같은 날 다시 열어도 순서를 유지한다.
 type Ticket={id:string;at:number;due:number;fixed:boolean;urgent?:boolean};
@@ -25,6 +26,8 @@ export function syncContacts(s:GameState){
   // 유료 구간에도 시리즈 전화는 답할 LINK를 기다린다. 기존 POST와 LINK 순서는 유지.
   if(!free&&!call?.waitingForLink&&!(call?.status==='ring'&&call.script.startsWith('lk:phone')))return;
   const start=s.day*1440,now=start+s.minute,night=s.phase==='night';
+  // 하루를 한 번에 끝낸 날의 밤: 「지금」(연습 끝 시각)으로 밀거나 당기지 않는다. 연락은 정한 시각에, 연습 중에 답해 풀린 것은 답한 뒤에
+  const ran=night&&ranDay(s),floor=ch.live?.day===s.day?ch.live.floor??start:start;
   const old=ch.delivery;
   const q=free&&old?.day===s.day?old:{day:s.day,active:'',wait:[] as string[],last:-1440,slots:{} as Record<string,number>};
   if(free)ch.delivery=q;
@@ -84,10 +87,10 @@ export function syncContacts(s:GameState){
       if(thread&&thread.at>=start&&!thread.read&&!thread.chosen.length){
         // 이전 답의 마지막 줄보다 뒤에서 새 질문을 시작한다.
         const tail=ch.threads.reduce((end,t)=>t.room===thread.room&&t!==thread&&t.read?
-          Math.max(end,t.lines.at(-1)?.at??0):end,now-1);
+          Math.max(end,t.lines.at(-1)?.at??0):end,ran?floor-1:now-1);
         moveLater(thread,Math.min(start+1439,tail+1));
         // 멈춘 편성 화면에서도 답할 수 있도록 도착 시각은 현재 분까지.
-        thread.at=Math.min(now,thread.at);
+        if(!ran)thread.at=Math.min(now,thread.at);
       }
     }
   }
@@ -101,7 +104,7 @@ export function syncContacts(s:GameState){
     if(question?.room===t.room && question!==t && (t.at>=question.at||previous.has(key(t)))){
       q.wait.push(key(t));
     }else if(previous.has(key(t))){
-      const tail=ch.threads.reduce((end,x)=>x.room===t.room&&x.read?Math.max(end,x.lines.at(-1)?.at??0):end,now-1);
+      const tail=ch.threads.reduce((end,x)=>x.room===t.room&&x.read?Math.max(end,x.lines.at(-1)?.at??0):end,ran?floor-1:now-1);
       moveLater(t,Math.min(start+1439,tail+1));
     }
   }
@@ -111,7 +114,7 @@ export function syncContacts(s:GameState){
   for(const item of list)busy.add(Math.floor(item.at/60));
   function slot(id:string,at:number){
     if(q.slots[id]!==undefined)return q.slots[id]!;
-    let time=Math.max(at,now);
+    let time=Math.max(at,ran?floor:now);
     while(busy.has(Math.floor(time/60))&&time+60<start+1440)time+=60;
     busy.add(Math.floor(time/60));return q.slots[id]=time;
   }

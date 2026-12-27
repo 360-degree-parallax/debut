@@ -10,6 +10,13 @@ import { hasArt } from '../art';
 import { storyPath } from './StoryArt';
 import { act } from '../game';
 import { play } from './sfx';
+import { playAlert } from './channel-alerts';
+import { playSign } from './member-sign';
+import { liveAct, liveLinks, markRang, rang, type LiveLink } from '../core/live-link';
+import { roomName } from '../core/chat';
+import { Room } from './Chat';
+import { justAnswered } from './incident-done';
+import { LinkFace, LinkToast } from './LinkToast';
 
 import TEXT from '../../data/practice-live.json';
 import { placeArt } from './DayArc';
@@ -60,6 +67,8 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   const list = useMemo(() => beats(parts), [parts]), last = list.at(-1)!, full = last.at + last.ms;
   const [t, setT] = useState(begin), [paused, setPaused] = useState(false), over = useRef(false), [passed, setPassed] = useState(false);
   const { ref, box } = useBox<HTMLDivElement>();
+  // 연습 중 LINK: 알림은 잠깐, 그 뒤에는 작은 표시. 대화가 열려 있으면 연습 시계가 멈춘다
+  const [toast, setToast] = useState<LiveLink>(), [talk, setTalk] = useState('');
   // 직접 본 장면: 그 칸의 끝에서 시간이 멈추고, 답까지 끝나면 이어진다
   const life = pendingLife(s), spot = life?.kind === 'seen' ? sceneSpot(parts, life) : -1;
   const [line, setLine] = useState(1), [kept, setKept] = useState<{ at: number; said: Said }>();
@@ -73,17 +82,16 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   };
   useEffect(() => { for (const b of list) if (b.shot.src) new Image().src = portraitUrl(b.shot.src); }, [list]);
   useEffect(() => {
-    if (paused) return;
+    if (paused || talk) return;
     const id = setInterval(() => { if (document.visibilityState !== 'hidden') setT((x) => Math.min(x + TICK, stop)); }, TICK);
     return () => clearInterval(id);
-  }, [paused, stop]);
+  }, [paused, talk, stop]);
   useEffect(() => {
-    if (paused || !scene || all && !scene.done) return;
+    if (paused || talk || !scene || all && !scene.done) return;
     const id = setTimeout(onward, lineMs(scene.lines[line - 1]!.text));
     return () => clearTimeout(id);
-  }, [paused, scene?.key, scene?.done, line]);
+  }, [paused, talk, scene?.key, scene?.done, line]);
   const finish = () => { if (!over.current) { over.current = true; close(); } };
-  useEffect(() => { if (t >= full + END || t >= hold - 1 && gate === Infinity) finish(); }, [t]);
   // 오전 끝: 어디를 눌러도 오후로. 점심 이야기가 있으면 여기서 닫고 이야기로 간다
   const toNoon = () => { play('tap'); setPassed(true); if (hold !== Infinity) finish(); else { setT(gate); setPaused(false); } };
 
@@ -93,6 +101,28 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   const nameOf = (id: string) => s.members.find((m) => m.id === id)?.name ?? '';
   const clock = part.start + (part.end - part.start) * Math.min(1, (t - from) / (until - from));
   const ratio = box ? box.w / box.h : 652 / 459;
+
+  // 화면에 적힌 시계(10분 단위)가 그 시각이 된 연락. 끝 시각은 그날 밤(시계가 멎은 곳)을 넘지 않는다
+  const shown = Math.floor(clock / 10) * 10, now = waiting ? part.end : shown, end = Math.min(Math.max(...parts.map((p) => p.end)), s.phase === 'night' ? s.minute : Infinity);
+  const links = liveLinks(s, RULES, now, end), fresh = links.find((l) => !rang(s, l.key));
+  useEffect(() => {
+    if (toast || talk || !fresh) return;
+    setToast(fresh);
+    run((x) => markRang(x, fresh.key));
+    if (playAlert('receive') && fresh.room !== 'group') playSign(fresh.room);
+  }, [fresh?.key, toast, talk]);
+  useEffect(() => {
+    if (!toast || talk) return;
+    const id = setTimeout(() => setToast(undefined), RULES.weekDaily.toastMs);
+    return () => clearTimeout(id);
+  }, [toast, talk]);
+  // 알림이 떠 있거나 대화가 열려 있으면 연습 화면을 닫지 않는다
+  useEffect(() => { if (!toast && !talk && (t >= full + END || t >= hold - 1 && gate === Infinity)) finish(); }, [t, toast, talk]);
+  const openTalk = (room: string) => { play('tap'); setToast(undefined); setTalk(room); };
+  const live: (f: (x: GameState) => unknown) => void = (f) => run((x) => liveAct(x, RULES, now, () => { f(x); }));
+  // 대화 창은 화면 시계에서 본 판: 뒤 시각의 말은 아직 안 온 것
+  const view: GameState | undefined = talk ? { ...s, minute: now, phase: 'running', inbox: s.inbox.filter((m) => m.day < s.day || m.minute <= now) } : undefined;
+  const waits = !!talk && !!s.chat?.threads.some((x) => x.room === talk && x.status === 'wait' && x.kind !== 'call');
 
   // 지금까지 나온 기록. 두 칸이면 앞 칸의 기록이 위로 밀려 올라간다
   const rows: { key: string; at: number; body: ComponentChildren; cls: string }[] = [];
@@ -122,7 +152,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   const cut = scene && storyPath('seen/' + scene.lines[Math.min(line, scene.lines.length) - 1]!.cut), cutSrc = cut && hasArt(cut) ? cut : undefined;
   const row = (r: (typeof rows)[number]) => <div key={r.key} class={'plive-row ' + r.cls}>{r.body}</div>;
 
-  return <MemberScreen.Provider value="home"><section class={'plive' + (scene ? ' seen-on' : '') + (waiting ? ' at-noon' : '')} data-live={part.half} data-seen-live={scene?.member} data-beat={at} aria-label={TEXT.title}>
+  return <MemberScreen.Provider value="home"><section class={'plive' + (scene ? ' seen-on' : '') + (waiting ? ' at-noon' : '')} data-live={part.half} data-seen-live={scene?.member} data-beat={at} data-clock={now} aria-label={TEXT.title}>
     <div class="plive-safe">
       <button type="button" class="plive-cam" ref={ref as never} aria-label={TEXT.next} onClick={() => { if (waiting) { toNoon(); return; } if (scene) { onward(); return; } const n = list[at + 1]; if (n) setT(Math.min(n.at, stop)); else if (spot >= 0) setT(stop); else finish(); }}>
         {at > 0 && <Pic key={'was' + (at - 1)} shot={list[at - 1]!.shot} part={parts[list[at - 1]!.part]!} ratio={ratio} name="" />}
@@ -132,7 +162,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
       <h2 class="plive-title">{scene?.title ?? part.title}<small>{(scene ? [...new Set([scene.member, scene.with])] : part.people).map(nameOf).join(' · ')}</small></h2>
       <div class="plive-bar">
         {waiting ? <b>{TEXT.amEnd}</b> : <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused}><Icon d={paused ? PLAY : PAUSE} />{paused ? TEXT.play : TEXT.pause}</button>}
-        {!waiting && <time>{clockOf(Math.floor(clock / 10) * 10 / 60)}</time>}
+        {!waiting && <time>{clockOf(shown / 60)}</time>}
         <i style={{ '--v': Math.min(1, t / full) } as never}>{parts.slice(1).map((_, i) => <u key={i} style={{ left: `${list.find((b) => b.part === i + 1)!.at / full * 100}%` }} />)}</i>
         {!waiting && <button type="button" data-live-skip onClick={finish}>{TEXT.skip}<Icon d={SKIP} /></button>}
       </div>
@@ -149,6 +179,17 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
         </div>
         {waiting && next && <button type="button" class="plive-noon" data-live-noon onClick={toNoon}><small>{clockOf(next.start / 60)} {TEXT.half.pm}</small><b>{next.title}</b><span>{TEXT.noon}</span></button>}
         {all && !scene!.done && <div class="plive-picks">{scene!.choices.map((c) => <button type="button" key={c.id} data-seen-pick={c.id} onClick={() => { play('tap'); setLine(line + 1); run((x) => act.life.seenPick(x, c.id)); }}>{c.label}</button>)}</div>}
+      </div>
+      {/* 하루 화면의 알림 · 옆에 여는 대화창을 그대로 씀(그 모양이 .df.sun-night에 묶여 있음) */}
+      <div class="df sun-night plive-link">
+        <div role="status">{toast && !talk && <LinkToast s={s} room={toast.room} text={toast.text} at={toast.at} open={() => openTalk(toast.room)} />}</div>
+        {!toast && !talk && !!links.length && <button type="button" class="df-toast plive-unread" data-room={links[0]!.room} aria-label={TEXT.unread.replace('{n}', String(links.length))} style={{ '--c': colorOf(links[0]!.room) }} onClick={() => openTalk(links[0]!.room)}>
+          <LinkFace s={s} room={links[0]!.room} /><b>LINK</b><i class="bn">{links.length}</i></button>}
+        {view && <><div class="plive-shade" onClick={() => setTalk('')} />
+          <aside class="df-talk" aria-label={roomName(s, talk) + ' 대화'}>
+            <Room key={talk} s={view} run={live} choose={(inc, opt) => { justAnswered(inc.uid); live((x) => act.choose(x, inc.uid, opt)); }} room={talk} back={() => setTalk('')} openCard={() => {}} openRoom={setTalk} embedded />
+            <button type="button" class="df-later" onClick={() => setTalk('')}>{waits ? TEXT.later : TEXT.close}</button>
+          </aside></>}
       </div>
     </div>
   </section></MemberScreen.Provider>;
