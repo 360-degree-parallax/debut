@@ -24,6 +24,9 @@ const server = createServer((q, r) => {
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const url = `http://127.0.0.1:${server.address().port}/events.html`;
 
+/** 「새 이벤트」 창: 집필 화면의 「기간 · 앞 이벤트로 시작」으로 연다 */
+const newBox = async (by) => { await by('새 이벤트').click(); await by('기간 · 앞 이벤트로 시작').click(); };
+
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, env: { ...process.env, LC_ALL: 'C.UTF-8' } }); // 한글 파일 이름
@@ -68,10 +71,13 @@ try {
   const views = await p.locator('.viewbar .vtabs button').allTextContents();
   assert.deepEqual(views, ['로드맵', '캘린더', '타임라인', '이벤트 목록', '플로우']);
   await by('플로우').click(); await shot('map');
-  /** 오른쪽 칸의 「내용 고치기」를 펴고 고치는 화면으로 */
+  /** 오른쪽 칸에서 고치는 화면으로 */
   const editor = async () => { // 목록의 오른쪽 칸은 바로, 다른 보기는 「내용 고치기」를 펼쳐서
     const open = p.locator('.pane .open-edit'), fold = p.locator('.pane summary', { hasText: '내용 고치기' });
-    await open.waitFor({ state: 'attached' }); if (await fold.count() && !(await open.isVisible())) await fold.click();
+    const write = p.locator('.pane button.write'); // 툴에서 만든 이벤트는 「글 쓰기」에서 고치는 화면으로 간다
+    await open.or(write).first().waitFor({ state: 'attached' });
+    if (!(await open.count())) { await write.click(); await p.locator('.writer').getByRole('button', { name: '조건 · 수치 고치기' }).click(); return; }
+    if (await fold.count() && !(await open.isVisible())) await fold.click();
     await open.click();
   };
   await by('데이터베이스').click(); await by('지표').click(); await by('새 지표').click();
@@ -82,7 +88,7 @@ try {
   assert.match(stat, /^v\./); assert.equal((await mine()).stats[stat].name, '녹음 결과');
   await shot('stat');
 
-  await list(); await by('새 이벤트').click(); await by('만들기').click(); // 「새 이벤트」 창: 처음 값 그대로
+  await list(); await newBox(by); await by('만들기').click(); // 「새 이벤트」 창: 처음 값 그대로
   await by('제목', 'textbox').fill('승재의 첫 녹음');
   await p.locator('.chips.wrap button').first().click();
   await by('＋ 글').click(); await p.keyboard.type('녹음실 불이 켜졌다.'); await p.keyboard.press('Enter'); await p.keyboard.type('준비됐어?');
@@ -110,7 +116,7 @@ try {
   await p.evaluate((x) => TOOL.openItem('지표', x), stat); await by('고치기').click(); await by('이름', 'textbox').fill('첫 녹음 결과'); await by('저장').click();
   await by('지우기').click(); assert.match(await p.locator('.toast').textContent(), /승재의 첫 녹음.*쓰고 있어요/);
   // PULSE · 메일에는 답 고르기가 없다
-  await list(); await by('새 이벤트').click(); await by('만들기').click(); await p.locator('.pane').getByRole('button', { name: 'PULSE', exact: true }).click();
+  await list(); await newBox(by); await by('만들기').click(); await p.locator('.pane').getByRole('button', { name: 'PULSE', exact: true }).click();
   assert.equal(await by('＋ 답 고르기').count(), 0);
   await by('이벤트 지우기').click(); assert.equal(Object.keys((await mine()).events).length, 2);
 
@@ -229,7 +235,7 @@ try {
     // 메인에 조건: 알려 주되 저장은 된다
     await p.evaluate(() => TOOL.go('e.m'));
     assert.match(await p.locator('.pane .by').textContent(), /독립형 · 메인/); assert.equal((await p.locator('.pane .by').textContent()).split('메인').length, 2); // 갈래는 한 번만 적는다
-    { const d = p.locator('.pane details', { hasText: '내용 고치기' }); await d.locator('summary').click(); await d.locator('.open-edit').click(); }
+    await p.locator('.pane button.write').click(); await p.locator('.writer').getByRole('button', { name: '조건 · 수치 고치기' }).click();
     assert.equal(await p.locator('.warn').textContent(), '조건이 안 맞으면 이 이벤트는 안 나와요.');
     await p.locator('.tosave').click(); await p.locator('.pane a[data-way]').waitFor();
     assert.match(await p.locator('.pane .bad').textContent(), /조건 붙은 메인.*조건이 안 맞으면/);
@@ -647,7 +653,7 @@ try {
     await by('검수').click(); await look('check');
     if (w < 1000) { await p.evaluate(() => TOOL.toMap('전체')); await by('탐색 칸').click(); await look('nav'); await p.keyboard.press('Escape'); assert.equal(await p.locator('.rail').isVisible(), false); }
     await list();
-    await by('새 이벤트').click(); await by('만들기').click(); await by('＋ 글').click(); await p.keyboard.type('준비됐어? 오늘은 진짜로 끝까지 가 보자. 물 한 병씩 챙기고.');
+    await newBox(by); await by('만들기').click(); await by('＋ 글').click(); await p.keyboard.type('준비됐어? 오늘은 진짜로 끝까지 가 보자. 물 한 병씩 챙기고.');
     for (const x of ['＋ 답 고르기', '＋ 지표 바꾸기', '＋ 조건 분기']) await by(x).click();
     await look('new');
     await by('데이터베이스').click();
@@ -665,7 +671,7 @@ try {
   for (const [w, h] of [[720, 406], [1363, 800]]) {
     const { c, p, by, mine } = await open(w, h);
     await p.evaluate(() => TOOL.setView('list'));
-    await by('새 이벤트').click();
+    await newBox(by);
     const box = p.locator('.newbox'), head = (k) => box.locator(`[data-sec="${k}"] .sech`);
     for (const name of ['새 이벤트 제목', '첫 대사']) assert.ok(await box.getByLabel(name).isVisible(), name);
     assert.ok(await box.getByRole('group', { name: '종류' }).isVisible());

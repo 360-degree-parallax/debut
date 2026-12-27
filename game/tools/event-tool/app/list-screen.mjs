@@ -13,7 +13,7 @@ import { choose, clearPicks, openEvent } from './select.mjs';
 import { paint } from './frame.mjs';
 import { eventPage } from './event-page.mjs';
 import { backToStat } from './database.mjs';
-import { newDialog } from './list-new.mjs';
+import { openWriter } from './writer.mjs';
 import { ASKS, EMPTY_LF, LENS, SCHEDS, SUBS, TRIGS, active, allRows, clearAll, fillLf, filterRows, lf, sortRows, whenCell } from './list-data.mjs';
 
 const FEW = 100;
@@ -201,7 +201,7 @@ export function listScreen(box) {
     popButton('views', '저장된 보기'), popButton('cols', '열'),
     h('button.btn.soft' + (ui.multi ? '.on' : ''), { 'aria-pressed': String(ui.multi), onclick: () => { if (ui.multi) return clearPicks(); ui.multi = true; paint(); } }, '여러 개'),
     short() && h('button.btn.soft' + (ui.lfopen ? '.on' : ''), { 'aria-expanded': String(!!ui.lfopen), onclick: () => { ui.lfopen = !ui.lfopen; paint(); } }, '거르기' + (active().length ? ` ${active().length}` : '')),
-    h('button.btn.main', { onclick: () => newDialog() }, icon('plus'), '새 이벤트')), !short() || ui.lfopen ? [filterRow(), chipRow()] : null, t.ul);
+    h('button.btn.main', { onclick: () => openWriter({ day: ui.day }) }, icon('plus'), '새 이벤트')), !short() || ui.lfopen ? [filterRow(), chipRow()] : null, t.ul);
   const detail = h('div.detail', { tabIndex: -1 });
   const key = '이벤트' + ui.item;
   if (ui.detail) {

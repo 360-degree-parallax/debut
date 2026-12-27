@@ -18,6 +18,7 @@ import { dayView } from './day.mjs';
 import { listView } from './list.mjs';
 import { flowView } from './flow.mjs';
 import { weekDetail, weekView } from './week.mjs';
+import { resumeWriter } from './writer.mjs';
 import { roadView } from './roadmap.mjs';
 import { pickDay } from './move.mjs';
 import { findings } from './check-page.mjs';
@@ -39,6 +40,7 @@ if (kept) {
 } else if (views.some((v) => v.id === 'week')) { toMap('전체'); setView('week'); } // 첫 화면은 주간표
 else toMap('전체');
 apply(fromHash()); // 주소에 적힌 화면과 이벤트
+resumeWriter(); // 새로 고치기 전에 쓰던 집필 화면
 addEventListener('pagehide', saveUi);
 addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveUi());
 document.fonts?.ready.then(() => { if (ui.page === '이벤트' && ui.view === 'map' && !ui.sel) { render(); if (ui.map === '전체' && !kept) home(); } });

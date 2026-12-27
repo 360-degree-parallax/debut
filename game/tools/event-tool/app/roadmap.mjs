@@ -8,7 +8,7 @@ import { findings } from './check-page.mjs';
 import { filterButton } from './weekbar.mjs';
 import { setView } from './views.mjs';
 import { paint } from './frame.mjs';
-import { newEventAt } from './select.mjs';
+import { openWriter } from './writer.mjs';
 import { fxOf } from './week.mjs';
 import { CHANNELS, clashes, inWeek } from './time.mjs';
 import { CHARS_PER_MINUTE, WEEKS, byWeek, cast, chainByWeek, counts, memberStats, summary, timeText, weeksOf, widestFx } from './stats.mjs';
@@ -338,7 +338,7 @@ function bar(mid, end) {
     st.view && h('div.fpop', { role: 'dialog', 'aria-label': '보기 설정' }, h('div.sh', {}, h('b', {}, '보기 설정'), iconBtn('x', '보기 설정 닫기', () => change({ view: false }))),
       h('label.rd-set', {}, '위 막대에 보일 것', h('select', { 'aria-label': '막대 기준', 'data-at': 'metric', onchange: (ev) => change({ metric: ev.target.value }) }, METRICS.map(([k, t]) => h('option', { value: k, selected: k === st.metric }, t)))),
       h('label.rd-set', {}, '1분에 읽는 글자 수', h('input', { type: 'number', min: 100, max: 3000, step: 50, value: readSpeed(), 'aria-label': '1분에 읽는 글자 수', 'data-at': 'speed', onchange: (ev) => { try { localStorage.setItem(SPEEDKEY, ev.target.value); } catch { /* 못 남기면 처음 값 */ } change(); } }))));
-  end.append(filterButton(), settings, h('button.btn.main', { onclick: () => newEventAt({ day: (state().week - 1) * 7 }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트')));
+  end.append(filterButton(), settings, h('button.btn.main', { onclick: () => openWriter({ day: (state().week - 1) * 7 }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트')));
 }
 addEventListener('resize', () => { if (box?.isConnected && ui.page === '이벤트' && ui.view === 'road') paint(); });
 

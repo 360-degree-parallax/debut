@@ -5,7 +5,8 @@ import { setDay, ui, undo } from './state.mjs';
 import { REV } from './model.mjs';
 import { entries, entry, followersOf, passes } from './entries.mjs';
 import { moveEvents, rowOf, whyNot } from './seat.mjs';
-import { choose, newEventAt, openEvent } from './select.mjs';
+import { choose, openEvent } from './select.mjs';
+import { openWriter } from './writer.mjs';
 import { placeBadge } from './badge.mjs';
 import { filterButton } from './weekbar.mjs';
 import { chevron } from './move.mjs';
@@ -479,8 +480,8 @@ function add(channel, minute) {
   if (channel === '돌발') return toast('돌발은 게임이 정한 때에 나와서 여기서 만들 수 없어요.');
   if (channel === '서브') return toast('서브 줄에는 새로 만들 수 없어요. 본편이나 LINK 줄에서 만들어 주세요.');
   open = null;
-  const id = newEventAt({ day: ui.day, channel, minute, spot: move(undefined, { day: ui.day, minute }).spot });
-  if (id) lastSel = null;
+  lastSel = null;
+  openWriter({ day: ui.day, channel, minute, spot: move(undefined, { day: ui.day, minute }).spot });
 }
 
 // ── 보기 줄
@@ -505,7 +506,7 @@ function bar(mid, end) {
   end.append(
     h('span.dj', {}, h('button.btn.soft' + (v.busy || v.hide || v.order ? '.on' : ''), { 'aria-expanded': String(menuOpen), 'aria-label': '보기 설정', onclick: () => { menuOpen = !menuOpen; jumpOpen = false; paint(); } }, icon('grip'), h('span.long', {}, '보기')), menuOpen && menu()),
     ...(axisOnly ? [h('button.btn.soft.ordbtn' + (v.panel ? '.on' : ''), { 'aria-pressed': String(!!v.panel), 'aria-label': '예상 플레이 순서', title: '예상 플레이 순서', onclick: () => { v.panel = !v.panel; paint(); } }, icon('menu'), h('span.long', {}, '예상 순서'))] : []),
-    filterButton(), h('button.btn.main', { 'aria-label': '새 이벤트', onclick: () => { newEventAt({ day: ui.day }); } }, icon('plus'), h('span.long', {}, '새 이벤트')));
+    filterButton(), h('button.btn.main', { 'aria-label': '새 이벤트', onclick: () => openWriter({ day: ui.day }) }, icon('plus'), h('span.long', {}, '새 이벤트')));
 }
 addEventListener('resize', () => { if (onView('day')) { cancel(); paint(); } });
 

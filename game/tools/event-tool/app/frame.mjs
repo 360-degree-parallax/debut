@@ -11,7 +11,7 @@ import { database } from './database.mjs';
 import { changes, changesPane, play, savePane } from './changes.mjs';
 import { checkPage } from './check-page.mjs';
 import { dayStepper, filterButton, weekNav, weekStepper } from './weekbar.mjs';
-import { newEventAt } from './select.mjs';
+import { openWriter, painted } from './writer.mjs';
 
 const PAGES = ['이벤트', '데이터베이스', '검수'];
 const top = {};
@@ -59,7 +59,7 @@ const TIMED = new Set(['week', 'day']);
 function viewbar(bar) {
   const mid = h('div.mid'), end = h('div.end'), v = view();
   if (v.bar) v.bar(mid, end);
-  else if (TIMED.has(v.id)) { (v.id === 'week' ? weekStepper : dayStepper)(mid); end.append(filterButton(), h('button.btn.main', { onclick: () => newEventAt({ day: ui.day }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트'))); }
+  else if (TIMED.has(v.id)) { (v.id === 'week' ? weekStepper : dayStepper)(mid); end.append(filterButton(), h('button.btn.main', { onclick: () => openWriter({ day: ui.day }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트'))); }
   else if (v.id === 'list') end.append(filterButton());
   bar.replaceChildren(h('div.vtabs', { role: 'group', 'aria-label': '보기' }, views.map((x) => h('button' + (x.id === ui.view ? '.on' : ''), { 'data-v': x.id, 'aria-pressed': String(x.id === ui.view), onclick: () => (x.id !== ui.view || x.id === 'list') && setView(x.id) }, x.name))), mid, end);
 }
@@ -72,7 +72,7 @@ function paint() {
   if (!bar.hidden) viewbar(bar);
   if (box.dataset.for !== key) { box.replaceChildren(); box.dataset.for = key; }
   if (ui.page === '이벤트') view().draw(box); else if (ui.page === '검수') checkPage(box); else database(box);
-  panel(); back();
+  panel(); back(); painted();
 }
 function holdFocus() {
   const el = document.activeElement, box = el?.closest?.('.detail,.pane,.stage,.items,.rail,.viewbar,.checks'), name = (x) => x.tagName + '|' + (x.getAttribute('aria-label') ?? x.textContent);

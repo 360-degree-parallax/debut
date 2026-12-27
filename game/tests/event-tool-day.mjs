@@ -95,7 +95,9 @@ try {
   // ── 빈 칸을 눌러 새 이벤트 · 되돌리기 한 번
   const ids = async () => Object.keys((await mine()).events);
   const had = await ids();
-  await clickTrack('LINK', 540);
+  await clickTrack('LINK', 540); // 집필 화면이 열린다. 한 글자라도 써야 생긴다
+  assert.equal((await ids()).length, had.length);
+  await p.keyboard.type('지금 와?'); await p.locator('.writer').getByRole('button', { name: '다 썼어요' }).click();
   const id = (await ids()).find((x) => !had.includes(x));
   assert.equal((await mine()).events[id].kind, 'LINK');
   assert.deepEqual([(await rowAt(id)).day, (await rowAt(id)).time, (await rowAt(id)).spot], [8, '09:00', 'morning']);
@@ -136,6 +138,7 @@ try {
   // ── 장면: 시간대가 분을 따라가고, 언제 나오는지를 미리보기가 말한다
   const before = await ids();
   await clickTrack('본편', 840);
+  await p.keyboard.type('연습실 문이 열렸다.'); await p.locator('.writer').getByRole('button', { name: '다 썼어요' }).click();
   const scene = (await ids()).find((x) => !before.includes(x));
   assert.deepEqual([(await rowAt(scene)).time, (await rowAt(scene)).spot], ['14:00', 'noon']);
   a = await axis();
@@ -264,6 +267,7 @@ try {
     const had = await p.evaluate(() => Object.keys(TOOL.mine.events));
     const box = await p.locator('.drow[data-ch="본편"] .track').boundingBox(), ruler = await p.locator('.ruler .track').boundingBox();
     await p.mouse.click(ruler.x + ruler.width * (960 / 1440) + 4, box.y + box.height - 3);
+    await p.keyboard.type('불이 꺼졌다.'); await p.locator('.writer').getByRole('button', { name: '다 썼어요' }).click();
     const scene = (await p.evaluate(() => Object.keys(TOOL.mine.events))).find((x) => !had.includes(x));
     const sc = p.locator(`.dcard[data-id="${scene}"]`);
     assert.match(await sc.textContent(), /참고 시각 16:00/);

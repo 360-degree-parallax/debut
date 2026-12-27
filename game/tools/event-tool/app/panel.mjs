@@ -20,6 +20,7 @@ import { eventPage } from './event-page.mjs';
 import { listOrder } from './list-screen.mjs';
 import { measure, reading, timeText } from './stats.mjs';
 import { openEvent } from './select.mjs';
+import { openWriter } from './writer.mjs';
 import { chevron } from './move.mjs';
 import { entries, entry, followersOf, passes, placeFor } from './entries.mjs';
 import { placeBadge } from './badge.mjs';
@@ -80,6 +81,7 @@ function post(v) {
   return [bar(spotLine(v), side('left', -1, '앞 이벤트'), side('right', 1, '뒤 이벤트')),
     h('article.post', {}, h('h2', {}, v.title), h('div.by', {}, avatar(v), h('span', {}, h('b', {}, (v.who ?? []).map(nameOf).join(' · ') || v.kind), h('small', {}, `${v.when} · ${v.kind}`)), placeBadge(v, true)),
       e && h('p.none.readtime', {}, `읽기 예상 ${timeText(reading([e]))} · 대사 ${measure(v).max.l || written(v.pages)}개`),
+      v.own && h('button.btn.main.blue.write', { onclick: () => openWriter({ id: v.id }) }, icon('edit'), '글 쓰기'),
       spanLine(v),
       onView('week') && hooks.weekDetail ? hooks.weekDetail(v, () => placing(v)) : placing(v),
       hooks.facts?.(v),
@@ -88,7 +90,7 @@ function post(v) {
         : [fold('why', '왜 이때 나오나요', explained(v)),
           // 접혀 있어도 정해 둔 조건은 한 줄로 보인다
           fold('cond', cond.length ? h('span.foldsum', {}, '나오는 조건', h('small', {}, cond.map(textOf).join(' 그리고 '))) : '나오는 조건', cond.length ? h('div.why', {}, cond.map(why)) : h('p.none', {}, '따로 적힌 조건이 없어요.')),
-          fold('body', '내용 고치기', h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '고치기'), v.pages.map((p) => pageRead(v, p)),
+          fold('body', v.own ? '내용 보기' : '내용 고치기', !v.own && h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '고치기'), v.pages.map((p) => pageRead(v, p)),
             next.length ? [h('h3', {}, '이 이벤트를 보면 이어지는 것'), next.map((x) => card(x))] : null)],
       mineHere.length > 0 && fold('log', `이 이벤트에서 바꾼 것 ${mineHere.length}`, h('div.why.mine', {}, mineHere.map(changeRow)),
         h('button.btn.line', { onclick: () => { group(() => { for (const c of changes().filter((x) => x.id === v.id)) c.back(); }); toast('이 이벤트의 변경을 되돌렸어요.', '되돌리기', undo); } }, icon('undo'), '이 이벤트의 변경 모두 되돌리기')),

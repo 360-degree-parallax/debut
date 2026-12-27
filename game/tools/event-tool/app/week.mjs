@@ -1,4 +1,5 @@
 // 캘린더: 시간대 줄 × 요일. 요일 머리(개수 · 예상 분량) · 나올 수 있는 기간 띠 · 시간대 칸의 카드 · 보관함(drawer.mjs). 분량은 stats.mjs, 옮기기는 move.mjs.
+import { openWriter } from './writer.mjs';
 import { P, h, icon, svg } from './dom.mjs';
 import { DATA, MEMBERS, NAME, SPOTS, WEEK } from './data.mjs';
 import { setDay, setWeek, ui } from './state.mjs';
@@ -12,7 +13,7 @@ import { TIPS } from './place.mjs';
 import { drawer } from './drawer.mjs';
 import { spanOf } from './span.mjs';
 import { readSpeed } from './roadmap.mjs';
-import { choose, clearPicks, newEventAt, openEvent } from './select.mjs';
+import { choose, clearPicks, openEvent } from './select.mjs';
 import { placeBadge } from './badge.mjs';
 import { rowOf } from './seat.mjs';
 import { openPane, panel } from './panel.mjs';
@@ -243,7 +244,7 @@ function cell(day, key, list, data, empty) {
   return h('div.wk-slot.s-' + key, key === 'none' ? {} : { 'data-drop-day': day, 'data-drop-slot': key }, // 「시각 없음」 줄에 놓으면 요일 칸이 받아 날만 바뀐다
     some.map((e) => card(e, data)),
     (left > 0 || all && list.length > LIMIT) && h('button.wk-more', { onclick: () => flip(more) }, left > 0 ? `${left}개 더` : '접기'),
-    empty && h('button.wk-empty', { onclick: () => newEventAt({ day }), 'aria-label': `${WEEK[day % 7]}요일에 새 이벤트` }, icon('plus')));
+    empty && h('button.wk-empty', { onclick: () => openWriter({ day }), 'aria-label': `${WEEK[day % 7]}요일에 새 이벤트` }, icon('plus')));
 }
 /** 요일 머리 · 기간 자리 · 시간대 칸. 세로 줄은 subgrid로 요일끼리 맞춘다 */
 function column(day, head, list, data) {
@@ -388,7 +389,7 @@ function bar(mid, end) {
     h('button.btn.soft.wk-multi' + (ui.multi ? '.on' : ''), { 'aria-pressed': String(!!ui.multi), onclick: () => { if (ui.multi) clearPicks(); else { ui.multi = true; if (ui.sel) ui.picks.add(ui.sel); openPane(null); paint(); } } }, mark('check'), h('span.long', {}, '여러 개')),
     filterButton(),
     viewButton(dated),
-    h('button.btn.main', { onclick: () => newEventAt({ day: ui.day }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트')));
+    h('button.btn.main', { onclick: () => openWriter({ day: ui.day }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트')));
 }
 
 setValues((v) => ranked(fxOf(v).rows).slice(0, 3).map((x) => `${NAME[x.who]?.slice(1) ?? whoName[x.who] ?? ''} ${statName(x.stat)} ${spread(x)}`.trim()).join(', '));
