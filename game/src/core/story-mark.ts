@@ -15,8 +15,19 @@ function keyOf(ev: string, beat?: string): string {
   return m ? `${m[1]}#${beat && beat !== 'main' ? beat : m[2]}` : beat ? `${ev}#${beat}` : ev;
 }
 /** 툴에서 있던 이벤트에 더한 조건과 지표 */
-const markOf = (ev: string, beat: string) => DB.marks[`${ev}#${beat}`] ?? (LOOSE.test(ev)
-  ? Object.entries(DB.marks).find(([k]) => keyOf(...k.split('#') as [string, string]) === keyOf(ev, beat))?.[1] : undefined);
+function markOf(ev: string, beat: string) {
+  const exact = DB.marks[`${ev}#${beat}`];
+  if (exact != null) return exact;
+  const group = LOOSE.exec(ev);
+  if (!group) return undefined;
+  // 같은 종류만 대목을 풀어 비교한다. 원래 순서와 종류#대목 형식도 유지한다.
+  const target = keyOf(ev, beat), prefix = group[1] + '/', plain = group[1] + '#';
+  for (const k of Object.keys(DB.marks)) {
+    if (!k.startsWith(prefix) && !k.startsWith(plain)) continue;
+    const [name, part] = k.split('#');
+    if (keyOf(name!, part) === target) return DB.marks[k];
+  }
+}
 
 /** 본 것 · 고른 답을 적고, 툴에서 그 답에 더한 지표를 준다. ans가 없으면 fx['']. 되풀이되는 이벤트는 부를 때마다 준다 */
 export function note(s: GameState, R: Rules, ev: string, ans?: string, beat = 'main'): FxGauge[] {
