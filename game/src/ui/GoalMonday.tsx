@@ -18,7 +18,7 @@ import {CORE_SKILLS,SKILLS} from '../core/model';
 import {SKILL_LABEL} from '../core/labels';
 import {readiness,readinessAfter,teamSkills,weakest} from '../core/readiness';
 import {ReadyRing,evalName} from './ReadyRing';
-import {dayFacts,popGain,fandomGain,weekFacts,signed,num,type Delta,type Fact} from './week-delta';
+import {lowestStamina,dayFacts,popGain,fandomGain,weekFacts,signed,num,type Delta,type Fact} from './week-delta';
 import {tryStartDay} from './edition-store';
 import {MenuButton} from './SunHome';
 import {WeekPick} from './WeekPick';
@@ -146,10 +146,20 @@ function skillChange(d:Delta){
   const from=teamSkills(d.before.members,R),to=teamSkills(d.after.members,R);
   return from.map((a,i)=>({key:a.skill as string,label:SKILL_LABEL[a.skill],from:a.step,to:to[i]!.step,by:to[i]!.score-a.score}));
 }
+function fatigue(s:GameState,p:Look['p']){
+  const low=lowestStamina(p.blocks);
+  const member=low&&s.members.find(m=>m.id===low.id);
+  return low&&member?say(T.fatigue,{날:BLOCKS[low.day]!.label,이름:member.name,n:low.value}):undefined;
+}
+
 /** 평가 준비: 원(지금 · 예상) 옆에 능력 셋. 평가가 없으면 능력만 */
 function Prep({s,d}:{s:GameState;d:Delta}){
   const v=readiness(s,R),next=v&&readinessAfter(s,R,d.after),low=weakest(teamSkills(s.members,R));
-  const name=v&&say(T.prep,{평가:evalName(v.kind)});
+  let name=v&&say(T.prep,{평가:evalName(v.kind)});
+  if(next?.kind==='month'){
+    name=next.margin===0?(next.pass?T.atTarget:T.justShort)
+      :say(next.pass?T.above:T.below,{n:Math.abs(next.margin)});
+  }
   return <div class="gw-prep">
     {v&&next&&<ReadyRing now={v.percent} next={next.percent} size={82} width={7} font={18} text={say(T.about,{n:next.percent})} sub={say(T.nowAt,{n:v.percent})}
       label={[name,say(T.nowAt,{n:v.percent}),say(T.about,{n:next.percent})].join(', ')}/>}
@@ -191,7 +201,7 @@ function Cards({s,L,card,plan,next,now,facts,order,cards,others,swap,go,cancel}:
     <header class="gw-head"><em>{say(T.week,{n:s.studio!.week+1})}</em><h2>{T.title}</h2>
       {!view.done&&view.target!=null&&<p>{say(T.clock,{평가:clock.skillDebut?'데뷔 평가':'월말 평가',n:clock.skillLeft})}</p>}<MenuButton s={s}/></header>
     <div class="gw-text" data-on={card.id} aria-live="polite" style={{left:SIDE+'px',width:L.w-SIDE*2-(at[0]?.w??0)-10+'px'}}>
-      <small>{missionById(card.id)?.category}</small><b>{themeTitle(card.id)}</b><span>{whyText(card)||themeLine(card.id)}</span>
+      <small>{fatigue(s,now.p)??missionById(card.id)?.category}</small><b>{themeTitle(card.id)}</b><span>{whyText(card)||themeLine(card.id)}</span>
       <Prep s={s} d={now.d}/><Stats s={s} id={card.id} d={now.d} facts={facts}/>
     </div>
     <div role="group" aria-label={T.title}>{rest.map((id,i)=><Tile key={i} s={s} c={cards.find(c=>c.id===id)!} b={at[i]!} other={others.get(id)!} small={rest.length>2} choose={()=>swap(id)}/>)}</div>
@@ -236,7 +246,7 @@ function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setE
     <PosterArt p={poster} bg={room(goal.bg)} big={false} at={booth(card.id)?'8% 30%':undefined}><People ids={cast.length>1?[cast.at(-1)!,cast.at(-2)!]:cast} at={n=>n>1?[{x:poster.w*.7,y:72,f:f*.81,z:1},{x:poster.w*.3,y:72,f:f*.81,z:1}]:[{x:poster.w*.5,y:72,f,z:1}]}/></PosterArt>
     <header class="gw-head is-week"><button type="button" class="gw-back" aria-label={T.title} onClick={back}><svg viewBox="0 0 11 18" width="11" height="18" fill="none"><path d="M9 2 2 9l7 7"/></svg></button><h2 class="gw-hide">{T.days}</h2>
       <Facts list={[...top,...money]}/><MenuButton s={s}/></header>
-    <div class="gw-text is-week" style={{left:SIDE+'px',width:x-SIDE-12+'px'}}><small>{missionById(card.id)?.category}</small><b>{themeTitle(card.id)}</b><span class={missed?'is-missed':undefined} data-missed={missed?'':undefined}>{missed?goal.done:themeLine(card.id)}</span></div>
+    <div class="gw-text is-week" style={{left:SIDE+'px',width:x-SIDE-12+'px'}}><small aria-live="polite">{fatigue(s,now.p)??missionById(card.id)?.category}</small><b>{themeTitle(card.id)}</b><span class={missed?'is-missed':undefined} data-missed={missed?'':undefined}>{missed?goal.done:themeLine(card.id)}</span></div>
     <svg class="gw-line" aria-hidden="true" width={L.w} height={L.h}><defs><linearGradient id="gw-days" gradientUnits="userSpaceOnUse" x1={mid(0)} y1="0" x2={mid(4)} y2="0"><stop stop-color="#ffd9a8"/>{[1,2,3,4].map(i=><stop key={i} offset={i/4} stop-color={i===peak?'#FFC4F0':'#fff'} stop-opacity={i===peak?1:.5}/>)}</linearGradient></defs>
       <path d={`M${mid(0)} ${y-11}H${mid(4)}`} stroke="url(#gw-days)" stroke-width="3" stroke-linecap="round"/></svg>
     <ol class="gw-days" aria-label={T.days}>{days.map((d,b)=>{const r=L.week.day(b);

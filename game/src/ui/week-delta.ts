@@ -5,7 +5,7 @@ import {SKILLS,CORE_SKILLS,type SkillId} from '../core/model';
 import {REL_LABEL,SKILL_LABEL} from '../core/labels';
 import {signed as signedWon} from '../core/settle-fmt';
 import {points} from '../core/points';
-import type {PreviewSnap} from '../core/week-preview';
+import type {PreviewSnap,WeekPreview} from '../core/week-preview';
 
 export interface Delta{before:PreviewSnap;after:PreviewSnap}
 export const skillGain=(d:Delta)=>points(d.after.average,R)-points(d.before.average,R);
@@ -83,4 +83,17 @@ export function dayFacts(d:Delta,max=4):Fact[]{
   const main=skills.filter(x=>Number(x.value.replace(/\D/g,''))*4>=big).slice(0,crowd.length?1:2);
   const list=rest?[...st.stamina.filter(()=>!st.motivation.length),...st.mental,...st.motivation,...st.chemi,...(main.length?main:[])]:[...crowd.slice(0,2),...main,...st.stamina];
   return [...list.slice(0,max-money.length),...money];
+}
+
+/** 남은 일정 중 하루를 끝낼 때 가장 낮은 체력. 같으면 먼저 오는 날. */
+export function lowestStamina(blocks:WeekPreview['blocks']){
+  let low:{day:number;id:string;value:number}|undefined;
+  for(const [day,block] of blocks.entries()){
+    if(!block)continue;
+    for(const m of block.after.members){
+      const value=Math.round(m.stamina);
+      if(value<20&&(!low||value<low.value))low={day,id:m.id,value};
+    }
+  }
+  return low;
 }

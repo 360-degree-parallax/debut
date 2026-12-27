@@ -1,3 +1,4 @@
+import {lowestStamina} from '../src/ui/week-delta';
 // DEC-421 평가 점수와 기준(PR #435): 한 곳에서 계산하고, 준비도 = 판정.
 import {describe,expect,it} from 'vitest';
 import {RULES as R,TEST_FIXTURE as F} from '../src/core/config';
@@ -84,4 +85,22 @@ describe('평가 기준', ()=>{
     expect(readinessAfter(s,R,snapOf(low,R))).toEqual(readiness(low,R));
     expect(readinessAfter(low,R,snapOf(s,R))).toEqual(readiness(s,R));
   });
+});
+
+it('둘째 월말 100%끼리도 편성에 따라 달라지는 기준을 반영해 여유 점수를 구한다',()=>{
+  const s=at(1),after=snapOf(s,R);
+  const base=C[1]!.target;
+  for(const [extra,margin] of [[0,400],[2,200],[4,0],[5,-100]] as const){
+    const v=readinessAfter(s,R,{...after,average:base+4,extra})!;
+    expect(v.margin).toBe(margin);
+    expect(v.pass).toBe(margin>=0);
+  }
+  expect(readinessAfter(s,R,{...after,average:base-.001,extra:0})).toMatchObject({margin:0,pass:false});
+});
+
+it('지난 날을 건너뛰고 체력 20 미만인 멤버의 최저일을 찾는다',()=>{
+  const before=snapOf(at(1),R);
+  const day=(stamina:number)=>({before,after:{...before,members:before.members.map((m,i)=>i===1?{...m,stamina}:m)}});
+  expect(lowestStamina([null,day(20)])).toBeUndefined();
+  expect(lowestStamina([null,day(19),day(6),day(6),day(30)])).toEqual({day:2,id:before.members[1]!.id,value:6});
 });

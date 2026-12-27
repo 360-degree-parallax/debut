@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-27 · Codex · codex/late-week-balance · #423 후속 3차 검토 중. [첫 8주 재측정](game/docs/link-casual-playtest.md) 결과를 바탕으로 주간 목표에서 월말 예상 점수 차이와 체력 저하를 안내한다.
+
 2026-12-26 · Codex · codex/link-reply-hint · #423 후속 2차 검토 중. LINK 멤버 카드에서 오늘 답할 수 있는 일상 연락을 찾는다. [검수 경로](QA.md#link-reply-hint).
 
 2026-12-26 · Codex · [#434](https://github.com/360-degree-parallax/debut/pull/434) 구현 완료 · LINK 태건·도하·준희 각 57편(후속·선연락 포함), 준익 DB와 컨펌분 대조 기준 추가. UX 초안·신규 검토본. 본편 제작 집계와 판정 유지. 다음 검수는 가로 화면에서 21번의 두 답장을 따로 골라 날짜를 넘기고 46번과 53번을 대조한다.

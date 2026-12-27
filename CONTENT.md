@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-27 · Codex · codex/late-week-balance · 주간 목표의 월말 예상 점수 차이 4종과 체력 안내 1종을 week-themes.json에 추가했다. 이야기·이미지 수는 그대로다.
+
 2026-12-26 · Codex · codex/link-reply-hint · LINK 멤버 카드에 「답장 가능」 문구 1종을 추가했다. 일상 연락 224편과 선택지, 제작 수는 그대로다.
 
 2026-12-26 · Codex · codex/weekend-schedule-fix · HOME 확인창에 일정 추가 불가 안내와 닫기 문구를 추가했다. 기존 data/home-a.json을 사용한다. 원고 수와 이미지 수, 데이터 파일 수는 그대로다.
