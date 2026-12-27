@@ -1,3 +1,4 @@
+import { originalMin } from './original-min';
 import {nextStory,followPosts,eligibleStories} from './conditional';
 import {rush} from './rush';
 import extra from '../../data/conditional-276.json';
@@ -128,8 +129,9 @@ function conditions(s:GameState){
         if(n===18)return done('L13')&&elapsed('L13')>=7;
         if(n===3)return previous?.center==='T01'&&album?.center!=='T01'&&!!album?.center;
         if([6,21].includes(n)&&!stage||n===15&&!fans||n===7&&!reports.length)return false;
-        const rel=s.rel.mgr[team[Math.floor((n-1)/6)]!]?.rapport??0;
-        return due(age>=((n-1)%6)*24+Math.floor((n-1)/6)*4) && (n===13?rel>=25:n%6!==0||rel>=40);
+        const who=team[Math.floor((n-1)/6)]!, rel=s.rel.mgr[who]?.rapport??0;
+        const min=originalMin(s,'SERIES/'+id,who,'rapport',n===13?25:40);
+        return due(age>=((n-1)%6)*24+Math.floor((n-1)/6)*4) && ((n!==13 && n%6!==0)||rel>=min);
       }
       case 'F':
         if(n%2===0&&(!done('F'+String(n-1).padStart(2,'0'))||elapsed('F'+String(n-1).padStart(2,'0'))<1))return false;

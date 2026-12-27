@@ -1,3 +1,4 @@
+import { gradeCell } from './reach.mjs';
 // 타임라인의 「표」(시안 A): 날이 정해진 이벤트를 차례대로 한 줄씩. 아래에 「이날 나올 수 있는 이벤트」. 셈은 time.mjs · stats.mjs, 옮기기는 seat.mjs.
 import { h, icon } from './dom.mjs';
 import { DATA, MEMBERS, NAME, SPOTS } from './data.mjs';
@@ -147,9 +148,9 @@ function situation(list, v) {
 /** 조건 마디의 글. { from } 꼴은 앞 이벤트 마디로 바꿔 읽는다 */
 const say = (c) => (c.from ? textOf({ ...c.from, not: c.not }) : textOf(c));
 /** 넣은 것이 있을 때만 판정 */
-function verdict(e, sit) {
+function verdict(e, sit, day) {
   if (!sit || !(Object.keys(sit.ans).length || Object.keys(sit.stat).length)) return null;
-  const r = possible(condOf(e.v), sit);
+  const r = possible(condOf(e.v), { ...sit, gradeMin: c => gradeCell(c, Math.floor(day / 7))?.[0] ?? c.fallback });
   const [cls, text] = r.ok === true ? ['yes', '나올 수 있어요'] : r.ok === false ? ['no', '못 나와요'] : ['check', '확인 필요'];
   return h('span.verdict.' + cls, { title: r.why.map(say).join(' · ') }, text, r.ok !== true && r.why[0] && h('small', {}, ` ${say(r.why[0])}`));
 }
@@ -226,7 +227,7 @@ export function drawTable(ctx) {
   // 아래: 나올 수 있는 것
   const open = v.foot ?? (innerHeight >= 600);
   const card = (e) => h('button.tv-card', { 'data-id': e.v.id, onclick: (ev) => { if (!ev.target.closest('.place')) openEvent(e.v.id); } },
-    h('span.tv-ctop', {}, chTag(e.ch), placeBadge(e.v), h('small', {}, e.place.sub ?? '')), h('b', {}, e.v.title), h('span.tv-cfx', {}, chips(fxOf(e.v), 2)), verdict(e, v.sit));
+    h('span.tv-ctop', {}, chTag(e.ch), placeBadge(e.v), h('small', {}, e.place.sub ?? '')), h('b', {}, e.v.title), h('span.tv-cfx', {}, chips(fxOf(e.v), 2)), verdict(e, v.sit, ctx.day));
   const all = v.all;
   // 고른 것이 아래에 있으면 접힌 세 장에도 보인다
   const picked = [...loose, ...wide].find((e) => e.v.id === ui.sel);

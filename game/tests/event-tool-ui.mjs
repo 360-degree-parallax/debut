@@ -38,6 +38,32 @@ try {
     return { c, p, shot, by: (name, role = 'button') => p.getByRole(role, { name, exact: true }), mine: () => p.evaluate(() => TOOL.mine) };
   };
 
+  // 기존 이벤트에서 연동 → 다시 열기 → 고정 수치. 원고와 일정은 바꾸지 않는다.
+  {
+    const { c, p, mine } = await open(1363, 800);
+    const show = () => p.evaluate(() => TOOL.openItem('이벤트', 'TALK/cough'));
+    await show();
+    const form = p.locator('.post.form').filter({hasText:'나오는 조건'}).last();
+    const mini = form.locator('.mini').last();
+    const button = name => form.getByRole('button',{name,exact:true}).last();
+    await form.getByRole('button',{name:'＋ 지표',exact:true}).first().click();
+    await mini.getByLabel('누구',{exact:true}).selectOption('T20');
+    await mini.getByLabel('상대',{exact:true}).selectOption('grade');
+    await mini.getByLabel('난이도',{exact:true}).selectOption('A');
+    await mini.getByLabel('미리 볼 주차').selectOption('7');
+    await mini.getByLabel('대체값').fill('49');
+    await mini.getByLabel('대체값').blur();
+    assert.ok((await mini.innerText()).includes('판'));
+    await button('넣기').click();
+    const cond = async () => (await mine()).marks['TALK/cough#main'].if;
+    assert.deepEqual(await cond(), {who:'T20',stat:'rapport',grade:'A',fallback:49});
+    await p.reload(); await p.waitForFunction(() => window.TOOL); await show();
+    await button('기준 수정').click();
+    await mini.getByLabel('상대',{exact:true}).selectOption('num');
+    await button('넣기').click();
+    assert.deepEqual(await cond(), {who:'T20',stat:'rapport',min:49});
+    await c.close();
+  }
   // 기존 이벤트에서 기간 둘을 대안으로 묶고 새로 열어도 원고와 일정은 유지한다.
   {
     const { c, p, mine } = await open(1363, 800);

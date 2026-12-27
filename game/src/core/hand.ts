@@ -1,3 +1,4 @@
+import { originalMin } from './original-min';
 import {planDuo} from './duo';
 import {firstWeekend,postLock} from './first-week08';
 import {reservedDays} from './post-state';
@@ -139,7 +140,7 @@ export function urgentNeeds(st: GameState, R: Rules): { tpl: UrgentTpl; members:
       const k = tpl.metric;
       for (const m of st.members) { const s = sev(m.state[k]); if (s >= 0) out.push({ tpl, members: [m.id], severity: s }); }
     } else if (tpl.metric === 'guard') {
-      for (const m of st.members) { const s = sev(st.rel.mgr[m.id]?.guard ?? 0); if (s >= 0) out.push({ tpl, members: [m.id], severity: s }); }
+      for (const m of st.members) { const min = originalMin(st, `URGENT/${tpl.id}:${m.id}`, m.id, 'guard', line); const s = ((st.rel.mgr[m.id]?.guard ?? 0) - min) / margin; if (s >= 0) out.push({ tpl, members: [m.id], severity: s }); }
     } else if (tpl.metric === 'crack') {
       for (const p of Object.values(st.rel.pairs)) { const s = sev(p.crack); if (s >= 0) out.push({ tpl, members: [p.a, p.b], severity: s }); }
     } else if (tpl.metric === 'opinion') {
