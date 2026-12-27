@@ -140,8 +140,8 @@ try {
   after = (await mine()).events['e.b']; assert.deepEqual(after.cmds.filter((x) => x.c !== 'say'), [BRANCH, SET]);
   await c.close();
 
-  // ── 가로 두 크기: 넘침 없음, 단추 글자, 12px 이상
-  for (const [w, hh] of [[1363, 800], [1024, 768]]) {
+  // ── 가로 세 크기: 넘침 없음, 단추 글자, 12px 이상
+  for (const [w, hh] of [[1363, 800], [1024, 768], [844, 390]]) {
     const { c: cc, p: pp } = await open(w, hh);
     await pp.getByRole('button', { name: '새 이벤트', exact: true }).click(); await pp.keyboard.type('크기 확인');
     const bad = await pp.evaluate(() => [...document.querySelectorAll('.writer, .writer *')].filter((el) => el.offsetParent !== null || el.classList.contains('writer')).flatMap((el) => {
@@ -149,6 +149,11 @@ try {
       return [r.right > innerWidth + 1 && `넘침 ${el.className}`, own && parseFloat(getComputedStyle(el).fontSize) < 12 && `작은 글 ${el.textContent}`, el.matches('header button') && !el.textContent.trim() && '글 없는 단추'].filter(Boolean);
     }));
     assert.deepEqual(bad, [], `${w}×${hh}`);
+    // 상단 바에 틈 없이 붙고, 미리보기는 게임이 쓰는 그 장소의 그림을 쓴다. 시각을 안 정한 밤은 시각을 지어내지 않는다
+    assert.equal(await pp.evaluate(() => document.querySelector('.writer').getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom), 0);
+    await pp.waitForFunction(() => document.querySelector('.wr-ph .bg').naturalWidth > 0);
+    assert.match(await pp.locator('.wr-ph .bg').getAttribute('src'), /^scene\/portrait\/ilshin-office/);
+    assert.match(await pp.locator('.wr-ph .top2').textContent(), /밤$/);
     assert.ok(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (process.env.SHOT) await pp.screenshot({ path: `${process.env.SHOT}/writer-${w}.png` });
     await cc.close();

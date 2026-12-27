@@ -37,7 +37,10 @@ function when() {
   const r = rowOf(EV.get(W().id));
   return { day: r?.day, spot: r?.spot, time: r?.time };
 }
-const clock = (t) => t.time ?? CLOCK[t.spot] ?? '';
+/** 밤은 시각을 안 정하면 게임에서 시각이 정해져 있지 않다 */
+const clock = (t) => t.time ?? (t.spot === 'night' ? SPOTS.night : CLOCK[t.spot] ?? '');
+const isNight = (t) => (t.time ? toMinute(t.time) >= 1080 : t.spot === 'night');
+const backdrop = (e, t) => { const [day, night] = DATA.pics[e.art] ?? Object.values(DATA.pics)[0]; return isNight(t) && night || day; };
 const dayText = (day) => `${Math.floor(day / 7) + 1}주 ${WEEK[day % 7]}`;
 const sig = () => plain([W().id, alive(), cur(), when(), channel()]);
 
@@ -193,7 +196,7 @@ function screen() {
   return h('div.wr-screen', {}, h('p', {}, '게임에서 보이는 모습', h('span', {}, `${shown.length ? n + 1 : 0} / ${shown.length}`)),
     h('button.wr-ph', { onclick: next, 'aria-label': '다음 대사 보기' },
       chat ? h('span.wr-chat', {}, shown.slice(0, n + 1).filter(([c]) => c.c === 'say' && c.text).slice(-4).map(([c]) => h('span' + (c.who === 'manager' ? '.r' : ''), {}, DATA.faces[c.who] && face(c.who), h('span', {}, readable(c.text)))))
-        : [h('img.bg', { src: 'art/stand/four-office.webp', alt: '' }), h('span.g'), h('span.top2', {}, [t.day === undefined ? '' : `WEEK ${String(Math.floor(t.day / 7) + 1).padStart(2, '0')}`, clock(t)].filter(Boolean).join('  |  ')),
+        : [h('img.bg', { src: backdrop(e, t), alt: '' }), h('span.g'), h('span.top2', {}, [t.day === undefined ? '' : `WEEK ${String(Math.floor(t.day / 7) + 1).padStart(2, '0')}`, clock(t)].filter(Boolean).join('  |  ')),
           h('span.q', {}, said?.who && h('b', {}, nameOf(said.who)), h('span', {}, said?.text ? readable(said.text) : '대사를 쓰면 여기에 보여요'))],
       line?.c === 'ask' && h('span.an', {}, line.opts.map((o, k) => h('span', {}, readable(o.label) || `답 ${k + 1}`)))),
     h('small', {}, `대사 ${e.cmds.filter((c) => c.c === 'say' && c.text.trim()).length}개`));
