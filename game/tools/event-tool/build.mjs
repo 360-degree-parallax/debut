@@ -3,7 +3,7 @@
 //   … --out 파일   --branch 이름(저장할 가지, 처음 값 main)
 //   … --check      만들지 않고 검사만: 겹친 id, 끊어진 조건, 빈 글, 옛 목록에서 빠진 이벤트, 툴이 모르는 새 자료 파일
 //   … --index 파일  { id: 제목 }만 쓴다
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { rolldown } from 'rolldown'; // vite에 딸려 온다
 import after from './after.mjs';
@@ -90,6 +90,8 @@ const about = memberSettings();
 for (const m of members) m.about = about.members[m.id];
 /** 배경마다 하나씩: [장면 그림의 열쇠, 배경 이름] */
 const { backgrounds } = data('dialogue-art'), arts = Object.entries(data('vn-art').scenes).sort(([a], [b]) => b.startsWith('tut/') - a.startsWith('tut/')).filter(([, v], i, all) => backgrounds[v.bg] && all.findIndex(([, x]) => x.bg === v.bg) === i).map(([k, v]) => [k, backgrounds[v.bg].name]);
+/** 장소 → 게임이 쓰는 배경 그림. 밤 그림이 따로 있으면 둘째 칸 */
+const pics = Object.fromEntries(arts.map(([k]) => { const day = backgrounds[data('vn-art').scenes[k].bg].asset, night = day.replace('.webp', '-night.webp'), has = existsSync(new URL('../../public/' + night, import.meta.url)); return [k, has ? [day, night] : [day]]; }));
 /** vn-expression.ts의 표정 칸마다 하나씩 */
 const moods = [['', '기본'], ['smile', '미소'], ['laugh', '웃음'], ['shy', '쑥스러움'], ['surprise', '놀람'], ['serious', '진지함'], ['angry', '화남'], ['down', '가라앉음'], ['moved', '울컥함']];
 /** 게임이 뽑을 때 조건을 보는 종류(story-mark.ts의 open을 부르는 곳). 숙소 저녁(W01)과 둘의 장면(승01)은 id가 곧 종류다 */
@@ -98,7 +100,7 @@ const gate = ['LINK', 'CALL', 'CHAT/arcs', 'CHAT/calls', 'TALK', 'WEEK2', 'DAILY
 const FIXED = { 'LINK/d2-first': '첫날 밤에 이어서 와요.', 'CALL/cards': '전화를 걸 때마다 나와요.', 'SEEN/promise': '준희와 약속한 날 아침에 나와요.', 'SEEN/photo-talk': '첫 단체 사진을 찍은 날에 나와요.', 'INC/birthday': '생일에 맞춰 나와요.', 'INC/shoot_two_left': '단체 촬영을 하는 중에 나와요.', 'INC/sports_injury': '체육 대회에서 다친 날에 나와요.', 'INC/exit_after': '멤버가 떠난 날에 나와요.', 'OFFER/ext_meeting': '첫 주에 정해진 날에 나와요.', 'CHAT/calls/mgr_call': '내가 먼저 거는 전화예요.', ...Object.fromEntries(['T01-T02', 'T01-T20', 'T02-T03', 'T02-T20', 'T03-T20'].map((p) => ['CLIP/' + p, '둘이 찍기로 한 날의 영상이라 그날 꼭 나와요.'])), ...Object.fromEntries([...core.personal_pulse.waiting].map((id) => ['PP/' + id, '게임에 아직 올라오지 않는 글이에요.'])) }, lock = { ...LOCK, ...FIXED };
 // 꼬리표를 걷고 수치 표를 만든다
 const { vals, src } = peelAll(events, new Set([...stats.map((s) => s.id), 'boss', 'combi', 'crack', 'cash']));
-export const DATA = { outfits: about.outfits, events, vals, src, files: used, stats, members, faces: Object.fromEntries(IDS.map((id) => [id, `art/link-team/${id}.webp`])), arts, moods, db, days, lock, gate, move: MOVE, range: RANGE, notes: [linkMove, pulseMove].flatMap(({ NOTES, ASK = [] }) => Object.entries(NOTES).map(([k, text]) => [KINDS[k] ?? [k], text, ASK.includes(k)])), deaf: DEAF, branch: 'main', road: { checks: rules.opening.checkpoints.value.map(({ day, name, debut }) => ({ day, name, debut: !!debut })), freeThroughDay: rules.release.freeThroughDay.value } };
+export const DATA = { outfits: about.outfits, events, vals, src, files: used, stats, members, faces: Object.fromEntries(IDS.map((id) => [id, `art/link-team/${id}.webp`])), arts, pics, moods, db, days, lock, gate, move: MOVE, range: RANGE, notes: [linkMove, pulseMove].flatMap(({ NOTES, ASK = [] }) => Object.entries(NOTES).map(([k, text]) => [KINDS[k] ?? [k], text, ASK.includes(k)])), deaf: DEAF, branch: 'main', road: { checks: rules.opening.checkpoints.value.map(({ day, name, debut }) => ({ day, name, debut: !!debut })), freeThroughDay: rules.release.freeThroughDay.value } };
 
 /** 글이 툴에 하나도 안 나오는 자료: 화면 글 · 설정 · 그림과 소리의 이름. 새 자료 파일은 추출기가 읽게 하거나, 이벤트가 아니면 여기에 적는다 */
 const OTHER = new Set(`activity-art album-board ambience bank-art bgm costume-products day-running day-title desk dialogue-art empty-preview eval-art exit-art expression-alias fan-archive feed-ui first-cast fx-ui goal-art hints home-a home-day home-night home-sun link-voice me-room meeting-scene member-art member-colors name-phone naming notebook-notes notebook-pages notebook-ui offer-card oneliners open-up poster practice-live practice-notes pulse-aliases pulse-bonus pulse-follows pulse-ids record-shop rel-fx-ui relmap roster-profile roster-seeds scene-map scene-stand sfx sound-ui start-ui studio-map studio-week-ui talk-rewards talk-ui team-record today track-names turn-ui vn-art voice-clips wardrobe week-art week-extra win-art`.split(' ').map((f) => f + '.json'));

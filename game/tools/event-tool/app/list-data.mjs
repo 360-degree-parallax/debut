@@ -7,7 +7,7 @@ import { REV } from './model.mjs';
 import { STAT, atoms, readable, rows, setText, textOf } from './text.mjs';
 import { entries } from './entries.mjs';
 import { cast, measure, weeksOf } from './stats.mjs';
-import { readFx, toTime } from './time.mjs';
+import { readFx, toTime, chName } from './time.mjs';
 import { reader } from './db-count.mjs';
 
 export const SCHEDS = ['날짜 지정', '기간 지정', '선행 이벤트 연동', '날짜 없음'];
@@ -52,7 +52,7 @@ function read(v) {
   const asked = groups.length;
   const tail = (v.pages ?? []).flatMap((p) => [...(p.end ?? []), ...(v.own ? deep(p.list).filter((c) => c.c === 'set') : [])]);
   if (tail.length) add('', tail);
-  return { who, cond: conds.map(shortCond).join(' · '), condStats, groups, asks: asked, lines: measure(v).max.l ?? 0 };
+  return { who, cond: conds.map(shortCond).join(' · '), plainCond: conds.filter((c) => !c.grade).map(shortCond).join(' · '), condStats, groups, asks: asked, lines: measure(v).max.l ?? 0 };
 }
 
 /** 때 칸: [굵은 글, 옅은 글] */
@@ -82,7 +82,7 @@ export function allRows() {
 }
 
 // ── 거르기. ui.f(다른 화면과 함께 씀: how · place · ch · who · week)와 ui.lf(목록만)
-export const EMPTY_LF = { gate: false, sub: '', sched: '', trig: '', spot: '', wk: '', cs: '', fx: '', fxWho: '', fxDir: '', asks: '', len: '', nocond: false, broken: false, noold: false, any: false };
+export const EMPTY_LF = { gate: false, sub: '', sched: '', trig: '', spot: '', wk: '', cs: '', fx: '', fxWho: '', fxDir: '', asks: '', len: '', nocond: false, broken: false, noold: false, old: false, any: false };
 export const lf = () => (ui.lf ??= { ...EMPTY_LF });
 /** 낡은 자리에 남은 저장된 값이 모자라도 채운다 */
 export const fillLf = (x) => ({ ...EMPTY_LF, ...x });
@@ -94,7 +94,7 @@ export function active(f = ui.f, l = lf()) {
   if (f.place) add('place', '배치 유형', { free: '독립형', fixed: '고정형', chain: '종속형' }[f.place], (r) => r.e.place.type === f.place, F('place'));
   if (f.how) add('how', '세부', { main: '메인', period: '기간', cond: '조건' }[f.how], (r) => r.e.cat === f.how, F('how'));
   if (l.sub) add('sub', '세부', l.sub, (r) => r.sub === l.sub, L('sub'));
-  if (f.ch) add('ch', '채널', f.ch, (r) => r.e.ch === f.ch, F('ch'));
+  if (f.ch) add('ch', '종류', chName(f.ch), (r) => r.e.ch === f.ch, F('ch'));
   if (f.who) add('who', '멤버', NAME[f.who], (r) => r.who.includes(f.who), F('who'));
   if (f.edit) add('edit', '옮길 수 있는 것', '만', (r) => r.e.t.edit, F('edit'));
   if (f.week) add('week', '주', f.week === 'none' ? '없는 것' : `${f.week}주`, (r) => (f.week === 'none' ? !r.v.old && !r.weeks.length : r.weeks.includes(f.week)), F('week'));
@@ -116,7 +116,8 @@ export function active(f = ui.f, l = lf()) {
 /** 모두 맞음 · 하나라도. 「옛 저장 전용 빼기」 · 찾는 말 · 잠깐 보는 것은 늘 따로 */
 export function filterRows(list, match, f = ui.f, l = lf()) {
   const on = active(f, l), own = on.filter((x) => x.key === 'noold' || x.key === 'week'), rest = on.filter((x) => !own.includes(x));
-  return list.filter((r) => r.id === ui.peek || own.every((x) => x.test(r)) && (!rest.length || rest[l.any ? 'some' : 'every']((x) => x.test(r))) && match(r));
+  // 옛 저장 전용은 「옛 저장 n 보기」를 눌러야 보인다(고른 것은 늘 보인다)
+  return list.filter((r) => r.id === ui.peek || (l.old || !r.v.old || r.id === ui.sel) && own.every((x) => x.test(r)) && (!rest.length || rest[l.any ? 'some' : 'every']((x) => x.test(r))) && match(r));
 }
 export function clearAll() { for (const x of active()) x.clear(); }
 

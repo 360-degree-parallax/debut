@@ -5,7 +5,7 @@ import { setDay, setWeek, ui } from './state.mjs';
 import { REV } from './model.mjs';
 import { CATS, MEMBER_IDS, entries, passes } from './entries.mjs';
 import { NAME } from './data.mjs';
-import { CHANNELS } from './time.mjs';
+import { CHANNELS, chName } from './time.mjs';
 import { byWeek, chainByWeek } from './stats.mjs';
 import { chevron } from './move.mjs';
 import { paint } from './frame.mjs';
@@ -42,8 +42,8 @@ function dayStepper(mid) {
   mid.append(step('전날', chevron('left'), () => goDay(ui.day - 1), ui.day === 0), h('b.week', {}, `${ui.week}주 ${WEEK[ui.day % 7]}`), step('다음 날', chevron('right'), () => goDay(ui.day + 1), ui.day === 755));
 }
 // ── 거르기
-const FIELDS = () => [['배치 유형', 'place', [['free', '독립형'], ['fixed', '고정형'], ['chain', '종속형']]], ['종류', 'how', ['main', 'period', 'cond'].map((k) => [k, CATS[k]])],
-  ['채널', 'ch', CHANNELS.map((c) => [c, c])], ['멤버', 'who', MEMBER_IDS.map((m) => [m, NAME[m]])]];
+const FIELDS = () => [['배치 유형', 'place', [['free', '독립형'], ['fixed', '고정형'], ['chain', '종속형']]], ['세부', 'how', ['main', 'period', 'cond'].map((k) => [k, CATS[k]])],
+  ['종류', 'ch', CHANNELS.map((c) => [c, chName(c)])], ['멤버', 'who', MEMBER_IDS.map((m) => [m, NAME[m]])]];
 function filterPanel() {
   const set = (f) => () => { ui.peek = null; Object.assign(ui.f, f); ui.scroll.list = 0; paint(); };
   const chip = (on, text, onclick) => h('button' + (on ? '.on' : ''), { 'aria-pressed': String(on), onclick }, text);
