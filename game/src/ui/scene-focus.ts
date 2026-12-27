@@ -81,8 +81,22 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T03-charm06-start')]: .62, [practice('T03-charm06-good')]: .46, [practice('T20-mock-good')]: .53, [practice('T02-rap-mid')]: .50,
   [practice('T03-rap-bad')]: .45, [practice('T03-leave-start')]: .56, [practice('T03-dance-good')]: .42,
   // 새로 고른 그림 5장(DEC-426)
-  [day('letter-T20')]: .53, [practice('T02-rap03-start')]: .49, [practice('T03-vocal11-start')]: .48, [practice('T03-vocal11-good')]: .62,
+  [day('letter-T20')]: .51, [practice('T02-rap03-start')]: .49, [practice('T03-vocal11-start')]: .48, [practice('T03-vocal11-good')]: .62,
   [practice('T01-rap05-good')]: .50,
+  // 새로 고른 그림 51장(DEC-427)
+  [day('mock-T02')]: .42, [day('letter-T01')]: .53, [day('dorm-T02')]: .46, [day('free-T03')]: .49,
+  [day('studio-T20')]: .48, [day('duo-T01-T03')]: .45, [day('duo-T01-T20')]: .59, [day('duo-T02-T20')]: .46,
+  [day('duovideo-T01-T03')]: .55, [day('live-T01-T03')]: .51, [day('photo-T01-T03')]: .64, [day('camera-T01-T02')]: .48,
+  [day('free-T01-T03')]: .48, [day('dorm-T01-T03')]: .52, [day('trip-T02-T20')]: .60, [day('mediate-T02-T03')]: .51,
+  [practice('T02-vocal02-mid')]: .48, [practice('T20-vocal02-mid')]: .51, [practice('T03-vocal03-mid')]: .53, [practice('T20-vocal03-mid')]: .39,
+  [practice('T01-vocal04-mid')]: .53, [practice('T02-vocal04-mid')]: .37, [practice('T03-vocal08-mid')]: .58, [practice('T20-vocal08-mid')]: .46,
+  [practice('T01-vocal09-mid')]: .41, [practice('T03-vocal09-mid')]: .35, [practice('T01-vocal10-mid')]: .48, [practice('T02-vocal10-mid')]: .56,
+  [practice('T03-vocal10-mid')]: .44, [practice('T20-vocal10-mid')]: .36, [practice('T01-vocal11-mid')]: .44, [practice('T01-dance01-mid')]: .59,
+  [practice('T03-dance01-mid')]: .66, [practice('T20-dance01-mid')]: .49, [practice('T20-dance02-mid')]: .62, [practice('T01-dance05-mid')]: .51,
+  [practice('T03-dance05-mid')]: .46, [practice('T20-dance05-mid')]: .52, [practice('T20-vocal01-mid')]: .55, [practice('T01-vocal03-mid')]: .64,
+  [practice('T02-vocal03-mid')]: .66, [practice('T01-vocal05-mid')]: .53, [practice('T02-vocal05-mid')]: .47, [practice('T03-vocal05-mid')]: .51,
+  [practice('T20-vocal05-mid')]: .51, [practice('T20-vocal09-mid')]: .47, [practice('T02-vocal11-mid')]: .50, [practice('T20-vocal11-mid')]: .52,
+  [practice('T01-dance04-mid')]: .50, [practice('T02-dance04-mid')]: .43, [practice('T01-vocal01-mid')]: .55,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
