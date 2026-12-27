@@ -1,26 +1,26 @@
 // 로드맵 보기: 108주를 한 줄로. 막대(필수 원고 · 조건부 후보), 아래 줄(멤버 · 종류 · 배치 유형), 게임의 경계선, 고른 달의 네 주.
 // 셈은 stats.mjs, 지표 값 읽기는 week.mjs의 fxOf. 날은 캘린더와 같은 기준(byWeek).
 import { h, icon, iconBtn, svg } from './dom.mjs';
-import { DATA, MEMBERS, NAME } from './data.mjs';
+import { DATA, MEMBERS, NAME, WEEK, optsOf } from './data.mjs';
 import { setWeek, ui } from './state.mjs';
 import { entries, passes } from './entries.mjs';
 import { findings } from './check-page.mjs';
 import { filterButton } from './weekbar.mjs';
 import { setView } from './views.mjs';
 import { paint } from './frame.mjs';
-import { newEventAt } from './select.mjs';
+import { openWriter } from './writer.mjs';
 import { fxOf } from './week.mjs';
-import { CHANNELS, clashes, inWeek } from './time.mjs';
+import { CHANNELS, clashes, inWeek, chName } from './time.mjs';
 import { CHARS_PER_MINUTE, WEEKS, byWeek, cast, chainByWeek, counts, memberStats, summary, timeText, weeksOf, widestFx } from './stats.mjs';
 
 const MONTHS = WEEKS / 4;
-const METRICS = [['must', '필수 원고', '예상 읽는 시간'], ['count', '이벤트 수', '카드와 기간'], ['time', '읽는 시간', '모든 채널 · 예상'], ['main', '본편 분량', '예상 읽는 시간'], ['lines', '대사 수', '가장 많을 때'], ['answers', '답 수', '가장 많을 때'], ['issues', '겹침 · 오류', '검수에서 센 수']];
+const METRICS = [['must', '필수 원고', '예상 읽는 시간'], ['count', '이벤트 수', '카드와 기간'], ['time', '읽는 시간', '모든 채널 · 예상'], ['main', 'STORY 분량', '예상 읽는 시간'], ['lines', '대사 수', '가장 많을 때'], ['answers', '답 수', '가장 많을 때'], ['issues', '겹침 · 오류', '검수에서 센 수']];
 const ROWS = [['who', '멤버'], ['ch', '종류'], ['type', '배치 유형']];
 const TYPES = [['free', '독립형'], ['fixed', '고정형'], ['chain', '종속형']];
 /** 후보 막대는 이 수까지만 높이로 그린다(넘으면 ▲) */
 const CAND_CAP = 40;
 /** 이 주 수 이상 안 나오면 공백으로 적는다 */
-const GAP = 8;
+const GAP = 3;
 const SPEEDKEY = 'debut.tool.read';
 /** 1분에 읽는 글자 수. 이 브라우저에만 남는 값 */
 function readSpeed() {
@@ -32,6 +32,16 @@ function state() {
   const st = (ui.scroll.road ??= {});
   if (st.week === undefined) Object.assign(st, { week: ui.week, unit: 'w', rows: 'who', metric: 'must', multi: false, picks: [], pop: '', view: false, y: 0 });
   return st;
+}
+/** 폭: [열쇠, 글, 넓게 보는 주 수, 그 구간이 차지하는 몫]. 뒤는 좁게 다 보인다 */
+const SPANS = [['12', '1~12주', 12, .7], ['24', '24주', 24, .75], ['108', '108주', WEEKS, 1]];
+/** x(w) = 1..w주가 차지하는 몫(0~1), grow(w) = 그 주의 폭 */
+function scale(st) {
+  const [, , focus, share] = SPANS.find(([k]) => k === (st.span ?? '12'));
+  const near = focus < WEEKS ? share / focus : 1 / WEEKS, far = focus < WEEKS ? (1 - share) / (WEEKS - focus) : 0;
+  const x = (w) => (w <= focus ? w * near : focus * near + (w - focus) * far);
+  const grow = (w) => +(((w <= focus ? near : far) * WEEKS).toFixed(4));
+  return { x, grow, sum: (ws) => ws.reduce((n, w) => n + grow(w), 0), far: (w) => w > focus };
 }
 const monthOf = (w) => Math.floor((w - 1) / 4);
 const monthWeeks = (m) => [1, 2, 3, 4].map((i) => m * 4 + i);
@@ -108,7 +118,7 @@ function laneCount(d, weeks, rows, key) {
   return (rows === 'ch' ? s.all : s.events).filter((e) => keyOf(e, rows) === key).length;
 }
 const lanes = (rows) => (rows === 'who' ? MEMBERS.filter((m) => !ui.f.who || ui.f.who === m.id).map((m) => [m.id, m.name])
-  : rows === 'ch' ? CHANNELS.filter((c) => !ui.f.ch || ui.f.ch === c).map((c) => [c, c]) : TYPES.filter(([k]) => !ui.f.place || ui.f.place === k));
+  : rows === 'ch' ? CHANNELS.filter((c) => !ui.f.ch || ui.f.ch === c).map((c) => [c, chName(c)]) : TYPES.filter(([k]) => !ui.f.place || ui.f.place === k));
 /** 주의 이벤트 수. 종속형은 따로(캘린더와 같은 꼴) */
 const countText = (s) => `${s.count}개${s.chain ? ` · 종속형 ${s.chain}` : ''}`;
 /** 고른 칸의 한 줄 설명. 올리거나 누르면 바뀐다 */
@@ -146,15 +156,15 @@ function selectWeek(w, shift) {
 }
 
 /** 막대 한 줄. 진한 몸통 = 가장 적을 때, 빗금 = 가장 많을 때까지의 폭 */
-function bars(cls, values, cap) {
+function bars(cls, values, cap, grows) {
   const top = Math.max(1, cap ?? Math.max(...values.map((v) => v.max)));
   const pct = (n) => (n ? Math.max(4, (Math.min(n, top) / top) * 100) : 0);
-  return h('div.rd-bars.' + cls, {}, values.map((v) => h('i' + (v.max > top ? '.clip' : ''), {},
+  return h('div.rd-bars.' + cls, {}, values.map((v, k) => h('i' + (v.max > top ? '.clip' : '') + (grows[k].far ? '.far' : ''), { style: `flex:${grows[k].grow} 1 0` },
     v.min ? h('b', { style: `height:${pct(v.min)}%` }) : null, v.max > v.min ? h('s', { style: `bottom:${pct(v.min)}%;height:${pct(v.max) - pct(v.min)}%` }) : null,
     v.max > top ? h('em', {}, String(v.max)) : null)));
 }
 /** 멤버 줄: 접어도 주 단위 그대로(공백의 주 수가 같게). 나온 주는 채우고, 오래 비면 「n주 공백」 */
-function presence(d, id) {
+function presence(d, id, sc) {
   const m = d.members.find((x) => x.id === id), out = [];
   for (let w = 1; w <= WEEKS;) {
     let next = w; while (next <= WEEKS && !m.weeks[next] === !m.weeks[w]) next++;
@@ -162,38 +172,42 @@ function presence(d, id) {
     else if (next - w >= GAP) out.push(h('i.gap', { style: `grid-column:${w}/${next}` }, h('span', {}, `${next - w}주 공백`)));
     w = next;
   }
-  return h('div.rd-pres', { style: `grid-template-columns:repeat(${WEEKS},minmax(0,1fr))` }, out);
+  return h('div.rd-pres', { style: `grid-template-columns:${Array.from({ length: WEEKS }, (_, i) => `minmax(0,${sc.grow(i + 1)}fr)`).join(' ')}` }, out);
 }
 const row = (cls, label, sub, body, img) => h('div.rd-r.' + cls, {}, h('span.rd-l', {}, h('b', {}, img && h('img.rd-face', { src: img, alt: '' }), label), sub && h('small', {}, sub)), h('div.rd-p', {}, body));
 
 function timeline(d, st, info, width) {
   const size = st.unit === 'w' ? 1 : 4, bins = Array.from({ length: WEEKS / size }, (_, i) => (size === 1 ? [i + 1] : monthWeeks(i)));
   const metric = METRICS.find(([k]) => k === st.metric);
-  const binOf = (w) => Math.floor((w - 1) / size), at = (w) => `${((binOf(w) + 1) / bins.length) * 100}%`;
+  const binOf = (w) => Math.floor((w - 1) / size), sc = scale(st);
+  /** 칸 i의 왼쪽 몫 */
+  const left = (i) => sc.x(Math.min(WEEKS, i * size));
+  const at = (w) => `${left(binOf(w) + 1) * 100}%`;
+  const grows = bins.map((ws) => ({ grow: sc.sum(ws), far: sc.far(ws[0]) }));
   const kind = (m) => (m.free ? '.free' : m.debut ? '.debut' : '');
   const cand = bins.map((ws) => { const n = sumOf(d, ws).cand; return { min: n, max: n }; });
   const lane = lanes(st.rows).map(([k, name]) => {
     if (st.rows === 'who') {
       const m = d.members.find((x) => x.id === k);
-      return row('mem', name, m.gap >= GAP ? `공백 최장 ${m.gap}주` : '', presence(d, k), DATA.faces?.[k]);
+      return row('mem', name, m.gap >= GAP ? `공백 최장 ${m.gap}주` : '', presence(d, k, sc), DATA.faces?.[k]);
     }
     const n = bins.map((ws) => laneCount(d, ws, st.rows, k));
-    return row('mem', name, `최대 ${Math.max(...n)}개`, bars('lane', n.map((x) => ({ min: x, max: x }))));
+    return row('mem', name, `최대 ${Math.max(...n)}개`, bars('lane', n.map((x) => ({ min: x, max: x })), undefined, grows));
   });
   const plot = h('div.rd-tl', {},
     h('div.rd-r.flags', { 'aria-hidden': 'true' }, h('span.rd-l'), h('div.rd-p', {}, marks().map((m) => h('em' + kind(m), { style: `left:${at(m.week)}` }, m.mark)))),
-    row('big.must', metric[1], metric[2], bars('must', bins.map((ws) => value(d, ws, st.metric)))),
-    row('big.cand', '조건부 후보', '그 주에 걸리는 것', bars('cand', cand, Math.max(1, Math.min(CAND_CAP * size, Math.max(...cand.slice(1).map((v) => v.max)))))),
+    row('big.must', metric[1], metric[2], bars('must', bins.map((ws) => value(d, ws, st.metric)), undefined, grows)),
+    row('big.cand', '조건부 후보', '그 주에 걸리는 것', bars('cand', cand, Math.max(1, Math.min(CAND_CAP * size, Math.max(...cand.slice(1).map((v) => v.max)))), grows)),
     lane,
     h('div.rd-lines', { 'aria-hidden': 'true' }, marks().map((m) => h('i' + kind(m), { style: `left:${at(m.week)}` }))));
   // 그림 위 한 장: 올리면 수가 보이고, 누르면 그 달을 편다
-  const place = (el, i, n = 1) => { el.style.left = `${(i / bins.length) * 100}%`; el.style.width = `${(n / bins.length) * 100}%`; };
+  const place = (el, i, n = 1) => { el.style.left = `${left(i) * 100}%`; el.style.width = `${(left(i + n) - left(i)) * 100}%`; };
   const cursor = h('i.rd-cur', { hidden: true }), sel = h('i.rd-sel');
   const picks = st.picks.map((w) => { const el = h('i.rd-pick'); place(el, binOf(w)); return el; });
   place(sel, binOf(monthWeeks(monthOf(st.week))[0]), 4 / size);
   let hover = binOf(st.week);
   const show = (i) => { hover = i; place(cursor, i); cursor.hidden = false; info.replaceChildren(...infoText(d, st, bins[i])); };
-  const indexAt = (ev) => { const r = hit.getBoundingClientRect(); return Math.min(bins.length - 1, Math.max(0, Math.floor(((ev.clientX - r.left) / r.width) * bins.length))); };
+  const indexAt = (ev) => { const r = hit.getBoundingClientRect(), p = (ev.clientX - r.left) / r.width; const i = bins.findIndex((_, k) => p < left(k + 1)); return p < 0 ? 0 : i < 0 ? bins.length - 1 : i; };
   const hit = h('div.rd-hit', {
     tabIndex: 0, role: 'group', 'aria-label': '108주 그림. 좌우 화살표로 옮기고 Enter로 골라요', 'data-at': 'hit',
     onpointermove: (ev) => show(indexAt(ev)), onpointerdown: (ev) => show(indexAt(ev)),
@@ -205,14 +219,22 @@ function timeline(d, st, info, width) {
     },
   }, sel, picks, cursor);
   plot.append(hit);
-  // 달 단추. 좁으면 두세 달을 묶어 누르는 자리를 44px로 지킨다
-  const group = Math.max(1, Math.ceil(44.1 / (width / MONTHS))), month = monthOf(st.week);
-  const months = Array.from({ length: Math.ceil(MONTHS / group) }, (_, i) => {
-    const from = i * group, to = Math.min(MONTHS, from + group) - 1, on = month >= from && month <= to;
+  // 달 단추. 좁은 달은 묶어 누르는 자리를 44px로 지킨다
+  const month = monthOf(st.week), groups = [];
+  const px = (from, to) => (sc.x((to + 1) * 4) - sc.x(from * 4)) * width;
+  for (let from = 0; from < MONTHS;) {
+    let to = from;
+    while (to < MONTHS - 1 && px(from, to) < 44.1) to++;
+    if (px(from, to) < 44.1 && groups.length) { groups.at(-1)[1] = to; break; }
+    groups.push([from, to]); from = to + 1;
+  }
+  const months = groups.map(([from, to], i) => {
+    const on = month >= from && month <= to;
     const name = from === to ? `${from + 1}달` : `${from + 1}~${to + 1}달`;
     // 고른 묶음을 다시 누르면 묶음 안의 다음 달
     const next = on && month < to ? month + 1 : from;
-    return h('button' + (on ? '.on' : ''), { 'data-at': 'mo' + i, style: `flex:${to - from + 1}`, 'aria-pressed': String(on), 'aria-label': on && from !== to ? `${name}, 지금 ${month + 1}달. 누르면 ${next + 1}달` : name, onclick: () => change({ week: monthWeeks(next)[0] }) },
+    const grow = sc.sum(Array.from({ length: (to - from + 1) * 4 }, (_, k) => from * 4 + k + 1));
+    return h('button' + (on ? '.on' : ''), { 'data-at': 'mo' + i, style: `flex:${grow} 1 0`, 'aria-pressed': String(on), 'aria-label': on && from !== to ? `${name}, 지금 ${month + 1}달. 누르면 ${next + 1}달` : name, onclick: () => change({ week: monthWeeks(next)[0] }) },
       from === to ? name : `${from + 1}~${to + 1}`, on && from !== to && h('small', {}, `지금 ${month + 1}달`));
   });
   return [plot, h('div.rd-r.axis', {}, h('span.rd-l'), h('div.rd-months', { role: 'group', 'aria-label': '달' }, months))];
@@ -230,31 +252,35 @@ function changes(list, max) {
   return { rows: (max ? top.slice(0, max) : top).map(one), rest: max ? Math.max(0, top.length - max) : 0 };
 }
 const tallyText = (events, rows, list) => list.map(([k, t]) => [t, events.filter((e) => keyOf(e, rows) === k).length]).filter(([, n]) => n).map(([t, n]) => `${t} ${n}`).join(' · ');
+const asksOf = (e) => !!e.v.pages && optsOf(e.v).some((o) => o.id !== 'line');
+/** 이 주에 비어 있는 날, 안 나오는 멤버 */
+function emptyOf(d, w, s) {
+  const days = [...WEEK].filter((_, i) => { const day = (w - 1) * 7 + i; return !s.all.some((e) => e.t.day <= day && (e.t.until ?? e.t.day) >= day); });
+  const who = d.members.filter((m) => (!ui.f.who || ui.f.who === m.id) && !m.weeks[w]).map((m) => NAME[m.id]);
+  return [days.length > 0 && days.length < 7 && `빈 날 ${days.join('·')}`, who.length > 0 && `안 나옴 ${who.join('·')}`].filter(Boolean).join(' · ');
+}
 
-/** 고른 달의 네 주 */
+/** 고른 달의 네 주: 주차와 분량 / 종류 상자 / 답 · 조건부 · 빈 곳. 나머지는 눌러서 */
 function zoom(d, st, info) {
   const month = monthOf(st.week), checks = marks();
   const cards = monthWeeks(month).map((w) => {
-    const s = sumOf(d, [w]), m = checks.find((x) => x.week === w), fx = changes(s.events, 2), picked = st.picks.includes(w);
+    const s = sumOf(d, [w]), m = checks.find((x) => x.week === w), picked = st.picks.includes(w), asks = s.all.filter(asksOf).length, empty = emptyOf(d, w, s);
     const show = () => info.replaceChildren(...infoText(d, st, [w]));
-    const text = `${w}주, ${countText(s)}, 필수 ${s.mustCount}개 ${timeText(s.mustTime)}, 후보 ${s.cand}개${m ? `, ${m.name}` : ''}. ${st.multi ? (picked ? '골랐음' : '누르면 비교에 넣어요') : '누르면 캘린더'}`;
+    const text = `${w}주, ${countText(s)}, 필수 ${s.mustCount}개 ${timeText(s.mustTime)}, 후보 ${s.cand}개, 답 필요 ${asks}개${m ? `, ${m.name}` : ''}. ${st.multi ? (picked ? '골랐음' : '누르면 비교에 넣어요') : '누르면 캘린더'}`;
     const click = (ev) => {
       if (st.multi || ev.shiftKey || ev.ctrlKey || ev.metaKey) { st.multi = true; selectWeek(w, ev.shiftKey); } else { st.week = w; toWeek(w); }
     };
+    const kinds = CHANNELS.map((c) => [c, s.all.filter((e) => e.ch === c).length]).filter(([, n]) => n);
     return h(`button.rd-z${w === st.week ? '.on' : ''}${w === ui.week ? '.now' : ''}${picked ? '.pick' : ''}`, { 'data-at': 'w' + w, 'data-w': w, 'aria-label': text, 'aria-pressed': st.multi ? String(picked) : null, onclick: click, onpointerenter: show, onfocus: show },
-      h('b', {}, `${picked ? '✓ ' : ''}${w}주`, m && h('em', {}, m.mark, h('span', {}, ` ${m.name}`))),
-      h('span', {}, `필수 ${s.mustCount}개 · ${timeText(s.mustTime)}`),
-      h('span.rd-n', {}, `후보 ${s.cand}개`),
-      h('span.rd-x', {}, countText(s)),
-      h('span.rd-x', {}, tallyText(s.all, 'ch', CHANNELS.map((c) => [c, c])) || '이벤트 없음'),
-      h('span.rd-x', {}, tallyText(s.events, 'type', TYPES)),
-      fx.rows.length > 0 && h('span.rd-x', {}, fx.rows.join(' · ') + (fx.rest ? ` · ${fx.rest}개 더` : '')));
+      h('b', {}, `${picked ? '✓ ' : ''}${w}주`, h('span', {}, `필수 ${s.mustCount}개 ${timeText(s.mustTime)}`), m && h('em', {}, m.mark, h('span', {}, ` ${m.name}`))),
+      h('span.rd-k', {}, h('span.rd-all', {}, `${s.count}개`), kinds.map(([c, n]) => h('span.kbox.c-' + c, { title: `${chName(c)} ${n}개` }, h('i', {}, chName(c) + ' '), String(n)))),
+      h('span.rd-x', {}, [`답 필요 ${asks}`, `조건부 최대 ${s.cand}`, empty].filter(Boolean).join(' · ')));
   });
   return h('div.rd-zoom', { role: 'group', 'aria-label': `${month + 1}달의 네 주` }, cards,
     h('button.btn.main.rd-more', { 'data-at': 'detail', onclick: () => change({ pop: 'detail' }) }, icon('next'), h('span', {}, `${month + 1}달 자세히`)));
 }
 
-const HEAD = ['주', '이벤트', '필수', '후보', '읽는 시간(예상)', '본편(예상)', '대사', '답', '겹침 · 오류'];
+const HEAD = ['주', '이벤트', '필수', '후보', '읽는 시간(예상)', 'STORY(예상)', '대사', '답', '겹침 · 오류'];
 function table(d, weeks, label) {
   const issues = issuesByWeek(d);
   const cells = (s, n) => [s.chain ? `${s.count} · 종속형 ${s.chain}` : s.count, `${s.mustCount} · ${timeText(s.mustTime)}`, s.cand, timeText(s.time), timeText(s.main), range(s.lines, ''), range(s.answers, ''), n].map((x) => h('td', {}, String(x)));
@@ -275,7 +301,7 @@ function detailPanel(d, st) {
   return [`${month + 1}달 자세히`, [
     table(d, monthWeeks(month), `${month + 1}달`),
     h('div.rd-weeks', {}, seg('주', monthWeeks(month).map((x) => [x, `${x}주`]), w, (x) => change({ week: x }))),
-    chips('종류', CHANNELS.map((c) => [c, c]), (e, k) => e.ch === k, (ch) => ({ ch, week: w })),
+    chips('종류', CHANNELS.map((c) => [c, chName(c)]), (e, k) => e.ch === k, (ch) => ({ ch, week: w })),
     chips('배치 유형', TYPES, (e, k) => e.place.type === k, (place) => ({ place, week: w }), events),
     chips('멤버', MEMBERS.map((m) => [m.id, m.name]), (e, k) => cast(e.v).named.includes(k), (who) => ({ who, week: w })),
     note(`${w}주 바뀌는 수치`, events),
@@ -311,16 +337,19 @@ function draw(el) {
   const n = d.n, filtered = n.shown !== n.total, num = (x) => x.toLocaleString('ko');
   const none = d.list.filter((e) => !e.v.old && !weeksOf(e).length).length; // 날이 없거나 이레보다 긴 것
   const top = h('div.rd-top', {},
-    seg('단위', [['w', '108주'], ['m', '달로 접기']], st.unit, (unit) => change({ unit })),
+    seg('폭', SPANS.map(([k, t]) => [k, t]), st.span ?? '12', (span) => change({ span })),
+    seg('단위', [['w', '주마다'], ['m', '달로 접기']], st.unit, (unit) => change({ unit })),
     seg('아래 줄', ROWS, st.rows, (rows) => change({ rows })),
     h('button.btn.soft' + (st.multi ? '.on' : ''), { 'data-at': 'multi', 'aria-pressed': String(st.multi), onclick: () => change({ multi: !st.multi, picks: [] }) }, '여러 주 비교'),
-    st.rows === 'who' && h('button.btn.soft', { 'data-at': 'members', onclick: () => change({ pop: 'members' }) }, '멤버 수치'),
-    h('button.rd-open', { onclick: () => toList({ week: 'none' }) }, `주를 정할 수 없는 것 ${num(none)}개`));
-  const key = h('div.rd-key', {},
-    st.rows === 'who' && h('span', {}, '공백 = 주가 정해진 이벤트가 없는 기간(조건부 후보는 있어요)'),
+    st.rows === 'who' && h('button.btn.soft', { 'data-at': 'members', onclick: () => change({ pop: 'members' }) }, '멤버 수치'));
+  // 설명은 한 줄. 긴 것은 「?」로 편다
+  const key = h('div.rd-key' + (st.help ? '.all' : ''), {},
+    h('button.rd-help', { 'data-at': 'help', 'aria-label': '그림 설명', 'aria-expanded': String(!!st.help), onclick: () => change({ help: !st.help }) }, h('b', {}, '?')),
     h('span.k', {}, h('i.must'), METRICS.find(([k]) => k === st.metric)[1]), h('span.k', {}, h('i.hatch'), '갈림의 폭'), h('span.k', {}, h('i.cand'), '조건부 후보(▲ 더 많음)'),
-    marks().map((m) => h('span', {}, `${m.mark} ${m.text}`)),
-    h('span.total', {}, `전체 ${num(n.total)}개 = 게임에 나오는 ${num(n.live)} + 옛 저장 ${n.old}${filtered ? ` · 거른 결과 ${num(n.shown)}개` : ''} · 늘 열려 있는 후보 ${pool(d).map(num).join('~')}개는 막대에 없어요`));
+    marks().map((m) => h('span.mk', {}, `${m.mark} ${m.text}`)),
+    h('button.rd-open', { onclick: () => toList({ week: 'none' }) }, `주를 정할 수 없는 것 ${num(none)}개`),
+    st.rows === 'who' && h('span.more', {}, '공백 = 주가 정해진 이벤트가 없는 기간(조건부 후보는 있어요)'),
+    h('span.total' + (filtered ? '' : '.more'), {}, `전체 ${num(n.total)}개 = 게임에 나오는 ${num(n.live)} + 옛 저장 ${n.old}${filtered ? ` · 거른 결과 ${num(n.shown)}개` : ''} · 늘 열려 있는 후보 ${pool(d).map(num).join('~')}개는 막대에 없어요`));
   const scroll = h('div.rd-scroll', { onscroll: () => { st.y = scroll.scrollTop; } }, top, key, plot, axis);
   const cmp = st.multi && h('div.rd-cmp', { role: 'region', 'aria-label': '고른 주 비교' }, st.picks.length
     ? table(d, [...st.picks].sort((a, b) => a - b), `합계 ${st.picks.length}주`)
@@ -338,7 +367,7 @@ function bar(mid, end) {
     st.view && h('div.fpop', { role: 'dialog', 'aria-label': '보기 설정' }, h('div.sh', {}, h('b', {}, '보기 설정'), iconBtn('x', '보기 설정 닫기', () => change({ view: false }))),
       h('label.rd-set', {}, '위 막대에 보일 것', h('select', { 'aria-label': '막대 기준', 'data-at': 'metric', onchange: (ev) => change({ metric: ev.target.value }) }, METRICS.map(([k, t]) => h('option', { value: k, selected: k === st.metric }, t)))),
       h('label.rd-set', {}, '1분에 읽는 글자 수', h('input', { type: 'number', min: 100, max: 3000, step: 50, value: readSpeed(), 'aria-label': '1분에 읽는 글자 수', 'data-at': 'speed', onchange: (ev) => { try { localStorage.setItem(SPEEDKEY, ev.target.value); } catch { /* 못 남기면 처음 값 */ } change(); } }))));
-  end.append(filterButton(), settings, h('button.btn.main', { onclick: () => newEventAt({ day: (state().week - 1) * 7 }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트')));
+  end.append(filterButton(), settings, h('button.btn.main', { onclick: () => openWriter({ day: (state().week - 1) * 7 }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트')));
 }
 addEventListener('resize', () => { if (box?.isConnected && ui.page === '이벤트' && ui.view === 'road') paint(); });
 

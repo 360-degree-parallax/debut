@@ -3,7 +3,7 @@ import { toast, uniq } from './dom.mjs';
 import { DATA, RANK, SPOTS, VIEWS, WEEK, sceneOf } from './data.mjs';
 import { DB, edit, editAll, mine, own, undo } from './state.mjs';
 import { EV, timed } from './model.mjs';
-import { LAST_DAY, check, move, offHours, rangeWhy } from './time.mjs';
+import { LAST_DAY, check, move, offHours, rangeWhy, chName } from './time.mjs';
 import { followersOf, placeFor } from './entries.mjs';
 import { NO_PARENT } from './place.mjs';
 
@@ -11,7 +11,7 @@ import { NO_PARENT } from './place.mjs';
 const ORDER = ['본편', 'LINK', '관계', '돌발', 'PULSE', '활동', '데뷔 뒤', '업무', '결산'];
 const OLDMAPS = uniq([...ORDER, ...VIEWS.map((v) => v.area)]).filter((a) => VIEWS.some((v) => v.area === a && !v.old));
 const maps = () => [...OLDMAPS.map((name) => ({ id: name, name })), ...Object.entries(DB.maps).map(([id, m]) => ({ id, ...m, own: true }))];
-const mapName = (id) => DB.maps[id]?.name ?? id;
+const mapName = (id) => chName(DB.maps[id]?.name ?? id);
 const placed = (v) => !!v.area;
 const inMap = (id) => [...EV.values()].filter((v) => v.area === id && !v.old);
 const firstAt = new Map(); 
@@ -155,7 +155,7 @@ const whyNot = (id, to) => { const v = EV.get(id); return v ? movedRow(v, to).wh
 function seat(id, at, before, keep) {
   const v = EV.get(id), key = sceneOf(id) || id, day = keep ? undefined : dayOf(at), was = DB.days[key];
   if (!keep && placeFor(v).type !== 'free') { toast(whyStuck(v)); return false; }
-  if (sceneOf(id) && day === undefined) { toast('본편 장면은 주와 요일이 있는 가지에만 놓을 수 있어요.'); return false; }
+  if (sceneOf(id) && day === undefined) { toast('STORY 장면은 주와 요일이 있는 가지에만 놓을 수 있어요.'); return false; }
   const list = itemsOf(at.area, at.lane, at.sub ?? '').filter((x) => x.id !== id), i = before ? list.findIndex((x) => x.id === before) : list.length;
   const [a, b] = [list[i - 1], list[i]];
   let row;

@@ -5,13 +5,14 @@ import { setDay, ui, undo } from './state.mjs';
 import { REV } from './model.mjs';
 import { entries, entry, followersOf, passes } from './entries.mjs';
 import { moveEvents, rowOf, whyNot } from './seat.mjs';
-import { choose, newEventAt, openEvent } from './select.mjs';
+import { choose, openEvent } from './select.mjs';
+import { openWriter } from './writer.mjs';
 import { placeBadge } from './badge.mjs';
 import { filterButton } from './weekbar.mjs';
 import { chevron } from './move.mjs';
 import { paint } from './frame.mjs';
 import { onView } from './views.mjs';
-import { AT, BAND_START, CHANNELS, before, bundle, clashes, conditional, forks, move, onDay, stack, toMinute, toTime } from './time.mjs';
+import { AT, BAND_START, CHANNELS, HOURS, before, bundle, clashes, conditional, forks, move, onDay, stack, toMinute, toTime, chName } from './time.mjs';
 import { orderPanel } from './order.mjs';
 import { dayFacts, drawTable, split } from './daytable.mjs';
 import { hooks } from './panel.mjs';
@@ -32,6 +33,7 @@ const dayName = (d) => `${Math.floor(d / 7) + 1}주 ${WEEK[d % 7]}요일`;
 const narrow = () => innerWidth < 1000;
 const PATHS = {
   POST: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 7l8 6 8-6',
+  flag: 'M6 21V4M6 4.5h12l-3 4 3 4H6',
   서브: 'M6 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M18 15.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M6 9v3a6 6 0 0 0 6 6h3',
   lock: 'M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4',
   warn: 'M12 3L2 20h20zM12 10v4M12 17v.1',
@@ -47,11 +49,18 @@ const clashList = () => clashData().list;
 
 // ── 무엇을 어디에
 const isChain = (e) => e.place.type === 'chain';
+// 시간축의 줄: STORY와 WORK는 한 줄에서 본다(상자로 가른다)
+const LANES = CHANNELS.filter((c) => c !== '활동');
+const lane = (e) => (e.ch === '활동' ? '본편' : e.ch);
+const laneName = (ch) => (ch === '본편' ? `${chName('본편')}·${chName('활동')}` : chName(ch));
+const badge = (e) => e.place.type !== 'free' && placeBadge(e.v);
+/** 답에 게임 속 마감이 있으면 그 분(「4시간 안에 답」). 넘기면 다음 날 */
+const dueAt = (it) => { const h = /(\d+)시간 안에 답/.exec(it.e.v.when ?? ''); return h ? it.m + +h[1] * 60 : null; };
 /** 이 날의 것: at = 시간축 카드, chips = 시각 없이 나오는 것, kids = 앞 카드에 접힌 것 */
 function collect(day, f = ui.f) {
   const all = entries().filter((e) => !e.v.old && passes(e, f, '')), { cards, bands } = onDay(all, day);
   const here = new Set([...cards, ...bands].map((e) => e.v.id)), kids = new Map(), at = [], chips = new Map();
-  const chip = (e, kind) => { const k = kind + '|' + e.ch; (chips.get(k) ?? chips.set(k, []).get(k)).push(e); };
+  const chip = (e, kind) => { const k = kind + '|' + lane(e); (chips.get(k) ?? chips.set(k, []).get(k)).push(e); };
   // 종속형은 거슬러 올라가 이 날에 보이는 독립형 · 고정형 카드에 접는다. 없으면 제 카드로
   const shownParent = (e) => {
     for (let p = e.place.from?.id, i = 0; p && i < 20; i++) { const up = entry(p); if (!up) break; if (here.has(p) && !isChain(up)) return p; p = up.place.from?.id; }
@@ -83,11 +92,11 @@ function collect(day, f = ui.f) {
   return { at, chips, kids, cond };
 }
 // ── 화면 상태. 보던 자리 · 눈금은 ui.scroll.day에 남는다
-const view = () => { const v = ui.scroll.day ??= {}; v.mode ??= 'table'; v.zoom ??= 60; v.left ??= FIRST; v.top ??= 0; return v; };
+const view = () => { const v = ui.scroll.day ??= {}; v.mode ??= 'table'; v.zoom ??= 0; v.left ??= FIRST; v.top ??= 0; return v; };
 const axisOn = () => view().mode === 'axis';
 hooks.facts = (v) => (ui.view === 'day' ? dayFacts(v) : null);
 /** 채널 차례. 저장된 차례에 없는 채널은 뒤에 붙인다 */
-const channels = () => { const o = (view().order ?? []).filter((c) => CHANNELS.includes(c)); return [...o, ...CHANNELS.filter((c) => !o.includes(c))]; };
+const channels = () => { const o = (view().order ?? []).filter((c) => LANES.includes(c)); return [...o, ...LANES.filter((c) => !o.includes(c))]; };
 /**
  * 가로축: 분 → x, x → 분. busy면 이벤트가 없는 시간은 좁게 접는다(at의 카드가 덮는 시간만 제 폭).
  */
@@ -114,7 +123,7 @@ let wide = new Set(), wideDay = -1; // 묶음을 펼친 채널(날이 바뀌면 
 const centerNow = () => (geo ? geo.inv(geo.sc.scrollLeft + geo.viewW() / 2) : null);
 function setZoom(z) {
   const v = view(); if (v.zoom === z) return;
-  zoomTo = centerNow(); v.zoom = z; paint();
+  zoomTo = v.zoom ? centerNow() : null; v.zoom = z; paint(); // 하루 맞춤에서 나오면 보던 자리로
 }
 function goDay(d) { pend = null; open = null; setDay(d); paint(); }
 function goTime(minute) {
@@ -131,7 +140,7 @@ function preview(e, minute) {
   const n = followersOf(e.v.id).length;
   const body = e.t.send ? `${toTime(minute)}이 지나면 도착해요` : `${SPOTS[spot] ?? '밤'}에 나와요`;
   const same = !e.t.send && spot === rowOf(e.v)?.spot;
-  return { bad: false, head: `${toTime(minute)} · ${body}`, body: [same && '참고 시각만 바뀌고 나오는 때는 그대로예요', n && `따라오는 이벤트 ${n}개`].filter(Boolean).join(' · ') || e.v.title };
+  return { bad: false, head: `${toTime(minute)} · ${body}`, body: [same && '표시 시각만 바뀌고 나오는 때는 그대로예요', n && `따라오는 이벤트 ${n}개`].filter(Boolean).join(' · ') || e.v.title };
 }
 /** 못 옮기면 까닭, 되면 '' */
 function fixedWhy(e) {
@@ -145,7 +154,7 @@ function commit(id, minute) {
   const { done, skipped, followed } = moveEvents([id], { minute });
   if (!done.length) return toast(skipped[0]?.why ?? '옮기지 못했어요.');
   const now = entry(id);
-  const then = now.t.send ? '' : now.t.spot === spot ? ` · 참고 시각만 바뀌었어요. 나오는 때는 그대로 ${SPOTS[spot]}이에요` : ` · ${SPOTS[now.t.spot]}에 나와요`;
+  const then = now.t.send ? '' : now.t.spot === spot ? ` · 표시 시각만 바뀌었어요. 나오는 때는 그대로 ${SPOTS[spot]}이에요` : ` · ${SPOTS[now.t.spot]}에 나와요`;
   toast(`「${e.v.title}」 ${toTime(minute)}${then}${followed ? ` · 따라오는 것 ${followed}개` : ''}`, '되돌리기', undo);
 }
 function ghost(card, m, x) {
@@ -193,7 +202,7 @@ function startDrag(ev, card, it) {
     // 제자리로 돌아오면 09:07 같은 분을 그대로 둔다
     m = Math.abs(moved - it.m) < 2.5 ? it.m : Math.min(1435, Math.max(0, Math.round(moved / 5) * 5));
     const row = document.elementFromPoint(e.clientX, e.clientY)?.closest('.drow');
-    blocked = !!row && row.dataset.ch !== it.e.ch;
+    blocked = !!row && row.dataset.ch !== lane(it.e);
     ghost(card, m, x);
     if (blocked) { const g = $('.dghost', track); g.classList.add('bad'); g.replaceChildren(h('b', {}, '여기에 놓을 수 없어요'), h('span', {}, '채널을 바꾸면 이벤트 종류가 달라져요')); }
   };
@@ -238,9 +247,9 @@ function flush() {
 const clashOf = (id, day) => clashList().filter((c) => c.day === day && c.ids.includes(id));
 function meta(it) {
   const { e } = it, t = e.t;
-  if (t.from === 'text') return [pic('lock'), `글에 적힌 ${toTime(t.minute)}`];
-  if (t.send) return [it.stage ? `${toTime(it.m)} 뒤` : toTime(t.minute)];
-  return [it.stage ? '단계에 들어가면' : `참고 시각 ${toTime(t.minute)}`];
+  if (t.from === 'text') return [pic('lock'), `글 속 ${toTime(t.minute)}`];
+  if (t.send) return [it.stage ? `${toTime(it.m)} 뒤 도착` : `${toTime(t.minute)} 도착`];
+  return [it.stage ? '단계에 들어가면' : `${toTime(t.minute)} 표시`];
 }
 function card(it, ctx) {
   const { e } = it, { v, t, place: p } = e, found = ctx.warn.get(v.id) ?? [], bad = found.some((c) => c.level === 'warn');
@@ -248,17 +257,17 @@ function card(it, ctx) {
   const forked = ctx.forked.has(v.id), check = ctx.checks.has(v.id);
   // 발생 기준: exact = 그 시각에 시작(점), ref = 시간대로 나오고 분은 참고, stage = 분 없음
   const basis = it.stage ? '.stage' : t.send ? '.exact' : '.ref';
-  const cls = ['.dcard', basis, p.type === 'fixed' && '.fixed', t.from === 'text' && '.text', bad && '.clash', sel && '.sel', p.type === 'chain' && '.chain'].filter(Boolean).join('');
+  const cls = ['.dcard', '.c-' + e.ch, basis, p.type === 'fixed' && '.fixed', t.from === 'text' && '.text', bad && '.clash', sel && '.sel', p.type === 'chain' && '.chain'].filter(Boolean).join('');
   const el = h('div' + cls, {
     role: 'button', tabIndex: 0, 'data-id': v.id, 'aria-pressed': String(sel),
-    'aria-label': `${v.title}. ${it.stage ? '' : (t.send ? '' : '참고 시각 ') + toTime(t.minute) + '. '}${p.name}${bad ? '. 겹쳐요' : ''}${forked ? '. 갈림' : ''}${fixedWhy(e) ? '. 못 옮겨요' : ''}`,
+    'aria-label': `${v.title}. ${it.stage ? '' : toTime(t.minute) + (t.send ? ' 도착. ' : ' 표시. ')}${p.name}${bad ? '. 겹쳐요' : ''}${forked ? '. 갈림' : ''}${fixedWhy(e) ? '. 못 옮겨요' : ''}`,
     style: `left:${it.x}px;top:${GAP + it.lane * (CARD_H + GAP)}px;width:${ctx.w}px`,
     onclick: (ev) => { if (ev.target.closest('.place,.kidbtn')) return; choose(ev, v.id, ctx.ids); },
     onpointerdown: (ev) => startDrag(ev, el, it), onkeydown: (ev) => key(ev, el, it, ctx.ids),
     onblur: () => { if (pend?.id === v.id) setTimeout(() => { if (document.activeElement?.dataset?.id !== v.id) flush(); }, 0); },
     ondragstart: (ev) => ev.preventDefault(), oncontextmenu: (ev) => ev.preventDefault(),
   },
-  h('span.dmeta', {}, p.type !== 'chain' && !t.edit && t.from !== 'text' && pic('lock'), h('b', {}, meta(it)), placeBadge(v),
+  h('span.dmeta', {}, p.type !== 'chain' && !t.edit && t.from !== 'text' && pic('lock'), h('b', {}, meta(it)), h('span.kbox.c-' + e.ch, {}, chName(e.ch)), badge(e),
     found.length ? h('span.clashtag' + (bad ? '' : '.info'), {}, pic('warn'), bad ? '겹침' : '주의') : null,
     forked ? h('span.clashtag.fork', {}, '갈림') : check ? h('span.clashtag.info', {}, '확인 필요') : null,
     !forked && !found.length && conditional(v) && p.type !== 'chain' ? h('small.condtag', {}, '조건') : null),
@@ -269,9 +278,23 @@ function card(it, ctx) {
   return el;
 }
 
+/** 나올 수 있는 동안: 장면은 시간대에 들어가면 나온다. 카드 아래 띠 */
+function span(it, x) {
+  const spot = it.e.t.spot, range = !it.e.t.send && HOURS[spot];
+  if (!range) return null;
+  const [a, b] = range.map((t) => toMinute(t));
+  return h('i.dwin.c-' + it.e.ch, { title: `${SPOTS[spot]} ${range[0]}~${range[1]}에 나올 수 있어요`, style: `left:${x(a)}px;width:${x(b) - x(a)}px;top:${GAP + it.lane * (CARD_H + GAP) + CARD_H}px` });
+}
+function flag(it, x) {
+  const due = dueAt(it);
+  if (due === null) return null;
+  const text = `답 마감 ${due > 1439 ? '다음 날 ' : ''}${toTime(due % 1440)}`;
+  return h('span.dflag', { title: text, style: `left:${x(Math.min(due, 1439))}px;top:${GAP + it.lane * (CARD_H + GAP)}px` }, pic('flag'), text);
+}
+
 // ── 뜨는 칸
 function popRow(e, extra) {
-  return h('button.prow', { onclick: (ev) => { if (!ev.target.closest('.place')) openEvent(e.v.id); } }, h('span.tt', {}, e.v.title), placeBadge(e.v), extra);
+  return h('button.prow', { onclick: (ev) => { if (!ev.target.closest('.place')) openEvent(e.v.id); } }, h('span.tt', {}, e.v.title), badge(e), extra);
 }
 function popup(ctx) {
   if (!open) return null;
@@ -288,7 +311,7 @@ function popup(ctx) {
   } else {
     const list = kind === '조건부' ? ctx.cond : ctx.chips.get(open.key);
     if (!list?.length) return null;
-    head = kind === '조건부' ? `조건이 맞으면 나와요 · ${list.length}개` : `${rest[0]} · ${kind} ${list.length}개`;
+    head = kind === '조건부' ? `조건이 맞으면 나와요 · ${list.length}개` : `${laneName(rest[0])} · ${kind} ${list.length}개`;
     rows = [list.slice(0, 100).map((e) => popRow(e, h('small', {}, e.v.when))), list.length > 100 && h('p.more', {}, `앞의 100개만 보여요. 거르기로 좁혀 주세요.`)];
   }
   return h('div.dpop', { role: 'dialog', 'aria-label': head },
@@ -382,7 +405,9 @@ function draw(box) {
   if (panel) root.append(panel);
   // 옆 칸이 열리고 닫혀도 눈금 폭이 바뀌지 않게 창 폭으로 셈한다. 하루 맞춤만 지금 칸 폭에 맞춘다
   const w = CARD_W[step];
-  const px = step === 0 ? Math.max(320, main.clientWidth - sticky - 12) / 1440 : step === 60 ? Math.max(64, (innerWidth - sticky) / 15) / 60 : TICK[step] / step;
+  // 하루 맞춤: 00~24시와 그날 마지막 카드까지 한 화면에
+  const room = Math.max(320, main.clientWidth - sticky - 12), lastAt = Math.max(0, ...at.map((it) => it.m));
+  const px = step === 0 ? Math.min(room / 1440, lastAt ? (room - w - 8) / lastAt : Infinity) : step === 60 ? Math.max(64, (innerWidth - sticky) / 15) / 60 : TICK[step] / step;
   const ax = axis(px, at, v.busy, w), { x, inv, width } = ax;
   /** 눈금 글자 · 빈 칸 누르기의 단위(분) */
   const unit = step === 0 ? (px * 120 >= 44 ? 120 : 240) : step;
@@ -390,7 +415,7 @@ function draw(box) {
   root.style.cssText = `--lab:${labW}px;--none:${noneW}px;--w:${width}px;--tick:${ax.used ? width * 2 : unit * px}px`;
 
   const rows = channels().map((ch) => {
-    const list = at.filter((it) => it.e.ch === ch);
+    const list = at.filter((it) => lane(it.e) === ch);
     let lanes = stack(list, x, w), shown = list, groups = [];
     const over = lanes > MAXL;
     if (over && !wide.has(ch) && !list.some((it) => it.e.v.id === ui.sel && it.lane >= MAXL - 1)) { ({ shown, groups } = bundle(list, w, MAXL)); lanes = MAXL; }
@@ -418,12 +443,12 @@ function draw(box) {
         if (open) { open = null; return paint(); }
         add(ch, Math.min(1439, Math.max(0, Math.floor(inv(ev.clientX - track.getBoundingClientRect().left) / unit) * unit)));
       },
-    }, gaps(), list.map((it) => card(it, ctx)), groups.map((g) => h('button.more', {
-      style: `left:${g.x}px;top:${GAP + (MAXL - 1) * (CARD_H + GAP)}px;width:${w}px`, 'aria-label': `${ch} 겹친 ${g.list.length}개 펼치기`,
+    }, gaps(), list.map((it) => span(it, x)), list.map((it) => card(it, ctx)), list.map((it) => flag(it, x)), groups.map((g) => h('button.more', {
+      style: `left:${g.x}px;top:${GAP + (MAXL - 1) * (CARD_H + GAP)}px;width:${w}px`, 'aria-label': `${laneName(ch)} 겹친 ${g.list.length}개 펼치기`,
       onclick: () => { wide.add(ch); paint(); },
     }, `${g.list.length}개 더`, chevron('down'))));
     return h('div.drow' + (empty ? '.low' : ''), { 'data-ch': ch, style: `height:${empty ? 44 : GAP + lanes * (CARD_H + GAP)}px` },
-      h('span.lab', {}, h('span.c-' + ch, {}, pic(ch)), h('b', {}, ch), over && wide.has(ch) && h('button.fold', { 'aria-label': `${ch} 겹친 것 접기`, onclick: () => { wide.delete(ch); paint(); } }, chevron('up'))),
+      h('span.lab', {}, h('span.c-' + ch, {}, pic(ch)), h('b', {}, ch === '본편' ? [chName('본편') + '·', h('wbr'), chName('활동')] : chName(ch)), over && wide.has(ch) && h('button.fold', { 'aria-label': `${laneName(ch)} 겹친 것 접기`, onclick: () => { wide.delete(ch); paint(); } }, chevron('up'))),
       h('span.none', {}, chipBtn(ch, '시각 미정'), chipBtn(ch, '기간')), track);
   });
   const condRow = cond.length > 0 && h('div.drow.dcond', {}, h('span.lab', {}, h('b', {}, '조건부')),
@@ -466,21 +491,18 @@ function menu() {
   const v = view(), list = channels();
   const flag = (key, text) => h('label.vopt', {}, h('input', { type: 'checkbox', checked: !!v[key], onchange: (ev) => { if (key === 'busy') zoomTo = centerNow(); v[key] = ev.target.checked; paint(); } }), h('span', {}, text));
   const swap = (i, d) => { const o = [...list]; [o[i], o[i + d]] = [o[i + d], o[i]]; v.order = o; paint(); };
-  const move1 = (i, d, label, dir) => h('button.ib', { 'aria-label': `${list[i]} ${label}`, title: label, disabled: i + d < 0 || i + d >= list.length, onclick: () => swap(i, d) }, chevron(dir));
-  const mode = (m, text) => h('button' + (v.mode === m ? '.on' : ''), { 'aria-pressed': String(v.mode === m), onclick: () => { pend = null; open = null; v.mode = m; paint(); } }, text);
-  const modes = h('div.zseg.modes', { role: 'group', 'aria-label': '보기 방식' }, mode('table', '표'), mode('axis', '시간축'));
-  if (v.mode === 'table') return h('div.djump.dmenu', { role: 'dialog', 'aria-label': '보기 설정' }, modes, h('div.foot', {}, h('button.btn.soft', { onclick: () => { menuOpen = false; paint(); } }, '닫기')));
-  return h('div.djump.dmenu', { role: 'dialog', 'aria-label': '보기 설정' }, modes,
+  const move1 = (i, d, label, dir) => h('button.ib', { 'aria-label': `${laneName(list[i])} ${label}`, title: label, disabled: i + d < 0 || i + d >= list.length, onclick: () => swap(i, d) }, chevron(dir));
+  return h('div.djump.dmenu', { role: 'dialog', 'aria-label': '보기 설정' },
     flag('busy', '이벤트가 있는 구간만'), flag('hide', '빈 채널 숨기기'),
-    h('h4', {}, '채널 차례'), list.map((ch, i) => h('div.ord', { 'data-ch': ch }, h('span', {}, ch), move1(i, -1, '위로', 'up'), move1(i, 1, '아래로', 'down'))),
+    h('h4', {}, '채널 차례'), list.map((ch, i) => h('div.ord', { 'data-ch': ch }, h('span', {}, laneName(ch)), move1(i, -1, '위로', 'up'), move1(i, 1, '아래로', 'down'))),
     h('div.foot', {}, h('button.btn.soft', { onclick: () => { delete v.order; paint(); } }, '처음 차례'), h('button.btn.soft', { onclick: () => { menuOpen = false; paint(); } }, '닫기')));
 }
 function add(channel, minute) {
   if (channel === '돌발') return toast('돌발은 게임이 정한 때에 나와서 여기서 만들 수 없어요.');
-  if (channel === '서브') return toast('서브 줄에는 새로 만들 수 없어요. 본편이나 LINK 줄에서 만들어 주세요.');
+  if (channel === '서브') return toast('서브 줄에는 새로 만들 수 없어요. STORY나 LINK 줄에서 만들어 주세요.');
   open = null;
-  const id = newEventAt({ day: ui.day, channel, minute, spot: move(undefined, { day: ui.day, minute }).spot });
-  if (id) lastSel = null;
+  lastSel = null;
+  openWriter({ day: ui.day, channel, minute, spot: move(undefined, { day: ui.day, minute }).spot });
 }
 
 // ── 보기 줄
@@ -502,10 +524,12 @@ function bar(mid, end) {
   const sel = h('select.zsel', { 'aria-label': '눈금', onchange: () => setZoom(+sel.value) }, ZOOMS.map(([z, t]) => h('option', { value: String(z), selected: z === v.zoom }, t)));
   const axisOnly = v.mode === 'axis';
   if (axisOnly) end.append(h('div.zseg', { role: 'group', 'aria-label': '눈금' }, ZOOMS.map(([z, t]) => h('button' + (z === v.zoom ? '.on' : ''), { 'aria-pressed': String(z === v.zoom), onclick: () => setZoom(z) }, t))), sel);
-  end.append(
-    h('span.dj', {}, h('button.btn.soft' + (v.busy || v.hide || v.order ? '.on' : ''), { 'aria-expanded': String(menuOpen), 'aria-label': '보기 설정', onclick: () => { menuOpen = !menuOpen; jumpOpen = false; paint(); } }, icon('grip'), h('span.long', {}, '보기')), menuOpen && menu()),
+  const mode = (m, text) => h('button' + (v.mode === m ? '.on' : ''), { 'aria-pressed': String(v.mode === m), onclick: () => { if (v.mode === m) return; pend = null; open = null; menuOpen = false; v.mode = m; paint(); } }, text);
+  end.prepend(h('div.zseg.modes', { role: 'group', 'aria-label': '보기 방식' }, mode('table', '표'), mode('axis', '시간축')));
+  end.append(...[
+    axisOnly && h('span.dj', {}, h('button.btn.soft' + (v.busy || v.hide || v.order ? '.on' : ''), { 'aria-expanded': String(menuOpen), 'aria-label': '보기 설정', onclick: () => { menuOpen = !menuOpen; jumpOpen = false; paint(); } }, icon('grip'), h('span.long', {}, '보기')), menuOpen && menu()),
     ...(axisOnly ? [h('button.btn.soft.ordbtn' + (v.panel ? '.on' : ''), { 'aria-pressed': String(!!v.panel), 'aria-label': '예상 플레이 순서', title: '예상 플레이 순서', onclick: () => { v.panel = !v.panel; paint(); } }, icon('menu'), h('span.long', {}, '예상 순서'))] : []),
-    filterButton(), h('button.btn.main', { 'aria-label': '새 이벤트', onclick: () => { newEventAt({ day: ui.day }); } }, icon('plus'), h('span.long', {}, '새 이벤트')));
+    filterButton(), h('button.btn.main', { 'aria-label': '새 이벤트', onclick: () => openWriter({ day: ui.day }) }, icon('plus'), h('span.long', {}, '새 이벤트'))].filter(Boolean));
 }
 addEventListener('resize', () => { if (onView('day')) { cancel(); paint(); } });
 

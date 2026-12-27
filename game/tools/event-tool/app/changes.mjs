@@ -1,19 +1,19 @@
-// 내 변경 · 검사 · 파일 · GitHub 저장 · 테스트 플레이.
+// 내 변경 · 검사 · 파일 · 저장 단추와 창 · 테스트 플레이.
 import { check as checkDb } from '../check-db.mjs';
 import { h, icon, iconBtn, isObj, toast } from './dom.mjs';
 import { BASE, BOXES, DATA, NAME, VIEWS, lineAt, optsOf, textAt } from './data.mjs';
-import { DB, drafts, edit, markSent, mine, travelTo, ui, undo } from './state.mjs';
+import { DB, drafts, edit, markSent, mine, saveSent, savedAt, sentNow, travelTo, ui, undo } from './state.mjs';
 import { STAT, link, readable } from './text.mjs';
 import { usersOf } from './patched.mjs';
 import { EV, whenText } from './model.mjs';
 import { mapName } from './seat.mjs';
-import { render, toMap } from './map.mjs';
+import { toMap } from './map.mjs';
 import { syncTop } from './frame.mjs';
-import { bar, dropMap, openPane, panel } from './panel.mjs';
+import { dropMap } from './panel.mjs';
 import { dropEvent, dropStat, isNew, openItem } from './database.mjs';
 import { playAs } from './event-page.mjs';
 import { blockProblems } from './blocks.mjs';
-import { checkSent, sendLine } from './github.mjs';
+import { checkSent, sendLine, sendState } from './github.mjs';
 
 // ── 내 변경 · 파일 · GitHub · 테스트 플레이
 /** 고친 원래 수치: 이벤트 이름과 답, 바뀌기 전 → 뒤 */
@@ -41,19 +41,11 @@ function changes() {
 /** 저장소가 받을 때 돌리는 것과 같은 검사(check-db.mjs). 원래 글이 사라진 고침도 여기서 알린다 */
 function problems() {
   const { days, ...db } = DB, list = checkDb(db, days, Object.fromEntries(VIEWS.map((v) => [v.id, optsOf(v).map((o) => o.id)])), DATA.move, DATA.range);
-  return [...list, ...blockProblems().filter((b) => !list.some((x) => x.where === b.where && x.text === b.text)), ...changes().filter((c) => c.lost).map((c) => ({ where: '', text: `게임의 원래 글이 달라져서 넣을 수 없어요. 「내 변경」에서 “${c.name === '못 찾은 글' ? c.note.slice(0, 24) : c.name}” 줄을 되돌려 주세요.` }))];
+  return [...list, ...blockProblems().filter((b) => !list.some((x) => x.where === b.where && x.text === b.text)), ...changes().filter((c) => c.lost).map((c) => ({ where: '', text: `게임의 원래 글이 달라져서 넣을 수 없어요. 저장 창의 「바뀐 것」에서 “${c.name === '못 찾은 글' ? c.note.slice(0, 24) : c.name}” 줄을 되돌려 주세요.` }))];
 }
 const whereId = (w) => [w, 'TUT/' + w, String(w).split('#')[0]].find((x) => EV.has(x));
-const changeRow = (c) => h('div.cut', {}, h('button', { onclick: () => (c.open ? c.open() : c.id && EV.has(c.id) && openItem('이벤트', c.id)) }, h('span.tag', {}, c.kind), h('span.two2', {}, h('b', {}, c.name), h('small', {}, c.note))), iconBtn('undo', `${c.name} 되돌리기`, c.back));
-function changesPane() {
-  ui.sel = ui.path = null;
-  openPane(() => { const l = changes(), file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: () => loadFile(file.files[0]) });
-    return [bar('이 브라우저에 저장돼 있어요'), h('article.post', {}, h('h2', {}, `내 변경 ${l.length}`), sendLine(l.length), h('div.why.mine', {}, l.length ? l.map(changeRow) : h('p.none', {}, '아직 바꾼 것이 없어요.')),
-      h('div.foot.wrap', {}, h('button.btn.main', { disabled: !l.length, onclick: savePane }, icon('save'), 'GitHub에 저장'),
-        h('button.btn.line', { disabled: !l.length, onclick: saveFile }, icon('down'), '파일로 받기'), h('button.btn.line', { onclick: () => file.click() }, icon('open'), '파일 불러오기'),
-        l.length > 1 && h('button.btn.line', { onclick: () => { travelTo({}); toast('모두 되돌렸어요.', '되돌리기', undo); } }, icon('undo'), '모두 되돌리기'), file))]; });
-  render();
-}
+/** done = 열러 가기 전에 할 일(창 닫기) */
+const changeRow = (c, done) => h('div.cut', {}, h('button', { onclick: () => { const to = c.open ?? (c.id && EV.has(c.id) ? () => openItem('이벤트', c.id) : null); if (!to) return; if (typeof done === 'function') done(); to(); } }, h('span.tag', {}, c.kind), h('span.two2', {}, h('b', {}, c.name), h('small', {}, c.note))), iconBtn('undo', `${c.name} 되돌리기`, c.back));
 const stamp = () => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; };
 const fileName = () => `${stamp()}-${(changes()[0]?.name ?? '변경').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 24) || '변경'}.json`;
 function saveFile() { const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(mine, null, 1)], { type: 'application/json' })), download: fileName() }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('파일로 받았어요.'); }
@@ -79,26 +71,96 @@ function copyText(t) {
   const old = () => { const a = h('textarea', { value: t, style: 'position:fixed;opacity:0' }); document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).catch(old); else old();
 }
-function savePane() {
-  ui.sel = ui.path = null; let link = null, from = '';
-  const make = () => {
-    const l = changes(), all = problems(), bad = all.filter((p) => !p.soft), soft = all.filter((p) => p.soft), json = JSON.stringify(mine);
-    const why = (list) => h('div.why.bad', {}, list.map((b) => { const id = whereId(b.where); return h(id ? 'button' : 'div', id ? { onclick: () => openItem('이벤트', id) } : {}, h('span.two2', {}, id && h('b', {}, EV.get(id).title), h('small', {}, b.text)), id && icon('next')); }));
-    if (json !== from) { from = json; link = null; if (l.length && !bad.length) sendLink().then((x) => { if (from === json) { link = x; panel(); } }); }
-    return [bar('GitHub에 저장'), h('article.post', {}, h('h2', {}, bad.length ? `고칠 것이 ${bad.length}개 있어요` : l.length ? `${l.length}가지를 저장해요` : '바꾼 것이 없어요'),
-      sendLine(l.length),
-      bad.length ? why(bad)
-        : l.length ? [h('p.none', {}, link?.way === 'copy' ? '내용이 길어서 누르면 복사해 둬요. GitHub에 붙여 넣고 「Commit changes」 → 「Propose changes」 → 「Create pull request」를 눌러요. 검사가 통과하면 병합해 주세요.' : 'GitHub에서 「Commit changes」 → 「Propose changes」 → 「Create pull request」를 눌러요. 검사가 통과하면 병합해 주세요. 게임에 들어간 것은 내 변경에서 저절로 빠져요.'),
-          h('div.foot', {}, h('a.btn.main', { href: link?.url ?? null, target: '_blank', rel: 'noopener', 'data-way': link?.way, 'aria-disabled': String(!link), onclick: () => { markSent(new URL(link.url).searchParams.get('filename')); syncTop(); if (link?.text) { copyText(link.text); toast('내용을 복사했어요. GitHub에 붙여 넣어 주세요.'); } } }, icon('out'), link?.way === 'copy' ? '복사하고 GitHub 열기' : 'GitHub에서 열기')),
-          soft.length ? [h('h3', {}, `저장은 되지만 알려 드려요 ${soft.length}`), why(soft)] : null,
-          h('div.why.mine', { style: 'margin-top:28px' }, l.map(changeRow))] : h('p.none', {}, '이벤트나 지표를 고치면 여기에서 저장할 수 있어요.'))];
-  };
-  openPane(make); render(); checkSent();
+// ── 저장 단추와 그 아래 창. 상태 · 바뀐 것 · 올리기를 한곳에서 본다
+let btn = null, said = null, pop = null, found = [], counted = null, later = 0, from = '', ready = null;
+const typing = () => !!document.activeElement?.matches?.('textarea,[contenteditable],input:not([type=button],[type=checkbox],[type=radio],[type=file])');
+/** problems()는 무거워서 내 변경이 달라졌을 때만 다시 센다 */
+function recount(key = JSON.stringify(mine)) { if (key !== counted) { found = problems(); counted = key; } return found; }
+/** 지금 어디까지 갔나. full → 올린 것의 상태 → 고칠 것 → 안 올린 것 */
+function saveAt(n) {
+  const sent = sendState(n), bad = n ? found.filter((p) => !p.soft).length : 0;
+  return { sent, bad, at: ui.full ? 'full' : sent === 'live' || sent === 'review' ? sent : bad ? 'bad' : sent || (n ? 'has' : 'none') };
+}
+const LABEL = { full: '저장 못 함', live: '게임에 들어갔어요', review: '검토 중', bad: '고칠 것', sent: '올리는 중', has: 'GitHub에 올리기', none: '변경 없음' };
+/** 다시 그릴 때마다(syncTop). 글을 치는 동안에는 검사를 잠깐 미루고, 집필 화면에서는 닫거나 창을 열 때 센다(막 만든 빈 줄은 문제가 아니다) */
+function drawSave(button, status) {
+  btn = button; said = status;
+  const n = changes().length, key = JSON.stringify(mine);
+  clearTimeout(later);
+  if (n && key !== counted && !(ui.writer && !pop)) { if (typing()) later = setTimeout(() => { recount(); syncTop(); }, 400); else recount(key); }
+  const { sent, bad, at } = saveAt(n), when = savedAt(), time = when ? new Date(when).toLocaleTimeString('ko-KR', { hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }) : '';
+  const git = !n || sent === 'live' || sent === 'review' ? '' : sentNow() ? 'GitHub 제출 화면을 열었어요 · PR 확인 전' : 'GitHub에는 아직 제출 안 했어요';
+  const count = at === 'has' ? n : at === 'bad' ? bad : 0;
+  btn.dataset.at = at;
+  btn.title = at === 'full' ? LABEL.full : [LABEL[at], `이 기기에 저장됨${time && ` ${time}`}`, git].filter(Boolean).join(' · ');
+  btn.replaceChildren(...[(at === 'review' || at === 'live') && h('i'), h('span', {}, LABEL[at]), !!count && h('b', {}, String(count))].filter(Boolean));
+  const say = count ? `${LABEL[at]} ${count}` : LABEL[at]; if (said.textContent !== say) said.textContent = say;
+  drawPop();
+}
+function drawPop() {
+  if (!pop) return;
+  const l = changes(), n = l.length, all = n ? recount() : [], bad = all.filter((p) => !p.soft), soft = all.filter((p) => p.soft), { at } = saveAt(n), json = JSON.stringify(mine);
+  if (json !== from) { from = json; ready = null; if (n && !bad.length) sendLink().then((x) => { if (from === json) { ready = x; drawPop(); } }); }
+  const go = (id) => () => { shut(false); openItem('이벤트', id); };
+  const why = (list) => h('div.why.bad', {}, list.map((b) => { const id = whereId(b.where); return h(id ? 'button' : 'div', id ? { onclick: go(id) } : {}, h('span.two2', {}, id && h('b', {}, EV.get(id).title), h('small', {}, b.text)), id && icon('next')); }));
+  const [title, text] = {
+    full: ['이 기기에 저장하지 못했어요', '저장 칸이 꽉 찼어요. 아래에서 파일로 받아 두세요.'],
+    live: ['게임에 들어갔어요', '플레이하는 사람에게도 보여요.'],
+    review: [n ? `변경 ${n}개를 검토하고 있어요` : '변경을 검토하고 있어요', '검사가 통과하고 병합하면 게임에 들어가요.'],
+    bad: [`${bad.length}개를 고쳐야 올릴 수 있어요`, '이 기기에는 저장됐어요.'],
+    sent: ['올리는 중이에요', 'GitHub 화면을 열었어요. PR은 아직 확인 전이에요.'],
+    has: [`게임에 안 올린 변경 ${n}개`, '이 기기에는 저장됐어요. 올려야 게임에 들어가요.'],
+    none: ['바꾼 것이 없어요', '이벤트를 고치면 이 기기에 저절로 저장돼요.'],
+  }[at];
+  const done = at === 'review' || at === 'live', first = bad.map((b) => whereId(b.where)).find(Boolean);
+  const send = !!n && !bad.length && h('a.btn.' + (done ? 'line' : 'main'), { href: ready?.url ?? null, target: '_blank', rel: 'noopener', 'data-way': ready?.way, 'aria-disabled': String(!ready), onclick: () => { if (!ready) return; markSent(new URL(ready.url).searchParams.get('filename')); setTimeout(syncTop); if (ready.text) { copyText(ready.text); toast('내용을 복사했어요. GitHub에 붙여 넣어 주세요.'); } } }, icon('out'), ready?.way === 'copy' ? '복사하고 GitHub 열기' : 'GitHub에서 열기');
+  const big = at === 'live' ? h('button.btn.main', { onclick: () => { if (!n) saveSent(null); shut(); syncTop(); } }, '확인')
+    : bad.length && !done ? first && h('button.btn.main', { onclick: go(first) }, '고칠 곳 보기') : !done && send;
+  const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: () => loadFile(file.files[0]) });
+  const had = pop.contains(document.activeElement) && document.activeElement !== pop ? document.activeElement : null, name = (x) => x.tagName + '|' + (x.getAttribute('aria-label') ?? x.textContent);
+  const nth = had ? [...pop.querySelectorAll('a,button')].filter((x) => name(x) === name(had)).indexOf(had) : 0, y = pop.scrollTop, inside = pop.contains(document.activeElement);
+  pop.replaceChildren(...[
+    h('h2', {}, title), h('p.popsub', {}, text), sendLine(n),
+    bad.length > 0 && why(bad),
+    n > 0 && [h('h3', {}, `바뀐 것 ${n}`), h('div.why.mine', {}, l.map((c) => changeRow(c, () => shut(false))))],
+    !!big && h('div.popgo', {}, big),
+    !!send && !done && h('p.none.steps', {}, ready?.way === 'copy' ? '내용이 길어서 누르면 복사해 둬요. GitHub에 붙여 넣고 「Commit changes」 → 「Propose changes」 → 「Create pull request」를 눌러요. 검사가 통과하면 병합해 주세요.' : 'GitHub에서 「Commit changes」 → 「Propose changes」 → 「Create pull request」를 눌러요. 검사가 통과하면 병합해 주세요. 게임에 들어간 것은 바뀐 것에서 저절로 빠져요.'),
+    soft.length > 0 && !bad.length && [h('h3', {}, `저장은 되지만 알려 드려요 ${soft.length}`), why(soft)],
+    h('div.foot.wrap', {}, done && send, n > 0 && h('button.btn.line', { onclick: saveFile }, icon('down'), '파일로 받기'), h('button.btn.line', { onclick: () => file.click() }, icon('open'), '파일 불러오기'),
+      n > 1 && h('button.btn.line', { onclick: () => { travelTo({}); toast('모두 되돌렸어요.', '되돌리기', undo); } }, icon('undo'), '모두 되돌리기'), file),
+  ].flat().filter(Boolean));
+  pop.scrollTop = y;
+  if (inside && !pop.contains(document.activeElement)) (had && [...pop.querySelectorAll('a,button')].filter((x) => name(x) === name(had))[nth] || pop).focus({ preventScroll: true });
+  placePop();
+}
+function placePop() {
+  const r = btn.getBoundingClientRect();
+  Object.assign(pop.style, { top: `${r.bottom + 6}px`, right: `${Math.max(12, innerWidth - r.right)}px`, maxHeight: `${innerHeight - r.bottom - 18}px` });
+}
+const onKey = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); shut(); } };
+/** 바깥을 누르면 닫는다. 다른 것을 누른 것이 아니면 초점은 단추로 */
+const onOut = (ev) => {
+  if (ev.target.closest?.('.savepop,.savebtn,.toast')) return;
+  shut(false);
+  addEventListener('pointerup', () => setTimeout(() => { if (document.activeElement === document.body) btn.focus(); }), { once: true, capture: true });
+};
+function shut(focus = true) {
+  if (!pop) return;
+  pop.remove(); pop = null; btn.setAttribute('aria-expanded', 'false');
+  removeEventListener('keydown', onKey, true); removeEventListener('pointerdown', onOut, true);
+  if (focus) btn.focus();
+}
+function toggleSave() {
+  if (pop) return shut();
+  from = '';
+  pop = h('dialog.savepop', { open: true, 'aria-label': '저장 상태', tabIndex: -1 }); document.body.append(pop); btn.setAttribute('aria-expanded', 'true');
+  addEventListener('keydown', onKey, true); addEventListener('pointerdown', onOut, true);
+  syncTop(); pop.focus({ preventScroll: true }); checkSent();
 }
 /** 지금 고른 이벤트 */
 const current = () => (ui.page !== '이벤트' ? '' : (ui.view === 'list' ? ui.item : ui.sel) ?? '');
 function openTest(sent, data) {
-  try { localStorage.setItem('debut-test', JSON.stringify({ id: sent, ...data, mine })); } catch { return toast('저장 칸이 꽉 차서 테스트 플레이를 못 열어요. 내 변경을 파일로 받아 두고 줄여 주세요.'); }
+  try { localStorage.setItem('debut-test', JSON.stringify({ id: sent, ...data, mine })); } catch { return toast('저장 칸이 꽉 차서 테스트 플레이를 못 열어요. 위의 저장 단추에서 파일로 받아 두고 줄여 주세요.'); }
   window.open('./?test=' + encodeURIComponent(sent), '_blank'); // 누른 자리에서 바로 열어야 팝업 차단에 안 걸린다
 }
 /** 발생 테스트: 조건과 앞의 답을 맞춰 주지 않는다. day는 놓인 날이 없을 때만 쓰인다. 새로 만든 이벤트만 된다 */
@@ -120,4 +182,4 @@ function playPick(target, pick) {
   openTest(as ? `${target}@${as}` : target, { answers: [pick, ...rest] });
 }
 
-export { changeRow, changes, changesPane, play, playPick, playReal, problems, savePane, sendLink, whereId };
+export { changeRow, changes, drawSave, play, playPick, playReal, problems, sendLink, toggleSave, whereId };
