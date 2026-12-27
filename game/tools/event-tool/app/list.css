@@ -40,7 +40,7 @@
 .cfx .c.good{background:var(--green-bg);color:var(--green)}.cfx .c.bad{background:#fdecea;color:#b3261e}.cfx .c.mgr{background:var(--soft);color:var(--mute)}
 .cfx em{font-style:normal;color:var(--mute);font-size:11px}.cfx .rest{color:var(--mute);font-size:12px}
 /* 넓은 화면: 표는 좁게 남고 오른쪽 넓은 칸에서 쓴다 */
-body:has(.box[data-for=list]){--rw:min(820px,55vw)}
+body:has(.box[data-for=list]){--rw:min(820px,55vw,100vw - 500px)}
 body:has(.box[data-for=list]) .split.r{display:none}
 .sentence{margin:0 0 8px;color:var(--sub)}.sentence b{color:var(--ink)}
 .pane .post .post.form{padding:8px 0;max-width:none}
@@ -68,6 +68,13 @@ body:has(.box[data-for=list]) .split.r{display:none}
 .newbox .dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.newbox .btn{height:44px}
 @media (max-width:999px){
   .lt .lhead{padding:4px 8px 2px}.lt .howrow{margin:0 8px 4px;gap:4px}.lt .howrow select{max-width:104px}.chiprow{margin:0 8px 4px}
-  body:has(.box[data-for=list]) .pane{left:0;width:auto!important}
+  body:has(.box[data-for=list]) .pane{left:0;width:auto!important;top:56px!important} /* 위 탭은 남긴다 */
 }
-@media (max-height:480px){.lt .lhead h2 small{display:none}}
+/* 낮은 화면: 표가 적어도 두 줄. 거르기를 펼치면 목록 전체가 세로로 굴러간다 */
+@media (max-height:480px){
+  body:has(.box[data-for=list]) .pane{top:48px!important}
+  .lt .lhead h2 small{display:none}.lt .lhead{flex-wrap:nowrap;padding:2px 8px}.lt .lhead h2{font-size:16px}.lt .lhead .btn{padding:0 10px;white-space:nowrap}
+  .db.lt.ev:not(.show) .list{overflow-y:auto}.lt .list>*{flex:none}.lt .list>.items{flex:1 0 164px}
+  .lt .items .thead{height:36px}.lt .items .thead .th{height:35px}
+  .lt .items .lr{height:64px;scroll-margin-top:36px}.lt .items .lr b{-webkit-line-clamp:1}.lt .items .cfx .al{height:18px}.lt .items .lr .tag{margin-top:0}
+}

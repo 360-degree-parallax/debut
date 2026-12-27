@@ -16,7 +16,10 @@ import { backToStat } from './database.mjs';
 import { newDialog } from './list-new.mjs';
 import { ASKS, EMPTY_LF, LENS, SCHEDS, SUBS, TRIGS, active, allRows, clearAll, fillLf, filterRows, lf, sortRows, whenCell } from './list-data.mjs';
 
-const ROW_H = 84, FEW = 100, HEAD_H = 44;
+const FEW = 100;
+/** 낮은 화면(폰 가로)은 머리줄과 줄을 낮춰 두 줄 이상 보이게 한다. 거르기 줄은 「거르기」로 펼친다. list.css의 같은 조건과 맞춘다 */
+const short = () => innerHeight <= 480;
+let ROW_H = 84, HEAD_H = 44;
 /** [열쇠, 머리, 폭, 정렬 열쇠] */
 const COLS = [
   ['ch', '채널', '76px', 'ch'], ['pc', '배치 유형', '92px', 'place'], ['sc', '일정 · 기준', '108px'], ['wh', '때', '76px', 'when'], ['nm', '제목', 'minmax(150px,1.4fr)', 'title'],
@@ -25,6 +28,7 @@ const COLS = [
 /** 오른쪽 칸이 열렸거나 좁으면 채널과 배치를 한 칸에 */
 const SIDE = [['ch', '채널 · 배치', '84px', 'ch'], ['wh', '때', '68px', 'when'], ['nm', '제목', 'minmax(96px,1fr)', 'title'], ['fa', '멤버', '56px', 'who'], ['fx', '바뀌는 수치', 'minmax(130px,1fr)']];
 const minOf = (w) => Number(/\d+/.exec(w)[0]);
+const minWidth = (cols) => cols.reduce((n, c) => n + minOf(c[2]), 0) + (cols.length - 1) * 8 + 20;
 /** 지금 보이는 차례(오른쪽 칸의 ‹ ›와 ↑↓) */
 let order = [];
 export const listOrder = () => order;
@@ -144,9 +148,10 @@ function sub(r) {
 }
 
 function table(hits, side) {
+  [ROW_H, HEAD_H] = short() ? [64, 36] : [84, 44];
   const off = new Set(ui.lcols ?? []), cols = (side ? SIDE : COLS).filter(([k]) => k === 'nm' || !off.has(k));
   const ul = h('div.items'), inner = h('div.vrows.many'), sort = ui.lsort ?? '';
-  const grid = cols.map((c) => c[2]).join(' '), minw = cols.reduce((n, c) => n + minOf(c[2]), 0) + (cols.length - 1) * 8 + 20;
+  const grid = cols.map((c) => c[2]).join(' '), minw = minWidth(cols);
   ul.style.setProperty('--cols', grid); ul.style.setProperty('--minw', minw + 'px');
   const head = h('div.thead', {}, cols.map(([k, t, , s]) => {
     if (!s) return h('span.th', {}, t);
@@ -188,13 +193,15 @@ export function listScreen(box) {
   const match = (r) => !word || passes(r.e, {}, word);
   const hits = sortRows(filterRows(all, match), ui.lsort);
   order = hits.map((r) => r.id);
-  const side = innerWidth < 1000 || !!ui.panel;
+  // 다 보이는 열이 안 들어가면 좁은 표(가로로 밀지 않게)
+  const side = innerWidth < 1000 || !!ui.panel || (!!box.clientWidth && box.clientWidth < minWidth(COLS.filter(([k]) => !ui.lcols?.includes(k))) + 16);
   const t = table(hits, side);
   const count = h('small', {}, `${comma(hits.length)}${hits.length < all.length ? ` / ${comma(all.length)}` : ''} · 읽기 예상 ${timeText(reading(hits.map((r) => r.e)))}`);
   const list = h('div.list', {}, h('div.lhead', {}, h('h2', {}, '이벤트', count),
     popButton('views', '저장된 보기'), popButton('cols', '열'),
     h('button.btn.soft' + (ui.multi ? '.on' : ''), { 'aria-pressed': String(ui.multi), onclick: () => { if (ui.multi) return clearPicks(); ui.multi = true; paint(); } }, '여러 개'),
-    h('button.btn.main', { onclick: () => newDialog() }, icon('plus'), '새 이벤트')), filterRow(), chipRow(), t.ul);
+    short() && h('button.btn.soft' + (ui.lfopen ? '.on' : ''), { 'aria-expanded': String(!!ui.lfopen), onclick: () => { ui.lfopen = !ui.lfopen; paint(); } }, '거르기' + (active().length ? ` ${active().length}` : '')),
+    h('button.btn.main', { onclick: () => newDialog() }, icon('plus'), '새 이벤트')), !short() || ui.lfopen ? [filterRow(), chipRow()] : null, t.ul);
   const detail = h('div.detail', { tabIndex: -1 });
   const key = '이벤트' + ui.item;
   if (ui.detail) {
