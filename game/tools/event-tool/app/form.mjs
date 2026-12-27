@@ -1,6 +1,6 @@
 // 고치는 칸의 조각: 고르기 · 숫자 · 글 · 조건 · 지표.
 import { $, h, icon, iconBtn, toast } from './dom.mjs';
-import { DATA, MEMBERS, NAME } from './data.mjs';
+import { DATA, MEMBERS, NAME, WEEK } from './data.mjs';
 import { CMP, OPS, STAT, TOKENS, firstWho, inFor, isFlag, keepTokens, kindTag, memberOpts, readable, seenOpts, setText, startOf, whoFor } from './text.mjs';
 import { EV, answersOf, deafEnd, picked, put } from './model.mjs';
 import { why, whyOne } from './panel.mjs';
@@ -98,9 +98,9 @@ function eventPick(label, ok, on) {
   return h('div.pick', {}, q, ul);
 }
 /** 조건: 자료에 있던 것(fixed)은 보기만, 툴로 넣은 것(cond)은 넣고 뺀다. put(새 조건) */
-function condBox(cond, putCond, fixed = [], none) {
+function condBox(cond, putCond, fixed = [], none, depth = 0) {
   const any = !!cond?.any, list = !cond ? [] : cond.all ?? cond.any ?? [cond], slot = h('div.slot');
-  const pack = (l, how = any) => putCond(!l.length ? undefined : l.length === 1 ? l[0] : how ? { any: l } : { all: l }), add = (a) => pack([...list, a]);
+  const pack = (l, how = any) => putCond(!l.length ? undefined : !depth && l.length === 1 && !l[0].all && !l[0].any ? l[0] : how ? { any: l } : { all: l }), add = (a) => pack([...list, a]);
   /** 상대 지표의 처음 값: 멤버 지표면 다른 멤버의 같은 지표 */
   const other = (c) => (STAT.get(c.stat)?.who === 'member' ? { stat: c.stat, who: MEMBERS.find((m) => m.id !== c.who).id } : { stat: 'popularity', who: 'team' });
   const range = ({ how, n, m }) => (how === 'min' ? { min: n } : how === 'max' ? { max: n } : how === 'eq' ? { min: n, max: n } : how === 'ne' ? { min: n, max: n, not: true } : how === 'mid' ? { min: Math.min(n, m), max: Math.max(n, m) } : how === 'on' ? { min: 1 } : { max: 0 });
@@ -114,7 +114,29 @@ function condBox(cond, putCond, fixed = [], none) {
       if (to && to.stat === stat && to.who === who) return toast('같은 지표끼리는 견줄 수 없어요. 다른 지표를 골라 주세요.');
       add(to ? { stat, who, cmp: c.cmp, to: { ...to } } : { stat, who, ...range(c) });
     }));
+  const period = (value, save) => {
+    const first = value?.day ?? 0, last = value?.until ?? 6;
+    const fields = (x, key, label) => [
+      h('label.in', {}, label, numIn(label + ' 주차', x[key], (w) => { x[key] = w; }, { min: 1, max: 108 }), '주'),
+      sel(label + ' 요일', String(x[key + 'Day']), [...WEEK].map((d, i) => [String(i), d + '요일']), (d) => { x[key + 'Day'] = +d; })];
+    openForm(slot, miniForm({ from: Math.floor(first / 7) + 1, fromDay: first % 7, to: Math.floor(last / 7) + 1, toDay: last % 7 },
+      (x) => [fields(x, 'from', '시작'), fields(x, 'to', '종료'), h('p.none', {}, '양 끝 날짜를 포함해요. 원래 일정은 그대로예요.')],
+      (x) => {
+        const day = (x.from - 1) * 7 + x.fromDay, until = (x.to - 1) * 7 + x.toDay;
+        if (![x.from, x.to].every(Number.isInteger) || day < 0 || until > 755 || day > until)
+          return toast('1~108주 안에서 시작일과 같거나 늦은 종료일을 골라 주세요.');
+        save({ during: { day, until } });
+      }));
+  };
+  const replace = (i, x) => pack(x ? list.map((c, j) => j === i ? x : c) : list.filter((_, j) => j !== i));
+  const group = () => {
+    // 첫 조건을 넣기 전에는 비어 있는 묶음을 저장하지 않는다.
+    const box = h('div.route-group', {}, h('b', {}, '새 조건 묶음'), iconBtn('x', '묶음 취소', () => box.remove()),
+      condBox(undefined, (x) => x && add(x), [], undefined, depth + 1));
+    slot.replaceChildren(box);
+  };
   const forms = {
+    '기간 안': () => period(null, add),
     지표: () => statForm({ stat: 'rapport', who: firstWho(), n: 50, m: 80 }),
     '가진 돈': () => { const n = startOf('balance', 'company'); statForm({ stat: 'balance', who: 'company', n, m: n }); },
     '팀에 있는지': () => openForm(slot, miniForm({ who: firstWho(), not: '' }, (c) => [kindTag('팀'), sel('누구', c.who, memberOpts(), (v) => { c.who = v; }), sel('있는지', c.not, [['', '팀에 있으면'], ['1', '팀에 없으면']], (v) => { c.not = v; })],
@@ -130,9 +152,19 @@ function condBox(cond, putCond, fixed = [], none) {
       row.replaceChildren(kindTag('본 이벤트'), h('b', {}, v.title), by, h('button.btn.soft', { onclick: () => { const [m, not] = by.value.split('|'); add({ ev: m ? `${v.id}@${m}` : v.id, ...(not ? { not: true } : {}) }); } }, '넣기'), iconBtn('x', '그만두기', () => row.remove())); by.focus();
     }), sel('봤는지', '', [['', '봄'], ['1', '안 봄']], () => {}), iconBtn('x', '그만두기', () => row.remove())); openForm(slot, row); $('input', row).focus(); },
   };
+  const grouped = list.some((c) => c.all || c.any);
+  const item = (c, i) => {
+    if (c.all || c.any) return h('div.route-group', {}, h('b', {}, '조건 묶음'),
+      iconBtn('x', '묶음 빼기', () => replace(i)), condBox(c, (x) => replace(i, x), [], undefined, depth + 1));
+    const row = h('div.cut', {}, whyOne(c),
+      c.during && h('button.btn.soft', { onclick: () => period(c.during, (x) => replace(i, x)) }, '기간 수정'),
+      iconBtn('x', '조건 빼기', () => replace(i)));
+    return grouped ? h('div.why', {}, row) : row;
+  };
   return [list.length > 1 && seg(any ? 'any' : 'all', [['all', '모두 맞을 때'], ['any', '하나라도 맞을 때']], (v) => pack(list, v === 'any'), { 'aria-label': '조건을 묶는 방법', class: 'seg over-why' }),
-    h('div.why', {}, fixed.map(why), list.map((c, i) => h('div.cut', {}, whyOne(c), iconBtn('x', '조건 빼기', () => pack(list.filter((_, j) => j !== i))))), !fixed.length && !list.length && none && h('p.none', {}, none)),
-  h('div.adds.small', {}, Object.entries(forms).map(([k, f]) => plus(k, f, 'add'))), slot];
+    h('div.why', {}, fixed.map(why), !grouped && list.map(item), !fixed.length && !list.length && none && h('p.none', {}, none)),
+    grouped && list.map(item),
+    h('div.adds.small', {}, Object.entries(forms).map(([k, f]) => plus(k, f, 'add')), depth < 2 && plus('조건 묶음', group, 'add')), slot];
 }
 
 export { WHOTEXT, avatar, condBox, face, fxChips, money, numIn, plus, seg, sel, setRow, statPick, textBox, typed };

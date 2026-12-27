@@ -20,7 +20,7 @@ export type Atom = { stat: string; who: string; min?: number; max?: number; not?
   /** 지표끼리 견주기. min · max · not과 함께 쓰지 않는다 */
   | { stat: string; who: string; cmp: '>' | '>=' | '=' | '!=' | '<=' | '<'; to: { stat: string; who: string } } | { ev: string; beat?: string; ans?: string; not?: true }
   | { in: string; not?: true }; // 그 멤버가 지금 팀에 있는가
-export type Cond = Atom | { all: Cond[] } | { any: Cond[] };
+export type Cond = Atom | { during: { day: number; until: number } } | { all: Cond[] } | { any: Cond[] };
 /** by = 「멤버마다 하나씩」 이벤트에서 멤버별로 다른 글. 펼칠 때 text · label에 들어간다 */
 export interface Say { c: 'say'; who: string; text: string; by?: Record<string, string>; mood?: string; only?: Cond }
 export interface Opt { id: string; label: string; by?: Record<string, string>; fx?: StatSet[]; list?: Say[]; go?: string; if?: Cond }

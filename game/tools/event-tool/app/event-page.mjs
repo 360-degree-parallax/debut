@@ -13,7 +13,7 @@ import { copyEvent, dropEvent, openItem } from './database.mjs';
 import { paint, repaint } from './frame.mjs';
 import { playReal } from './changes.mjs';
 import { putFx, quickFx } from './list-fx.mjs';
-import { editable } from './list-can.mjs';
+import { editable, canAddCondition as canGate } from './list-can.mjs';
 import { editable as valueOf, resetValue, setValue } from './edit.mjs';
 
 // ── 이벤트 하나 고치기
@@ -208,16 +208,16 @@ function sentence(v) {
 }
 /** 게임에 있던 이벤트: 되는 것만 단추로 */
 const gateLock = (v) => DATA.lock?.[sceneOf(v.id) || v.id];
-const canGate = (v) => !gateLock(v) && (!!sceneOf(v.id) || (DATA.gate ?? []).some((g) => v.id === g || v.id.startsWith(g + '/')));
+
 const editMark = (key, fn) => edit(() => fn(own('marks', key)));
 const editFx = (key, ans) => (fn) => editMark(key, (m) => { m.fx ??= {}; fn((m.fx[ans] ??= [])); });
 function oldPage(v, inPane) {
   const gate = markKey(v.id), fixed = rows(v.cond);
   return h('article.post.form.wide', {}, h('div.ehead', {}, !inPane && h('h2', {}, v.title), v.old ? h('span.tag', {}, '옛 저장에서만 나와요') : h('button.btn.soft', { onclick: () => go(v.id) }, icon('맵'), '플로우에서 보기')),
-    !inPane && h('p.none', {}, branchTag(v), ' ', [`${v.when} · ${v.kind}`, (v.who ?? []).map(nameOf).join(', ')].filter(Boolean).join(' · ')),
+    !inPane && h('p.none', {}, h('code', { style: 'user-select:all;overflow-wrap:anywhere' }, v.id), ' · ', branchTag(v), ' ', [`${v.when} · ${v.kind}`, (v.who ?? []).map(nameOf).join(', ')].filter(Boolean).join(' · ')),
     !inPane && !v.old && sceneOf(v.id) && DB.days[sceneOf(v.id)] && [h('h3', {}, '나오는 때'), seatForm(v)],
     !inPane && atOf(v) !== undefined && [h('h3', {}, '나오는 때'), atForm(v)],
-    h('h3', {}, '나오는 조건'), sentence(v), !editable(v).origCond && !v.old && h('p.none', {}, '원래 조건은 보기만 할 수 있어요.'), v.old || !canGate(v) ? [h('div.why', {}, fixed.map(why)), !v.old && h('p.none', {}, gateLock(v) || (sceneOf(v.id) ? '자리가 정해진 장면이라 조건을 더할 수 없어요.' : '게임이 정한 때에 나와서 조건을 더할 수 없어요.'))]
+    h('h3', {}, '나오는 조건'), sentence(v), !editable(v).origCond && !v.old && h('p.none', {}, '원래 조건은 보기만 할 수 있어요.', canGate(v) && ' 기간과 조건 묶음은 기존 조건에 추가돼요. 날짜를 옮기려면 나오는 때를 바꾸세요.'), v.old || !canGate(v) ? [h('div.why', {}, fixed.map(why)), !v.old && h('p.none', {}, gateLock(v) || (sceneOf(v.id) ? '자리가 정해진 장면이라 조건을 더할 수 없어요.' : '게임이 정한 때에 나와서 조건을 더할 수 없어요.'))]
       : condBox(v.add, (c) => editMark(gate, (m) => { if (c) m.if = c; else delete m.if; }), fixed, `${v.when}에 언제나 나와요.`),
     v.add && branchOf(v) === 'main' && warnCond(),
     h('h3', {}, '내용'), h('div.cmds', {}, v.pages.map((p) => h('div.page', {}, !p.first && [h('h3', {}, [p.wait, p.kind].filter(Boolean).join(' · ')), p.cond && h('div.why', {}, rows(p.cond).map(why))],

@@ -38,6 +38,29 @@ try {
     return { c, p, shot, by: (name, role = 'button') => p.getByRole(role, { name, exact: true }), mine: () => p.evaluate(() => TOOL.mine) };
   };
 
+  // 기존 이벤트에서 기간 둘을 대안으로 묶고 새로 열어도 원고와 일정은 유지한다.
+  {
+    const { c, p, mine } = await open(1363, 800);
+    const show = () => p.evaluate(() => TOOL.openItem('이벤트', 'TALK/cough'));
+    await show();
+    const btn = (el, name) => el.getByRole('button', { name, exact: true });
+    const form = p.locator('.post.form').filter({ hasText: '나오는 조건' }).last();
+    for (const week of [3, 5]) {
+      await btn(form, '＋ 조건 묶음').last().click();
+      const box = form.locator('.route-group').last();
+      await btn(box, '＋ 기간 안').click();
+      await box.getByLabel('시작 주차', { exact: true }).fill(String(week));
+      await box.getByLabel('종료 주차', { exact: true }).fill(String(week));
+      await btn(box, '넣기').click();
+    }
+    await btn(form, '하나라도 맞을 때').first().click();
+    const expected = { any: [14, 28].map((day) => ({ all: [{ during: { day, until: day + 6 } }] })) };
+    assert.deepEqual((await mine()).marks['TALK/cough#main'], { if: expected });
+    await p.reload(); await p.waitForFunction(() => window.TOOL); await show();
+    assert.equal(await form.locator('.route-group').count(), 2);
+    assert.deepEqual((await mine()).marks['TALK/cough#main'], { if: expected });
+    await c.close();
+  }
   // ── 처음부터 끝까지
   const { c, p, shot, by, mine } = await open(1363, 800);
   const list = async (page = p) => { await page.getByRole('button', { name: '이벤트', exact: true }).click(); await page.getByRole('button', { name: '이벤트 목록', exact: true }).click(); };

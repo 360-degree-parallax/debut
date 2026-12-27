@@ -51,6 +51,7 @@ function unmet(s: GameState, c: Cond | undefined): string[] {
   if (!c || check(s, c)) return [];
   if ('all' in c) return c.all.flatMap((x) => unmet(s, x));
   if ('any' in c) return [`다음 가운데 하나는 맞아야 해요: ${c.any.map((x) => unmet(s, x).join(', ')).join(' / ')}`];
+  if ('during' in c) return [s.day < c.during.day ? dayText(c.during.day) + '부터 가능해요' : dayText(c.during.until) + '에 기간이 끝났어요'];
   if ('ev' in c) {
     const t = `「${titleOf(c.ev)}」`;
     if (c.ans !== undefined) return [c.not ? `${t}에서 「${answerText(c.ev, c.ans)}」를 고르면 안 나와요` : `${t}에서 「${answerText(c.ev, c.ans)}」를 골라야 해요`];
