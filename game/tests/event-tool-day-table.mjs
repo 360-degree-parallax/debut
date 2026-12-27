@@ -62,7 +62,7 @@ try {
   // ── 원래 자료: 줄과 배치 유형을 자료와 대조, 원래 겹침은 막지 않는다
   {
     const { c, p } = await open(1363, 800);
-    assert.deepEqual(await p.locator('.tv-head > span').allTextContents().then((l) => l.map((t) => t.split(' 채움')[0])), ['채널', '배치 유형', '단계', '시각', '이벤트', '바뀌는 수치', '선택', '원고 줄', '다음', '멤버']);
+    assert.deepEqual(await p.locator('.tv-head > span').allTextContents().then((l) => l.map((t) => t.split(' 채움')[0])), ['종류', '시각', '이벤트', '수치 · 조건', '원고 줄', '멤버']);
     const types = new Set();
     for (const day of [0, 1, 8, 29, 55]) {
       await toDay(p, day);
@@ -71,7 +71,7 @@ try {
       for (const w of want) {
         const r = got.find((x) => x.id === w.id);
         assert.ok(r, `${day}일 ${w.id} 줄`);
-        assert.ok(r.badge.startsWith(w.type), `${w.id} ${r.badge} ≠ ${w.type}`);
+        assert.ok(w.type === '독립형' ? r.badge === '' : r.badge.startsWith(w.type), `${w.id} ${r.badge} ≠ ${w.type}`); // 독립형은 상자를 두지 않는다
         types.add(w.type);
       }
       const n = +(await p.locator('.tv-sum b').first().textContent()).replace(/\D/g, '');
@@ -98,7 +98,7 @@ try {
     // 고정형 · 종속형은 날짜 입력이 없다
     for (const type of ['fixed', 'chain']) {
       const id = await p.evaluate((t) => [...document.querySelectorAll('.tv-row:not(.lone)')].map((e) => e.dataset.id).find((i) => TOOL.entries().find((e) => e.v.id === i).place.type === t), type);
-      await p.locator(`.tv-row[data-id="${id}"] .tv-stage`).click();
+      await p.locator(`.tv-row[data-id="${id}"] .tv-lines`).click();
       await p.locator('.tv-facts').waitFor();
       assert.equal(await p.getByLabel('시각', { exact: true }).count(), 0, `${type} 시각 입력 없음`);
     }
@@ -139,7 +139,7 @@ try {
     const got = await rows(p), i = got.findIndex((r) => r.id === 'e.parent');
     assert.deepEqual([got[i + 1].id, got[i + 1].depth, got[i + 1].lone], ['e.child', 1, false]);
     // 오른쪽 칸: 함께 움직이는 것 · 답마다 수치
-    await p.locator('.tv-row[data-id="e.parent"] .tv-stage').click();
+    await p.locator('.tv-row[data-id="e.parent"] .tv-lines').click();
     assert.match(await p.locator('.tv-facts').textContent(), /함께 움직이는 종속형 1/);
     assert.equal(await p.locator('.tv-ans').count(), 2);
     // 글쇠로 옮기기와 되돌리기
@@ -150,6 +150,9 @@ try {
     await p.evaluate(() => TOOL.undo());
     assert.equal(await at(), 720);
     assert.equal((await p.locator('.tv-row[data-id="e.parent"] .tv-lines').textContent()).trim(), '2');
+    // 「나올 수 있는 이벤트」는 접힌 한 줄로 시작한다
+    assert.equal(await p.locator('.tv-card').count(), 0);
+    await p.locator('.tv-fhead .ib').click();
     // 상황 넣어 보기
     const card = p.locator('.tv-card[data-id="e.sit"]');
     assert.equal(await card.locator('.verdict').count(), 0);
@@ -173,9 +176,24 @@ try {
     // 줄을 길게 눌러(마우스는 그냥) 다른 줄에 끌어 놓기
     await toDay(p, 11);
     await toDay(p, 8);
-    const from = await p.locator('.tv-row[data-id="e.room3"] .tv-stage').boundingBox(), to = await p.locator('.tv-row[data-id="e.room1"] .tv-stage').boundingBox();
+    const from = await p.locator('.tv-row[data-id="e.room3"] .tv-lines').boundingBox(), to = await p.locator('.tv-row[data-id="e.room1"] .tv-lines').boundingBox();
     await p.mouse.move(from.x + 5, from.y + 5); await p.mouse.down(); await p.mouse.move(from.x + 5, from.y - 10); await p.mouse.move(to.x + 5, to.y + 5, { steps: 4 }); await p.mouse.up();
     assert.equal(await p.evaluate(() => TOOL.entries().find((e) => e.v.id === 'e.room3').t.minute), 510, '놓은 줄의 시각으로');
+    await c.close();
+  }
+
+  // ── 시각의 뜻 · 시간대 묶음 머리 · 위의 표 / 시간축 단추 · 답 마감과 가능 구간
+  {
+    const { c, p } = await open(1363, 800, SEED);
+    assert.match(await p.locator('.tv-scroll .tv-time').allTextContents().then((l) => l.join(' ')), /\d\d:\d\d (표시|도착)/);
+    const bands = await p.locator('.tv-band').allTextContents();
+    assert.ok(bands.length > 0 && new Set(bands).size === bands.length, bands.join());
+    const modes = p.getByRole('group', { name: '보기 방식' });
+    assert.equal(await p.getByRole('button', { name: '보기 설정' }).count(), 0, '표에서는 「보기」가 없다');
+    await modes.getByRole('button', { name: '시간축' }).click();
+    assert.equal(await p.locator('.dgrid').count(), 1);
+    await modes.getByRole('button', { name: '표', exact: true }).click();
+    assert.equal(await p.locator('.tv-scroll').count(), 1);
     await c.close();
   }
 

@@ -101,7 +101,6 @@
 .fl-detail h2{font-size:20px;line-height:28px}.fl-detail h3{margin:20px 0 0;font-size:14px}
 .fl-dhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .fl-jump{flex-wrap:wrap;margin-top:8px}.fl-jump button{height:44px}
-.gbox{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--dark);color:#fff;font-size:13px;font-weight:800}
 .fl-detail .go{margin-top:6px;min-height:52px}.fl-detail .go>span:first-child{flex:1;min-width:0}.fl-detail .go.on{border:2px solid var(--blue);padding:9px}
 .fl-detail .fold{margin-top:6px}
 @media (max-width:999px){.fl-mini{display:none}.fl-side{flex-basis:240px}.fl-detail{padding-inline:12px}.fl-modes button{padding:0 8px;font-size:13px}}
