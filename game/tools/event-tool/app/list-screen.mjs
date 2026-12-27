@@ -69,7 +69,7 @@ function fxPop() {
 function morePop() {
   const l = lf(), f = ui.f, set = (k) => (v) => { l[k] = v; changed(); };
   const check = (label, on, fn) => h('label.check', {}, h('input', { type: 'checkbox', checked: on, onchange() { fn(this.checked); changed(); } }), label);
-  return [field('일정 방식', pick('일정 방식', l.sched, [['', '모두'], ...SCHEDS.map((x) => [x, x])], set('sched'))),
+  return [check('조건을 추가할 수 있는 이벤트', l.gate, (x) => { l.gate = x; }), field('일정 방식', pick('일정 방식', l.sched, [['', '모두'], ...SCHEDS.map((x) => [x, x])], set('sched'))),
     field('발생 기준', pick('발생 기준', l.trig, [['', '모두'], ...TRIGS.map((x) => [x, x])], set('trig'))),
     field('주차', pick('주차', String(l.wk), [['', '모두'], ...Array.from({ length: 108 }, (_, i) => [String(i + 1), `${i + 1}주`])], set('wk'))),
     field('시간대', pick('시간대 거르기', l.spot, [['', '모두'], ...Object.entries(SPOTS)], set('spot'))),
@@ -104,7 +104,7 @@ function popButton(key, label, on) {
 function filterRow() {
   const f = ui.f, l = lf();
   const places = h('div.chips.only', { role: 'group', 'aria-label': '배치 유형' }, [['', '전체'], ...Object.entries(TYPES)].map(([k, t]) => h('button' + (f.place === k ? '.on' : ''), { 'aria-pressed': String(f.place === k), onclick: () => { f.place = k; changed(); } }, t)));
-  const more = ['sched', 'trig', 'wk', 'spot', 'cs', 'asks', 'len', 'nocond', 'broken', 'noold'].filter((k) => l[k]).length + (f.edit ? 1 : 0);
+  const more = ['gate', 'sched', 'trig', 'wk', 'spot', 'cs', 'asks', 'len', 'nocond', 'broken', 'noold'].filter((k) => l[k]).length + (f.edit ? 1 : 0);
   return h('div.howrow', {}, places, howSelect(),
     pick('채널', f.ch, [['', '채널 전체'], ...['본편', '활동', 'PULSE', 'LINK', 'POST', '돌발', '서브'].map((c) => [c, c])], (v) => { f.ch = v; changed(); }),
     pick('멤버', f.who, [['', '멤버 전체'], ...MEMBER_IDS.map((id) => [id, NAME[id]])], (v) => { f.who = v; changed(); }),

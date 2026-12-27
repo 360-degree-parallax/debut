@@ -52,6 +52,7 @@ export function check(s: GameState, c: Cond | undefined): boolean {
   if (!c) return true;
   if ('all' in c) return c.all.every((x) => check(s, x));
   if ('any' in c) return !c.any.length || c.any.some((x) => check(s, x));
+  if ('during' in c) return s.day >= c.during.day && s.day <= c.during.until;
   if ('ev' in c) return has(s, c) !== !!c.not;
   if ('in' in c) return s.members.some((m) => m.id === c.in) !== !!c.not;
   const v = read(s, c.who, c.stat);

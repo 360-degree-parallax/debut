@@ -1,6 +1,6 @@
 // 이름 · 지표 · 조건을 글로. STAT(지표 목록)은 statIndex()가 다시 만든다.
 import { comma, h, plain } from './dom.mjs';
-import { DATA, MEMBERS, NAME, optsOf } from './data.mjs';
+import { DATA, MEMBERS, NAME, WEEK, optsOf } from './data.mjs';
 import { DB, ui } from './state.mjs';
 import { EV } from './model.mjs';
 
@@ -62,8 +62,12 @@ function cmpText(c) {
 }
 /** 조건 한 마디. 있던 이벤트의 조건은 자료에 글로 적혀 있다 */
 function textOf(c) {
-  if (c.any) return c.any.map((x) => textOf(x)).join(' 또는 ');
-  if (c.all) return c.all.map(textOf).join(' · ');
+  if (c.during) {
+    const day = (d) => `${Math.floor(d / 7) + 1}주 ${WEEK[d % 7]}`;
+    const { day: from, until } = c.during;
+    return from === until ? day(from) + '요일만' : day(from) + ' ~ ' + day(until);
+  }
+  if (c.all || c.any) return (c.all ?? c.any).map((x) => x.all || x.any ? '(' + textOf(x) + ')' : textOf(x)).join(c.all ? ' · ' : ' 또는 ');
   if (c.t !== undefined) return c.t;
   if (c.in !== undefined) return `${subject(isMember(c.in) ? ROLE[c.in] : '없는 멤버')} 팀에 ${c.not ? '없으면' : '있으면'}`;
   if (c.cmp) return cmpText(c);
@@ -91,6 +95,7 @@ function kindOf(c) {
   const a = atoms(c)[0], from = a && link(a);
   if (!a) return '상황';
   if (from) return from.ans === undefined ? '본 이벤트' : '답';
+  if (a.during) return '날짜';
   if (a.stat) return '지표';
   if (a.in !== undefined) return '상황';
   if (/확률|무작위|랜덤/.test(a.t)) return '랜덤';

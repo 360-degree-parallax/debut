@@ -193,8 +193,25 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
     if (!where.startsWith('e.') && c.stat === c.to.stat && c.who === c.to.who) bad(where, SELF);
   };
   const SELF = '같은 지표끼리는 견줄 수 없어요. 다른 지표를 골라 주세요.';
+  // 다른 조건은 모두 충족한다고 가정해도 가능한 날이 없는 경우만 잡는다.
+  const hasPeriod = (c) => !!c?.during || (c?.all ?? c?.any ?? []).some(hasPeriod);
+  const possible = (c, d) => c.all ? c.all.every((x) => possible(x, d))
+    : c.any ? c.any.some((x) => possible(x, d))
+    : !c.during || (c.during.day <= d && d <= c.during.until);
+  function checkPeriod(where, c, at) {
+    if (!hasPeriod(c)) return;
+    for (let d = Math.max(0, at?.day ?? 0); d <= Math.min(755, at?.until ?? 755); d++)
+      if (possible(c, d)) return;
+    bad(where, '일정과 기간 조건을 함께 만족하는 날이 없어요. 시작과 끝을 확인해 주세요.');
+  }
   const cond = (where, c) => {
     if (!c) return;
+    if (Object.hasOwn(c, 'during')) {
+      const { day, until } = c.during ?? {};
+      if (Object.keys(c).length !== 1 || !Number.isInteger(day) || !Number.isInteger(until) || day < 0 || until < day || until > 755)
+        bad(where, '기간 조건은 1~108주 안에서 시작일부터 끝날까지 정해 주세요.');
+      return;
+    }
     const list = c.all ?? c.any, empty = () => bad(where, '빈 조건이 있어요. 조건을 넣거나 빼 주세요.');
     if (list) return list.length ? list.forEach((x) => cond(where, x)) : empty();
     if (c.in !== undefined) return void (TEAM.includes(c.in) || bad(where, '없는 멤버를 가리키고 있어요. 다른 멤버를 골라 주세요.'));
@@ -263,6 +280,7 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
     if (gos(e).some((x) => !EV.has(x))) bad(id, '지운 이벤트로 이어져요. 이어지는 이벤트를 다시 골라 주세요.');
     for (const to of gos(e)) { const need = EV.get(to)?.for; if (need && !(EV.get(id).for?.every((m) => need.includes(m)))) bad(id, `「${EV.get(to).title}」에는 이 이벤트의 멤버 것이 없어요. 만들 멤버를 맞추거나 다른 이벤트를 골라 주세요.`); }
     cond(id, e.cond);
+    checkPeriod(id, e.cond);
     const r = days[id];
     if (e.cond && r?.day !== undefined && !(r.until > r.day)) bad(id, '조건이 안 맞으면 이 이벤트는 안 나와요.', true);
     for (const c of says) cond(id, c.only);
@@ -376,6 +394,7 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
       else if (m.at.until - day + 1 < range?.[ev]?.min) bad(key, range[ev].minWhy);
     }
     cond(key, m.if);
+    checkPeriod(key, m.if, m.at);
     if (m.if && LOCK[ev.slice(4)] && ev.startsWith('TUT/')) bad(key, '조건을 걸 수 없는 장면이에요. ' + LOCK[ev.slice(4)]);
     for (const [ans, l] of Object.entries(m.fx ?? {})) {
       if (l.length && deaf(ev, ans, key.slice(ev.length + 1))) bad(key, ans ? '게임이 이 답을 따로 적지 않아서 지표를 더할 수 없어요. 그 지표를 빼 주세요.' : '게임이 이 이벤트를 다 본 것을 따로 적지 않아서 「다 보면」 지표를 더할 수 없어요. 그 지표를 빼 주세요.');
