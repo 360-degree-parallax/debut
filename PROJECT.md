@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Codex · codex/link-reply-hint · #423 후속 2차 검토 중. LINK 멤버 카드에서 오늘 답할 수 있는 일상 연락을 찾는다. [검수 경로](QA.md#link-reply-hint).
+
 2026-12-26 · Codex · [#434](https://github.com/360-degree-parallax/debut/pull/434) 구현 완료 · LINK 태건·도하·준희 각 57편(후속·선연락 포함), 준익 DB와 컨펌분 대조 기준 추가. UX 초안·신규 검토본. 본편 제작 집계와 판정 유지. 다음 검수는 가로 화면에서 21번의 두 답장을 따로 골라 날짜를 넘기고 46번과 53번을 대조한다.
 
 2026-12-27 · Claude · [DEC-421](06-decisions/decision-log.md) · `claude/project-thread-xluz3o` · #416~#432 · #435를 최신 main과 합친 통합 PR 진행. 월말 평가는 #435 기준. 이 PR이 main에 병합될 때 적용되는 기준이다. 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 병합과 배포 승인, #436~#439.
