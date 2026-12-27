@@ -1,4 +1,5 @@
 import type {GameState} from './model';
+import {open} from './story-mark';
 import pack from '../../data/conditional-276.json';
 
 export const followPosts=pack.posts;
@@ -38,7 +39,7 @@ export function eligibleStories(s:GameState){
   const stage=show||concert;
   const recent=records.some(r=>s.day>=r.end&&s.day-r.end<=28);
   return pack.episodes.filter(e=>{
-    if(s.series?.[e.id]||age<e.after)return false;
+    if(s.series?.[e.id]||age<e.after||!open(s,'SERIES/'+e.id))return false;
     if(e.ref.startsWith('P')){
       if(!published(s,e.ref))return false;
     }else if(e.ref){
@@ -145,7 +146,7 @@ export function nextPublication(s:GameState){
   if(day-last<6)return;
   const {a,live,gap,show,signing,album,concert,trained,records}=context(s);
   return followPosts.find(p=>{
-    if(age<p.after||state.public[p.id]||state.private[p.id]||state.queue.some(q=>q.id===p.id))return false;
+    if(age<p.after||state.public[p.id]||state.private[p.id]||state.queue.some(q=>q.id===p.id)||!open(s,'SERIES/'+p.id))return false;
     const n=no(p.id), row=Math.floor((n-1)/4);
     if(n===19)return spent(s,'L13')&&show;
     if(n===17)return show;

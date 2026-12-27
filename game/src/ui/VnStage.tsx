@@ -28,6 +28,8 @@ import { npcBodyPath } from './Npc';
 import { faceArt } from './new-art';
 import { EmoteIcon } from './EmoteIcon';
 import { readResultLines } from './result-pref';
+import { VnGauge } from './VnGauge';
+import { given } from '../core/talk';
 import { REL_FX_GUARD_MS, REL_FX_MS, relFxPlan, type RelFxPlan } from './rel-fx';
 import { RelFx } from './RelFx';
 import { tintBgm } from './bgm';
@@ -227,8 +229,8 @@ export function VnStage(p: VnStageProps) {
     const next = idx === heard.current + 1;
     heard.current = idx;
     const l = lineAt(idx), n = lineAt(idx + 1);
-    if (l && next) speakLine(l.who, l.text, lineMood(l.who, l.text, l.mood)); else stopVoice();
-    if (n) warmLine(n.who, n.text, lineMood(n.who, n.text, n.mood));
+    if (l && next) speakLine(l.who, l.text, lineMood(l.who, l.text, l.mood, l.was)); else stopVoice();
+    if (n) warmLine(n.who, n.text, lineMood(n.who, n.text, n.mood, n.was));
   }, [idx]);
   useEffect(() => { if (hold.paused || tab !== null) stopVoice(); }, [hold.paused, tab]);
   useEffect(() => stopVoice, []);
@@ -238,13 +240,17 @@ export function VnStage(p: VnStageProps) {
     if (idx <= tint.current.at || !cur) return;
     const said = !!cur.who && /^T\d/.test(cur.who) && !cur.kind;
     const plan = showResult && idx >= born.current ? relFxPlan(step.flatMap((l) => (l.kind === 'result' ? l.rel ?? [] : []))) : null;
-    const next = said || plan ? nextTint(tint.current, { mood: said ? lineMood(cur.who, cur.text, cur.mood) : undefined, rel: plan?.dir }) : tint.current;
+    const next = said || plan ? nextTint(tint.current, { mood: said ? lineMood(cur.who, cur.text, cur.mood, cur.was) : undefined, rel: plan?.dir }) : tint.current;
     tint.current = { ...next, at: idx };
     tintBgm(next.tint);
   }, [idx, steps.length]);
   useEffect(() => () => tintBgm(null), []);
   const relNow = relFx && relFx.at === idx && !artOnly && tab === null && !hold.paused ? relFx : null;
   const relBig = !!relNow?.big;
+  // 이번에 고른 답이 바꾼 지표. 돌아가 읽을 때와 새로 고친 뒤에는 기록의 결과 줄로만 남는다
+  const read = useRef(new Set<number>());
+  useEffect(() => () => { read.current.add(idx); }, [idx]);
+  const gauges = showResult && idx >= born.current && !read.current.has(idx) && !artOnly && tab === null && !hold.paused ? steps[idx]?.flatMap((l) => l.gauges ?? []) ?? [] : [];
   const endRel = () => { if (performance.now() - relAt.current >= REL_FX_GUARD_MS) setRelFx(null); };
 
   const fired = useRef(false); // 끝 누르기 한 번만
@@ -464,7 +470,7 @@ export function VnStage(p: VnStageProps) {
   const crowd = stand && !cur?.focus && !hasFig(cur?.who ?? '') ? stand.who.filter(id => cast.some(c => c.id === id) || hasPixelBust(id)) : [];
   const front = crowd[0] ?? (lastPerson?.focus || lastPerson?.who || (cast.length === 1 ? cast[0]!.id : ''));
   const lastFace = [...flat].reverse().find(l => l.who === front);
-  const mood = lineMood(front, lastFace?.text ?? '', (lastPerson?.focus ? lastPerson.mood : undefined) ?? lastFace?.mood);
+  const mood = lineMood(front, lastFace?.text ?? '', (lastPerson?.focus ? lastPerson.mood : undefined) ?? lastFace?.mood, lastFace?.was);
   const quotes = useMemo(() => steps.map((st) => readingBlocks(buildRows([st], 0, { showResult, me: 'manager', meName: L.me }))[0] ?? { name: '', text: '', note: false, results: [] as string[] }), [steps, showResult]);
   const img = vnImage(p.art, null);
   const bond = stand ? undefined : cur?.bondCut;
@@ -600,6 +606,7 @@ export function VnStage(p: VnStageProps) {
           {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}>{L.auto}</button>
             <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip} title={p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'}>건너뛰기</button></>}
         </div>
+        {gauges.length > 0 && <VnGauge key={'g' + idx} rows={gauges} nameOf={(id) => id === 'manager' ? '나' : id === 'team' ? p.state?.group.name || '우리 팀' : given(p.state?.members.find((m) => m.id === id)?.name ?? '')} />}
         {relNow && <RelFx key={relNow.at} plan={relNow} onTap={endRel}/>}
       </div>
       {artOnly && <button class="vn-return" aria-label="대화 화면으로 돌아가기" onClick={() => showArt(false)}/>}

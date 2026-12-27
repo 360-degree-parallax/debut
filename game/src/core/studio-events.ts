@@ -4,7 +4,8 @@ import {personalDay} from './week-plan';
 import {drillOn} from './opening';
 import {dueReviews} from './wordReview';
 import type { GameState } from './model';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
+import { note, open } from './story-mark';
 import { currentPromise } from './fandom-promise';
 import { drawStory } from './weekly-missions';
 import { participants, ST, type StudioState } from './studio';
@@ -50,7 +51,7 @@ export function candidates(s:GameState,R:Rules):Entry[]{
   const pool:Entry[]=[];
   for(const def of catalog){
     const parent=log.find(e=>e.id===def.id);
-    if(!parent&&!unlocked(s,nightDays[def.id]))continue;
+    if(!parent&&(!unlocked(s,nightDays[def.id])||!open(s,def.id)))continue;
     const id=parent?def.id+'/after':def.id;
     if(seen.has(id)||(!parent&&!allowChoice))continue;
     if(nightDays[def.id]!==undefined&&w.jobs.some(j=>j.task==='care_leave'))continue;
@@ -83,7 +84,7 @@ export function candidates(s:GameState,R:Rules):Entry[]{
     const prior=log.find(e=>e.id===key);
     const again=!!prior||!!w.history?.includes(i);
     const id=again?key+'/after':key;
-    if(seen.has(id)||(prior&&day-prior.day>limits.followDays))return;
+    if(seen.has(id)||(prior&&day-prior.day>limits.followDays)||(!again&&!open(s,'PAIR/'+i)))return;
     const together=rows.filter(r=>r.parallel[p.a]===p.mode&&r.parallel[p.b]===p.mode);
     if(!together.length||together.reduce((n,r)=>n+r.minutes,0)<R.studio.pairMinutes)return;
     pool.push({id,day,source:together.at(-1)!.id,lead:p.a,cast:[p.a,p.b],title:'연습실에서',
@@ -128,9 +129,14 @@ function pickStory(s:GameState,pool:Entry[],seed:number){
     new Set(log.map(e=>e.id)),counts,last?.lead);
   return pool.find(e=>e.id===pick?.id);
 }
+function keep(s:GameState,R:Rules,e:Entry){
+  const log=s.studio!.stories??=[],from=e.parent&&(log.find(x=>x.id===e.parent)?.answer??'');
+  log.push(structuredClone(e));
+  note(s,R,(e.parent??e.id).replace('pair/','PAIR/'),undefined,e.parent?'after'+from:'main');
+}
 export function openStory(s:GameState,R:Rules){
   const e=selectStory(s,R);
-  if(e)(s.studio!.stories??=[]).push(structuredClone(e));
+  if(e)keep(s,R,e);
   return e;
 }
 export function answerStory(s:GameState,id:string,source:string,index:number){
@@ -138,6 +144,7 @@ export function answerStory(s:GameState,id:string,source:string,index:number){
   if(s.phase!=='night'||!e||e.id!==id||e.source!==source||e.answer!==undefined||
     !Number.isInteger(index)||!e.options?.[index])return false;
   e.answer=index;
+  note(s,RULES,e.id,String(index));
   return true;
 }
 
@@ -166,7 +173,7 @@ function visit(s:GameState,R:Rules):Entry|undefined{
     if(def.approach!=='dorm'||!def.tasks.includes('rest_dorm'))continue;
     if(def.cast?.some(id=>!cast.includes(id))||(def.lead&&!cast.includes(def.lead)))continue;
     const parent=log.find(e=>e.id===def.id);
-    if(!parent&&!unlocked(s,nightDays[def.id]))continue;
+    if(!parent&&(!unlocked(s,nightDays[def.id])||!open(s,def.id)))continue;
     const id=parent?def.id+'/after':def.id;
     if(log.some(e=>e.id===id)||reserveReunion(s,parent))continue;
     const answer=parent?.answer===undefined?undefined:parent.options?.[parent.answer];
@@ -196,6 +203,6 @@ export function selectEvening(s:GameState,R:Rules){
 }
 export function openEvening(s:GameState,R:Rules){
   const e=selectEvening(s,R);
-  if(e)(s.studio!.stories??=[]).push(structuredClone(e));
+  if(e)keep(s,R,e);
   return e;
 }

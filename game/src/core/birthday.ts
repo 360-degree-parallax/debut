@@ -1,6 +1,8 @@
 // 생일 「열두 시 정각」(DEC-232): 전날 밤 자정 톡 → 생일날 14:00 → 저녁 케이크. 화면 · 브라우저 API를 쓰지 않는다.
 // 새 수치 없음: 사건 data/incidents.json birthday의 msg · party 효과를 그대로 씀. 자정에 msg, 저녁에 party − msg.
 // 상태는 bonds.party(선택 칸 — 저장 판 번호 그대로). 난수를 쓰지 않음.
+import { RULES } from './config';
+import { note } from './story-mark';
 import { birthdaysOn } from './profile';
 import { dateOf, ensureBonds } from './bonds';
 import type { Rules } from './config';
@@ -123,19 +125,22 @@ export function sendBirthday(st: GameState, R: Rules, t: Timing, sec: number): b
   const rapport = st.rel.mgr[p.id]?.rapport ?? 0;
   applyEvent(st, buildEvent(st, base(st, p, 'msg'), effectsOf('msg'), { members: [p.id], scale: 1 }, R), R);
   p.sent = { t, sec, rapport };
+  note(st, R, `BDAY/${p.id}.eve`, t, 'wait'); note(st, R, `BDAY/${p.id}.eve`);
   return true;
 }
 
 /** 「먼저 잘게」: 다음 날 예전 단톡 사건이 그대로 열림. */
 export function sleepBirthday(st: GameState): void {
   const p = partyOf(st);
-  if (p && !p.sent) { p.slept = true; p.open = null; }
+  if (p && !p.sent) { p.slept = true; p.open = null; note(st, RULES, `BDAY/${p.id}.eve`, 'sleep', 'wait'); note(st, RULES, `BDAY/${p.id}.eve`); }
 }
 
 export function pickNoon(st: GameState, i: number): boolean {
   const p = today(st);
   if (!p || p.open !== 'noon' || p.noon !== undefined) return false;
   p.noon = i;
+  const at = st.company.debutDay != null && st.day >= st.company.debutDay ? 'after' : 'before';
+  note(st, RULES, `BDAY/${p.id}.noon`, at + i, at); note(st, RULES, `BDAY/${p.id}.noon`);
   return true;
 }
 
@@ -146,6 +151,7 @@ export const photoIdOf = (id: string, year: number, at: Moment) => `bday:${id}:$
 export function finishBirthday(st: GameState, R: Rules): boolean {
   const p = today(st);
   if (!p || p.open !== 'evening') return false;
+  note(st, R, `BDAY/${p.id}.evening`);
   const eff = cakeEffects();
   if (!canBuyCake(st)) delete eff['co.balance'];
   const ev = buildEvent(st, base(st, p, 'cake'), eff, { members: [p.id], scale: 1 }, R);

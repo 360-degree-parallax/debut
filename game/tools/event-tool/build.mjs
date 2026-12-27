@@ -1,0 +1,149 @@
+// 이벤트 툴(play/events.html)을 만든다. 이벤트의 글 · 조건 · 효과는 저장해 두지 않고 부를 때마다 게임 코드와 자료에서 뽑는다.
+//   node tools/event-tool/build.mjs                 ../play/events.html을 만든다. build-play가 play/를 비우므로 그 뒤에 부른다
+//   … --out 파일   --branch 이름(저장할 가지, 처음 값 main)
+//   … --check      만들지 않고 검사만: 겹친 id, 끊어진 조건, 빈 글, 옛 목록에서 빠진 이벤트, 툴이 모르는 새 자료 파일
+//   … --index 파일  { id: 제목 }만 쓴다
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import after from './after.mjs';
+import { LOCK, DEAF } from './check-db.mjs';
+import { core, data, GAME, read } from './load.mjs';
+import main from './main.mjs';
+import { base } from './main-lib.mjs';
+import { APT, blank, IDS, leaves, NAME, SKILL, uniq } from './names.mjs';
+import post from './post.mjs';
+import talk from './talk.mjs';
+
+export const events = [...main, ...talk, ...after, ...post];
+const byId = new Map(events.map((e) => [e.id, e])), mine = new Set(main), sceneOf = (id) => id.startsWith('TUT/');
+const asks = (b) => b.ask ?? [], linesOf = (b) => [...b.lines, ...asks(b).flatMap((o) => o.lines ?? []), ...(b.after ?? [])];
+const conds = (e) => [e.cond, ...e.beats.flatMap((b) => [b.cond, ...asks(b).map((o) => o.cond)])];
+
+// ── 고칠 자리: 자료 파일에 딱 한 번 나오는 글(event-apply.mjs와 mine.ts가 찾는 방법대로). 여러 줄이 한 값에 붙은 글은 줄마다, 「이름　글」은 글만 찾는다
+const files = readdirSync(join(GAME, 'data')).filter((f) => /^[\w-]+\.json$/.test(f) && !/^event-(db|days)\./.test(f)), found = new Map(), names = new Set(), alone = [];
+for (const f of files) {
+  const add = (t) => {
+    const from = [0], to = [];
+    for (const { 0: c, index: i } of t.matchAll(/[\n|\u3000]/g)) { from.push(i + 1); if (c !== '\u3000') to.push(i); }
+    for (const a of from) for (const b of [...to, t.length]) if (b > a) { const k = t.slice(a, b), n = found.get(k) ?? found.set(k, {}).get(k); n[f] = (n[f] ?? 0) + 1; }
+  };
+  const walk = (v) => { if (typeof v === 'string') { add(v); alone.push(v); } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (!Array.isArray(v)) names.add(k); walk(x); } };
+  walk(data(f.slice(0, -5)));
+}
+/** 다른 곳에도 똑같이 적힌 글: 게임 코드 · 설정 · 추출기, 「이름:글」로 붙어 있어 못 고치는 자료. 그쪽이 화면에 나오거나 견주는 말이라 고치지 못하게 한다 */
+const under = (dir, ok) => readdirSync(join(GAME, dir), { recursive: true }).filter((f) => ok.test(f)).flatMap((f) => read(`${dir}/${f}`).split(/['"`\n|\u3000]|\\n/));
+const written = new Set([...under('src', /\.tsx?$/), ...under('config', /\.json$/), ...under('tools/event-tool', /^(main|talk|after|post).*\.mjs$/), ...alone.flatMap((t) => t.split('\n')).filter((t) => /^[^\s:]{1,12}:/.test(t)).map((t) => t.replace(/^[^:]+:/, ''))].flatMap((t) => [t.trim(), t.trim().replace(/^(\d+:)?(_|[가-힣]) /, '')]));
+/** 글 → 그 글이 있는 파일. sure = 이 이벤트의 글이 있는 것이 확실한 파일 */
+const placeOf = (t, sure) => {
+  const at = Object.entries(found.get(t) ?? {}), own = at.filter(([f]) => sure.has(f)), [f, n] = own.length === 1 ? own[0] : at.length === 1 && !own.length && t.length > 7 ? at[0] : [];
+  return n === 1 && !names.has(t) && !written.has(t) ? f : undefined;
+};
+
+// ── 툴이 읽는 모양으로
+const used = [];
+for (const e of events) {
+  const say = mine.has(e) ? (t) => t : blank, texts = e.beats.flatMap((b) => [...linesOf(b).map((l) => l[1]), ...asks(b).map((o) => o.label)]);
+  const sure = new Set([/^game\/data\/(.+)$/.exec(e.src)?.[1], ...texts.map((t) => placeOf(t, new Set()))]);
+  const mark = (t) => { const f = placeOf(t, sure); if (!f) return; if (!used.includes(f)) used.push(f); return used.indexOf(f); };
+  const line = ([who, t, only, at]) => {
+    if (!sceneOf(e.id)) at = mark(t);
+    const l = [who, at === undefined ? say(t) : t, only ? say(only) : '', at];
+    while (l.at(-1) === undefined || l.at(-1) === '') l.pop();
+    return l;
+  };
+  for (const c of conds(e)) leaves(c, (a) => { a.t = say(a.t); });
+  e.title = say(e.title); e.when = say(e.when);
+  if (!e.cond) delete e.cond;
+  if (!e.sub) delete e.sub;
+  for (const b of e.beats) {
+    b.lines = b.lines.map(line);
+    if (b.after) b.after = b.after.map(line);
+    if (b.ask) b.ask = b.ask.map(({ id, label, fx, cond, lines, at }) => {
+      if (!sceneOf(e.id)) at = mark(label);
+      return { id: String(id), label: at === undefined ? say(label) : label, at, fx: fx?.length ? fx.map(say) : undefined, cond: cond || undefined, lines: lines?.length ? lines.map(line) : undefined };
+    });
+    for (const k of ['cond', 'wait', 'kind', 'ask', 'after']) if (!b[k] || b[k].length === 0) delete b[k];
+  }
+}
+
+// ── 나머지 자료
+const { labels, stat } = core, init = (who, id) => stat.read(base, who, id), db = data('event-db'), days = data('event-days').scenes;
+const list = (group, who, names, more) => Object.entries(names).map(([id, name]) => ({ id, name, who, type: 'num', min: 0, max: 100, init: who === 'member' ? null : init(who, id), group, ...more }));
+const stats = [
+  ...list('관계', 'member', labels.REL_LABEL), ...list('컨디션', 'member', labels.STATE_LABEL), ...list('실력', 'member', labels.SKILL_LABEL), ...list('그룹', 'team', { popularity: '인기', fandom: '팬덤', opinion: '여론' }),
+  ...list('매니저 기술', 'manager', SKILL, { max: null }), ...list('매니저 자질', 'manager', APT), ...list('회사', 'company', { balance: '돈' }, { min: null, max: null }),
+];
+const row = (file, id) => data(file).members.find((m) => m.id === id);
+const members = IDS.map((id) => {
+  const { hometown, height, likes } = row('roster-profile', id);
+  return { id, name: NAME[id], age: row('roster-seeds', id).age, home: hometown, tall: height, like: likes.join(' · '), start: Object.fromEntries(stats.filter((s) => s.who === 'member').map((s) => [s.id, init(id, s.id)])) };
+});
+/** 배경마다 하나씩: [장면 그림의 열쇠, 배경 이름] */
+const { backgrounds } = data('dialogue-art'), arts = Object.entries(data('vn-art').scenes).sort(([a], [b]) => b.startsWith('tut/') - a.startsWith('tut/')).filter(([, v], i, all) => backgrounds[v.bg] && all.findIndex(([, x]) => x.bg === v.bg) === i).map(([k, v]) => [k, backgrounds[v.bg].name]);
+/** vn-expression.ts의 표정 칸마다 하나씩 */
+const moods = [['', '기본'], ['smile', '미소'], ['laugh', '웃음'], ['shy', '쑥스러움'], ['surprise', '놀람'], ['serious', '진지함'], ['angry', '화남'], ['down', '가라앉음'], ['moved', '울컥함']];
+/** 게임이 뽑을 때 조건을 보는 종류(story-mark.ts의 open을 부르는 곳). 숙소 저녁(W01)과 둘의 장면(승01)은 id가 곧 종류다 */
+const gate = ['LINK', 'CALL', 'CHAT/arcs', 'CHAT/calls', 'TALK', 'WEEK2', 'DAILY', 'CASUAL', 'LINKLIFE', 'FREETALK', 'CONTACT', 'CARE', 'MEMORY', 'FOLLOW', 'INC', 'FIELD', 'CLIP', 'BOND', 'PAIR', 'SEEN', 'SERIES', 'PP', 'DRAFT', 'OFFER', 'GROW', ...events.map((e) => e.id).filter((id) => /^[승태도준A-Z]\d\d$/.test(id))];
+/** 그 가운데 정해진 때에 나와서 조건을 못 거는 것 */
+const FIXED = { 'LINK/d2-first': '첫날 밤에 이어서 와요.', 'CALL/cards': '전화를 걸 때마다 나와요.', 'SEEN/promise': '준희와 약속한 날 아침에 나와요.', 'SEEN/photo-talk': '첫 단체 사진을 찍은 날에 나와요.', 'INC/birthday': '생일에 맞춰 나와요.', 'INC/shoot_two_left': '단체 촬영을 하는 중에 나와요.', 'INC/sports_injury': '체육 대회에서 다친 날에 나와요.', 'INC/exit_after': '멤버가 떠난 날에 나와요.', 'OFFER/ext_meeting': '첫 주에 정해진 날에 나와요.', 'CHAT/calls/mgr_call': '내가 먼저 거는 전화예요.', ...Object.fromEntries(['T01-T02', 'T01-T20', 'T02-T03', 'T02-T20', 'T03-T20'].map((p) => ['CLIP/' + p, '둘이 찍기로 한 날의 영상이라 그날 꼭 나와요.'])), ...Object.fromEntries([...core.personal_pulse.waiting].map((id) => ['PP/' + id, '게임에 아직 올라오지 않는 글이에요.'])) }, lock = { ...LOCK, ...FIXED };
+export const DATA = { events, files: used, stats, members, faces: Object.fromEntries(IDS.map((id) => [id, `art/link-team/${id}.webp`])), arts, moods, db, days, lock, gate, deaf: DEAF, branch: 'main' };
+
+/** 글이 툴에 하나도 안 나오는 자료: 화면 글 · 설정 · 그림과 소리의 이름. 새 자료 파일은 추출기가 읽게 하거나, 이벤트가 아니면 여기에 적는다 */
+const OTHER = new Set(`activity-art album-board ambience bank-art bgm costume-products day-running day-title desk dialogue-art empty-preview eval-art exit-art expression-alias fan-archive feed-ui first-cast fx-ui goal-art hints home-a home-day home-night home-sun link-voice me-room meeting-scene member-art member-colors name-phone naming notebook-notes notebook-pages notebook-ui offer-card oneliners open-up poster practice-live practice-notes pulse-aliases pulse-bonus pulse-follows pulse-ids record-shop rel-fx-ui relmap roster-profile roster-seeds scene-map scene-stand sfx sound-ui start-ui studio-map studio-week-ui talk-rewards talk-ui team-record today track-names turn-ui vn-art voice-clips wardrobe week-art week-extra win-art`.split(' ').map((f) => f + '.json'));
+
+export function problems() {
+  const out = [], seen = new Set(), texts = new Set(), bad = (id, why) => out.push(`${id}　${why}`);
+  for (const e of events) {
+    if (seen.has(e.id)) bad(e.id, '겹친 id'); else seen.add(e.id);
+    const twice = (l, what) => { if (new Set(l).size < l.length) bad(e.id, '겹친 ' + what); };
+    twice(e.beats.map((b) => b.id), '대목');
+    if (!e.beats.length || !e.title?.trim() || !e.when?.trim() || !e.area || !e.lane) bad(e.id, '빈 칸');
+    for (const b of e.beats) {
+      twice(asks(b).map((o) => o.id), `답(${b.id})`);
+      if (!b.lines.length && !b.ask && !b.after) bad(e.id, `글이 없는 대목(${b.id})`);
+      for (const t of [...linesOf(b).map((l) => l[1]), ...asks(b).map((o) => o.label)]) if (typeof t !== 'string' || !t.trim()) bad(e.id, `빈 글(${b.id})`); else texts.add(t);
+    }
+    for (const c of conds(e)) leaves(c, ({ t, from }) => {
+      if (!t?.trim()) bad(e.id, '빈 조건');
+      if (!from) return;
+      const to = byId.get(from.ev), beats = to?.beats.filter((b) => !from.beat || b.id === from.beat) ?? [];
+      if (!beats.length || (from.ans !== undefined && !beats.some((b) => asks(b).some((o) => o.id === from.ans)))) bad(e.id, `없는 곳을 가리키는 조건: ${Object.values(from).join(' ')}`);
+    });
+  }
+  for (const id of Object.keys(JSON.parse(readFileSync(join(GAME, '../04-scenario/event-types.json'), 'utf8')).byId)) if (!seen.has(id)) bad(id, '옛 이벤트 목록에 있었는데 빠짐');
+  for (const id of Object.keys(FIXED)) if (!seen.has(id)) bad(id, '잠근 이벤트가 없음');
+  const shown = new Set(); for (const [t, at] of found) if (t.length > 7 && texts.has(t)) for (const f of Object.keys(at)) shown.add(f);
+  for (const f of files) if (!shown.has(f) && !OTHER.has(f)) bad('game/data/' + f, '툴이 모르는 자료. 이벤트 글이면 추출기에서 읽고, 아니면 build.mjs의 OTHER에 적기');
+  return out;
+}
+
+export function page() {
+  const own = (f) => read('tools/event-tool/' + f), json = JSON.stringify(DATA).replaceAll('<', '\\u003c');
+  return `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DEBUT 이벤트 툴</title>
+<style>@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-display:swap;src:url(PretendardVariable.woff2) format("woff2")}
+${own('app.css')}</style></head>
+<body><div id="app"></div>
+<script type="application/json" id="data">${json}</script>
+<script>const checkDb=(()=>{${own('check-db.mjs').replace(/^export /gm, '')};return check})();
+${own('app.js')}</script></body></html>
+`;
+}
+
+function run(args) {
+  const arg = (k) => { const i = args.indexOf(k); return i < 0 ? undefined : args[i + 1]; };
+  const write = (file, text) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); return file; };
+  if (args.includes('--check')) {
+    const bad = problems();
+    bad.forEach((x) => console.log(x));
+    console.log(bad.length ? `고칠 것이 ${bad.length}개 있어요.` : `이벤트 ${events.length}개에 문제가 없어요.`);
+    process.exitCode = bad.length ? 1 : 0;
+    return;
+  }
+  if (arg('--index')) return void write(resolve(arg('--index')), JSON.stringify(Object.fromEntries(events.map((e) => [e.id, e.title]))));
+  DATA.branch = arg('--branch') ?? 'main';
+  const file = write(resolve(arg('--out') ?? join(GAME, '../play/events.html')), page());
+  copyFileSync(join(GAME, 'node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2'), join(dirname(file), 'PretendardVariable.woff2'));
+  console.log(`${file}　이벤트 ${events.length}개`);
+}
+if (import.meta.main ?? process.argv[1]?.endsWith('build.mjs')) run(process.argv.slice(2));

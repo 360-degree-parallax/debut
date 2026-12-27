@@ -18,6 +18,7 @@ import {openPlan,trySwap,writeSwap,rememberRec} from './today-swap';
 import {previewBefore} from './week-preview';
 import {project} from './plan-tools';
 import type {Fixture} from './config';
+import {note} from './story-mark';
 import {render} from '../text/josa';
 import DATA from '../../data/week-themes.json';
 
@@ -109,6 +110,7 @@ export function eveNight(s:GameState,R:Rules,F:Rec=TEST_FIXTURE):void{
   if(!x)return;
   const eve:Eve={day:s.day,act:x.act,...speakerOf(s,w,x)};
   w.eve=eve;
+  if((E.routes as Record<string,string>)[x.act]!=='link')note(s,R,'EVE/'+x.act,undefined,eve.who);
   if((E.routes as Record<string,string>)[x.act]!=='link'||!eve.who||!LINES[x.act]?.[eve.who])return;
   const ch=ensureChat(s),mine=ch.threads.find(t=>Math.floor(t.at/1440)===s.day&&/^(pair|practice):/.test(t.tpl)&&(t.room===eve.who||t.room===eve.with));
   if(mine){
@@ -171,6 +173,7 @@ export function answerEve(s:GameState,R:Rules,F:Rec,act:string):string{
   const i=CHOICE[e?.act??'']?.findIndex(o=>o.act===act)??-1;
   if(!w||!e||!v||e.pick!==undefined||i<0||!v.options.some(o=>o.act===act))return '일정이 바뀌었어요. 다시 확인해 주세요.';
   e.pick=i;
+  note(s,R,'EVE/'+e.act,act||'none',e.who);note(s,R,'EVE/'+e.act);
   if(act){
     const x=wishOf(e,act),d=wishDay(s,w,R,F,x);
     if(d!==undefined){w.wish={...x,day:d,from:s.day};e.to=d}

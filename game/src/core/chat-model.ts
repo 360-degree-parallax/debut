@@ -18,9 +18,9 @@ export interface ChatLine {
   fx?: LineFx;
 }
 
-/** c 호감도 · r 신뢰도 · g 경계심 · s 체력 · m 의욕 · n 정신. 화면에 이미 공개한 값만. */
+/** c 호감도 · r 신뢰도 · g 경계심 · s 체력 · m 의욕 · n 정신 · x 툴에서 만든 지표(이름은 label, 팀 지표는 id가 team). 화면에 이미 공개한 값만. */
 export interface LineFx {
-  bits: { id: string; k: 'c' | 'r' | 'g' | 's' | 'm' | 'n'; d: number }[];
+  bits: { id: string; k: 'c' | 'r' | 'g' | 's' | 'm' | 'n' | 'x'; d: number; label?: string }[];
   /** 관계 단계가 올랐을 때만. 그 멤버가 처음 이 단계에 올랐을 때(cheer)만 크게 보여 줌. */
   up?: { id: string; from: number; to: number };
 }

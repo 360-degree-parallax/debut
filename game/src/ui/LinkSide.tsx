@@ -39,7 +39,8 @@ export const GroupPhoto = ({ ids, small }: { ids: string[]; small?: boolean }) =
 /** LINK의 첫 팀 얼굴 뒤에 까는 장소 그림(DEC-264 · game/docs/assets/member-art-map.md). 앨범에 아직 없는 컷은 쓰지 않음. */
 const PLACES: Record<string, string> = { T01: 'practice-room', T02: 'recording-booth', T03: 'dorm-rooftop', T20: 'backstage' };
 export const placeStyle = (id: string): Record<string, string> => (PLACES[id] ? { '--lk-place': cssUrl(`scene/portrait/${PLACES[id]}.webp`) } : {});
-const LABEL = { c: REL_LABEL.chemi, r: REL_LABEL.rapport, g: REL_LABEL.guard, s: '체력', m: '의욕', n: '멘탈' } as const;
+const LABEL = { c: REL_LABEL.chemi, r: REL_LABEL.rapport, g: REL_LABEL.guard, s: '체력', m: '의욕', n: '멘탈', x: '' } as const;
+const bitText = (b: LineFx['bits'][number]) => `${b.label ?? LABEL[b.k]} ${b.d > 0 ? '+' + b.d : b.d}`;
 const GAUGE = ['c', 'r', 'g', 's'] as const;
 
 /** 움직임이 끝나기 전(답 쓰는 중)에는 답하기 전 값을 보여 줌. */
@@ -92,7 +93,7 @@ export function ReplyMark({ s, room, fx, live, numbers }: { s: GameState; room: 
   const who = room === 'group' ? bits[0]?.id ?? s.members[0]!.id : room;
   if (!fx.bits.length) return <p class={'lkx-mark seen' + (live ? ' live' : '')} data-lk-mark="seen">읽음</p>;
   const good = fx.bits.some(goodBit);
-  const text = (b: LineFx['bits'][number]) => `${room === 'group' ? roomName(s, b.id) + ' ' : ''}${LABEL[b.k]} ${b.d > 0 ? '+' + b.d : b.d}`;
+  const text = (b: LineFx['bits'][number]) => (room === 'group' && b.id !== 'team' ? roomName(s, b.id) + ' ' : '') + bitText(b);
   return (
     <p class={'lkx-mark' + (good ? ' up' : ' down') + (live ? ' live' : '')} data-lk-mark={good ? 'up' : 'down'}>
       <span class="lkx-react">
@@ -111,7 +112,7 @@ export function StageUp({ s, up, bits, close }: { s: GameState; up: NonNullable<
       <span class="lkx-up-text">
         <strong>{roomName(s, up.id)}</strong>
         <span><s>{stageDef(up.from).name}</s> → <b>{stageDef(up.to).name}</b></span>
-        {bits.filter((b) => b.id === up.id && b.k !== 'm' && b.k !== 'n').map((b) => <small key={b.k}>{LABEL[b.k]} {b.d > 0 ? '+' + b.d : b.d}</small>)}
+        {bits.filter((b) => b.id === up.id && b.k !== 'm' && b.k !== 'n').map((b) => <small key={b.label ?? b.k}>{bitText(b)}</small>)}
       </span>
     </button>
   );

@@ -34,6 +34,7 @@ export function syncContacts(s:GameState){
   const eve=s.studio?.eve;
   for(const t of ch.threads){
     if(t.kind==='call'||t.kind==='first'||t.heldForReply)continue; // 내가 먼저 보낸 대화는 받을 차례를 기다리지 않는다(DEC-414)
+    if(t.tpl.startsWith('ev:'))continue; // 새 이벤트는 같은 방이 비었을 때만 오므로 차례를 따로 세우지 않는다. 다른 방이면 함께 온다
     const plan=eve?.chat===t.id&&eve.day===s.day&&eve.pick===undefined&&night;
     if(!plan&&(t.status!=='wait'||(t.vars.card&&t.turn===1)))continue;
     if(!plan&&!availableReplies(s,t).length)continue;
@@ -67,7 +68,9 @@ export function syncContacts(s:GameState){
     const msg=s.inbox.find(m=>m.incident===inc.uid&&(m.channel==='dm'||m.channel==='group'));
     if(msg)list.push({id,at:msg.day*1440+msg.minute,due:Math.floor(inc.deadline/1440),fixed:true});
   }
-  const behind=new Set(ch.threads.filter(t=>t.status==='wait' && callbacks.has(t.room) && !isDailyPing(t)).map(key));
+  // 새 이벤트의 답을 기다리는 방에서는 차례를 기다리던 대화를 마저 숨긴다. 먼저 쌓인 것이라 나오면 답 자리를 가져간다
+  const asked=new Set(ch.threads.filter(t=>t.status==='wait'&&t.tpl.startsWith('ev:')).map(t=>t.room));
+  const behind=new Set(ch.threads.filter(t=>t.status==='wait' && (asked.has(t.room) || callbacks.has(t.room) && !isDailyPing(t))).map(key));
   // 시간표가 진행되는 동안 새 연락 사이 한 시간. 편성 화면과 밤에는 시계가 멎어 답한 뒤 다음 건을 연다.
   if(old&&old.day!==s.day&&list.some(x=>x.id===old.active))q.active=old.active;
   const current=list.find(x=>x.id===q.active && !behind.has(x.id));

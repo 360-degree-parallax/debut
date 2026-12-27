@@ -41,6 +41,7 @@ import { featureOpen } from './opening';
 import { hashStr } from './rng';
 import { fixedRival } from './rival';
 import { phaseFits } from './story-phase';
+import { note, open } from './story-mark';
 import { taskDef, type TaskResult } from './tasks';
 import { chooseCut, cutById, cuts } from './pulsePhotos';
 import { render } from '../text/josa';
@@ -232,6 +233,13 @@ function addPost(st: GameState, R: Rules, p: Omit<FeedPost, 'id' | 'comments'>):
   }
   trim(fs.posts, R.feed.keep.posts);
   return post;
+}
+/** 이벤트 툴에서 만든 글: 첫 줄이 멤버의 글, 나머지가 댓글. 떠난 멤버의 글은 올라가지 않는다 */
+export function postEvent(st: GameState, R: Rules, [first, ...rest]: { who: string; name: string; text: string }[]): void {
+  if (!first || !st.members.some((m) => m.id === first.who)) return;
+  const at = abs(st);
+  addPost(st, R, { at, kind: 'member', author: first.who, photo: null, text: first.text, likes: likesFor(st, R, 'member', 1), signal: null,
+    lines: rest.map((r) => (r.name ? r.name + '　' : '') + r.text), replyAt: rest.map(() => at) });
 }
 type ThreadCopy = { body:string; replies:string[]; after?:string };
 const threads: Record<string,ThreadCopy> = threadData;
@@ -526,7 +534,14 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   const T = R.feed;
   const mult = T.times[time].mult * T.tone[tone].mult * (tiredOne ? T.tired.mult : 1);
   const at = st.day * 1440 + (immediate?st.minute:Math.max(st.minute, T.times[time].minute));
-  if(photo==='intro08'&&st.firstWeek08)st.firstWeek08.decision='posted';
+  if(photo==='intro08'&&st.firstWeek08){
+    st.firstWeek08.decision='posted';
+    note(st,R,'STORY/first-post',time==='morning'?'posted':'evening','올리기');note(st,R,'STORY/first-post');
+  }else{
+    const ev=photo.startsWith('clip:')?'PULSE/clip':'PULSE/official';
+    note(st,R,ev,photo);note(st,R,ev);
+    note(st,R,'PULSE/official',tone,'tone');note(st,R,'PULSE/official',time,'time');note(st,R,'PULSE/official');
+  }
   const members = who ? [who] : [];
   const ver=filmVer(photo),film=ver?filmOriginal(st,R):null;
   // 예약만 기록: 신호 · BUZZ · 여론 · 인기 · 팬덤 · 좋아요는 공개 시각을 지날 때 feedRelease가 한 번만 만듦(P0-1).
@@ -669,7 +684,7 @@ export function privateDraft(t:FeedTask) {
   return t.kind === 'draft' && !t.cutId && D.drafts[t.item]?.topic === 'word:2';
 }
 
-export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftChoice, auto = false, photo?: 'selfie' | 'omit'): string | null {
+export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftChoice, auto = false, photo?: 'selfie' | 'omit', /** 직원에게 맡긴 검수 */ staff = false): string | null {
   if (!reviewOpen(st,R)) return '아직 검수할 수 없어요.';
   const fs = ensureFeed(st, R);
   const t = fs.tasks.find((x) => x.uid === uid && x.kind === 'draft' && x.status === 'open');
@@ -697,6 +712,11 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   t.chosen = choice;
   if (auto) t.auto = true;
   markRead(st, uid);
+  // 사진 글의 item 0은 원고 번호가 아니다
+  for (const [ev, beat] of [['POST/check'], ...(t.cutId ? [] : [['DRAFT/' + t.item, t.personalCopy ? 'lunch-' + m : 'main']])] as [string, string?][]) {
+    if (!auto && !staff) note(st, R, ev, choice, beat);
+    note(st, R, ev);
+  }
   const v = vars(st, m);
   const id = `feed:${uid}`;
   if (choice === 'block') {
@@ -791,6 +811,8 @@ export function answerTroll(st: GameState, R: Rules, uid: string, resp: TrollCho
     fs.hidden.push({ member: m, day: st.day, findDay: st.day + after, uid });
   }
   apply(st, R, `feed:${uid}`, 'feed_troll', deltas);
+  const ev = 'TROLL/' + t.item;
+  note(st, R, ev, resp); note(st, R, ev, tell ? 'yes' : 'no', 'tell'); note(st, R, ev);
   return null;
 }
 
@@ -1076,6 +1098,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
         if(partner&&!st.members.some(x=>x.id===partner))return [];
         if(!phaseFits(feedJson.drafts[i]?.phase,st,R))return []; // 시기 꼬리표(story-phase.ts): 녹음 · 티저 · 쇼케이스 글이 그 전에 안 나오게
         if (feedJson.drafts[i]?.evidence === 'sleep' && !st.members.some(x => x.id === 'T20')) return [];
+        if (!open(st, 'DRAFT/' + i)) return [];
         return day < 7 || !d.member || d.member === m.id ? [i] : [];
       });
       const roll = hashStr(`${seedKey(st)}|${m.id}|draft|${day}`);
@@ -1098,13 +1121,15 @@ export function feedNight(st: GameState, R: Rules): string[] {
           if (fresh.length) item = fresh[roll % fresh.length]!;
         }
       }
-      const uid = `draft:d${day}:${m.id}`;
-      const personalCopy=cut?undefined:personalDraft(st,m.id,item);
-      fs.tasks.push({ uid, personalCopy, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
-      if(st.teamOps?.numbers.delegate&&!personalCopy&&safeDraft(D.drafts[item],cut?.id)&&!reviewDraft(st,R,uid,'ok')){
-        st.teamOps.numbers.drafts=(st.teamOps.numbers.drafts??0)+1
-      }else st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
-        text: `PULSE에 올려도 될까요? 「${bibleEntry(cut?.id)?.text ?? cut?.caption ?? personalCopy?.text ?? D.drafts[item]!.text}」 (PULSE에서 검수)`, read: false });
+      if (cut || eligibleDrafts.length) {
+        const uid = `draft:d${day}:${m.id}`;
+        const personalCopy=cut?undefined:personalDraft(st,m.id,item);
+        fs.tasks.push({ uid, personalCopy, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
+        if(st.teamOps?.numbers.delegate&&!personalCopy&&safeDraft(D.drafts[item],cut?.id)&&!reviewDraft(st,R,uid,'ok',false,undefined,true)){
+          st.teamOps.numbers.drafts=(st.teamOps.numbers.drafts??0)+1
+        }else st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
+          text: `PULSE에 올려도 될까요? 「${bibleEntry(cut?.id)?.text ?? cut?.caption ?? personalCopy?.text ?? D.drafts[item]!.text}」 (PULSE에서 검수)`, read: false });
+      }
     }
     const pressure = st.group.opinion < T.opinionBelow || st.group.popularity >= T.popularityAtLeast;
     if (day >= T.startDay && pressure && (fs.lastTroll === null || day - fs.lastTroll >= T.everyDays)) {
@@ -1549,15 +1574,17 @@ export function publishEnding(s:GameState,R:Rules,air:Omit<Air,'label'>){
 }
 
 // 직접 찍은 영상만 보관함에 두고, 게시 확인 뒤에만 원본과 팬 답글을 연결한다.
-import {draftCuts,takeText,takeLines,now8,inEight} from './free-eight';
+import {draftCuts,takeText,takeLines,now8,inEight,clipKey} from './free-eight';
 import {cuts as sceneCuts} from './free-eight-copy';
 export function publishEight(s:GameState,R:Rules,key:string,way:'post'|'keep'|'live'){
  if(!inEight(s)||!feedOpen(s,R))return false;
  const t=draftCuts(s).find(x=>x.key===key);
  if(!t||t.code.startsWith('L')!==(way==='live'))return false;
  if(t.door==='private')return false;
+ const [ev,beat]=clipKey(t);
  if(way==='keep'){
    t.kept=true;
+   note(s,R,ev,way,beat);note(s,R,ev);
    const d=t.door&&doorState(s);
    if(d)d.keepAt=now8(s);
    return true;
@@ -1569,6 +1596,7 @@ export function publishEight(s:GameState,R:Rules,key:string,way:'post'|'keep'|'l
    likes:likesFor(s,R,'official',1),lines,replyAt:lines.map((_,i)=>at+(t.door?([3,8,13,28,47][i]??48):3+5*i)),signal:null});
  if(way==='post')fs.officialDay=s.day;
  t.source=p.id;t.at=at;
+ note(s,R,ev,way==='live'?undefined:way,beat);note(s,R,ev);
  if(t.pair&&publishPair(s,t)){
    applyEvent(s,{id:'pair/'+key,kind:'duo_request',day:s.day,minute:s.minute,contacts:[],memories:[],
      deltas:[{kind:'group',key:'fandom',by:1}]},R);

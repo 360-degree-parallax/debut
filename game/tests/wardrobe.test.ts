@@ -1,3 +1,4 @@
+import { pinPlan } from './pin-plan';
 // DEC-234 의상: 본 이야기로 옷을 받고, 입힌 옷은 상반신 그림을 고르는 한 곳에서 바뀜. 옷이 정해진 장면은 그대로.
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import wardrobe from '../data/wardrobe.json';
@@ -15,6 +16,7 @@ import { lineBust } from '../src/ui/vn-expression';
 import { vnBust } from '../src/ui/vn-art';
 import { hasArt } from '../src/art';
 import type { GameState } from '../src/core/model';
+pinPlan();
 
 // 의상은 보류 중(DEC-297). 규칙 시험은 열어 두고 봄
 beforeEach(() => forceWardrobe(true));

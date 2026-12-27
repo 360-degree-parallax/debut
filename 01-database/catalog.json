@@ -55,20 +55,26 @@
   },
   {
     "domain": "03-scenario",
-    "name": "사건 색인",
-    "path": "04-scenario/event-map.json",
-    "kind": "generated"
+    "name": "이벤트 배치",
+    "path": "game/data/event-days.json",
+    "kind": "source"
   },
   {
     "domain": "03-scenario",
-    "name": "사건 지도",
-    "path": "04-scenario/event-map.html",
-    "kind": "generated"
+    "name": "이벤트 글 잇기",
+    "path": "game/data/event-copy.json",
+    "kind": "source"
   },
   {
     "domain": "03-scenario",
-    "name": "사건 색인 생성기",
-    "path": "04-scenario/event-map.py",
+    "name": "이벤트 데이터베이스",
+    "path": "game/data/event-db.json",
+    "kind": "source"
+  },
+  {
+    "domain": "03-scenario",
+    "name": "이벤트 툴 생성기",
+    "path": "game/tools/event-tool/build.mjs",
     "kind": "generator"
   },
   {

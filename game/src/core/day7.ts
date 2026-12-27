@@ -1,5 +1,7 @@
+import { RULES } from './config';
+import { note } from './story-mark';
 import {weekly,ticketDay} from './weekly-prologue';
-import plan from '../../data/weekly-prologue.json';
+import copy from '../../data/event-copy.json';
 import script from '../../data/day7.json';
 import type {GameState} from './model';
 import {shortIntro} from './tutorial-b';
@@ -8,7 +10,7 @@ import {ensureChat} from './chat';
 
 export const sunday=script;
 export const ticketNarration=(s:GameState)=>weekly(s)&&s.opening?.t4?.flags?.['s:d7.exit']
-  ? {thought:plan.ticketThought,after:plan.ticketAfter}:sunday;
+  ? copy.ticket:sunday;
 export const ticketId='intro:d7.ticket';
 export const ticketThread=(s:GameState)=>s.chat?.threads.find(t=>t.id===ticketId);
 export const firstSunday=(s:GameState)=>s.day===ticketDay(s) && s.mode==='active' && (weekly(s)||(firstWeekend(s)&&shortIntro(s)));
@@ -44,6 +46,7 @@ export function answerTicket(s:GameState,id:string){
   const t=ticketThread(s),answer=script.answers.find(a=>a.id===id);
   if(!sundayEvening(s)||!t||!answer||t.chosen.length||t.lines.at(-1)?.kind!=='photo')return false;
   t.chosen.push(id);
+  note(s,RULES,'FIRST/day7',id,'4');
   t.lines.push({from:'manager',at:t.at,text:answer.label},
     ...answer.lines.map(l=>({...l,at:t.at})));
   return true;

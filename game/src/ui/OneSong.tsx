@@ -1,3 +1,5 @@
+import { RULES } from '../core/config';
+import { note } from '../core/story-mark';
 import {useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {bookmark,newReading,recordedVenue,songLines,title,type Bookmark,type Venue} from '../core/one-song';
@@ -48,10 +50,10 @@ export function OneSong({s,run,leave}:Props & {leave?:()=>void}){
     scenery={here.place==='객석'?<StageScene s={s}/>:undefined}
     label={title} lines={lines} initialStep={reading.page} onStep={page=>show({...reading,page})}
     onClose={close} onFinish={reading.seat?()=>{
-      if(!saved?.done)run(x=>{if(x===s)x.oneSong={...reading,done:true}});
+      if(!saved?.done)run(x=>{if(x===s){x.oneSong={...reading,done:true};note(x,RULES,'END/one-song')}});
       close();
     }:undefined}
     choices={!reading.seat?<span/>:undefined}>
-    {!reading.seat&&<SongTicket who={speakers[rows[rows.length-1]!.name]??''} line={rows[rows.length-1]!.text} close={close} pick={seat=>show({...reading,seat,page:0})}/>}
+    {!reading.seat&&<SongTicket who={speakers[rows[rows.length-1]!.name]??''} line={rows[rows.length-1]!.text} close={close} pick={seat=>{run(x=>{note(x,RULES,'END/one-song',seat,'turn')});show({...reading,seat,page:0})}}/>}
   </VnStage>;
 }

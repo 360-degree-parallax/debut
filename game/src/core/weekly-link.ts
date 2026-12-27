@@ -6,6 +6,7 @@ import type { ChatState } from './chat-model';
 import { available,draft,issue,route,dilemma,type Job } from './studio';
 import { dayJobs,jobName,replaceJob,timetable } from './week-grid';
 import { editCost,saveEdit } from './week-plan';
+import { note,open } from './story-mark';
 import copy from '../../data/weekly-link.json';
 
 const id='weekly-vocal:T01';
@@ -25,7 +26,7 @@ function preview(s:GameState,R:Rules,day:number){
 
 // 본격 운영 첫 유효 월~목, 이번 주 금요일에 실제 편성이 가능할 때만 한 번 도착.
 export function offerVocal(s:GameState,ch:ChatState,R:Rules){
-  if(s.day<7||s.opening?.flow!=='fixed4'||ch.threads.some(t=>t.id===id)||s.processed.includes(id)||
+  if(s.day<7||s.opening?.flow!=='fixed4'||ch.threads.some(t=>t.id===id)||s.processed.includes(id)||!open(s,'LINK/vocal-request')||
     !s.members.some(m=>m.id==='T01')||ch.threads.some(t=>t.room==='T01'&&(t.status==='wait'||recentDailyPing(t,s.day*1440+s.minute))))return;
   const offset=4-weekday(s.day,calOf(s,TEST_FIXTURE));
   if(offset<1||offset>4)return;
@@ -58,6 +59,7 @@ export function acceptVocal(s:GameState,R:Rules,token:string){
   if(error)return error;
   t.chosen.push('vocal');
   t.status='done';t.read=true;
+  note(s,R,'LINK/vocal-request','vocal','ask');
   t.lines.push({at:s.day*1440+s.minute,from:'manager',text:copy.reply});
   return '';
 }

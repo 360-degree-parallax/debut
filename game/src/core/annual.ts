@@ -5,6 +5,7 @@
 import type { Rules } from './config';
 import { addSignal, feedOpen } from './feed';
 import type { Delta } from './events';
+import { note } from './story-mark';
 import { forceIncident } from './incidents';
 import { clamp, type GameState, type Member } from './model';
 import {
@@ -56,11 +57,12 @@ export function answerSports(st: GameState, key: string, members: string[], R: R
   const e = st.life?.sports.find((x) => x.key === key);
   if (!e) return '없음';
   if (e.status !== 'invited') return '단계';
-  if (!members.length) { e.status = 'declined'; e.seen = true; return null; }
+  if (!members.length) { e.status = 'declined'; e.seen = true; note(st, R, 'LIFE/sports', 'no', 'invite'); note(st, R, 'LIFE/sports'); return null; }
   if (members.length > L(R).sports.pickMax) return '인원';
   if (members.some((id) => !st.members.some((m) => m.id === id))) return '없는 멤버';
   e.members = [...new Set(members)];
   e.status = 'picked';
+  note(st, R, 'LIFE/sports', 'go', 'invite'); note(st, R, 'LIFE/sports');
   return null;
 }
 
@@ -120,7 +122,7 @@ function maskedNight(st: GameState, life: LifeState, R: Rules): void {
   for (const s of life.masked) {
     if (s.status === 'offer' && st.day >= s.offerDay + X.answerDays - 1) { s.status = 'expired'; brief(st, M().expired); }
     if (s.status === 'picked' && s.recordDay !== null && st.day === s.recordDay) recordMasked(st, s, R);
-    if (s.status === 'recorded' && s.leak && s.leak.choice === null && s.airDay !== null && st.day >= s.airDay) answerLeak(st, s.id, 'ignore', R); // 답 없으면 모른 척
+    if (s.status === 'recorded' && s.leak && s.leak.choice === null && s.airDay !== null && st.day >= s.airDay) answerLeak(st, s.id, 'ignore', R, true); // 답 없으면 모른 척
     if (s.status === 'recorded' && s.airDay !== null && st.day === s.airDay) airMasked(st, s, R);
   }
   if (life.masked.length > 8) life.masked.splice(0, life.masked.length - 8);
@@ -130,12 +132,13 @@ export function answerMasked(st: GameState, id: string, members: string[], R: Ru
   const s = st.life?.masked.find((x) => x.id === id);
   if (!s) return '없음';
   if (s.status !== 'offer') return '단계';
-  if (!members.length) { s.status = 'declined'; brief(st, M().decline); return null; }
+  if (!members.length) { s.status = 'declined'; brief(st, M().decline); note(st, R, 'LIFE/masked', 'no', 'offer'); note(st, R, 'LIFE/masked'); return null; }
   if (members.length > L(R).masked.pickMax) return '인원';
   if (members.some((m) => !st.members.some((x) => x.id === m))) return '없는 멤버';
   s.members = [...new Set(members)];
   s.status = 'picked';
   s.recordDay = st.day + L(R).masked.leadDays;
+  note(st, R, 'LIFE/masked', 'go', 'offer'); note(st, R, 'LIFE/masked');
   return null;
 }
 
@@ -167,11 +170,12 @@ export function recordMasked(st: GameState, s: MaskedShow, R: Rules): void {
 }
 
 /** 비밀이 샌 날 밤(대기열에 뜸)에 답. */
-export function answerLeak(st: GameState, id: string, choice: 'hush' | 'ignore' | 'tease', R: Rules): boolean {
+export function answerLeak(st: GameState, id: string, choice: 'hush' | 'ignore' | 'tease', R: Rules, auto = false): boolean {
   const s = st.life?.masked.find((x) => x.id === id);
   if (!s?.leak || s.leak.choice !== null || s.status !== 'recorded') return false;
   const K = L(R).masked.leak;
   s.leak.choice = choice;
+  if (!auto) note(st, R, 'LIFE/masked', choice, 'leak');
   const who = s.leak.member;
   const key = `life:masked:${s.id}:leak`;
   if (choice === 'hush') { s.factor = K.hush.factor; apply(st, R, key, 'masked_hush', st.members.some((m) => m.id === who) ? [{ kind: 'mgr', member: who, axis: 'guard', by: K.hush.guard }] : []); }

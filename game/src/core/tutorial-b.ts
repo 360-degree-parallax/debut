@@ -2,11 +2,14 @@ import {friday} from './day5';
 // 원본을 수정하지 않고 완결된 에피소드 단위로 묶는다. 저장에는 진행 표시만 남긴다.
 import type {GameState} from './model';
 import type {TutScene} from './tutscene';
-import type {Fixture} from './config';
+import {RULES,type Fixture} from './config';
 import {beginWeek08} from './first-week08';
+import {startValues} from './stat';
 
 export function beginTutorialB(s:GameState,F:Fixture){
+  const fresh=!s.firstWeek08;
   beginWeek08(s,F,'B');
+  if(fresh&&s.firstWeek08)startValues(s,RULES);
 }
 export const editionB=(s:GameState)=>s.firstWeek08?.edition==='B';
 export const shortIntro=(s:GameState)=>editionB(s)&&!s.opening?.t4?.skipped&&!s.opening?.skipTips;

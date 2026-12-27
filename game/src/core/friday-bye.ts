@@ -1,5 +1,6 @@
 // DEC-226 금요일 퇴근길: 무엇을 보일지 고르는 규칙과 저장 상태. 화면 · 브라우저 API를 쓰지 않는다. 난수를 쓰지 않는다(주 · 사람 해시).
 // 대사는 그 주에 실제로 남은 기록(업무 영수증 · 실력 변화 · 체력)에 맞는 것만 고른다. 숨김 값은 읽지 않는다.
+import { note } from './story-mark';
 import { weekResult } from './week-result';
 import { THEME_TEXT } from './week-theme';
 import data from '../../data/friday-bye.json';
@@ -204,6 +205,7 @@ export function answerStay(s: GameState, R: Rules, choice: number) {
   const id = b.stay.id;
   const before = relNow(s, R).find((x) => x.id === id);
   b.stay.picked = choice;
+  note(s, R, 'BYE/stay-' + id, String(choice)); note(s, R, 'BYE/stay-' + id);
   const key = `friday-bye:${b.week}:${id}`;
   applyEvent(s, { id: key, day: s.day, minute: s.minute, kind: 'chat', deltas: [{ kind: 'mgr', member: id, axis: opt.rel, by: R.fridayBye.rel }],
     contacts: [{ kind: 'mgr', member: id, axis: opt.rel }], memories: [] }, R);

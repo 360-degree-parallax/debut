@@ -1,0 +1,126 @@
+// 이벤트 툴의 테스트 플레이: 고친 내용 덮기(dev/mine.ts)와 고른 이벤트가 바로 나오는 저장(dev/test-start.ts). 화면은 tests/test-play.mjs
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import days from '../data/event-days.json';
+import { act, R } from '../src/game';
+import { fix } from '../src/dev/mine';
+import { prepare } from '../src/dev/test-start';
+import { monday } from '../src/dev/saves';
+import { isEvent, ready, type Place } from '../src/core/event-run';
+import { currentResponse } from '../src/core/fandom-response';
+import { pendingLife } from '../src/core/life-night';
+import type { GameState } from '../src/core/model';
+import { morningKinds } from '../src/core/morning';
+import { closedFlowError } from '../src/core/opening';
+import { importSave, serialize } from '../src/core/save';
+import { slotNow } from '../src/core/weekly-prologue';
+import { DB, read, type Cond } from '../src/core/stat';
+import { has } from '../src/core/story-mark';
+import { tutPick } from '../src/core/tutscene';
+import { finalChapter } from '../src/ui/FinalChapter';
+import { weeklyStill } from '../src/ui/WeeklyStill';
+
+const table = days.scenes as Record<string, Place>, MADE = ['e.t1', 'e.t2', 'e.t3', 'e.t4'];
+beforeAll(() => {
+  const cmds = [{ c: 'say' as const, who: 'T01', text: '새 글이에요.' }], cond: Cond = { ev: 'e.never' };
+  DB.events['e.t1'] = { title: '장면', kind: '장면', who: ['T01'], cond, cmds: [...cmds, { c: 'ask', opts: [{ id: 'a', label: '응', fx: [{ stat: 'v.t', who: 'team', op: '+', a: 3 }] }] }] };
+  for (const [id, kind] of [['e.t2', 'LINK'], ['e.t3', 'PULSE'], ['e.t4', '메일']] as const) DB.events[id] = { title: kind, kind, who: ['T01'], cond, cmds };
+  DB.stats['v.t'] = { name: '시험', who: 'team', type: 'num', init: 0, min: 0, max: 9 };
+  table['e.t1'] = { day: 20, spot: 'morning' };
+});
+afterAll(() => { for (const id of [...MADE, 'e.f', 'e.test-play']) { delete DB.events[id]; delete table[id]; } delete DB.stats['v.t']; });
+
+const start = (id: string, answers = [] as { ev: string; ans?: string }[]) => prepare({ id, answers })!;
+const pick = (s: GameState) => tutPick(s, R, slotNow(s))?.id;
+
+it('고친 내용은 그 자료의 그 글에만 덮고, 객체는 제자리에서 바꾼다', () => {
+  const rows = { 'e.a': { title: '옛것' }, 'e.b': { title: '지울 것' } };
+  expect(fix({ events: { 'e.a': { title: '새것' }, 'e.b': null, 'e.c': { title: '더한 것' } } }, 'event-db.json', 'events', rows)).toBe(rows);
+  expect(rows).toEqual({ 'e.a': { title: '새것' }, 'e.c': { title: '더한 것' } });
+  const place = { d1: { day: 0 } };
+  fix({ days: { d1: { day: 3 } } }, 'event-days.json', 'scenes', place);
+  expect(place.d1.day).toBe(3);
+  const mine = { texts: { 'chat.json': [['밥 먹었어?', '점심은 $& 먹었어?']] as [string, string][] } }, list = ['밥 먹었어?', { a: '준희　밥 먹었어?\n네', b: '어제 밥 먹었어?' }];
+  expect(fix(mine, 'chat.json', 'lines', list)).toBe(list);
+  expect(list).toEqual(['점심은 $& 먹었어?', { a: '준희　점심은 $& 먹었어?\n네', b: '어제 밥 먹었어?' }]);
+  expect(fix(mine, 'feed.json', '', ['밥 먹었어?'])).toEqual(['밥 먹었어?']);
+});
+
+it('본편은 놓인 날 · 칸에서 그 장면이 바로 나온다', () => {
+  const lost: string[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    if (isEvent(id)) continue;
+    const { s, room, tap, read: only } = start('TUT/' + id);
+    if (only || s!.day !== row.day || (pick(s!) !== id && !room && !tap)) lost.push(id);
+  }
+  expect(lost).toEqual([]);
+});
+
+it.each<[string, (s: GameState) => unknown]>([
+  ['INC/sick', (s) => s.incidents[0]?.id === 'sick'],
+  ['DOOR/shoot', (s) => s.incidents[0]?.id === 'door_shoot'],
+  ['CHAT/calls/call_homesick', (s) => s.chat?.call?.status === 'ring'],
+  ['BOND/B01', pendingLife], ['BOND/B17-T01', pendingLife], ['SEEN/T20-next', pendingLife],
+  ['JOB/music/reply', currentResponse],
+  ['EVAL/month1', (s) => morningKinds(s, true)[0] === 'evaluation'], ['EVAL/debut', (s) => s.company.debutDay === 83],
+  ...['month', 'preview', 'train', 'seat', 'time', 'shoot'].map((k): [string, (s: GameState) => unknown] => ['FINAL/' + k, (s) => finalChapter(s)?.key === k && !morningKinds(s, true).length]),
+  ...['w13', 'w34', 'w104'].map((k): [string, (s: GameState) => unknown] => ['STILL/' + k, (s) => weeklyStill(s)?.key === k]),
+])('%s가 바로 열리고, 그대로 저장되고, 다음 날로 넘어간다', (id, shown) => {
+  const { s, read: only } = start(id);
+  expect(only).toBeUndefined();
+  expect(shown(s!)).toBeTruthy();
+  const file = importSave(serialize(s!));
+  if (!file.ok) throw new Error(file.error);
+  expect(closedFlowError(file.state, R)).toBeNull();
+  const day = file.state.day;
+  file.state.phase = 'night';
+  act.endDay(file.state);
+  expect(file.state.day).toBe(day + 1);
+});
+
+it.each(['LINK/l02', 'CASUAL/g06', 'DAILY/D1', 'LINKLIFE/tail', 'CONTACT/hallway', 'CARE/absent-T02', 'SEEN/link-offer', 'PP/S41'].map((id) => [id]))('%s는 그 톡이 온 LINK 방으로 간다', (id) => {
+  const got = start(id);
+  expect(got.s!.chat!.threads.at(-1)!.room).toBe(got.room);
+});
+
+it('새 이벤트는 조건이 안 맞아도 놓인 날에 나오고, 넘어온 답은 본 것 · 지표로 남는다', () => {
+  expect(ready(monday(), 'e.t1')).toBe(false);
+  const scene = start('e.t1').s!;
+  expect([scene.day, scene.phase, pick(scene)]).toEqual([20, 'morning', 'e.t1']);
+  const link = start('e.t2', [{ ev: 'e.t1', ans: 'a' }, { ev: 'INC/sick', ans: 'rest' }]);
+  expect(link.room).toBe('T01');
+  expect(link.s!.chat!.threads.at(-1)!.tpl).toBe('ev:e.t2');
+  expect(read(link.s!, 'team', 'v.t')).toBe(3);
+  expect(has(link.s!, { ev: 'e.t1', ans: 'a' })).toBe(true);
+  expect(has(link.s!, { ev: 'INC/sick', ans: 'rest' })).toBe(true);
+  const post = start('e.t3');
+  expect(post.s!.feed!.posts.find((p) => p.id === post.post)?.text).toBe('새 글이에요.');
+  expect(start('e.t4').s!.inbox.at(-1)!.text).toContain('새 글이에요.');
+});
+
+it('첫 주말은 아침 상태로 하루가 가서, 밤 이벤트는 오후까지 채운 자리에서 열린다', () => {
+  for (const spot of ['morning', 'night'] as const) {
+    table['e.t1'] = { day: 5, spot };
+    const { s } = start('e.t1');
+    expect([s!.day, s!.phase, slotNow(s!), pick(s!)]).toEqual([5, 'morning', spot, 'e.t1']);
+  }
+});
+
+it('바로 못 여는 이벤트는 툴의 글을 읽기 화면으로 보인다', () => {
+  expect(prepare({ id: 'BUZZ/1' })).toBeNull();
+  const ev = { id: 'BUZZ/1', title: '팬 글', beats: [{ id: 'main', lines: [['표승재', '안녕', '비 온 날'] as [string, string, string]], ask: [{ id: 'a', label: '응', lines: [] }] }] };
+  const { s, read: only } = prepare({ id: 'BUZZ/1' }, ev)!;
+  expect(only).toBe(true);
+  expect(pick(s!)).toBe('e.test-play');
+  expect(DB.events['e.test-play']!.cmds).toMatchObject([{ c: 'say', who: 'T01', text: '〔비 온 날〕 안녕' }, { c: 'ask', opts: [{ id: 'a', label: '응' }] }]);
+});
+
+it('「멤버마다 하나씩」 이벤트는 고른 멤버의 것으로 열고, 앞에서 고른 답도 멤버의 것으로 남는다', () => {
+  DB.events['e.f'] = { title: '톡', kind: 'LINK', room: 'me', for: ['T01', 'T03'], cmds: [
+    { c: 'say', who: 'me', text: '{@me:이에요/예요}.' }, { c: 'ask', opts: [{ id: 'a', label: '응', fx: [{ stat: 'v.t', who: 'team', op: '+', a: 3 }] }] },
+  ] };
+  table['e.f'] = { day: 20, spot: 'morning' };
+  const got = start('e.f@T03', [{ ev: 'e.f@T01', ans: 'a' }]), t = got.s!.chat!.threads.find((x) => x.tpl === 'ev:e.f@T03')!;
+  expect([got.room, t.tpl, t.room]).toEqual(['T03', 'ev:e.f@T03', 'T03']);
+  expect(t.lines[0]!.text).toBe(got.s!.members.find((m) => m.id === 'T03')!.name + '예요.');
+  expect([read(got.s!, 'team', 'v.t'), has(got.s!, { ev: 'e.f@T01', ans: 'a' }), has(got.s!, { ev: 'e.f@T03' })]).toEqual([3, true, false]);
+});

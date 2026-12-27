@@ -20,6 +20,7 @@ import {ticketDay,lunchDay,weekly} from './weekly-prologue';
 import {deliverTicket} from './day7';
 import {lunchThread} from './day6';
 import {tutPick} from './tutscene';
+import {note} from './story-mark';
 import {needsChoice} from './week-auto';
 import {meeting,storeLabel,weekendInfo,idle,weekendOptions,weekendStage,scriptedLines,wording,STORIES,type Activity,type WeekendLine} from './weekend';
 
@@ -225,6 +226,7 @@ export function answerRoom(s:GameState,R:Rules,answer:number,direct=false){
   room.visits[a.id]=(room.visits[a.id]??0)+1;
   // 첫 답 · 재회는 주말 보관함(#351)과 같은 기록을 씀
   if(v.now.story==='intro'&&answer>=0)(s.weekendStories??={})[a.id]={day:s.day,choice:answer as 0|1};
+  if(v.now.story==='intro'&&answer>=0){note(s,R,'WEEKEND/'+a.id,String(answer),'intro');note(s,R,'WEEKEND/'+a.id);}
   if(v.now.story==='again'&&s.weekendStories?.[a.id])s.weekendStories[a.id]!.again=s.day;
   const story=STORIES[a.id];
   if(v.now.story==='intro'&&story&&!room.items.some(x=>x.id===a.id))

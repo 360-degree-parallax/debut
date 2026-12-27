@@ -5,6 +5,7 @@ import type {IncidentDef} from './incidents';
 import type {Rules} from './config';
 import {hashStr} from './rng';
 import {carePages,cuts,sets} from './free-eight-copy';
+import {open} from './story-mark';
 
 export type Take={door?:import('./door-story').Cut;pair?:string;proposal?:string;key:string;code:string;day:number;source?:string;at?:number;kept?:boolean;version?:string;extra?:string};
 export type Thread8={key:string;code:string;take?:string;again?:boolean;short?:boolean;visit?:number;result?:string;returned?:boolean;used?:boolean};
@@ -52,7 +53,7 @@ function roomFor(s:GameState){
 }
 function eligibleSick(s:GameState,o:TaskOrder){
  const ids=ordersOf(o).filter(a=>training(a.task)).flatMap(a=>a.members.length?a.members:group(s));
- return s.members.filter(m=>ids.includes(m.id)&&m.state.stamina<=22&&carePages[m.id]&&
+ return s.members.filter(m=>ids.includes(m.id)&&m.state.stamina<=22&&carePages[m.id]&&open(s,'CARE/'+m.id)&&
    !s.incidents.some(i=>i.id==='sick'&&i.members[0]===m.id&&i.day===s.day)).sort((a,b)=>a.state.stamina-b.state.stamina)[0];
 }
 export function clinicOK(s:GameState,who:string,R:Rules){
@@ -87,10 +88,13 @@ export function pitch(s:GameState,o:TaskOrder):Pitch|undefined{
  }
  if(!roomFor(s))return;
  const code=fieldCode(s,o),used=pages(s);
- if(code&&week(s.day)+1>=sets[code]!.week&&!used.some(i=>i.page8?.code===code||i.id.startsWith('set8_')&&week(i.day)===week(s.day))&&hashStr('field/'+key+'/'+s.group.name)%100<30){
+ if(code&&week(s.day)+1>=sets[code]!.week&&open(s,'FIELD/'+code)&&!used.some(i=>i.page8?.code===code||i.id.startsWith('set8_')&&week(i.day)===week(s.day))&&hashStr('field/'+key+'/'+s.group.name)%100<30){
   return {id:'set8_'+code,who:'',page:{key,code},text:sets[code]!.scene};
  }
 }
+const clipId=(code:string)=>'CLIP/'+code.replace('bonus','bonus-').replace('|','-');
+/** 찍은 영상 → 툴의 이벤트와 대목 */
+export const clipKey=(t:Take):[ev:string,beat:string]=>t.door?['DOOR/post',t.door]:[clipId(t.pair??t.code),'post'];
 export function usable(s:GameState,t:Take){
  return !!t.source&&!!s.feed?.posts.some(p=>p.id===t.source&&p.at<=now8(s)&&!p.rx?.pending);
 }
@@ -222,6 +226,7 @@ export function takeAfter(s:GameState,o:TaskOrder,success:boolean):Take|undefine
  if(bonus)codes=['bonus'+bonus];
  const options=codes.filter(code=>{
    if(book.takes.some(t=>t.code===code&&(t.source||t.kept||t.day>=s.day-7)))return false;
+   if(!open(s,clipId(code)))return false;
    if(!cuts[code])return true;
    if(!ids.includes(cuts[code]!.who))return false;
    if(live&&(s.members.find(m=>m.id===cuts[code]!.who)?.skills.comm??35)>=35)return false;

@@ -26,11 +26,21 @@ jobs:
           cache-dependency-path: game/package-lock.json
       - run: npm ci
         working-directory: game
+      - name: 이벤트 자료 검사(깃허브에서 바로 고친 값이 틀리면 게임을 올리지 않음)
+        run: node tools/event-apply.mjs --check
+        working-directory: game
       - run: npm run build-play
         working-directory: game
         env:
           VITE_FEEDBACK_ENDPOINT: ${{ vars.DEBUT_FEEDBACK_ENDPOINT }}
           VITE_FEEDBACK_BUILD: ${{ github.sha }}
+      - name: 이벤트 툴 만들기(play/events.html · build-play가 play/를 비우므로 그 뒤에 만듦)
+        run: node tools/event-tool/build.mjs
+        working-directory: game
+        continue-on-error: true # 툴이 깨져도 게임은 올림
+      - name: CG 목록 만들기(play/cg.html)
+        run: python3 04-scenario/cg-page.py
+        continue-on-error: true # 목록이 깨져도 게임은 올림
       - name: 지금처럼 Jekyll로 사이트 만들기(md 문서도 html로 보임 · node_modules는 Jekyll이 기본으로 뺌)
         uses: actions/jekyll-build-pages@v1
         with:

@@ -1,3 +1,4 @@
+import { pinPlan } from './pin-plan';
 // DAY 2 확정 원고(04-scenario/day2-approved.md, 2026-12-13) 연결 시험:
 // 오전 합동 연습 고정(order · success) · 15:10 도하 · 18:12 준희 대면(D안) · 21:47 승재 LINK + 전화 · 효과 8줄 · 18개 조합 · 중복 지급 없음.
 import { describe, expect, it } from 'vitest';
@@ -9,6 +10,7 @@ import { deserialize, serialize } from '../src/core/save';
 import { act, newStoryGame } from '../src/game';
 import { forcedApproach } from '../src/core/tasks';
 import { junheeAns, tutFlags, tutPick, tutView, tutScene, TS } from '../src/core/tutscene';
+pinPlan();
 
 const clearUrgent = (st: GameState) => { for (const i of st.incidents) if (i.status === 'open') i.status = 'done'; };
 function script(seed: number): GameState {

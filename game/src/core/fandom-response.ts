@@ -7,6 +7,7 @@ import { RULES } from './config';
 import { applyEvent, type Contact, type Delta } from './events';
 import { feedOpen, feedResponse } from './feed';
 import type { GameState } from './model';
+import { note } from './story-mark';
 
 const impact = rules.notebook.personalSettlement.value.casting.response;
 export const actions = ['notice','team','protect','wait'] as const;
@@ -60,6 +61,8 @@ export function respond(s: GameState, key: string, action: Action) {
   const applied = applyEvent(s,{id:key+':'+action, day:s.day, minute:s.minute, kind:'fandom_response',
     deltas, contacts, memories:[], log:scene.name+' · '+copy.actions[action].result},RULES).applied;
   if (!applied) return false;
+  const ev = `JOB/${scene.job}/reply`;
+  note(s,RULES,ev,action,member); note(s,RULES,ev);
   if (scene.memory) s.processed.push('recalled:'+scene.memory.key);
   scheduleFollowup(s,member,scene.job,action);
   if (action==='notice') feedResponse(s,RULES,scene.notice,null,copy.noticeLines,impact.notice.likes);

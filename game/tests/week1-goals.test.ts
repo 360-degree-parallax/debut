@@ -1,9 +1,10 @@
+import { pinPlan } from './pin-plan';
 // DEC-393: 첫 주 월요일도 2주차부터와 같은 목표 카드 → 주간 일정. 안내는 그 차례대로 하나씩.
 import { expect, it } from 'vitest';
 import { act, answerStops, monday, R, toNight } from './week1';
 import { enterMain, F, newStoryGame } from '../src/game';
 import { beginTutorialB } from '../src/core/tutorial-b';
-import { beatIds } from '../src/core/week1-day';
+import { placed } from '../src/core/weekly-prologue';
 import { beatStep, beatsLeft, beatView } from '../src/core/tutscene';
 import { soloHalf } from '../src/core/week-lead';
 import { dayJobs } from '../src/core/week-grid';
@@ -17,6 +18,7 @@ import { dailyWeek } from '../src/core/day-flow';
 import { dismissLightsCoach, lightsCoach, syncLights } from '../src/core/first-week-lights';
 import { deserialize, serialize } from '../src/core/save';
 import { byeDue } from '../src/core/friday-bye';
+pinPlan();
 
 const open = (seed?: number) => { const s = monday(seed); prepareMissions(s, R); prepareThemes(s, R, F); syncLights(s, R); return s; };
 
@@ -98,7 +100,7 @@ it('팀 이름은 월요일 오전 연습 뒤 오후에 짓는다: 이름이 없
   expect(goTheme(s, R)).toBe(true);
   act.week.run(s);
   s = enterMain(deserialize(serialize(s)));
-  expect(beatIds(s, 'noon')).toEqual(['d1.first-practice', 'd1.name', 'd1.named']);
+  expect(placed(s, 'noon')).toEqual(['d1.first-practice', 'd1.name', 'd1.named']);
   act.tut.done(s, 'd1.first-practice');
   expect(beatView(s, R, 'noon')?.id).toBe('d1.name');
   expect(act.tut.done(s, 'd1.name')).toBe(false); // 이름 없이는 못 넘어감

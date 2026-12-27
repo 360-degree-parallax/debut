@@ -1,3 +1,5 @@
+import { RULES } from './config';
+import { note } from './story-mark';
 import type {GameState,TaskOrder,Grade} from './model';
 
 export type Prep = {kind:'duo'|'solo'; day:number; show:string; cycle:number};
@@ -35,6 +37,7 @@ export function recordPrep(s:GameState,j:TaskOrder,grade:Grade){
  if(!j.ending||prepBlock(s,j))return;
  const ok=grade==='success'||grade==='great';
  (s.endingRecords??=[]).push({...j.ending,prepared:s.day,ok});
+ note(s,RULES,'SHOW/ending',j.ending.kind,'pick');note(s,RULES,'SHOW/ending');
  return prepName[j.ending.kind]+(ok?j.ending.kind==='duo'?' 완료 · 방송 대기':' 완료 · PULSE 보관 중':' 미완료');
 }
 export function footage(s:GameState){

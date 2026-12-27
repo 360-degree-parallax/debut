@@ -6,6 +6,7 @@ import {publishEight,doorFanPost} from './feed';
 import { closeMonths } from './ledger';
 import { posterEvening } from './poster-photo';
 import {deliverStory} from './story-channels';
+import {deliverEvents} from './event-run';
 import {sideUid} from './week-grid';
 import {recordMorning} from './weekly-record';
 import {answerCheckIn} from './studio';
@@ -365,6 +366,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   pairMonday(st,R); // 둘이 정한 연습(T2): 같은 주에 겹치면 짝이 먼저
   practiceMonday(st,R); // 멤버가 고른 연습(T1): 월요일에 한 사람
   deliverStory(st,R);
+  deliverEvents(st,R);
 }
 
 /**

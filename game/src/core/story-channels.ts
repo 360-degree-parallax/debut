@@ -1,8 +1,7 @@
-import {nightBeats} from './week-beats';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {absNow} from './chat';
-import {tutScene,tutView,tutCond,tutSeen,tutChoose,tutDone,tutFlags,type TutLine} from './tutscene';
+import {tutScene,tutView,tutCond,tutSeen,tutChoose,tutDone,tutFlags,part,beatsLeft,type TutLine,type TutView} from './tutscene';
 import {read} from './weekly-scripts';
 import {weekly,weeklyCopy} from './weekly-prologue';
 import final from '../../data/first-team-final.json';
@@ -10,6 +9,7 @@ import script from '../../data/weekly-scripts.json';
 import {friday} from './day5';
 
 import {link,mail} from './story-inbox';
+import {note,open} from './story-mark';
 const question='intro:w09.question';
 export function taegunOptions(s:GameState,R:Rules){
   if(s.day<56||s.day>=63||!s.chat?.threads.some(t=>t.id===question)||tutFlags(s)['c:w09.reply'])return [];
@@ -35,7 +35,8 @@ export function deliverStory(s:GameState,R:Rules){
     send();
     flags['sent:'+key]='1';
   };
-  const record=(rows:TutLine[])=>rows.map(l=>{
+  const letter=(v:TutView)=>part(v.lines,0,-1,v.size?.lines); // 마지막 줄은 다음 주 메일에 적힌다
+  const record=(rows:Pick<TutLine,'who'|'text'>[])=>rows.map(l=>{
     const name=l.who==='manager'?'나':l.who==='ceo'?'대표':s.members.find(m=>m.id===l.who)?.name;
     return name?name+'　'+l.text:l.text;
   });
@@ -70,24 +71,24 @@ export function deliverStory(s:GameState,R:Rules){
         ['일신기획이 공식 계정에서 '+s.group.name+' 멤버 '+s.members.map(m=>m.name).join('·')+'의 '+material+'을 공개했다.'],true);
     });
     for(const id of ['d5.posted','d5.held','d5.react-good','d5.fan','d5.internal']){
-      if(tutSeen(s,id)||!tutCond(s,R,tutScene(id)!.when))continue;
+      if(tutSeen(s,id)||!tutCond(s,R,tutScene(id)!.when)||!open(s,'TUT/'+id))continue;
       if(id==='d5.fan'&&(!published||tutSeen(s,'d5.internal')))continue;
       const rows=view(id).lines;
       if(id==='d5.held'){
-        link(s,id,'group',rows.slice(0,6));
-        link(s,id+'.time','T02',rows.slice(6));
+        link(s,id,'group',part(rows,0,6));
+        link(s,id+'.time','T02',part(rows,6));
       }else link(s,id,id==='d5.posted'?'T01':id==='d5.react-good'?'group':'T03',rows);
       tutDone(s,R,id);
     }
   }
   if(s.day===40&&!tutSeen(s,'d6.visit'))once('clip',()=>link(s,'clip','T01',weeklyCopy(tutScene('d6.visit')!).lines.slice(11,22).filter(l=>tutCond(s,R,l.when))));
-  if(s.day===48&&!tutSeen(s,'d7.report')){
+  if(s.day===48&&!tutSeen(s,'d7.report')&&open(s,'TUT/d7.report')){
     mail(s,'report','주간 보고 · 다음 주 담당자 확인',record(view('d7.report').lines));
     tutDone(s,R,'d7.report');
   }
   const {w08,w09,w10}=script;
   // DEC-395: 8주 월요일의 월급과 연습 이야기는 장면에서 다 읽는다
-  if(s.day===56&&s.members.some(m=>m.id==='T02')&&!tutSeen(s,'w09'))once('question',()=>{
+  if(s.day===56&&s.members.some(m=>m.id==='T02')&&!tutSeen(s,'w09')&&open(s,'TUT/w09'))once('question',()=>{
     const v=view('w09');
     mail(s,'interview','면접 일정 회신 요청 · 화·수·목 중 택일',[w08.link.at(-1)!,...w09.lines.slice(0,4)]);
     mail(s,'drive','외근 기록 · 상자 세 개 인계',w09.lines.slice(4,34));
@@ -100,14 +101,15 @@ export function deliverStory(s:GameState,R:Rules){
   });
   if(!night)return;
   const key=s.day===49?'w08':s.day===56?'w09':s.day===63?'w10':undefined;
-  if(!key||tutSeen(s,key+'.link')||!(tutSeen(s,key)||key==='w09'&&tutFlags(s)['sent:question']))return;
-  if(key==='w08'&&nightBeats(s).some(id=>!tutSeen(s,id)))return; // 연습 구경까지 읽은 뒤에 승재 톡이 온다
+  if(!key||tutSeen(s,key+'.link')||!open(s,'TUT/'+key+'.link')||!(tutSeen(s,key)||key==='w09'&&tutFlags(s)['sent:question']))return;
+  if(key==='w08'&&beatsLeft(s))return; // 연습 구경까지 읽은 뒤에 승재 톡이 온다
   if(key==='w08')mail(s,'invite','면접 요청', ['안녕하세요. 보내 주신 이력서를 보고 연락드립니다. 화·수·목 오전 10시 중 면접 가능한 날을 알려 주세요. 어려우시면 편하신 시간대를 함께 적어 주시면 됩니다.']);
   if(key==='w09')mail(s,'shoes','견적 수정 요청 · 구두는 세 켤레만 부탁드립니다',w09.after);
   if(key==='w10'){
     mail(s,'monitor','현장 메모 · 모니터 확인 및 촬영 순서',w10.lines.slice(66,115));
     mail(s,'select','원본 687장 전달 · 보정할 다섯 장의 파일 번호를 알려 주세요',w10.after.slice(0,15).concat(w10.after.slice(36)));
   }
-  link(s,key+'.link',key==='w08'?'T01':'T02',read(key==='w08'?w08.link.slice(0,-1):script[key].link));
+  link(s,key+'.link',key==='w08'?'T01':'T02',key==='w08'?letter(view('w08.link')):read(script[key].link));
   (t.flags??={})['s:'+key+'.link']='1';
+  note(s,R,'TUT/'+key+'.link');
 }

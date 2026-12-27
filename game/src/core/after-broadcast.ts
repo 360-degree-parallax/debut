@@ -1,6 +1,7 @@
 import copy from '../../data/after-broadcast.json';
 import type {GameState, TaskOrder} from './model';
-import type {Rules} from './config';
+import {RULES,type Rules} from './config';
+import {note} from './story-mark';
 import {derivedTier} from './recognition-state';
 import {busyForExtras} from './daily-rhythm';
 import programs from '../../data/activity.json';
@@ -114,6 +115,7 @@ export function dailyAfter(s:GameState){
 export function readAfter(s:GameState){
  const m=dailyAfter(s);
  if(!m||!s.afterBroadcast)return;
+ if(s.afterBroadcast.seen[m.id]!==s.day)note(s,RULES,'AFTER/'+m.kind);
  s.afterBroadcast.seen[m.id]=s.day;
  if(m.kind==='live')s.afterBroadcast.monitor=m.show;
 }
@@ -122,4 +124,5 @@ export function chooseAfter(s:GameState,index:number){
  if(m?.kind!=='prerec'||m.choice!=null||!Number.isInteger(index)||!afterChoices[index]||s.afterBroadcast?.seen[m.id]!==s.day)return;
  m.choice=index;
  s.afterBroadcast.greetingAt=s.day*1440+s.minute;
+ note(s,RULES,'AFTER/prerec',String(index));
 }

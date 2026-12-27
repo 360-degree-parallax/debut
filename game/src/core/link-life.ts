@@ -16,6 +16,7 @@ import { hasBlocking } from './incidents';
 import type { GameState } from './model';
 import { isSeenThread, replySeen, seenOptions } from './seen';
 import { isPosterThread, posterOptions, replyPoster } from './poster-photo';
+import { open } from './story-mark';
 import { render } from '../text/josa';
 
 export type LinkLifeReaction = 'heart' | 'laugh' | 'surprise';
@@ -82,7 +83,8 @@ function add(s: GameState, room: string, scene?: Scene, share?: LinkLifeShare): 
 }
 
 function eligible(s: GameState, scene: Scene) {
-  return s.day >= (scene.afterDay ?? 0) && !s.chat?.life?.used.includes(scene.id);
+  return s.day >= (scene.afterDay ?? 0) && !s.chat?.life?.used.includes(scene.id) &&
+    open(s, (scene.id.startsWith('free-') ? 'FREETALK/' : 'LINKLIFE/') + scene.id);
 }
 const waits = (s: GameState, room: string) =>
   s.chat?.threads.some(t=>t.room===room && t.status==='wait' && arrived(s,t)) ?? false;
@@ -150,7 +152,7 @@ export function shareLink(s: GameState, R: Rules, room: string, share: LinkLifeS
     door.shared=true;
     return true;
   }
-  if(secondMonth(s)&&share.kind==='post'&&room==='T03'&&s.feed?.storyLog?.[logKey('actor')]===share.id){
+  if(secondMonth(s)&&share.kind==='post'&&room==='T03'&&s.feed?.storyLog?.[logKey('actor')]===share.id&&open(s,'CONTACT/actor')){
     progress(s);
     return !!startContact(s,'actor',Math.max(absNow(s),roomTail(s,room)),share.id);
   }
@@ -275,8 +277,8 @@ function regularLife(s: GameState, R: Rules, trigger: 'morning' | 'slot' | 'nigh
   const second=secondMonth(s);
   if(s.day>=56)publicFollow(s);
   if(ch.call?.status!=='later'){
-    const id=receiptDue(s)?'receipt':dueContact(s,trigger);
-    if(id){
+    const id=receiptDue(s)&&open(s,'CONTACT/receipt')?'receipt':dueContact(s,trigger);
+    if(id&&open(s,'CONTACT/'+id)){
       const room=debutRooms[id]??monthRooms[id]??contactBook[id]!.room;
       if(!isClosed(s,room)&&(!limit||id==='receipt'||monthRooms[id])){
         const t=startContact(s,id,Math.max(absNow(s),roomTail(s,room)));

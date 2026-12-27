@@ -7,6 +7,8 @@ const ALLOW = new Set([
   'hand.json.rest[2].note', 'idol-types.json.growth[0].note', 'idol-types.json.growth[14].name',
 ]);
 const VAR = /\{([^{}:\s"]+)(?::[^{}]*)?\}/g;
+/** 답에 적는 지표({표승재::호감도+2}). 화면에는 글로 나오지 않고 게이지로 바뀐다 */
+const FX = /^\{(표승재|진태건|남도하|안준희|그룹|나)::[^{}]+\}$/;
 const isText = (s: string) => s.includes(' ') || !(s.includes('_') || /^[\x00-\x7f]*$/.test(s));
 
 function walk(o: unknown, path: string, out: [string, string][]): void {
@@ -27,7 +29,7 @@ describe('data 글 전체 검사', () => {
   });
   it('변수 이름은 이미 쓰는 것만', () => {
     const bad = new Set<string>();
-    for (const [p, t] of all) for (const m of t.matchAll(VAR)) if (!KNOWN.has(m[1]!)) bad.add(`${p}: {${m[1]}}`);
+    for (const [p, t] of all) for (const m of t.matchAll(VAR)) if (!KNOWN.has(m[1]!) && !FX.test(m[0])) bad.add(`${p}: {${m[1]}}`);
     expect([...bad]).toEqual([]);
   });
 });

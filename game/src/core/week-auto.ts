@@ -1,4 +1,4 @@
-import {weekly} from './weekly-prologue';
+import {weekly,week1Day} from './weekly-prologue';
 // 주간 확정 뒤 평일을 하루씩 다시 누르지 않고 이어 간다(09-handoff/weekly-ab.md §2-5).
 // 실제 판정 · 사건 · 정산은 기존 일 단위 명령(시작 → 진행 → 하루 마치기)을 그대로 부른다. 여기서는 멈출 때만 정한다.
 // 실제 선택이 필요한 순간(급한 사건 · 전화 · 평가 · 보고 · 회의 · 제안 · 목표 고르기 · 단체 인사 촬영 여부)에서 멈추고,
@@ -23,7 +23,7 @@ import {weekendInvite} from './weekend';
 import {morningDone} from './morning-detail';
 import {firstContact} from './tutorial-b';
 import {tutPick} from './tutscene';
-import {week1Day} from './week1-day';
+import {passQuiet} from './event-run';
 
 export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'gate'|'limit'|'day'|'morning';
 export interface AutoHooks{
@@ -52,7 +52,7 @@ export function needsChoice(st:GameState,R?:Rules){
   // 자유 편성 첫날도 퇴근 장면 → 준희 선톡 → 단톡 순서를 유지한다. 선택 대기이지 하루 마감이 아니다.
   if(R&&st.day===0&&st.phase==='night'&&st.firstWeek08?.free&&
      (firstContact(st)||tutPick(st,R,'night')?.id==='d1.leave'||week1Day(st)&&!!tutPick(st,R,'night')))return 'scene';
-  if(R&&st.day>0&&st.day<=63&&weekly(st)){
+  if(R&&st.day>0&&weekly(st)){
     const scene=tutPick(st,R,st.phase==='night'?'night':'morning');
     if(scene)return 'scene';
   }
@@ -82,6 +82,7 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
       if(st.phase==='running')return {stop:pendingCheckIn(st)?'choice':'event',days};
     }
     if(st.phase==='night'){
+      passQuiet(st,R); // 화면을 거치지 않고 이어 가는 날
       if(needsChoice(st,R))return {stop:'choice',days};
       if(st.studio?.plan?.daily&&st.studio.week===Math.floor(st.day/7))return {stop:'day',days}; // DEC-197: 마감(endDay) 직전에서 멈춤
       const before=st.day;

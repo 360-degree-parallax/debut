@@ -2,6 +2,8 @@
 // 월말에 한 번: 데뷔 뒤 수입(음원 · 행사 · 굿즈) − 활동비 · 대출 상환 → 회사 월 손익 → 연속 플러스 · 잔고 마이너스 달 →
 // 승급 제안 · 구조조정 · 투자 제안. 체급은 한 번 오르면 안 내려간다(§15-4) — 내려가는 대신 구조조정.
 // 숫자는 모두 config/rules.json company(가안). 대표 성향 이름은 글에 쓰지 않는다.
+import { RULES } from './config';
+import { note } from './story-mark';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
 import { ensureLedger, sumOf, won } from './ledger';
@@ -176,7 +178,7 @@ export function runCompanyMonth(st: GameState, R: Rules, month: number, goalsDon
   ops.history.push(rec);
   if (ops.history.length > C.keepHistory) ops.history.splice(0, ops.history.length - C.keepHistory);
   // 4) 구조조정: 답하지 않은 안은 첫 안으로 · 플러스가 이어지면 풀림
-  if (ops.offer?.kind === 'restructure') chooseCut(st, R, C.restructure.options[0]!.id);
+  if (ops.offer?.kind === 'restructure') chooseCut(st, R, C.restructure.options[0]!.id, true);
   if (Object.keys(ops.cuts).length && ops.plus >= C.restructure.releasePlusMonths) { ops.cuts = {}; notes.push('살림이 펴졌다. 줄였던 것을 되돌렸다.'); }
   // 5) 제안(한 번에 하나): 투자 > 구조조정 > 승급
   if (ops.minus >= C.finance.invest.minusMonths && !ops.invested) {
@@ -200,6 +202,7 @@ export function answerTier(st: GameState, R: Rules, accept: boolean): string | n
   const o = ops.offer;
   if (o?.kind !== 'tier') return null;
   ops.offer = null;
+  note(st, R, 'COMPANY/tier', accept ? 'go' : 'stay'); note(st, R, 'COMPANY/tier');
   if (accept) {
     st.company.tier = o.to;
     ops.plus = 0; // 새 체급에서 다시 셈
@@ -213,12 +216,13 @@ export function answerTier(st: GameState, R: Rules, accept: boolean): string | n
 export const cutOptions = (R: Rules) => R.company.restructure.options;
 
 /** 구조조정 안 하나를 고름(그 분류 고정비 × scale). */
-export function chooseCut(st: GameState, R: Rules, cutId: string): boolean {
+export function chooseCut(st: GameState, R: Rules, cutId: string, auto = false): boolean {
   const ops = ensureOps(st);
   const opt = R.company.restructure.options.find((x) => x.id === cutId);
   if (ops.offer?.kind !== 'restructure' || !opt) return false;
   ops.cuts[opt.cat] = opt.scale;
   ops.offer = null;
+  if (!auto) { note(st, R, 'COMPANY/cut', cutId); note(st, R, 'COMPANY/cut'); }
   return true;
 }
 
@@ -244,13 +248,16 @@ export function takeFinance(st: GameState, R: Rules, kind: 'invest'): boolean {
   ops.invested = true;
   ops.offer = null;
   ops.minus = 0;
+  note(st, R, 'COMPANY/invest', kind); note(st, R, 'COMPANY/invest');
   return true;
 }
 
 /** 대답 기다리는 투자 제안을 거절. */
 export function declineOffer(st: GameState): void {
   const ops = ensureOps(st);
-  if (ops.offer?.kind === 'invest') ops.offer = null;
+  if (ops.offer?.kind !== 'invest') return;
+  ops.offer = null;
+  note(st, RULES, 'COMPANY/invest', 'no'); note(st, RULES, 'COMPANY/invest');
 }
 
 /** 밤마다(chargeDaily): 멤버가 무너졌는지(체력 · 멘탈이 breakdown 미만) 기록. */

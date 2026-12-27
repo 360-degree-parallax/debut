@@ -11,6 +11,7 @@ import handJson from '../../data/hand.json';
 import morningJson from '../../data/morning.json';
 import tutorialJson from '../../data/tutorial.json';
 import type { ProgramDef, ProgramPeriod, Rules } from './config';
+import { open, note } from './story-mark';
 import { activityMorning, isLocked, slotStageChance } from './activity';
 import { dequeue, enqueue, startRun } from './day';
 import { comboPreview, type ComboView } from './raising';
@@ -86,7 +87,7 @@ export const JOINT_TASK = 'train_joint';
 export const TEAM4_TASK = 'train_team4';
 
 /** 카드 묶음(멤버 이름을 채운 글). */
-interface Cand { kind: CardKind; task: string; approach: string | null; members: string[]; reason: string; title?: string; need: string | null; days: number; weight: number; partner?: string }
+interface Cand { kind: CardKind; task: string; approach: string | null; members: string[]; reason: string; title?: string; need: string | null; days: number; weight: number; partner?: string; /** 툴의 이벤트 id(급한 일은 없음) */ ev?: string }
 
 function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
   const rng = new Rng(st.rng);
@@ -165,7 +166,7 @@ function urgentCands(st: GameState, R: Rules, rng: Rng): Cand[] {
 function growCard(st: GameState, R: Rules, m: Member, skill: SkillId, text: string, weight: number, key: 'weak' | 'near' | 'gap', extra: Record<string, string> = {}): Cand {
   const [task, approach] = HAND_DATA.grow.taskBySkill[skill];
   return {
-    kind: 'grow', task, approach, members: [m.id], need: null, days: R.hand.expireDays.grow, weight,
+    kind: 'grow', task, approach, members: [m.id], need: null, days: R.hand.expireDays.grow, weight, ev: 'GROW/' + key,
     reason: fill(st, text, [m.id], { 축: SKILL_LABEL[skill], ...extra }),
     title: fill(st, HAND_DATA.titles?.grow?.[key] ?? '', [m.id], { 축: SKILL_LABEL[skill], ...extra }),
   };
@@ -200,7 +201,7 @@ function growCands(st: GameState, R: Rules, rng: Rng): Cand[] {
   // 짝 연습: 콤비가 하한 이상인 쌍 중 가장 높은 쌍
   const pairs = Object.values(st.rel.pairs).filter((p) => p.combi >= G.pairMin).sort((a, b) => b.combi - a.combi);
   const p = pairs[0];
-  if (p) out.push({ kind: 'grow', task: D.pair.task, approach: D.pair.approach, members: [p.a, p.b], need: null, days: R.hand.expireDays.grow, weight: 1, reason: fill(st, pickText(rng, D.pair.reason), [p.a, p.b]), title: fill(st, HAND_DATA.titles?.grow?.pair ?? '', [p.a, p.b]) });
+  if (p) out.push({ kind: 'grow', task: D.pair.task, approach: D.pair.approach, members: [p.a, p.b], need: null, days: R.hand.expireDays.grow, weight: 1, ev: 'GROW/pair', reason: fill(st, pickText(rng, D.pair.reason), [p.a, p.b]), title: fill(st, HAND_DATA.titles?.grow?.pair ?? '', [p.a, p.b]) });
   return out;
 }
 
@@ -217,7 +218,7 @@ function chanceCands(st: GameState, R: Rules, rng: Rng): Cand[] {
       members = [(k ? st.members.reduce((a, b) => (b.skills[k] > a.skills[k] ? b : a)) : st.members[rng.int(0, st.members.length - 1)]!).id];
     } else if (t.arity === 2) continue;
     const reason = fill(st, pickText(rng, c.reason), members), partner = partnerFor(st, R, c.task, reason);
-    out.push({ kind: 'chance', task: c.task, approach: c.approach, members, need: null, days: R.hand.expireDays.chance, weight: clientWeight(st, R, c.task), reason, ...(partner ? { partner } : {}), title: fill(st, HAND_DATA.titles?.chance?.[c.task] ?? '', members) });
+    out.push({ kind: 'chance', task: c.task, approach: c.approach, members, need: null, days: R.hand.expireDays.chance, weight: clientWeight(st, R, c.task), ev: 'OFFER/' + c.task, reason, ...(partner ? { partner } : {}), title: fill(st, HAND_DATA.titles?.chance?.[c.task] ?? '', members) });
   }
   return out;
 }
@@ -329,7 +330,7 @@ export function drawCards(st: GameState, n: number, R: Rules, opts: { allowUrgen
       // DEC-235 들어줬고 아직 처리 전인 급한 일과 같은 카드는 다시 안 뽑음
       const booked = (st.urgentBooked ?? []).filter((b) => !b.done).map((b) => b.card);
       const has = new Set([...h.cards, ...booked].map((c) => keyOf(c.task, c.members)));
-      const ok = (c: Cand) => !has.has(keyOf(c.task, c.members)) && !opts.exclude?.has(keyOf(c.task, c.members)) && !!taskDef(c.task) && c.task !== opts.noTask;
+      const ok = (c: Cand) => !has.has(keyOf(c.task, c.members)) && !opts.exclude?.has(keyOf(c.task, c.members)) && !!taskDef(c.task) && c.task !== opts.noTask && (!c.ev || open(st, c.ev));
       const order: CardKind[] = [];
       if (i === 0 && allowUrgent) order.push('urgent');
       const g = h.cards.filter((c) => c.kind === 'grow').length, ch = h.cards.filter((c) => c.kind === 'chance').length;
@@ -421,7 +422,7 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
 function milestoneCards(st: GameState, h: HandState, R: Rules): void {
   if (st.opening?.stage !== 'play' || st.company.debutDay != null || !st.members.length) return;
   for (const x of R.weekBlocks.milestones) {
-    if (st.group.popularity < x.at || h.milestones?.includes(x.at)) continue;
+    if (st.group.popularity < x.at || h.milestones?.includes(x.at) || !open(st, 'OFFER/' + x.task)) continue;
     const t = taskDef(x.task), tpl = HAND_DATA.chance.find((c) => c.task === x.task);
     if (!t || !tpl || t.arity === 2) continue;
     (h.milestones ??= []).push(x.at);
@@ -449,7 +450,7 @@ function pressureCards(st: GameState, h: HandState, R: Rules): void {
   const paid = (c: HandCard) => P.paidTasks.includes(c.task);
   const keep = plannedCards(st);
   let need = P.paidCards - h.cards.filter(paid).length;
-  const tasks = P.paidTasks.filter((t) => taskDef(t) && !(t === 'ext_fee' && !debuted(st)));
+  const tasks = P.paidTasks.filter((t) => taskDef(t) && !(t === 'ext_fee' && !debuted(st)) && open(st, 'OFFER/' + t));
   for (let i = 0; need > 0 && i < tasks.length; i++) {
     const task = tasks[(st.day + i) % tasks.length]!;
     const t = taskDef(task)!;
@@ -544,6 +545,15 @@ export function defaultApproach(st: GameState, task: string, prefer: string | nu
   const p = prefer ? t.approaches.find((a) => a.id === prefer) : undefined;
   if (p && approachOpen(st, p, R)) return p.id;
   return t.approaches.find((a) => approachOpen(st, a, R))?.id ?? null;
+}
+
+/** 키우기 제안을 넣은 채 일정이 굳으면 적는다. 카드에는 툴 id가 없어 제목의 끝말로 가린다(저장 모양 그대로). 제목이 없는 옛 카드는 적지 않는다 */
+export function noteGrow(st: GameState, R: Rules, cards: HandCard[]): void {
+  for (const c of cards) {
+    if (c.kind !== 'grow' || c.follow) continue;
+    const k = Object.entries(HAND_DATA.titles?.grow ?? {}).find(([, t]) => c.title?.endsWith(t.slice(t.lastIndexOf('}') + 1)))?.[0];
+    if (k) { note(st, R, 'GROW/' + k, 'put'); note(st, R, 'GROW/' + k); }
+  }
 }
 
 export function placeCard(st: GameState, slot: SlotId, uid: string, R: Rules): boolean {
@@ -756,6 +766,7 @@ export function startHandDay(st: GameState, R: Rules): boolean {
     q.slot = slot;
     if (o.card) {
       q.card = o.card.uid;
+      noteGrow(st, R, [o.card]);
       h.played[slot] = o.card;
       h.cards = h.cards.filter((c) => c.uid !== o.card!.uid);
     }

@@ -8,6 +8,7 @@ import rules from '../../config/rules.json';
 import type { GameState, MonthReport } from './model';
 import { RULES, type Rules } from './config';
 import { applyEvent } from './events';
+import { note } from './story-mark';
 
 const { preparation, projects } = rules.notebook.personalSettlement.value;
 export const preparationOf = (id:string) =>
@@ -98,6 +99,8 @@ export function bookProject(st:GameState, month:number, member:string, day=dates
   if(projectAvailability(st,month,member,day,extra).hard) return false;
   if(!confirmCasting(st,month,job.id,member,day,RULES,extra)) return false;
   if(exclusive) signBrand(st,month,member);
+  note(st,RULES,`JOB/${job.id}/cast`,member,'assign'); note(st,RULES,`JOB/${job.id}/cast`);
+  if(job.id==='advert')note(st,RULES,`JOB/${job.id}/cast`,exclusive?'exclusive':'single','contract');
   return true;
 }
 

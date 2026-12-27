@@ -1,3 +1,4 @@
+import { note } from './story-mark';
 import {bandPoints} from './gain-band';
 import data from '../../data/studio-scenes.json';
 import type {GameState} from './model';
@@ -58,6 +59,7 @@ export function settle(s:GameState,w:StudioState,R:Rules){
     last.end=s.day;
     last.answer=lesson?'lesson':talk?'talk':'later';
     send(s,p.id,p[last.answer]);
+    note(s,R,'STUDIO/'+p.id,last.answer,'ask');note(s,R,'STUDIO/'+p.id);
     return;
   }
   if(last&&s.day-last.end!<cfg.sceneGap)return;

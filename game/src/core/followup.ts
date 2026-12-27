@@ -18,6 +18,7 @@ import { applyEvent } from './events';
 import type { Rng } from './rng';
 import { feedOpen } from './feed';
 import { CORE_SKILLS, type GameState, type Grade, type HandCard, type Member } from './model';
+import { open } from './story-mark';
 import { resolveTask, taskDef, type TaskResult } from './tasks';
 import { render } from '../text/josa';
 
@@ -158,7 +159,7 @@ function dmCands(st: GameState, ch: ChatState, R: Rules, tiers: FollowTier[]): F
   const order: Record<FollowTier, number> = { must: 0, option: 1, obs: 2, log: 3 };
   return fs.list
     .filter((f) => tiers.includes(f.tier) && !f.dm && !f.resolved && ch.used['source:'+f.sourceEventId]===undefined && f.target && f.publicOutcomeTag && f.day <= st.day && st.day <= f.expiry
-      && st.members.some((m) => m.id === f.target) && ch.closed[f.target] === undefined && FOLLOW_TEXT.dm[f.publicOutcomeTag])
+      && st.members.some((m) => m.id === f.target) && ch.closed[f.target] === undefined && FOLLOW_TEXT.dm[f.publicOutcomeTag] && open(st, 'FOLLOW/' + f.publicOutcomeTag))
     .sort((a, b) => order[a.tier] - order[b.tier] || a.day - b.day || a.minute - b.minute);
 }
 
@@ -212,7 +213,7 @@ function makeDm(st: GameState, ch: ChatState, f: FollowUp, when: string, roll: (
   const other = f.members.find((x) => x !== f.target);
   const t: ChatThread = {
     id, kind: 'member', room: f.target!, tpl: `fu:${kind}`, members: [f.target!], at, lines, turn: 0, status: 'wait', read: false, chosen: [],
-    vars: other ? { ...v, _other: other } : v,
+    vars: { ...v, ...(other ? { _other: other } : {}), ...(T.byTask?.[f.task] ? { _task: f.task } : {}) },
   };
   ch.threads.push(t);
   ch.used[t.tpl] = st.day;

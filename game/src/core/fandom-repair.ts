@@ -4,6 +4,7 @@ import { RULES } from './config';
 import { applyEvent } from './events';
 import { appointments } from './fandom-promise';
 import type { GameState } from './model';
+import { note } from './story-mark';
 
 const rule=rules.notebook.personalSettlement.value.casting.response.promise.repair;
 type Choice='apologize'|'skip'|'act'|'stop';
@@ -35,8 +36,10 @@ export function currentRepair(s:GameState) {
 export function chooseRepair(s:GameState,key:string,choice:Choice) {
   const r=currentRepair(s);
   if(!r || r.key!==key) return false;
+  const ev='REPAIR/'+r.p.code;
   if(r.stage==='open' && choice==='skip' || r.stage==='asked' && choice==='stop') {
     s.processed.push(choice+':'+key);
+    note(s,RULES,ev,choice,r.stage); note(s,RULES,ev);
     return true;
   }
   if(!(r.stage==='open' && choice==='apologize' || r.stage==='asked' && choice==='act')) return false;
@@ -48,6 +51,7 @@ export function chooseRepair(s:GameState,key:string,choice:Choice) {
     deltas:[{kind:'mgr',member,axis,by}],contacts:[{kind:'mgr',member,axis:'rapport'}],memories:[],
     log:r.p.name+' · '+r.p.story.title+(sorry?' · 사과':' · 후속 행동')},RULES);
   if(result.applied && result.changed) s.processed.push((sorry?'eased:':'restored:')+key);
+  if(result.applied) { note(s,RULES,ev,choice,r.stage); if(!sorry) note(s,RULES,ev); }
   return result.applied;
 }
 

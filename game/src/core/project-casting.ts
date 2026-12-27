@@ -7,6 +7,7 @@ import rules from '../../config/rules.json';
 import { RULES, type Rules } from './config';
 import { applyEvent, type Contact, type Delta } from './events';
 import type { GameState } from './model';
+import { note } from './story-mark';
 
 const config = rules.notebook.personalSettlement.value.casting;
 export const dates = config.days;
@@ -130,8 +131,10 @@ export function interveneCasting(s:GameState,month:number,extra:boolean,choice:s
       break;
     default: return false;
   }
-  return applyEvent(s,{id:scene.decision+option.id,day:s.day,minute:s.minute,kind:'personal_intervention',
+  const ok=applyEvent(s,{id:scene.decision+option.id,day:s.day,minute:s.minute,kind:'personal_intervention',
     deltas,contacts,memories:[],log:scene.title+' · '+option.label},R).applied;
+  if(ok) { note(s,R,`CAST/${a}:${b}`,option.id); note(s,R,`CAST/${a}:${b}`); }
+  return ok;
 }
 
 type Action = 'repeat'|'return'|'share'|'first'|'regular';

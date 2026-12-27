@@ -10,6 +10,17 @@ Codex와 Claude 공통. **요청한 결과와 유지할 부분을 먼저 구분�
 - 확인 크기는 568×320 · 667×375 · 844×390 · 932×430 · 1024×768 · 1363×800이다. 568×320 폰은 게임 안쪽이 720×406이므로 화면 검사는 이 크기로 본다. 390×844 같은 세로 크기로 캡처하거나 판단하지 않는다.
 - 다른 문서의 320·375·390·430px 세로 폭 기준보다 이 규칙이 먼저다. 하위 작업 지시서에도 「가로 전용」을 적는다.
 
+## 절대 규칙 — 이벤트는 이벤트 툴로만 고친다 (2026-12-27 사용자 요청)
+
+Codex와 Claude, 맡긴 하위 작업 모두에 적용한다.
+
+- 이벤트의 글 · 조건 · 지표 · 배치는 [이벤트 툴](https://360-degree-parallax.github.io/debut/play/events.html)로만 고친다([쓰는 법](AGENT-WORKFLOWS.md#이벤트맵-사용과-갱신)).
+- 이벤트 자료 파일(`game/data/event-*.json`과 이벤트 글이 든 자료)을 손이나 스크립트로 직접 고치지 않는다. 잠금 검사는 `game/tools/event-lock.mjs`다.
+- 에이전트는 화면을 열지 않아도 된다. `game/`에서 `node tools/event-find.mjs`로 필요한 이벤트만 찾고, 바꿀 것만 담은 파일 하나를 [event-inbox](04-scenario/event-inbox/README.md)에 올린다. `events.html`이나 자료 전체를 읽지 않는다.
+- 툴 자체(화면 · 추출기 · 적용)는 Codex와 Claude 모두 고칠 수 있다. 잠금(`game/tools/event-lock.mjs` · `game/tools/hooks/` · `game-check.yml`)을 느슨하게 하지 않는다.
+- 툴로 안 되는 이벤트 작업은 시작하기 전에 사용자에게 먼저 묻는다.
+- 「이벤트 직접 수정 허락」 라벨은 사용자만 붙인다. 에이전트는 main 가지 보호를 끄거나 바꾸지 않는다. main은 PR로만 들어가고, 병합은 사용자가 따로 말할 때만 한다.
+
 ## 새 세션의 첫 작업
 
 1. 최신 사용자 지시 → [결정·정정 기록](06-decisions/decision-log.md) → [담당 바이블](00-bible/README.md) 순으로 판단한다. 실제 동작은 main에서 대조한다. 열린 PR이나 테스트만으로 채택을 추정하지 않는다.
@@ -39,7 +50,7 @@ Codex와 Claude 모두 변경·제작·검수 작업 시작 시 [PROJECT.md](PRO
 
 ## 협업·권한·병합
 
-- [협업과 위임 범위](AGENT-WORKFLOWS.md#collaboration)를 지킨다. 남의 작업을 덮어쓰지 않는다. Codex는 `tools/` 수정, DEC·RES 발급, main 강제 push·기록 재작성을 하지 않는다.
+- [협업과 위임 범위](AGENT-WORKFLOWS.md#collaboration)를 지킨다. 남의 작업을 덮어쓰지 않는다. Codex는 `tools/` 수정(이벤트 툴 `game/tools/event-tool/` · `game/tools/event-apply.mjs`는 고쳐도 됨, 2026-12-27 사용자 허락), DEC·RES 발급, main 강제 push·기록 재작성을 하지 않는다.
 - 비공개 자료와 비밀은 공개 저장소·Pages에 올리지 않는다. 승인받은 범위만 병합한다. `play/` 빌드 결과는 커밋하지 않는다.
 
 <a id="게임-개발-game"></a>

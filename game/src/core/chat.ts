@@ -9,7 +9,9 @@ import {arcSource,campaign,contact,firstWordsFor,introNote,introGroup,resumeScen
 import {lunchDay} from './weekly-prologue';
 import {startLunch} from './day6';
 import {contactScene,firstContact} from './tutorial-b';
+import {closeEvent,eventReplies,replyEvent} from './event-run';
 import {RULES} from './config';
+import {bare,has,note,open,threadKey} from './story-mark';
 // LINK 채팅 — 선연락 엔진(DEC-084 · 086 · 088, 08-spec/systems/con-05-chat.md). 화면 · 브라우저 API를 쓰지 않는다.
 // 아침 · 칸 끝 · 밤 세 번 '연락 뽑기': 후보를 모아(상태 띠 · 칸 결과 · 기억 태그 · 멤버 사이 · 생활 조각 · 단톡 잡담 · 바깥 인물)
 // 멤버 선연락 성향 × 계기 무게 × 시간대로 점수를 매기고 그날 몫(4~6)만 시각 도장을 찍어 넣는다. 사건 · 잡연락 · 매니저 먼저 톡은 몫과 따로.
@@ -555,7 +557,7 @@ function arcStep(st: GameState, ch: ChatState, rng: Rng, R: Rules): ChatThread |
     if (st.day < A.firstDay || st.day < ch.arcRest || rng.next() >= A.startP) return null;
     const opts: { def: ArcDef; m: Member; vars: Record<string, string> }[] = [];
     for (const def of CHAT.arcs) {
-      if (ch.arcsDone.includes(def.id)) continue;
+      if (ch.arcsDone.includes(def.id) || !open(st, 'CHAT/arcs/' + def.id)) continue;
       for (const m of st.members) {
         if (ch.closed[m.id] !== undefined || maActive(st, m.id)) continue; // 멤버 상태 사연이 진행 중인 멤버에게는 공통 사연을 안 걸음(겹침 방지)
         if(campaign(st)&&!arcSource(st,m.id,def.id))continue;
@@ -678,6 +680,7 @@ export function availableReplies(st:GameState,t:ChatThread):{id:string;label:str
   if(t.tpl.startsWith('scene:')&&Math.floor(t.at/1440)!==st.day)return [];
   if (t.vars.daily) return dailyReplies(t);
   if (isLifeThread(t)) return lifeOptions(st,t);
+  if(t.tpl.startsWith('ev:'))return eventReplies(st,t);
   if (t.kind === 'group') {
     const g = CHAT.group.find((x) => x.id === t.tpl);
     return g ? [{ id: 'join', label: g.join.label, line: false }, { id: 'watch', label: CHAT.notes.watch!, line: true }] : [];
@@ -786,8 +789,10 @@ export function addResult(t: ChatThread, at: number, res: TalkResult | null): vo
 /** 답 고르기. 고른 답은 바꿀 수 없음(다시 읽기만). 잘못된 요청이면 false. */
 export function replyChat(st:GameState,threadId:string,optId:string,R:Rules):boolean{
   const prev=st.chat?.threads.find(t=>t.id===threadId);
+  const key=prev&&threadKey(prev),fresh=!!prev&&!prev.read; // 답하면 차례와 대목이 바뀐다
   const ok=applyReply(st,threadId,optId,R);
   if(ok){
+    if(key){if(fresh||!has(st,{ev:key[0]}))look(st,R,prev,key);note(st,R,key[0],bare(optId),key[1]);}
     const q=st.chat?.delivery;
     const continuation=prev?.life&&st.chat?.threads.find(t=>t.life===prev.life&&t.status==='wait'&&t.id!==threadId);
     if(q&&continuation&&q.active==='link:'+threadId)q.active='link:'+continuation.id;
@@ -812,6 +817,7 @@ function applyReply(st: GameState, threadId: string, optId: string, R: Rules): b
   }
   if (isLifeThread(t)) return replyLife(st,t,o);
   if (isUrgentLink(t)) return replyUrgent(st, t, optId, R); // 급한 일 톡(DEC-227, urgent-link.ts)
+  if(t.tpl.startsWith('ev:'))return replyEvent(st,t,optId,R);
   t.read = true;
   if (t.tpl.startsWith('lk:')) { // LINK 관계 사건: 응답 줄 · 다른 방 줄 · 장면 정리는 link-events.ts
     const replied=lkReply(st,t,optId,R);
@@ -949,10 +955,18 @@ export function dismissJunk(st: GameState): number {
   return before - ch.threads.length;
 }
 
+/** 「봤다」. 답한 뒤 이어지는 대목에서는 「다 보면」 지표를 다시 주지 않음 */
+function look(st: GameState, R: Rules, t: ChatThread, key = threadKey(t)): void {
+  if (!key) return;
+  const [ev, beat = 'main'] = key;
+  if (beat === 'main' || beat === t.room || beat.startsWith('task-') || t.tpl.startsWith('studio:') || !has(st, { ev })) note(st, R, ev);
+  if (!has(st, { ev, beat })) note(st, R, ev, undefined, beat);
+}
+
 /** 방을 열면 도착한 것을 읽음으로. 프로필 점도 지움. */
 export function readRoom(st: GameState, room: string): void {
   const ch = ensureChat(st);
-  for (const t of ch.threads) if (t.room === room && arrived(st, t)) t.read = true;
+  for (const t of ch.threads) if (t.room === room && arrived(st, t)) { if (!t.read) look(st, RULES, t); t.read = true; }
   if (ch.profiles[room]) ch.profiles[room]!.seen = true;
 }
 
@@ -967,6 +981,7 @@ export function settleOverdue(st: GameState, R: Rules, force = false): number {
       if(force && t.status==='wait' && arrived(st,t)) settleDaily(st,t,Math.max(absNow(st),roomTail(st,t.room)));
       continue;
     }
+    if(t.tpl.startsWith('ev:')){if(force&&t.status==='wait'&&arrived(st,t)&&dayOf(t.at)<st.day)closeEvent(st,R,t);continue;}
     if (t.vars.page || isLifeThread(t) || t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:') || t.tpl.startsWith('lk:') || t.tpl.startsWith('ma:') || t.tpl.startsWith('rt:') || isUrgentLink(t)) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
     const who = t.kind === 'member' || t.kind === 'arc' ? t.members[0] : undefined;
     const m = who ? member(st, who) : undefined;
@@ -1110,6 +1125,7 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
   if (daily) {
     beginDaily(st,t,daily);
     ch.threads.push(t);
+    look(st,R,t);
     return t;
   }
   const reaction = firstReaction(st, m, R);
@@ -1132,6 +1148,7 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
     for (let n = 1; !personal && n < 8 && prevReply !== null && reply[0] === prevReply; n++) reply = voice(st, to, CHAT.first.replies[kind]![reaction], vars, `${id}~${n}`, R);
   }
   reply.forEach((x, i) => t.lines.push({ at, from: to, text: x }));
+  look(st, R, t, kind === 'call' ? ['CHAT/calls/' + CHAT.first.mgrCall] : undefined);
   if (asked?.outcome === 'blocked') { ch.threads.push(t); return t; } // 막힘: 보낸 것 말고는 아무 값도 안 움직임
   lkNoteFirst(st, to, kind); // LINK 관계 사건: 같은 칭찬을 두 멤버에게 보낸 기록(EP04)
   const eff = choiceEffects(k.eff, reaction === 'cool' ? scale * 0.5 : scale);
@@ -1156,7 +1173,7 @@ function maybeCall(st: GameState, ch: ChatState, rng: Rng, R: Rules, when: 'slot
     const urgent = m.state.mental <= K.urgentMental;
     if (urgentOnly && !urgent) continue;
     for (const def of CHAT.calls) {
-      if (def.id === 'studio_frame' || def.id === CHAT.first.mgrCall || !!def.urgent !== urgent) continue;
+      if (def.id === 'studio_frame' || def.id === CHAT.first.mgrCall || !!def.urgent !== urgent || !open(st,'CHAT/calls/'+def.id)) continue;
       const vars=memberCond(st,m,def.when,R,{});
       if(!vars||!phoneReady(st,m.id,def.id)||ch.callbacks?.some(x=>x.member===m.id&&redialOpen(st,x,R)))continue;
       const low = m.state.mental <= K.mentalLow;
@@ -1164,7 +1181,7 @@ function maybeCall(st: GameState, ch: ChatState, rng: Rng, R: Rules, when: 'slot
     }
   }
   const studio=st.studio;
-  if(when==='night'&&studio?.sharedAt!==undefined&&!studio.photoCalled&&studio.sharedAt<=absNow(st)
+  if(when==='night'&&studio?.sharedAt!==undefined&&!studio.photoCalled&&open(st,'CHAT/calls/studio_frame')&&studio.sharedAt<=absNow(st)
     && !opts.some(o=>o.urgent)&&!['ring','live','later'].includes(ch.call?.status??'')
     &&ch.closed.T20===undefined&&st.members.some(m=>m.id==='T20')
     &&st.feed?.posts.some(p=>p.kind==='official'&&p.at===studio.sharedAt)){
@@ -1240,7 +1257,12 @@ export function answerCall(st: GameState, R: Rules): boolean {
   const ch = st.chat;
   const c = ch?.call;
   if (!ch || !c || c.waitingForLink || (c.status !== 'ring' && c.status !== 'later')) return false;
-  if (c.script.startsWith('lk:')) return lkAnswer(st, R); // LINK 관계 전화(link-events.ts)
+  if (c.script.startsWith('lk:')) { // LINK 관계 전화(link-events.ts)
+    if (!lkAnswer(st, R)) return false;
+    const t = ch.threads.find((x) => x.id === `${c.id}:talk`);
+    if (t?.status === 'done') look(st, R, t); // 고를 답이 없는 전화는 받으면 끝
+    return true;
+  }
   if (isTutCall(c.script)) return tutCallAnswer(st); // 첫 주 대본 전화(DAY 2 21:47 표승재)
   const def = activeScript(c)!;
   const m = member(st, c.member);
@@ -1279,8 +1301,13 @@ export function chooseCall(st: GameState, optId: string, R: Rules): boolean {
   if (!c) return false;
   const rel = () => { const r = st.rel.mgr[c.member]; return { c: r?.chemi ?? 0, r: r?.rapport ?? 0, g: r?.guard ?? 0 }; };
   const was = rel(), xp = { ...st.manager.xp };
+  const ch = st.chat!, talk = ch.threads.find((t) => t.id === c.thread), key = talk && threadKey(talk);
   if (!chooseCallOne(st, optId, R)) return false;
-  const ch = st.chat!;
+  if (key) {
+    if (talk.status === 'done') look(st, R, talk, key);
+    note(st, R, key[0], optId, key[1]);
+    if (optId.startsWith('act:')) { note(st, R, 'CALL/cards', optId, optId.slice(4)); note(st, R, 'CALL/cards'); }
+  }
   if (ch.call?.id === c.id && ch.call.status === 'done' && ch.callbacks) ch.callbacks = ch.callbacks.filter((x) => x.id !== c.id);
   // 통화 화면이 보여 줄 바뀐 값. 첫 주 전화의 중간 답(ride · cover)은 끝이 아니라 적지 않음.
   if (st.chat?.call?.id === c.id && st.chat.call.status === 'done') {

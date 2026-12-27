@@ -1,7 +1,8 @@
 import {followPosts,nextPublication} from './conditional';
 import {posts,firstTeam} from './series';
 import {hashStr} from "./rng";
-import type {Rules} from "./config";
+import {RULES,type Rules} from "./config";
+import {note,open} from "./story-mark";
 import type {FeedPost,GameState} from './model';
 import {ensureChat} from './chat';
 import first from '../../data/feed.json';
@@ -69,7 +70,9 @@ function append(p:FeedPost,text:string,at:number){
   p.replyAt??=p.lines.map(()=>p.at);
   p.replyAt.push(at);p.lines.push(text);
 }
-function remember(state:PersonalState,id:string,p:FeedPost){
+function remember(s:GameState,id:string,p:FeedPost){
+  const state=s.feed!.personal!;
+  note(s,RULES,evOf(id));
   state.public[id]={at:p.at,post:p.id};
   if(p.attachment||Object.values(parents).includes(id)||fanTalk[id]) (state.archive??={})[p.id]=p;
 }
@@ -79,7 +82,7 @@ function publish(s:GameState,id:string,at:number,send:Publish,policy:Rules["feed
   const early=id==='J41'&&state.archive?.[prev?.post??'']?.lines.includes('일어났다 준희야');
   if(early)text='저도 일어났어요! 지금 씻으러 가세요? 저 십 분만 더 있다가 가려고요';
   const p=send({personalId:id,at,kind:'member',author:story.member,text:text??story.text,photo:null,attachment:attachment??media[id],quote:prev?.post,signal:null,lines:[]});
-  remember(state,id,p);
+  remember(s,id,p);
   let t=at;
   const reply=(line:string)=>append(p,line,t+=policy.replyGap);
   for(const l of prompts[id]??[])reply(l);
@@ -119,7 +122,7 @@ function fanQuote(s:GameState,id:string,at:number,send:Publish){
   const [first,...rest]=exchanges[id]!.slice(id==='F01'?1:0);
   const name=pack(s,first!.name),handle=pack(s,handles[first!.name]!);
   const p=send({personalId:id,byline:{name,handle},at,kind:'fan',author:'personal:'+handle,photo:null,quote:parent.post,signal:null,text:pack(s,first!.text),lines:[]});
-  remember(state,id,p);
+  remember(s,id,p);
   rest.forEach((l,i)=>append(p,pack(s,l.name+(l.label??'')+'　'+(id==='F18'&&i===1?'맞아요 그거!!':l.text)),at+4+i*6));
 }
 function contact(s:GameState,id:string,at:number){
@@ -139,6 +142,8 @@ export function pending(s:GameState,id:string){
   const item=s.feed?.personal?.private[id];
   return !!item&&item.answer===undefined&&item.day===s.day&&s.members.some(m=>m.id===stories[id]?.member);
 }
+/** 툴의 이벤트 id. 데뷔 뒤 글은 SERIES에 있다. */
+const evOf=(id:string)=>(/^P(P80|2)-/.test(id)?'SERIES/':'PP/')+id;
 export function respond(s:GameState,id:string,index:number){
   const option=choices[id]?.[index],thread=s.chat?.threads.find(t=>t.id==='personal:'+id);
   if(!thread||thread.at>now(s)||!option||!pending(s,id))return;
@@ -146,6 +151,7 @@ export function respond(s:GameState,id:string,index:number){
   state.private[id]!.answer=index;
   thread.lines.push({from:'manager',text:option[0],at},{from:thread.room,text:option[1],at});
   thread.chosen.push(String(index));thread.read=true;
+  note(s,RULES,evOf(id),String(index));note(s,RULES,evOf(id));
   if(!index&&(id==='T39'||id==='D33'))thread.lines.push({from:thread.room,at,text:id==='T39'?'사진 · 태건 옆으로 웃다 고개를 숙인 내가 조금 나왔다.':'사진 · 눈을 살짝 감은 도하'});
   if(id==='S41'&&index===0)state.queue.push({id:'portrait',at:at+1});
   if(id==='J51'){
@@ -165,7 +171,9 @@ export function reviewPersonal(s:GameState,R:Rules,id:string,approve:boolean,sen
   if(!pending(s,id)||!check||!msg||msg.day*1440+msg.minute>now(s)||approve&&!check[2])return;
   msg.read=true;
   s.feed!.personal!.private[id]!.answer=approve?1:0;
+  note(s,R,evOf(id),approve?'1':'0');
   if(approve)publish(s,id,now(s),send,R.feed.personal,check[3],check[2]);
+  else note(s,R,evOf(id));
 }
 
 
@@ -215,7 +223,7 @@ export function planExtra(s:GameState,state:PersonalState){
   for(const r of s.studio?.receipts??[])if(r.day>=day-2&&r.day<=day)recent.push(r.task);
   const stage=a.shows>0||recent.some(x=>x==='concert_door'||x==='fan_meeting');
   const candidates=posts.filter(p=>{
-    if(state.public[p.id]||state.private[p.id]||state.queue.some(q=>q.id===p.id))return false;
+    if(state.public[p.id]||state.private[p.id]||state.queue.some(q=>q.id===p.id)||!open(s,evOf(p.id)))return false;
     if(p.parent){
       const prev=state.public[p.parent],source=prev&&state.archive?.[prev.post];
       if(!source||!prev||prev.at>=start||!source.lines.length||
@@ -262,7 +270,7 @@ function plan(s:GameState,R:Rules,state:PersonalState){
   const eligible=(id:string)=>{
     if(id.startsWith('PP80-')||id.startsWith('P2-')||waiting.has(id))return false;
     const parent=parents[id];
-    if(posted[id]||state.private[id]||chained.has(id)||parent&&(!posted[parent]||posted[parent]!.at>=start)||stage.has(id)&&!debut)return false;
+    if(posted[id]||state.private[id]||chained.has(id)||!open(s,evOf(id))||parent&&(!posted[parent]||posted[parent]!.at>=start)||stage.has(id)&&!debut)return false;
     switch(id){
       case 'recordShop':return !posted.J32&&!!posted.J27;
       case 'J25':case 'T22':return weekend;
@@ -310,7 +318,7 @@ export function releasePersonal(s:GameState,R:Rules,until:number,send:Publish){
   for(const p of fs.posts){
     const id=p.cutId?.replace(/^PULSE-V1-/,'');
     if(!id||!['J01','S02','T05','S05'].includes(id)||p.at>until||state.public[id]||p.signal==='draft_fix')continue;
-    remember(state,id,p);
+    remember(s,id,p);
     for(const [i,l] of prompts[id]!.entries())append(p,l,p.at+10+i*3);
   }
   if(state.day!==s.day){
@@ -333,9 +341,9 @@ export function releasePersonal(s:GameState,R:Rules,until:number,send:Publish){
       if(at>until){state.queue.push({id,at});continue}
     }
     if(id==='portrait'){
-      if(state.private.S41?.answer===0)remember(state,id,send({personalId:id,kind:'member',at,author:'T01',text:'아까 찍은 거 한 장 먼저 올려요',attachment:'카메라를 정면으로 본 승재의 단독 사진',photo:null,signal:null,lines:[]}));
+      if(state.private.S41?.answer===0)remember(s,id,send({personalId:id,kind:'member',at,author:'T01',text:'아까 찍은 거 한 장 먼저 올려요',attachment:'카메라를 정면으로 본 승재의 단독 사진',photo:null,signal:null,lines:[]}));
     }else if(id==='notice'){
-      remember(state,id,send({at,personalId:id,kind:'official',author:'official',photo:null,text:'오늘 준희의 라이브는 밤 10시 30분에 시작합니다.',lines:[],signal:null}));
+      remember(s,id,send({at,personalId:id,kind:'official',author:'official',photo:null,text:'오늘 준희의 라이브는 밤 10시 30분에 시작합니다.',lines:[],signal:null}));
     }else if(id.startsWith('F'))fanQuote(s,id,at,send);
     else if(choices[id])contact(s,id,at);
     else if(stories[id]&&!postChecks[id])publish(s,id,at,send,R.feed.personal);

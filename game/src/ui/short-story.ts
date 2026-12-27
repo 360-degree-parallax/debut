@@ -40,13 +40,15 @@ for(const n of [70,86,87]){
 
 // Store the original page number even when the live scene elides a passage.
 // Replays, logs and channel delivery keep the complete resolved text.
-export function storyPages(id:string,main:VnLine[],choice:VnLine[],reply:VnLine[],end:VnLine[],short:boolean){
+export function storyPages(id:string,main:VnLine[],choice:VnLine[],reply:VnLine[],end:VnLine[],short:boolean,
+ /** 이벤트 관리자로 고친 장면이면 고치기 전 줄 수. 새로 넣은 줄은 줄이지 않는다 */
+ size:{main?:number;reply?:number;end?:number}={}){
  const source:VnLine[]=[],indices:number[]=[];
  let offset=0;
  for(const [part,lines] of [['main',main],['choice',choice],['reply',reply],['end',end]] as const){
-   const selected=short?edits[id+'/'+part+'/'+lines.length]:undefined;
-   for(const i of selected??lines.keys()){
-     const line=lines[i]!;
+   const selected=short?edits[id+'/'+part+'/'+((part==='choice'?undefined:size[part])??lines.length)]:undefined;
+   for(const [i,line] of lines.entries()){
+     if(selected&&!line.add&&!selected.includes(line.n??i))continue;
      source.push(line);
      indices.push(offset+i);
    }

@@ -1,6 +1,7 @@
 // 멤버가 고른 연습(T1). 실제로 끝낸 연습만 적어 두고, 같은 종목을 서로 다른 이틀 마친 멤버가 월요일에 한 줄로 다음 연습을 제안한다.
 // 고른 길은 편성기에서 플레이어가 직접 넣어야 남고, 그 종목을 정말 마친 날에만 뒤가 열린다. 성장 · 관계 · 비용은 건드리지 않는다.
 // 난수와 화면을 쓰지 않는다. 숨김 값은 읽지 않는다.
+import { note } from './story-mark';
 import type {GameState,TaskOrder} from './model';
 import {RULES,type Rules} from './config';
 import type {StudioState} from './studio';
@@ -202,6 +203,10 @@ export function keepWeek(s:GameState):void{
 export function sealPractice(s:GameState,w:StudioState):void{
   const o=s.memberPractice?.offer;
   if(o&&o.week===w.week&&(o.choice==='solo'||o.choice==='pair')&&!planned(s,w,{...o,way:o.choice})){delete o.choice;delete o.with}
+  if(!o||o.week!==w.week||!o.choice)return;
+  const ev='CHOICE/'+o.who,at=s.story?.seen[ev+'#ask'];
+  if(at!==undefined&&Math.floor(at/7)===Math.floor(s.day/7))return; // 같은 주에 다시 확정해도 지표는 한 번
+  note(s,RULES,ev,o.choice,'ask');note(s,RULES,ev);
 }
 
 // ── 하루 ─────────────────────────────────────────────────

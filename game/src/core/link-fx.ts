@@ -4,8 +4,9 @@ import { stageOfMember } from './chat';
 import type { LineFx } from './chat-model';
 import { RULES as R } from './config';
 import type { GameState } from './model';
+import { DB, read } from './stat';
 
-type Key = LineFx['bits'][number]['k'];
+type Key = Exclude<LineFx['bits'][number]['k'], 'x'>;
 interface Snap { id: string; stage: number; v: Record<Key, number> }
 
 const snap = (s: GameState, id: string): Snap | null => {
@@ -17,13 +18,17 @@ const snap = (s: GameState, id: string): Snap | null => {
   } };
 };
 
+/** 툴에서 만든 숫자 지표: 이 방 멤버의 것과 팀 것 */
+const made = (s: GameState, ids: string[]) => Object.entries(DB.stats).filter(([, d]) => d.type === 'num')
+  .flatMap(([key, d]) => (d.who === 'team' ? ['team'] : ids).map((id) => ({ id, label: d.name, v: read(s, id, key) ?? 0 })));
+
 const lines = (s: GameState, room: string) => (s.chat?.threads ?? []).filter((t) => t.room === room).flatMap((t) => t.lines);
 
 /** fn(답하기)을 돌리고, 새로 생긴 내 말풍선에 그 결과를 적음. 새 말풍선이 없으면 아무것도 안 함. 적은 줄을 돌려줌. */
 export function withReplyFx(s: GameState, room: string, fn: () => void) {
   const ids = room === 'group' ? s.members.map((m) => m.id) : [room];
   const before = ids.map((id) => snap(s, id)).filter((x): x is Snap => !!x);
-  const seen = new Set(lines(s, room));
+  const was = made(s, ids), seen = new Set(lines(s, room));
   fn();
   const mine = lines(s, room).filter((l) => !seen.has(l) && l.from === 'manager' && l.kind !== 'note').at(-1);
   if (!mine) return undefined;
@@ -38,6 +43,10 @@ export function withReplyFx(s: GameState, room: string, fn: () => void) {
       fx.up = { id: b.id, from: b.stage, to: a.stage };
     }
   }
+  made(s, ids).forEach(({ id, label, v }, i) => {
+    const d = Math.round((v - was[i]!.v) * 10) / 10;
+    if (d) fx.bits.push({ id, k: 'x', d, label });
+  });
   mine.fx = fx;
   return mine;
 }

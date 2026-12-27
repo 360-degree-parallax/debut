@@ -6,6 +6,7 @@ import dataJson from '../../data/month-report.json';
 import NB from '../../data/notebook.json';
 import type { Rules } from './config';
 import { applyEvent } from './events';
+import { note } from './story-mark';
 import type { IdolChange } from './idol';
 import type {
   GameState, Ledger, MonthReport, ReportLine, ReportPick, ReportStamp, ReportWay, TopicCand, TopicKind, TopicTone,
@@ -84,8 +85,8 @@ export function checkSpinFound(st: GameState, R: Rules, month: number): TopicKin
 
 export type SubmitResult = { ok: true; stamp: ReportStamp } | { ok: false; error: string };
 
-/** 고른 꼭지를 올린다. 정확히 count개 · 서로 다른 후보 · 포장은 포장할 수 있는 꼭지만. */
-export function submitReport(st: GameState, R: Rules, picks: ReportPick[]): SubmitResult {
+/** 고른 꼭지를 올린다. 정확히 count개 · 서로 다른 후보 · 포장은 포장할 수 있는 꼭지만. auto = 안 올리고 닫음. */
+export function submitReport(st: GameState, R: Rules, picks: ReportPick[], auto = false): SubmitResult {
   const rep = st.reports?.find((r) => !r.closed);
   if (!rep?.topics) return { ok: false, error: 'no-report' };
   if (rep.submit) return { ok: false, error: 'already' };
@@ -113,6 +114,8 @@ export function submitReport(st: GameState, R: Rules, picks: ReportPick[]): Subm
   }
   if (spun && S.nowTrust) applyEvent(st, { id: `m${rep.month}:spinnow`, day: st.day, minute: st.minute, kind: 'ceo_report', deltas: [{ kind: 'company', key: 'trust', by: S.nowTrust * spun }], contacts: [], memories: [] }, R);
   rep.submit = { picks: picks.map((x) => ({ kind: x.kind, way: x.way })), stamp, memo };
+  if (!auto) for (const way of new Set(picks.map((x) => x.way))) note(st, R, 'MONTH/report', way, 'way');
+  note(st, R, 'MONTH/report');
   return { ok: true, stamp };
 }
 
@@ -138,7 +141,7 @@ export function repeatPicks(st: GameState, rep: MonthReport, R: Rules): ReportPi
 /** 못 올리고 닫은 달: 기본 꼭지로 올림(주간 모드 · 개발 도구). 도장은 찍힘. */
 export function autoSubmit(st: GameState, R: Rules): void {
   const rep = st.reports?.find((r) => !r.closed);
-  if (rep?.topics && !rep.submit) submitReport(st, R, defaultPicks(rep, R));
+  if (rep?.topics && !rep.submit) submitReport(st, R, defaultPicks(rep, R), true);
 }
 
 // ── 화면용(숨김 값 없음) ───────────────────────────

@@ -21,6 +21,7 @@ import { CORE_SKILLS, type CeoStyle, type Channel, type GameState, type Incident
 import type { Rng } from './rng';
 import { render } from '../text/josa';
 import { optionBlock, shootChosen } from './shoot-partner';
+import { open } from './story-mark';
 import { leaderOnIncident, liveMissMember, teamOnResolve, type PartAxis } from './team';
 
 export interface IncidentOption {
@@ -326,7 +327,7 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
   for (const def of INCIDENTS) {
     const trig = TRIGGERS[def.id];
     const t = gateTrigger(st, def.t ?? {});
-    if (!trig || !t || st.day < (t.day ?? 0) || familyResting(st, def)) continue;
+    if (!trig || !t || st.day < (t.day ?? 0) || familyResting(st, def) || !open(st, 'INC/' + def.id)) continue;
     if (today.filter((i) => i.id === def.id).length >= L.sameIdPerDay) continue;
     if (idResting(st, def.id, R)) continue;
     for (const c of trig(st, rng, t, orders)) {

@@ -1,6 +1,7 @@
 // 14 매니저 커리어: 자리(매니저 → 선임 → 실장) · 월급 · 영향력. 화면 · 브라우저 API 없음.
 // 숨김 값 규칙: 회사 신임 숫자는 구간 번호로만 읽고, 판정 함수는 단계(결과)만 돌려준다. 성공 확률 · 영향력 점수는 밖으로 내지 않음.
 // 기존 흐름에서 부르지 않는다(화면이 붙을 때 부름). 실장 자리는 con-05-manager-company §15-4 체급 3(중견)부터. 숫자는 rules.json managerCareer(가안).
+import { note } from './story-mark';
 import rules from '../../config/rules.json';
 import { RULES, type Rules } from './config';
 import { skillLevel } from './manager';
@@ -69,6 +70,7 @@ export function promote(s: GameState, R: Rules = RULES): boolean {
   c.salary = Math.max(c.salary, C.salary.value[chk.to]);
   c.history.push({ day: s.day, kind: 'promote', rank: chk.to, salary: c.salary });
   c.review.promoted = true;
+  note(s, R, 'CAREER/promotion', 'yes', chk.to); note(s, R, 'CAREER/promotion');
   return true;
 }
 
@@ -101,6 +103,7 @@ export function raiseSalary(s: GameState, askPercent: number, R: Rules = RULES):
   const c = ensureCareer(s);
   if (stage === 'closed') return stage;
   c.review!.negotiated = true; // 확인 한 번에 협상 한 번(결과가 거절 · 불쾌여도 소진)
+  note(s, R, 'CAREER/pay', String(askPercent), 'ask'); note(s, R, 'CAREER/pay');
   const pct = stage === 'accepted' ? askPercent : stage === 'partial' ? Math.floor(influenceScore(s, R) * C.negotiation.value.percentPerInfluence) : 0;
   if (pct > 0) { c.salary = Math.round(c.salary * (1 + pct / 100)); c.history.push({ day: s.day, kind: 'raise', rank: c.rank, salary: c.salary }); }
   return stage;

@@ -4,6 +4,7 @@ import rules from '../../config/rules.json';
 import { RULES } from './config';
 import { applyEvent } from './events';
 import type { GameState } from './model';
+import { note } from './story-mark';
 
 const config=rules.notebook.personalSettlement.value.casting.response.promise;
 type Story=keyof typeof stories;
@@ -69,6 +70,7 @@ export function decidePromise(s:GameState,key:string,choice:Decision) {
   if(choice==='move') {
     if(p.shifted) return false;
     s.processed.push('move:'+key);
+    note(s,RULES,'PROMISE/'+p.code,choice);
     return true;
   }
   if(choice!=='keep' && choice!=='cancel') return false;
@@ -85,6 +87,7 @@ export function decidePromise(s:GameState,key:string,choice:Decision) {
     const due=s.day+config.repair.days;
     s.processed.push(['repair',due,before.rapport-rel.rapport,rel.guard-before.guard,key].join(':'));
   }
+  if(applied) { note(s,RULES,'PROMISE/'+p.code,choice,p.shifted?'again':'main'); note(s,RULES,'PROMISE/'+p.code); }
   return applied;
 }
 

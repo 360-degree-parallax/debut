@@ -1,5 +1,6 @@
 // DEC-222 마무리 화면의 순서와 보여 줄 것: 1주년(거리 화면 → 첫날과 오늘) → 졸업 날(걸어온 길 → 표)
 // → 마지막 무대 → 끝(사진 → 퇴사 예정일). 수치는 바꾸지 않는다. 화면 · 브라우저 API를 쓰지 않는다.
+import { note } from './story-mark';
 import team from '../../data/first-cast.json';
 import bye from '../../data/friday-bye.json';
 import text from '../../data/finale.json';
@@ -74,11 +75,13 @@ export function toPhoto(s: GameState, R: Rules): void {
 export function takePhoto(s: GameState, R: Rules, pick: PhotoPick): void {
   if (gradStep(s, R) !== 'photo') return;
   s.finale = { ...s.finale, grad: 'date', photo: pick };
+  note(s, R, 'END/photo', pick); note(s, R, 'END/photo');
 }
 /** 「아직 비워 두기」: 졸업을 기록하고 3년 차로. */
 export function stayBlank(s: GameState, R: Rules): void {
   if (gradStep(s, R) !== 'date' || !confirmGraduation(s, R)) return;
   delete s.finale!.grad;
+  note(s, R, 'END/date', 'stay', 'bubbles'); note(s, R, 'END/date');
 }
 
 export interface RoadEvent { key: 'debut' | 'win' | 'prize' | 'dinner' | 'annual'; day: number; note: string }

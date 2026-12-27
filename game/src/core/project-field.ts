@@ -3,6 +3,7 @@ import rules from '../../config/rules.json';
 import type { GameState, SkillId } from './model';
 import { applyEvent, type Delta } from './events';
 import { RULES } from './config';
+import { note } from './story-mark';
 
 const casting=rules.notebook.personalSettlement.value.casting;
 const effects=casting.field;
@@ -41,9 +42,11 @@ export function respondField(s:GameState,scene:ReturnType<typeof fieldScene>,cho
   if(choice==='take') deltas.push({kind:'state',member,stat:'stamina',by:effects.take.stamina});
   if(choice==='learn' && scene.canGrow) deltas.push({kind:'skill',member,skill:scene.skill,by:effects.learn.skill});
   if(choice==='trust') deltas.push({kind:'mgr',member,axis:'rapport',by:effects.trust.rapport});
-  return applyEvent(s,{id:key(s.day)+choice,day:s.day,minute:s.minute,kind:'personal_field',
+  const ok=applyEvent(s,{id:key(s.day)+choice,day:s.day,minute:s.minute,kind:'personal_field',
     deltas,contacts:choice==='trust'?[{kind:'mgr',member,axis:'rapport'}]:[],memories:[],
     log:scene.job.name+' · '+scene.script.title+' — '+scene.script.choices[choice]},RULES).applied;
+  if(ok) { note(s,RULES,`JOB/${scene.job.id}/field`,choice,member); note(s,RULES,`JOB/${scene.job.id}/field`); }
+  return ok;
 }
 
 export function dismissField(s:GameState,day:number){

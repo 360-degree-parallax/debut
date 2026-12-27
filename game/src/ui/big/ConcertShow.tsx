@@ -1,4 +1,6 @@
 // 콘서트 당일(UA2x · UC2x)과 다음 날 결산. 모양 DEC-299(stage.css). 값은 core/concert의 결산과 같은 함수로만 읽고, 고른 것은 계획 칸(encore · greet · live)에만 적는다.
+import { RULES } from '../../core/config';
+import { note } from '../../core/story-mark';
 import { crowdStep } from '../../core/crowd';
 import { useState } from 'preact/hooks';
 import { R } from '../../game';
@@ -102,6 +104,9 @@ function Live({ s, run, p }: { s: GameState; run: Run; p: ConcertPlan }) {
     plan.live = true;
     if (enc && !called) delete plan.encore;
     if (greet) plan.greet = greet;
+    if (enc) note(x, RULES, 'SHOW/night', called ? 'go' : 'no', 'encore');
+    if (greet) note(x, RULES, 'SHOW/night', greet, 'greet');
+    note(x, RULES, 'SHOW/night');
   });
   const title = decided && greet ? render(C.greetDone, { 이름: nameOf(s, greet) }) : C.greetTitle;
   return (

@@ -4,6 +4,7 @@ import type { Rules } from './config';
 import type { EvalScene, GameState, MonthEval, MonthEvalSkills } from './model';
 import { clamp } from './model';
 import { defaultCut, photos } from './album';
+import { note } from './story-mark';
 
 export const EVAL_CORE = ['vocal', 'dance', 'rap'] as const;
 /** 첫 순서 다음에 이어지는 순서(그 밖의 멤버는 팀에 있는 순서로 뒤에) */
@@ -86,6 +87,8 @@ function begin(st: GameState, m: MonthEval, R: Rules): void {
   }
   m.stage = 'grow';
   m.at = 0;
+  const ev = m.prev ? 'EVAL/month2' : 'EVAL/month1';
+  note(st, R, ev, m.first!, 'order'); note(st, R, ev);
 }
 /** 누가 먼저 나갈지 고름. 첫 평가는 시작 전까지 바꿀 수 있고(DEC-343), 둘째 평가는 누르는 순간 시작. */
 export function monthEvalFirst(st: GameState, id: string, R: Rules): boolean {

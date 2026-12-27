@@ -1,5 +1,13 @@
 # DEBUT 검수·결함 대장
 
+2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴과 비주얼노벨 지표 게이지 검토 중
+
+- 배치 자료를 한 표로 합치기 전후를 저장 119가지 × 75일 × 여덟 시간대에서 견줘 장면 순서 · 글 · 시작 상태가 모두 같다. 24주를 여섯 판 지낸 기록도 `story` 칸 말고 같다.
+- `cd game && node tests/event-tool-ui.mjs`: 툴에서 지표 · 이벤트 · 맵을 만들고 옮기고 되돌리고 저장한다. `node tests/test-play.mjs`: 종류마다 테스트 플레이가 고친 글로 열리고 하던 저장은 그대로다. `node tests/event-tool-play.mjs`: 새 장면 · LINK · PULSE · 메일이 게임에 나온다.
+- 이벤트 규칙(앞뒤 순서 · 옮길 수 없는 장면 · 지표 범위)은 `event-rules.test.ts`와 `tools/event-tool/check-db.mjs`가 본다. 잠금은 `event-lock.test.ts`.
+- `node tests/vn-gauge.mjs`: 고르기 전에는 지표가 없고, 고르면 적은 만큼 한 번 바뀌며, 네 사람의 지표가 셋씩 바뀌어도 화면 안에 든다. 667×375 · 720×406 · 844×390 · 932×430 · 1363×800.
+- main의 Actions에서 실제로 저장하는 것과 실기기는 확인 전이다.
+
 2026-12-27 · Codex · codex/predebut-retention · [이탈 상담 검증](game/docs/predebut-retention.md) · 상담 방식 세 가지와 40개 시드 비교. 두 이유의 순서, 저장 복귀, 중복 답변과 데뷔 후 판정을 검사한다.
 
 2026-12-27 · Codex · codex/debut-training-goals · [데뷔 평가 비교](game/docs/debut-training.md) · 5개 전략 × 40개 시드 전후 대조. 첫 두 월말 200쌍 일치. 날짜별 집계·저장 복귀·병행 성장·인기 중복·차감 상한·연장을 검사한다.
