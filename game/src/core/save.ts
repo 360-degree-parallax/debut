@@ -1,6 +1,6 @@
 import firstCast from '../../data/first-cast.json';
 // 저장 · 불러오기. 버전 번호 + 변환 함수. 저장소(localStorage)는 화면 층이 맡는다.
-import { SAVE_VERSION, type GameState } from './model';
+import { SKILLS, SAVE_VERSION, type GameState } from './model';
 import roster from '../../data/roster-seeds.json';
 import { RULES } from './config';
 import { hashStr } from './rng';
@@ -206,7 +206,9 @@ function missingParts(s: Record<string, any>): string[] {
   if (!isNum(s.day) || s.day < 0) out.push('날짜');
   if (!isNum(s.minute) || s.minute < 0 || s.minute > 1439) out.push('시각');
   if (!isNum(s.rng)) out.push('난수');
-  if (!Array.isArray(s.members) || s.members.some((m: unknown) => !isObj(m) || typeof m.id !== 'string')) out.push('멤버');
+  if (!Array.isArray(s.members) || s.members.some((m: unknown) => !isObj(m) || typeof m.id !== 'string' ||
+      !SKILLS.every(k => isNum(m.skills?.[k]) && isNum(m.potential?.ceiling?.[k])) ||
+      !['stamina','mental','motivation'].every(k => isNum(m.state?.[k])))) out.push('멤버');
   if (!isObj(s.company) || !isNum(s.company.balance) || !isNum(s.company.trust)) out.push('회사');
   if (!isObj(s.group) || !['popularity', 'fandom', 'opinion'].every((k) => isNum(s.group[k]))) out.push('그룹');
   if (!isObj(s.manager) || !isNum(s.manager.fame)) out.push('매니저');
