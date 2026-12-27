@@ -1,5 +1,6 @@
 import type {GameState} from './model';
 import type {TutLine,TutView,TutLineView} from './tutscene';
+import {part} from './tutscene';
 import {absNow,ensureChat} from './chat';
 import {weekly} from './weekly-prologue';
 import {shortIntro} from './tutorial-b';
@@ -34,23 +35,23 @@ export function mail(s:GameState,key:string,title:string,rows:string[],news=fals
 // Preview and replay are pure. Delivery happens only on scene completion.
 export function tutorialChannels(s:GameState,v:TutView,send=false):TutView{
   if(!weekly(s)&&!(s.day===0&&shortIntro(s)))return v;
-  const {lines:l,after:a,id}=v;
+  const {lines:l,after:a,id}=v,cut=(from:number,until?:number)=>part(l,from,until,v.size?.lines),end=(from:number,until?:number)=>part(a,from,until,v.size?.after);
   const notes=(key:string,title:string,summary:string,rows:TutLineView[])=>{
     if(send&&rows.length)mail(s,key,title,[summary,...rows.map(r=>(r.name?r.name+'　':'')+r.text)]);
   };
-  if(s.day===0&&id==='d1.first-practice'&&l.length>=96){
+  if(s.day===0&&id==='d1.first-practice'&&(v.size?.lines??l.length)>=96){
     // 휴대폰 선택과 자리 조정은 일지에 남기고 영상 확인부터 원문으로 이어 간다.
-    notes('tripod','첫 연습 · 삼각대 앞에서','진태건 폰으로 촬영. 넷이 다 나오려면 안준희가 옆 사무실까지 가야 한다는데…',[...l.slice(0,61),...l.slice(77,81)]);
+    notes('tripod','첫 연습 · 삼각대 앞에서','진태건 폰으로 촬영. 넷이 다 나오려면 안준희가 옆 사무실까지 가야 한다는데…',[...cut(0,61),...cut(77,81)]);
     const picked=v.choice?.options.find(o=>o.id===v.choice?.picked);
     const split=(id:string)=>id==='yes'?14:15;
-    if(picked)notes('junhee','준희 · 첫 연습 기록',picked.label,picked.lines.slice(split(picked.id)));
-    notes('practice-end','첫날 연습 일지 · 후렴','같은 후렴 세 번째. 이번엔 누가 뒤로 갔지?',a.slice(0,-12));
-    return {...v,lines:[...l.slice(61,77),...l.slice(81)],
-      choice:v.choice&&{...v.choice,options:v.choice.options.map(o=>({...o,lines:o.lines.slice(0,split(o.id))}))},after:a.slice(-12)};
+    if(picked)notes('junhee','준희 · 첫 연습 기록',picked.label,part(picked.lines,split(picked.id)));
+    notes('practice-end','첫날 연습 일지 · 후렴','같은 후렴 세 번째. 이번엔 누가 뒤로 갔지?',end(0,-12));
+    return {...v,lines:[...cut(61,77),...cut(81)],
+      choice:v.choice&&{...v.choice,options:v.choice.options.map(o=>({...o,lines:part(o.lines,0,split(o.id))}))},after:end(-12)};
   }
   if(s.day===7&&id==='d2.office'){
-    notes('handover','인수인계 · 태건의 폴더','첨부 — 대관 내역, 영수증, 대표님한테 말씀드리기.txt 외. 작성자 진태건.',l.slice(0,61));
-    return {...v,lines:l.slice(61)};
+    notes('handover','인수인계 · 태건의 폴더','첨부 — 대관 내역, 영수증, 대표님한테 말씀드리기.txt 외. 작성자 진태건.',cut(0,61));
+    return {...v,lines:cut(61)};
   }
   // DEC-395: 2~4주차 글은 장면에서 다 읽는다. 톡으로 주고받은 부분은 LINK에도 읽은 대화로 남긴다
   if(!send)return v;
@@ -63,8 +64,8 @@ export function tutorialChannels(s:GameState,v:TutView,send=false):TutView{
   if(s.day===17&&id==='d3.night')for(const room of ['ceo','T01'])
     kept('w03:'+room,room,l.filter(r=>r.page==='link'&&(r.who===room||room==='T01'&&r.who==='manager')));
   if(s.day===23&&id==='d4.group'){
-    kept('w04.group','group',l.slice(0,24));
-    kept('w04.sj','T01',l.slice(58,73).map((r,i)=>i===0?{...r,who:'T01'}:r));
+    kept('w04.group','group',cut(0,24));
+    kept('w04.sj','T01',cut(58,73).map((r,i)=>i===0?{...r,who:'T01'}:r));
   }
   return v;
 }

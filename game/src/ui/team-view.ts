@@ -11,7 +11,7 @@ import { points } from '../core/points';
 import { gradeOfScore } from '../core/grade';
 import { seenByDay } from '../core/replay';
 import { tutScene, tutView } from '../core/tutscene';
-import { dialogueCut } from './StoryArt';
+import { lineCut } from './StoryArt';
 import { hasArt } from '../art';
 import { render } from '../text/josa';
 import { sceneName, scenePlace } from './chapter';
@@ -69,9 +69,9 @@ const SOLO: Record<string, string[]> = {
 };
 const GROUP = ['w1-01', 'w1-11', 'w1-10', 'w1-02', 'w1-16'].map((k) => 'art/story/' + k + '.webp');
 /** 장면의 그림: 그 장면의 원화 → 말하는 멤버(한 명 · 두 명 · 여럿). 앞 카드와 같은 그림은 피함 */
-function sceneImage(id: string, lines: { who: string; text: string }[], n: number, prev: string): string {
+function sceneImage(id: string, lines: { who: string; text: string; was?: string }[], n: number, prev: string): string {
   for (const l of lines) {
-    const cut = dialogueCut(id, l.text);
+    const cut = lineCut(id, l);
     const at = cut ? 'art/story/' + cut + '.webp' : '';
     if (at && at !== prev) return at;
   }

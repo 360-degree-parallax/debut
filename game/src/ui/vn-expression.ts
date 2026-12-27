@@ -99,9 +99,10 @@ const readings: Record<string, Record<string,string>> = {
   },
 };
 
-export function lineMood(who:string, text:string, authored?:string) {
+/** was = 이벤트 관리자로 고치기 전 글. 그 줄에 맞춰 둔 표정을 이어 쓴다 */
+export function lineMood(who:string, text:string, authored?:string, was?:string) {
   if (authored) return authored;
-  const reading = readings[who]?.[text.trim()];
+  const reading = readings[who]?.[text.trim()] ?? (was && readings[who]?.[was.trim()]);
   if (reading) return reading;
   if (/울컥|눈물이|울 것 같|울지 않|목이 메/.test(text)) return 'moved';
   if (/화가 나|열받|짜증|장난해|웃기지 마|가만 안/.test(text)) return 'angry';

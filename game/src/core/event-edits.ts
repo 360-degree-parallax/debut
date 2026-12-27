@@ -22,18 +22,22 @@ export function readLine(row: string): TutLine {
 /** 고친 줄은 말하는 사람이 같으면 표정 · 자세를 그대로 쓴다 */
 const redo = (l: TutLine, row: string): TutLine => {
   const next = readLine(row), same = lineText({ ...l, text: '.' }) === lineText({ ...next, text: '.' });
-  return same ? { ...l, text: next.text } : next;
+  return { ...(same ? { ...l, text: next.text } : next), n: l.n, was: l.was ?? l.text };
 };
+/** n = 원래 대본의 몇 번째 줄인가. 줄을 넣거나 빼도 줄이는 대목 · LINK로 보내는 대목 · 원화가 제자리를 찾는다 */
+const number = (ls: TutLine[]) => ls.map((l, n) => ({ ...l, n }));
 /** 답 한 줄: ▸ 답 {멤버::지표+n}. own = 대본 효과표에 있던 지표 */
 export type OwnFx = (o: TutOpt) => string;
 export const optionText = (o: TutOpt, own: OwnFx) => { const fx = o.fx ? fxText(o.fx) : own(o); return `▸ ${o.label}${fx ? ' ' + fx : ''}`; };
 export function applyEdits(sc: TutScene, own: OwnFx = () => '', list: LineEdit[] | undefined = table[sc.id]): TutScene {
   if (!list?.length) return sc;
-  let out = sc;
+  let out: TutScene = { ...sc, raw: sc, lines: number(sc.lines), ...(sc.after ? { after: number(sc.after) } : {}),
+    ...(sc.choice ? { choice: { ...sc.choice, options: sc.choice.options.map((o) => (o.lines ? { ...o, lines: number(o.lines) } : o)) } } : {}) };
   for (const e of list) {
     let left = e.n ?? 0, done = false;
+    const more = (l: TutLine, t: string): TutLine => ({ ...readLine(t), n: l.n, add: true });
     const hit = (t: string) => !done && t === e.at && (left-- === 0) && (done = true);
-    const rows = (ls: TutLine[]) => ls.flatMap((l) => (hit(lineText(l)) ? (e.keep ? [l, ...e.add.map(readLine)] : e.add.map((t, i) => (i ? readLine(t) : redo(l, t)))) : [l]));
+    const rows = (ls: TutLine[]) => ls.flatMap((l) => (hit(lineText(l)) ? (e.keep ? [l, ...e.add.map((t) => more(l, t))] : e.add.map((t, i) => (i ? more(l, t) : redo(l, t)))) : [l]));
     out = {
       ...out, lines: rows(out.lines),
       ...(out.choice ? { choice: { ...out.choice, options: out.choice.options.map((o) => ({ ...(hit(optionText(o, own)) && e.add[0] ? redoOpt(o, e.add[0].slice(2)) : o), ...(o.lines ? { lines: rows(o.lines) } : {}) })) } } : {}),

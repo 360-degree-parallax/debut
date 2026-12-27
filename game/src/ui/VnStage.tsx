@@ -229,8 +229,8 @@ export function VnStage(p: VnStageProps) {
     const next = idx === heard.current + 1;
     heard.current = idx;
     const l = lineAt(idx), n = lineAt(idx + 1);
-    if (l && next) speakLine(l.who, l.text, lineMood(l.who, l.text, l.mood)); else stopVoice();
-    if (n) warmLine(n.who, n.text, lineMood(n.who, n.text, n.mood));
+    if (l && next) speakLine(l.who, l.text, lineMood(l.who, l.text, l.mood, l.was)); else stopVoice();
+    if (n) warmLine(n.who, n.text, lineMood(n.who, n.text, n.mood, n.was));
   }, [idx]);
   useEffect(() => { if (hold.paused || tab !== null) stopVoice(); }, [hold.paused, tab]);
   useEffect(() => stopVoice, []);
@@ -240,7 +240,7 @@ export function VnStage(p: VnStageProps) {
     if (idx <= tint.current.at || !cur) return;
     const said = !!cur.who && /^T\d/.test(cur.who) && !cur.kind;
     const plan = showResult && idx >= born.current ? relFxPlan(step.flatMap((l) => (l.kind === 'result' ? l.rel ?? [] : []))) : null;
-    const next = said || plan ? nextTint(tint.current, { mood: said ? lineMood(cur.who, cur.text, cur.mood) : undefined, rel: plan?.dir }) : tint.current;
+    const next = said || plan ? nextTint(tint.current, { mood: said ? lineMood(cur.who, cur.text, cur.mood, cur.was) : undefined, rel: plan?.dir }) : tint.current;
     tint.current = { ...next, at: idx };
     tintBgm(next.tint);
   }, [idx, steps.length]);
@@ -470,7 +470,7 @@ export function VnStage(p: VnStageProps) {
   const crowd = stand && !cur?.focus && !hasFig(cur?.who ?? '') ? stand.who.filter(id => cast.some(c => c.id === id) || hasPixelBust(id)) : [];
   const front = crowd[0] ?? (lastPerson?.focus || lastPerson?.who || (cast.length === 1 ? cast[0]!.id : ''));
   const lastFace = [...flat].reverse().find(l => l.who === front);
-  const mood = lineMood(front, lastFace?.text ?? '', (lastPerson?.focus ? lastPerson.mood : undefined) ?? lastFace?.mood);
+  const mood = lineMood(front, lastFace?.text ?? '', (lastPerson?.focus ? lastPerson.mood : undefined) ?? lastFace?.mood, lastFace?.was);
   const quotes = useMemo(() => steps.map((st) => readingBlocks(buildRows([st], 0, { showResult, me: 'manager', meName: L.me }))[0] ?? { name: '', text: '', note: false, results: [] as string[] }), [steps, showResult]);
   const img = vnImage(p.art, null);
   const bond = stand ? undefined : cur?.bondCut;

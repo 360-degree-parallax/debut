@@ -5,7 +5,7 @@ import { Pfp } from './Pfp';
 import { NamePhone } from './NamePhone';
 import { firstDmDelay, useAuto, nightFrame, nightCount } from './first-night';
 import { typingOn } from './typing';
-import { dialogueCut } from './StoryArt';
+import { lineCut } from './StoryArt';
 import {shortIntro,contactScene} from '../core/tutorial-b';
 import {pendingWork} from './work-summary';
 import {takeDohaStory} from '../core/tutscene';
@@ -46,7 +46,7 @@ export function tutCast(v: TutView, s: GameState): VnCast[] {
   return ids.flatMap((id): VnCast[] => (s.members.some((m) => m.id === id) ? [{ id, kind: 'member' }] : npcBodyHas(id) ? [{ id, kind: 'npc' }] : []));
 }
 
-const toVn = (l: TutLineView): VnLine => ({ standingCue: l.standingCue, page: l.page, focus: l.focus, who: l.who, speakerphone: l.speakerphone, name: l.name, text: l.text, mood: l.mood, ...(l.kind ? { kind: l.kind } : {}), ...(l.emote ? { emote: l.emote } : {}), ...(l.cam ? { cam: l.cam } : {}) });
+const toVn = (l: TutLineView): VnLine => ({ standingCue: l.standingCue, page: l.page, focus: l.focus, who: l.who, speakerphone: l.speakerphone, name: l.name, text: l.text, mood: l.mood, n: l.n, add: l.add, was: l.was, ...(l.kind ? { kind: l.kind } : {}), ...(l.emote ? { emote: l.emote } : {}), ...(l.cam ? { cam: l.cam } : {}) });
 /** 고른 답이 대본에 남는 줄: 「나」 대사(고른 글) + 공개 관계 값이 바뀌었으면 결과 줄(글 없음 · rel만, DEC-150). 바뀐 값이 없으면 결과 줄 없음 */
 function pickLines(s: GameState, v: TutView, label: string): VnLine[] {
   const rel: VnRel[] = (v.rel ?? []).map((d) => ({ ...v.relStage?.find((x) => x.id === d.who), id: d.who, name: given(s.members.find((m) => m.id === d.who)?.name ?? ''), ...(d.c ? { c: d.c } : {}), ...(d.r ? { r: d.r } : {}), ...(d.g ? { g: d.g } : {}) })).filter((d) => d.name);
@@ -90,8 +90,11 @@ export function TutScene({ s, v, run, go, extra: given_, hideEnd: hide, endLabel
   const picked = v.choice?.picked ? v.choice.options.find((o) => o.id === v.choice!.picked) ?? null : null;
   const waiting = !replay && !!v.choice && !picked;
   const short = !replay && (!!s.firstWeek08?.free || shortIntro(s) || v.id.startsWith('d1.pro-') || (s.day===0 && v.id.startsWith('d1.')));
-  const pages=storyPages(v.id,v.lines.map((l,i):VnLine=>({...toVn(l),storyCut:dialogueCut(v.id,l.text),ceoCut:firstCeoCut(v.id,i)})),
-    picked?pickLines(s,v,picked.label):[], picked?picked.lines.map(toVn):[], waiting?[]:v.after.map(toVn),short);
+  // 새로 넣은 줄은 앞뒤 원화가 같으면 그 원화를 이어 보여 준다
+  const cuts=v.lines.map(l=>l.add?undefined:lineCut(v.id,l));
+  v.lines.forEach((l,i)=>{if(l.add&&cuts[i-1]===cuts[v.lines.findIndex((x,k)=>k>i&&!x.add)])cuts[i]=cuts[i-1];});
+  const pages=storyPages(v.id,v.lines.map((l,i):VnLine=>({...toVn(l),storyCut:cuts[i],ceoCut:firstCeoCut(v.id,l.n??i)})),
+    picked?pickLines(s,v,picked.label):[], picked?picked.lines.map(toVn):[], waiting?[]:v.after.map(toVn),short,{main:v.size?.lines,reply:picked?.size,end:v.size?.after});
   const lines=pages.lines;
   const label = v.end?.label ?? endLabel ?? '다음';
   // 이름 붙은 끝 버튼이 없고 그냥 이어지는 장면: 「다음」 버튼 대신 화면 아무 데나 누르면 끝남(UX U10, ▼ 표시)

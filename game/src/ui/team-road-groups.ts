@@ -5,7 +5,7 @@ import type { GameState } from '../core/model';
 import { tutScene, tutView } from '../core/tutscene';
 import { episode } from '../core/weekly-prologue';
 import { dayTitle } from './chapter';
-import { dialogueCut } from './StoryArt';
+import { lineCut } from './StoryArt';
 import { roadCards, type RoadCard } from './team-view';
 
 /** 회차가 id에 드러나는 장면만 묶음. 그 밖(곁 이야기 · 이정표)은 혼자 카드 */
@@ -20,7 +20,7 @@ function weight(s: GameState, id: string): number {
   const sc = tutScene(id);
   if (!sc) return 0;
   const v = tutView(s, R, sc);
-  const cut = v.lines.some((l) => dialogueCut(v.id, l.text));
+  const cut = v.lines.some((l) => lineCut(v.id, l));
   return (v.choice?.picked ? 2000 : 0) + (cut ? 1000 : 0) + Math.min(999, v.lines.length);
 }
 

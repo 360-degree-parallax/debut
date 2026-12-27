@@ -2,7 +2,7 @@ import {nightBeats} from './week-beats';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {absNow} from './chat';
-import {tutScene,tutView,tutCond,tutSeen,tutChoose,tutDone,tutFlags,type TutLine} from './tutscene';
+import {tutScene,tutView,tutCond,tutSeen,tutChoose,tutDone,tutFlags,part,type TutLine,type TutView} from './tutscene';
 import {read} from './weekly-scripts';
 import {weekly,weeklyCopy} from './weekly-prologue';
 import final from '../../data/first-team-final.json';
@@ -35,6 +35,7 @@ export function deliverStory(s:GameState,R:Rules){
     send();
     flags['sent:'+key]='1';
   };
+  const letter=(v:TutView)=>part(v.lines,0,-1,v.size?.lines); // 마지막 줄은 다음 주 메일에 적힌다
   const record=(rows:TutLine[])=>rows.map(l=>{
     const name=l.who==='manager'?'나':l.who==='ceo'?'대표':s.members.find(m=>m.id===l.who)?.name;
     return name?name+'　'+l.text:l.text;
@@ -74,8 +75,8 @@ export function deliverStory(s:GameState,R:Rules){
       if(id==='d5.fan'&&(!published||tutSeen(s,'d5.internal')))continue;
       const rows=view(id).lines;
       if(id==='d5.held'){
-        link(s,id,'group',rows.slice(0,6));
-        link(s,id+'.time','T02',rows.slice(6));
+        link(s,id,'group',part(rows,0,6));
+        link(s,id+'.time','T02',part(rows,6));
       }else link(s,id,id==='d5.posted'?'T01':id==='d5.react-good'?'group':'T03',rows);
       tutDone(s,R,id);
     }
@@ -108,6 +109,6 @@ export function deliverStory(s:GameState,R:Rules){
     mail(s,'monitor','현장 메모 · 모니터 확인 및 촬영 순서',w10.lines.slice(66,115));
     mail(s,'select','원본 687장 전달 · 보정할 다섯 장의 파일 번호를 알려 주세요',w10.after.slice(0,15).concat(w10.after.slice(36)));
   }
-  link(s,key+'.link',key==='w08'?'T01':'T02',read(key==='w08'?w08.link.slice(0,-1):script[key].link));
+  link(s,key+'.link',key==='w08'?'T01':'T02',key==='w08'?letter(view('w08.link')):read(script[key].link));
   (t.flags??={})['s:'+key+'.link']='1';
 }
