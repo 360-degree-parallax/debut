@@ -156,6 +156,18 @@ try {
         if (await box.isVisible().catch(() => false)) { quiet = 0; await box.locator('button:not([disabled])').last().click({ timeout: 2000 }).catch(() => {}); } else quiet++;
         await p.waitForTimeout(250);
       }
+      // 이야기 LINK에 답이 남았으면 단추가 그 방을 연다. 답해야 「퇴근」이 된다
+      for (let i = 0; i < 20 && /LINK 답하기|단톡 답하기/.test(await at('.df-foot .arc-go').innerText()); i++) {
+        const pic = game().locator('dialog[open]').last(); // 답 뒤에 뜬 사진은 닫고
+        if (await pic.isVisible().catch(() => false)) { await pic.locator('button:not([disabled])').last().click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400); continue; }
+        await at('.df-foot .arc-go').click();
+        for (let n = 0; n < 40 && !(await at('.df-foot .arc-go').isVisible().catch(() => false)); n++) {
+          const o = game().locator('.chat-opt:not([disabled])').first();
+          if (await o.isVisible().catch(() => false)) await o.click({ timeout: 2000 }).catch(() => {});
+          else if (n > 4) await game().locator('.mtabs button', { hasText: 'HOME' }).first().click({ timeout: 2000 }).catch(() => {});
+          await p.waitForTimeout(400);
+        }
+      }
       assert.equal((await at('.df-foot .arc-go').innerText()).trim(), '퇴근');
       await check('밤');
       assert.deepEqual(errors, []);
