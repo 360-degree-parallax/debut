@@ -78,7 +78,7 @@ function send(s: GameState, R: Rules, id: string, p: Place | undefined, due: boo
   const d = eventOf(id)!, day = p?.day, wait = (...reasons: string[]): Why => ({ state: '대기', reasons, ...(day === undefined ? {} : { day }) });
   if (!due && p && !timeTo(s, p)) return { state: '예정', day: day!, reasons: [s.day < day! ? `아직 그날이 아니에요(${dayText(day!)})` : `${clockText(minuteOf(p))}이 되어야 가요`] };
   if (!delivering(s)) return wait(weekly(s) ? '첫 만남을 마치기 전에는 아무것도 오지 않아요' : '주 단위로 진행하는 판에서만 나와요');
-  const room = roomOf(d), name = room === 'group' ? '단톡' : `${whoText(s, room)} 방`, block = sendBlock(s, R, d);
+  const room = roomOf(d), name = room === 'group' ? '단톡' : `${whoText(s, room)} 방`, block = sendBlock(s, R, id, d);
   if (block === 'asking') return wait(`${name}에 답하지 않은 말이 있어요. 답한 뒤에 가요`);
   if (block) {
     // 막힌 동안에는 대기열에 안 들어가서, 날이 놓인 것은 마지막 날이 지나면 사라진다
@@ -128,7 +128,7 @@ function one(s: GameState, R: Rules, id: string, dry: () => GameState): Why {
   if (!due && p?.day !== undefined) {
     const isSend = d.kind !== '장면', last = isSend ? lastSend(p)! : p.until ?? p.day;
     if (s.day > last || !isSend && p.spot === 'morning' && s.day === last && slotNow(s) === 'night') {
-      const block = isSend ? sendBlock(s, R, d) : '', how = d.kind === 'LINK' ? 'LINK가 안 열렸거나 방이 닫힌' : d.kind === 'PULSE' ? 'PULSE가 안 열린' : '';
+      const block = isSend ? sendBlock(s, R, id, d) : '', how = d.kind === 'LINK' ? 'LINK가 안 열렸거나 방이 닫힌' : d.kind === 'PULSE' ? 'PULSE가 안 열린' : '';
       // 지난 일은 저장에 안 남는다. 지금도 막혀 있으면 그 까닭을, 아니면 그럴 수 있다고 말한다
       const lost = block && block !== 'asking' && block !== 'member' ? [`${BLOCK[block]}. 막힌 것은 보내지 않고 날이 지나가요`] : how ? [`${how} 동안에는 보내지 않고 날이 지나가요`] : [];
       return { state: '만료', day: last, reasons: [`${dayText(last)}까지였는데 지났어요`, ...lost, ...unmet(s, d.cond)] };

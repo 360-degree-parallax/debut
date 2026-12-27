@@ -1,6 +1,6 @@
 # 이벤트 툴 인계 지시서
 
-2026-12-27 기준. 이 문서와 여기 적힌 PR만 보고 바로 이어받을 수 있게 썼다. 병합과 배포는 사용자가 허락했고(「배포까지 해서 마무리해줘. 퀄리티가 나온다면」), 아래 순서로 검사를 통과한 것부터 병합한다. **지금 병합됐는지는 각 PR에서 본다.**
+2026-12-27 기준. 이 문서만 보고 바로 이어받을 수 있게 썼다. **1절의 PR 일곱 개는 모두 병합하고 배포했다.** 게임: https://360-degree-parallax.github.io/debut/play/ · 툴: https://360-degree-parallax.github.io/debut/play/events.html
 
 이벤트 툴은 DEBUT의 이벤트를 만들고, 날짜를 옮기고, 조건과 수치를 고치는 웹 도구다. 저장하면 GitHub PR을 거쳐 게임 자료가 된다. 기획은 [README.md](README.md), 화면 코드의 이름과 규칙은 [TOOL-API.md](TOOL-API.md), 원래 값을 고치는 방법은 [EDIT-DESIGN.md](EDIT-DESIGN.md)에 있다.
 
@@ -8,21 +8,19 @@
 
 | 순서 | PR · 가지 | 내용 | 상태 |
 |---|---|---|---|
-| 1 | [#464](https://github.com/360-degree-parallax/debut/pull/464) → main | 준희 프로필 키 181cm | 병합됨 |
-| 2 | [#458](https://github.com/360-degree-parallax/debut/pull/458) → main | 툴 바탕, 배치 한 표, 테스트 플레이, 이벤트 잠금, 지표 게이지 | 검사 통과 |
-| 3 | [#465](https://github.com/360-degree-parallax/debut/pull/465) → 458 | 게임이 옮긴 날짜와 고친 수치를 읽음 | 검사 통과 |
-| 4 | [#467](https://github.com/360-degree-parallax/debut/pull/467) → 465 | 새 툴 화면, 날짜 옮길 때 안내 세 줄, 원래 수치 고치기 | 검사 통과 |
-| 5 | [#469](https://github.com/360-degree-parallax/debut/pull/469) → 467 | 캘린더 A, 화면 사이 이어짐, 새 이벤트 창, 저장 상태 | 화면 시험 12개 통과 |
-| 6 | [#466](https://github.com/360-degree-parallax/debut/pull/466) | 연습 중에 LINK가 실시간으로 옴 | 검사 통과. 실기기 남음 |
-| 7 | [#468](https://github.com/360-degree-parallax/debut/pull/468) → 466 | 전화는 거는 멤버의 LINK만 기다림. 이야기 LINK는 답해야 평일을 마침 | 24주 6판 통과. 실기기 남음 |
+| 1 | [#464](https://github.com/360-degree-parallax/debut/pull/464) → main | 준희 프로필 키 181cm | 배포 |
+| 2 | [#458](https://github.com/360-degree-parallax/debut/pull/458) → main | 툴 바탕, 배치 한 표, 테스트 플레이, 이벤트 잠금, 지표 게이지 | 배포 |
+| 3 | [#465](https://github.com/360-degree-parallax/debut/pull/465) → 458 | 게임이 옮긴 날짜와 고친 수치를 읽음 | 배포 |
+| 4 | [#467](https://github.com/360-degree-parallax/debut/pull/467) → 465 | 새 툴 화면, 날짜 옮길 때 안내 세 줄, 원래 수치 고치기 | 배포 |
+| 5 | [#469](https://github.com/360-degree-parallax/debut/pull/469) → 467 | 캘린더 A, 화면 사이 이어짐, 새 이벤트 창, 저장 상태 | 배포 |
+| 6 | [#466](https://github.com/360-degree-parallax/debut/pull/466) | 연습 중에 LINK가 실시간으로 옴 | 배포. 실기기 남음 |
+| 7 | [#468](https://github.com/360-degree-parallax/debut/pull/468) → 466 | 전화는 거는 멤버의 LINK만 기다림. 이야기 LINK는 답해야 평일을 마침 | 배포. 실기기 남음 |
 
-위에서 아래로 병합한다. 앞의 것이 병합되면 다음 PR의 대상 가지를 main으로 바꾸고 GitHub 검사를 다시 확인한다.
 
 ## 2. 가장 먼저 할 일
-1. 병합되지 않은 PR이 있으면 1절의 차례로 검사를 보고 병합한다.
-2. 배포 뒤 실제 주소에서 게임과 툴이 열리는지 본다. main 가지 보호를 켠다(사용자 동의 받음). 값은 [protect.json](protect.json), 명령은 `gh api -X PUT repos/360-degree-parallax/debut/branches/main/protection --input game/docs/event-tool/protect.json`. 라벨 「이벤트 직접 수정 허락」도 만든다.
-3. **첫 저장은 사용자와 함께 해 본다.** 대화 한 건을 찾아 날짜를 옮기고, 조건을 읽고, 테스트 플레이를 하고, 변경 두 건을 PR 하나로 올린다. 저장 상태(3-1)가 실제 GitHub에서 맞게 바뀌는지도 이때 본다. 지금까지는 가짜 응답으로만 시험했다.
-4. 실제 폰에서 확인한다. 자동 화면 시험은 실제 폰 확인이 아니다.
+1. main 가지 보호를 켠다(사용자 동의 받음). 저장소 관리 권한이 필요해 배포한 세션에서는 켜지 못했다. 켜면 main에 바로 올릴 수 없고 PR과 `check` 통과가 필요하다. 값은 [protect.json](protect.json)이다. 라벨 「이벤트 직접 수정 허락」은 만들었다.
+2. **첫 저장은 사용자와 함께 해 본다.** 대화 한 건을 찾아 날짜를 옮기고, 조건을 읽고, 테스트 플레이를 하고, 변경 두 건을 PR 하나로 올린다. 저장 상태(3-1)가 실제 GitHub에서 맞게 바뀌는지도 이때 본다. 지금까지는 가짜 응답으로만 시험했다.
+3. 실제 폰에서 확인한다. 자동 화면 시험은 실제 폰 확인이 아니다.
 
 ## 3. 화면에서 남은 일
 

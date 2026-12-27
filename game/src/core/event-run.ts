@@ -19,6 +19,7 @@ import { won } from './ledger';
 import { points } from './points';
 import { heldAt, slotNow, week1Day, weekLabel, weekly } from './weekly-prologue';
 import { queued } from './contact-queue';
+import { atClock, ranDay } from './live-clock';
 import { linkLifeSection } from './link-life';
 import { pending as personalPending } from './personal-pulse';
 import { taegunOptions } from './story-channels';
@@ -214,6 +215,18 @@ export function timeTo(s: GameState, p: Place): boolean {
   const [h, m] = (p.time ?? '').split(':').map(Number);
   return p.day !== undefined && s.day > last! || s.phase === 'night' || s.day % 7 > 4 || s.minute >= (p.time ? h! * 60 + (m ?? 0) : AT[p.spot]);
 }
+/**
+ * 대화에 찍을 도착 시각(at)과 첫 줄 시각(line). 하루를 한 번에 끝낸 날은 LINK를 밤에 보내게 되므로, 오늘 시각이 정해진 것은 그 시각으로 찍는다
+ * (연습 라이브가 그때 알린다). 연습 중에 답해 이어지는 것은 답한 시각보다 앞서지 않는다. 그 밖에는 지금
+ */
+function arrivalAt(s: GameState, R: Rules, id: string, room: string): { at: number; line: number; set?: true } {
+  const p = placeOf(id);
+  if (!p || !ranDay(s) || p.day !== undefined && (s.day < p.day || s.day > (p.until ?? p.day))) return { at: absNow(s), line: Math.max(absNow(s), roomTail(s, room)) };
+  const [h, m] = (p.time ?? '').split(':').map(Number);
+  const floor = s.chat?.live?.day === s.day ? s.chat.live.floor ?? 0 : 0;
+  const at = Math.max(s.day * 1440 + (p.time ? h! * 60 + (m ?? 0) : AT[p.spot]), floor, s.phase === 'night' ? 0 : absNow(s));
+  return { at, line: Math.max(at, atClock(s, at % 1440, () => roomTail(s, room))), set: true };
+}
 const bubbles = (rows: TutLineView[], at: number): ChatLine[] => rows.filter((r) => r.kind !== 'result')
   .map((r, i) => ({ at: at + i, from: r.who || 'system', text: r.text, ...(r.who ? {} : { kind: 'note' as const }) }));
 
@@ -230,7 +243,7 @@ function asking(s: GameState, R: Rules, room: string): boolean {
 
 /** 때가 돼도 지금 못 보내는 까닭. 없으면 ''. send와 event-why.ts가 같이 쓴다 */
 export type SendBlock = '' | 'link' | 'invite' | 'member' | 'closed' | 'asking' | 'feed';
-export function sendBlock(s: GameState, R: Rules, d: EventDef): SendBlock {
+export function sendBlock(s: GameState, R: Rules, id: string, d: EventDef): SendBlock {
   const room = roomOf(d);
   if (d.kind === 'PULSE') return feedOpen(s, R) ? '' : 'feed';
   if (d.kind !== 'LINK') return '';
@@ -240,10 +253,12 @@ export function sendBlock(s: GameState, R: Rules, d: EventDef): SendBlock {
     if (!member(s, room)) return 'member';
     if (isClosed(s, room)) return 'closed';
   }
-  return asking(s, R, room) ? 'asking' : '';
+  // 시각이 정해진 것은 그 시각에서 본다: 그날 밤에야 생기는 물음(저녁 반응)은 낮의 LINK를 막지 않는다
+  const due = arrivalAt(s, R, id, room);
+  return (due.set ? atClock(s, due.at % 1440, () => asking(s, R, room)) : asking(s, R, room)) ? 'asking' : '';
 }
 function send(s: GameState, R: Rules, id: string, d: EventDef): void {
-  const room = roomOf(d), g = storyOf(s), block = sendBlock(s, R, d);
+  const room = roomOf(d), g = storyOf(s), block = sendBlock(s, R, id, d);
   // 같은 방에 답할 것이 있으면 답한 뒤에 보낸다(기간이 지나도 잃지 않는다)
   if (block === 'asking' && !g.due.includes(id)) g.due.push(id);
   if (block) return;
@@ -252,10 +267,10 @@ function send(s: GameState, R: Rules, id: string, d: EventDef): void {
   if (!run) return;
   if (d.kind === 'LINK') {
     // 방금 답한 줄이 몇 분 뒤로 적혀 있어도 대화는 지금 온 것이다(멈춘 시계에서 숨지 않게)
-    const ch = ensureChat(s), now = absNow(s), at = Math.max(now, roomTail(s, room)), wait = !run.end;
+    const ch = ensureChat(s), { at, line } = arrivalAt(s, R, id, room), wait = !run.end;
     ch.threads.push({
       id: `ev:${id}:${ch.seq++}`, tpl: 'ev:' + id, room, kind: room === 'group' && !wait ? 'group' : 'member', members: room === 'group' ? s.members.map((m) => m.id) : [room],
-      at: now, lines: bubbles(run.log.splice(0), at), turn: wait ? 0 : -1, status: wait ? 'wait' : 'done', read: false, chosen: [], vars: {},
+      at, lines: bubbles(run.log.splice(0), line), turn: wait ? 0 : -1, status: wait ? 'wait' : 'done', read: false, chosen: [], vars: {},
     });
     if (wait) return;
   } else {

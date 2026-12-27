@@ -103,6 +103,8 @@ export interface MemberArcState {
 
 export interface ChatState {
   delivery?:{day:number;active:string;wait:string[];last:number;slots:Record<string,number>};
+  /** 연습 라이브 중 LINK(core/live-link.ts). rang = 오늘 알림을 띄운 것, floor = 연습 중에 답한 시각(절대 게임 분) */
+  live?:{day:number;rang:string[];floor?:number};
   /** DEC-216 최근에 쓴 활동 카드(같은 카드가 되풀이되지 않게) */
   cardLog?: { key: string; day: number }[];
   sceneRng?:number;

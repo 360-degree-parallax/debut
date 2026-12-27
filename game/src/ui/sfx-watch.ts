@@ -13,6 +13,7 @@ import { jingleRecent } from './jingle';
 import { JINGLE_COVERS } from './jingle-map';
 import { playSign, senderOf } from './member-sign';
 import { play, playIfQuiet, type SfxName } from './sfx';
+import { livePlay } from './live-play';
 
 /** 보이는 값만 모은 모양. 이름 그대로 화면에 나오는 것만. */
 export interface SfxSnap {
@@ -121,6 +122,7 @@ export function useSfxWatch(s: GameState): void {
       if (!p || p.obj !== s) return;
       const n = sfxForChange(p.snap, snap);
       if (n === 'trophy') return; // 첫 무대가 회상과 팡파르를 직접 재생한다.
+      if (n === 'receive' && livePlay(s)) return; // 연습 라이브 중에는 그 연락의 시각에 알림이 한 번 울림(PracticeLive)
       if (n === 'receive' || n === 'postAlert' || n === 'pulseAlert') {
         if (playAlert(n) && n === 'receive') playSign(senderOf(p.snap.alerts, snap.alerts, s));
         return;
