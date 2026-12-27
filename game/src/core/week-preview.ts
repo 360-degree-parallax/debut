@@ -1,3 +1,4 @@
+import {rubric} from './life/rubric'
 import {bandGains,partsOf} from './gain-band';
 import {duoDone,duoOrder} from './duo-practice';
 // 주간 일정 예상(DEC-196). 「평소대로 했을 때」: 이번 주에 넣은 모든 칸을 성공 결과로 순서대로 이어 계산한다
@@ -11,17 +12,17 @@ import {resolveOrder} from './activity';
 import {nightRecovery,recoveryGrowth} from './day';
 import {shapeTaskResult,recordTaskDone,familiarNight} from './raising';
 import {applyEvent} from './events';
-import {exam,type GateId} from './month-exam';
+import {exam} from './month-exam';
 import {dayJobs,bundle,timetable} from './week-grid';
 import {BLOCKS} from './week-blocks';
 import type {StudioState} from './studio';
 
 export interface PreviewMember{id:string;skills:Record<SkillId,number>;stamina:number;mental:number;motivation:number}
 export interface PreviewSnap{
-  /** 평가가 실제로 쓰는 점수(원래 단위, month-exam) */
+  /** 평가가 실제로 쓰는 본업 평균(원래 단위, month-exam) */
   average:number;
-  /** 그때의 평가 조건 값(준비도 예상용, 선은 month-exam) */
-  gates:{id:GateId;value:number}[];
+  /** 팀워크 · 라이브 · 무대 부족으로 오른 기준(준비도 예상용, life/rubric) */
+  extra:number;
   popularity:number;fandom:number;opinion:number;
   /** 매니저와의 호감도 평균 · 회사 자금 */
   chemi:number;balance:number;
@@ -37,13 +38,12 @@ export interface WeekPreview{
   halves:Partial<Record<'am'|'pm',{before:PreviewSnap;after:PreviewSnap}>>;
 }
 
-/** 지금 목표인 평가가 쓰는 점수(month-exam): 옛 저장은 데뷔 평가면 데뷔조 인원 상위, 월말은 전원 본업 평균. */
+/** 지금 목표인 평가가 쓰는 점수(month-exam): 데뷔 평가면 데뷔조 인원 상위, 월말은 전원 본업 평균. */
 export function evalAverage(s:GameState,R:Rules):number{return exam(s,R).avg}
 
 export function snapOf(s:GameState,R:Rules):PreviewSnap{
   const near=s.members.map(m=>s.rel.mgr[m.id]?.chemi??0);
-  const test=exam(s,R);
-  return {average:test.avg,gates:test.gates.map(({id,value})=>({id,value})),popularity:s.group.popularity,fandom:s.group.fandom,opinion:s.group.opinion,chemi:near.reduce((n,x)=>n+x,0)/Math.max(1,near.length),balance:s.company.balance,
+  return {extra:rubric(s).extra,average:evalAverage(s,R),popularity:s.group.popularity,fandom:s.group.fandom,opinion:s.group.opinion,chemi:near.reduce((n,x)=>n+x,0)/Math.max(1,near.length),balance:s.company.balance,
     members:s.members.map(m=>({id:m.id,skills:Object.fromEntries(SKILLS.map(k=>[k,m.skills[k]])) as Record<SkillId,number>,stamina:m.state.stamina,mental:m.state.mental,motivation:m.state.motivation}))};
 }
 

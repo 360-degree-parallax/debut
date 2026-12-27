@@ -4,7 +4,7 @@ import {fansOf} from './activity';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {anniversary} from './group-level';
-import {debutTarget,stageNeed,teamSize} from './opening';
+import {stageNeed,teamSize} from './opening';
 import {points} from './points';
 import {offerCards,offerState} from './post';
 import {meeting} from './weekend';
@@ -16,13 +16,12 @@ export function phaseGoal(s:GameState,R:Rules){
     if(!o||s.checkpoint.done)return;
     const def=R.opening.checkpoints[Math.min(o.step,R.opening.checkpoints.length-1)]!;
     const n=def.debut?teamSize(s,R):s.members.length;
-    const test=exam(s,R),avg=test.avg;
-    const target=def.debut?debutTarget(def.target,o.extensions,R):def.target;
+    const {avg,target}=exam(s,R);
     const stage=stageNeed(s,R);
-    const pass=test.ok&&s.members.length>=n&&avg>=target&&(!def.debut||!stage||stage.pass);
+    const pass=s.members.length>=n&&avg>=target&&(!def.debut||!stage||stage.pass);
     const pop=stage?' · '+(def.debut?'':'데뷔 평가 ')+'인기 '+crowdPoints(stage.value,'popularity',R)+' / '+crowdPoints(stage.target,'popularity',R):'';
     return {label:s.checkpoint.name+' D−'+Math.max(0,s.checkpoint.day-s.day),
-      detail:(o.flow==='fixed4'?'평가 점수 ':'본업 평균 ')+points(avg,R)+' / '+points(target,R)+pop+' · '+(pass?'기준 충족':'준비 중'),pass};
+      detail:'본업 평균 '+points(avg,R)+' / '+points(target,R)+pop+' · '+(pass?'기준 충족':'준비 중'),pass};
   }
   const dates=(s.calendar?.comebacks??[]).filter(d=>d>=s.day).map(day=>({day,title:'컴백'}));
   const show=anniversary(s,R);

@@ -2,6 +2,7 @@
 
 2026-12-26 · Codex · codex/weekend-schedule-fix · HOME 확인창에 일정 추가 불가 안내와 닫기 문구를 추가했다. 기존 data/home-a.json을 사용한다. 원고 수와 이미지 수, 데이터 파일 수는 그대로다.
 
+2026-12-27 · Claude · [DEC-420](06-decisions/decision-log.md) · 그림 수는 그대로. 지나온 길과 사진첩의 연결만 옛 원화에서 data/scene-stand.json의 지금 멤버 그림으로 바뀜.
 2026-12-26 · Codex · PR #423 · game/data/link-casual.json 224편(단톡 80, 개인톡 60, 일정 40, 단톡 후속 24, 지난 답장 후속 20), 선택 답장 140갈래. 기존 오늘의 이야기 87편과 별도. game/data JSON 191개.
 
 2026-12-26 · Codex · codex/link-daily-team · game/data/link-daily.json 재집계 57 + 30 = 87편, 답장 174갈래. 신규 일정 9·상시 12·연결 6·상태 3편. 기존 link-events.json 28편 97비트와 따로 센다. game/data JSON 189개, 새 이미지 없음.

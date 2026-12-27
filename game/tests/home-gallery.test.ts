@@ -17,7 +17,7 @@ it('네 명 합동 연습부터 단체 사진을 한 번 소장하고, 하트는
   expect(galleryItems(s)).toEqual([]);
   expect(collectPractice(s,'train_team4',2)).toBe(true);
   expect(collectPractice(s,'practice_group',3)).toBe(false);
-  expect(galleryItems(s,{kind:'group'})[0]).toMatchObject({id:GROUP_SHOT,at:2,image:'art/story/w1-10-vn.webp'});
+  expect(galleryItems(s,{kind:'group'})[0]).toMatchObject({id:GROUP_SHOT,at:2,image:'art/stand/sq-practice.webp'});
   acquire(s,'record:T01',4);
   toggleHeart(s,GROUP_SHOT);
   const back=deserialize(serialize(s));

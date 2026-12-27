@@ -62,9 +62,8 @@ it('재평가 완화와 경계에서 실제 평가 조건 사용',()=>{
   o.step=R.opening.checkpoints.length-1;o.extensions=1;
   const target=debutTarget(R.opening.checkpoints[o.step]!.target,1,R);
   s.group.popularity=stageNeed(s,R)!.target;
-  // DEC-416: 평가 점수에 무대 · 호흡이 들어가므로 같은 값으로 맞춤
-  for(const m of s.members)for(const k of [...CORE_SKILLS,'stage'] as const)m.skills[k]=target;
-  for(const p of Object.values(s.rel.pairs))p.combi=target;
+  // DEC-421: 무대 · 라이브 부족분이 없게 무대와 컨디션은 넉넉히
+  for(const m of s.members){for(const k of CORE_SKILLS)m.skills[k]=target;m.skills.stage=40;m.state.stamina=m.state.mental=100;}
   expect(phaseGoal(s,R)?.pass).toBe(true);
   s.members[0]!.skills.vocal-=0.01;
   expect(phaseGoal(s,R)?.pass).toBe(false);
