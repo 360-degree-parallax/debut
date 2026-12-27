@@ -2,6 +2,8 @@
 
 - 2026-12-27 · Claude · `claude/post-apart` · 결함: 답하지 않은 POST 제안이 있으면 뒤에 온 이야기 LINK가 보이지 않은 채 사흘 뒤 「답 없음」으로 끝남(8일째 저장에서 제안 h1.3을 두고 태건 LINK g2로 재현). 같은 일이 답하지 않은 일반 LINK 뒤에서도 생길 수 있었음. 고친 뒤 확인 `game/tests/story-wait.test.ts` · `game/tests/contact-queue.test.ts`. 실제 폰은 미확인.
 
+- 2026-12-27 · Claude · `claude/night-turn-art` · 하루 넘김 화면: `game/tests/night-turn.mjs` 가로 여섯 크기에서 글이 화면 안 · 누를 때까지 남음 · 차는 도중에 눌러도 HOME · 움직임 줄이기면 없음 확인. 효과음은 자동 검사로 들을 수 없고 실제 폰은 미확인.
+
 - 2026-12-27 · 전화가 최대 25일 늦던 결함: 다른 멤버의 이야기 LINK에 답이 남으면 울리지 않았다. 재현 `node tools/event-compare/moved/trace.mjs <game> <출력> CALL/phone03`(이벤트 툴 PR에 있음). 고친 뒤 확인 `tests/contact-queue.test.ts` · `tests/story-wait.test.ts` · `tests/story-wait-ui.mjs`(가로 여섯 크기). 실제 폰은 미확인.
 
 2026-12-27 · Claude · `claude/link-live-practice` · [#466](https://github.com/360-degree-parallax/debut/pull/466) · `npm run check` 5,030개 통과(main 합치기 전), `live-link-ui` 여섯 크기 통과. `practice-live-ui`는 고치기 전에도 같은 두 곳(667×375 화면 밖, 합숙 날 기다림)에서 실패하며 원인 확인 필요. 실기기 재검 남음.

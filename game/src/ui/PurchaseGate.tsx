@@ -6,7 +6,7 @@ import { F, R } from '../game';
 import { holdForBirthday } from './birthday-gate';
 import { preloadTitleArt, turnPage } from './chapter';
 import { fixedFour } from './desk/four';
-import { nightBefore, nightTurn } from './night-turn';
+import { nightBefore, nightTurn, preloadNightArt } from './night-turn';
 import { closeBlocked, isBlocked, onBlocked, tryStartDay } from './edition-store';
 import { Purchase } from './Purchase';
 
@@ -16,6 +16,8 @@ export function PurchaseGate({ s }: { s: GameState }) {
   useEffect(() => onBlocked(() => set((n) => n + 1)), []);
   // 제목 화면이 뜨는 날에는 그림을 미리 받아 둠
   useEffect(() => preloadTitleArt(s.day, !!s.firstWeek08?.free, fixedFour(s)), [s.day, !!s.firstWeek08?.free]);
+  // 평일 하루 넘김 그림도 같은 때에
+  useEffect(() => preloadNightArt(s), [s.day]);
   return isBlocked() ? <Purchase s={s} onClose={closeBlocked} /> : null;
 }
 

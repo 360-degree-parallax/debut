@@ -65,7 +65,7 @@ export const titleArt = (number: number, four: boolean): { src: string; y: numbe
   four ? (look.art as Readonly<Record<string, { src: string; y: number }>>)[String(number).padStart(2, '0')] : undefined;
 
 const fetched = new Map<string, HTMLImageElement>();
-function picture(src: string) {
+export function picture(src: string) {
   let img = fetched.get(src);
   if (!img) { img = new Image(); img.src = import.meta.env.BASE_URL + src; fetched.set(src, img); }
   return img;
