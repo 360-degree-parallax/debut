@@ -119,8 +119,18 @@ export function dayArt(act: string, who: readonly string[]): string | undefined 
   return isScene(path) ? path : undefined;
 }
 
-/** 넷이 함께하는 날: 네 사람 그림이 없으면 그 가운데 몇 사람을 그린 그림(DEC-422) */
-export function dayPart(act: string, team: readonly string[]): string | undefined {
+/** 여럿이 하는 날: 딱 맞는 그림이 없으면 그 가운데 몇 사람을 그린 그림(DEC-422). 둘을 그린 그림이 여러 장이면 turn에 따라 돌아가며(DEC-427) */
+export function dayPart(act: string, team: readonly string[], turn = 0): string | undefined {
   const head = day(act + '-').slice(0, -'.webp'.length);
-  return Object.keys(SCENE_FOCUS).find(p => p.startsWith(head) && p.slice(head.length, -'.webp'.length).split('-').every(id => team.includes(id)));
+  const who = (p: string) => p.slice(head.length, -'.webp'.length).split('-');
+  const fit = Object.keys(SCENE_FOCUS).filter(p => p.startsWith(head) && who(p).every(id => team.includes(id)));
+  const two = fit.filter(p => who(p).length > 1);
+  const list = two.length ? two : fit;
+  return list[turn % (list.length || 1)];
 }
+
+/** 누가 나와도 되는 날에 가끔 보여 줄, 둘을 그린 그림(DEC-427) */
+export const dayPair = (act: string, team: readonly string[], turn: number): string | undefined => {
+  const path = turn % 2 ? dayPart(act, team, turn >> 1) : undefined;
+  return path && /-T\d\d-T\d\d\.webp$/.test(path) ? path : undefined;
+};
