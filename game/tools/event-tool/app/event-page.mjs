@@ -1,3 +1,6 @@
+import { limitKey } from '../grades.mjs';
+import { originalFields } from './original.mjs';
+import { supportsGrade } from './reach.mjs';
 // 이벤트 하나 고치기.
 import { h, icon, iconBtn, toast, uid } from './dom.mjs';
 import { DATA, MEMBERS, NAME, SPOTS, deep, sceneOf } from './data.mjs';
@@ -5,7 +8,7 @@ import { DB, draft, edit, editEvent, mine, own, ui, undo } from './state.mjs';
 import { STAT, armText, atoms, isFlag, isMember, kindTag, memberOpts, nameOf, readable, rows, textOf, whoFor } from './text.mjs';
 import { EV, branchOf, branchTag, byAns, deafAns, deafEnd, editLine, editText, fed, gatePage, markKey, oddsOf, pct, picked, readRow, rowText } from './model.mjs';
 import { OLDMAPS, atOf, between, itemsOf, placed, putRow, rowOf } from './seat.mjs';
-import { condBox, fxChips, money, numIn, plus, seg, sel, setRow, statPick, textBox, typed } from './form.mjs';
+import { statCondition, condBox, fxChips, money, numIn, plus, seg, sel, setRow, statPick, textBox, typed } from './form.mjs';
 import { go, toMap } from './map.mjs';
 import { COL, oddsBar, seatForm, warnCond, why } from './panel.mjs';
 import { atForm } from './move-at.mjs';
@@ -153,6 +156,7 @@ function ifBox(e, c, i, list, change, tool) {
     return h('div.arm', {}, h('div.cmd', {}, h('i', { style: `background:${COL[n % 4]}` }),
       h('span.min', {}, a.if ? h('b', {}, '이 조건이면') : flag || a.min === undefined ? h('b', {}, armText(c, a)) : [numIn('이 값부터', a.min, (v) => change(() => { a.min = v; sortArms(c.arms); }), money(c.stat)), h('b', {}, '이상')]),
       h('span.pct', {}, od ? pct(od[n]) : ''), icon('next'), goTo(e, a, change, `${e.title} · ${armText(c, a)}`),
+      !a.if && !rest && supportsGrade(c.stat) && h('button.btn.soft', { onclick: () => statCondition(slot, {stat:c.stat, who:c.who, grade:'B', n:a.min, m:100}, x => setIf(a,x)) }, '난이도 연동'),
       !a.if && !rest && plus('조건', () => slot.replaceChildren(...[condBox(undefined, (x) => x && setIf(a, x))].flat(9).filter(Boolean)), 'plus'),
       removable && iconBtn('x', '갈래 빼기', () => change(() => { c.arms.splice(n, 1); shed(c); }))),
     a.if ? h('div.ifs', {}, condBox(a.if, (x) => setIf(a, x))) : slot);
@@ -215,11 +219,15 @@ const editMark = (key, fn) => edit(() => fn(own('marks', key)));
 const editFx = (key, ans) => (fn) => editMark(key, (m) => { m.fx ??= {}; fn((m.fx[ans] ??= [])); });
 function oldPage(v, inPane) {
   const gate = markKey(v.id), fixed = rows(v.cond);
+  const fields = originalFields(v,DB.marks[limitKey(v.id)]?.limits,(stat,rule)=>editMark(limitKey(v.id),m=>{
+    if (rule) (m.limits ??= {})[stat]=rule;
+    else delete m.limits[stat];
+  }));
   return h('article.post.form.wide', {}, h('div.ehead', {}, !inPane && h('h2', {}, v.title), v.old ? h('span.tag', {}, '옛 저장에서만 나와요') : h('button.btn.soft', { onclick: () => go(v.id) }, icon('맵'), '플로우에서 보기')),
     !inPane && h('p.none', {}, h('code', { style: 'user-select:all;overflow-wrap:anywhere' }, v.id), ' · ', branchTag(v), ' ', [`${v.when} · ${v.kind}`, (v.who ?? []).map(nameOf).join(', ')].filter(Boolean).join(' · ')),
     !inPane && !v.old && sceneOf(v.id) && DB.days[sceneOf(v.id)] && [h('h3', {}, '나오는 때'), seatForm(v)],
     !inPane && atOf(v) !== undefined && [h('h3', {}, '나오는 때'), atForm(v)],
-    h('h3', {}, '나오는 조건'), sentence(v), !editable(v).origCond && !v.old && h('p.none', {}, '원래 조건은 보기만 할 수 있어요.', canGate(v) && ' 기간과 조건 묶음은 기존 조건에 추가돼요. 날짜를 옮기려면 나오는 때를 바꾸세요.'), v.old || !canGate(v) ? [h('div.why', {}, fixed.map(why)), !v.old && h('p.none', {}, gateLock(v) || (sceneOf(v.id) ? '자리가 정해진 장면이라 조건을 더할 수 없어요.' : '게임이 정한 때에 나와서 조건을 더할 수 없어요.'))]
+    h('h3', {}, '나오는 조건'), sentence(v), fields, fields.length ? h('p.none', {}, '위에서 저장한 기준을 원래 숫자 대신 써요. 다른 조건은 그대로예요.') : !editable(v).origCond && !v.old && h('p.none', {}, '원래 조건은 보기만 할 수 있어요.', canGate(v) && ' 기간과 조건 묶음은 기존 조건에 추가돼요. 날짜를 옮기려면 나오는 때를 바꾸세요.'), v.old || !canGate(v) ? [h('div.why', {}, fixed.map(why)), !v.old && h('p.none', {}, gateLock(v) || (sceneOf(v.id) ? '자리가 정해진 장면이라 조건을 더할 수 없어요.' : '게임이 정한 때에 나와서 조건을 더할 수 없어요.'))]
       : condBox(v.add, (c) => editMark(gate, (m) => { if (c) m.if = c; else delete m.if; }), fixed, `${v.when}에 언제나 나와요.`),
     v.add && branchOf(v) === 'main' && warnCond(),
     h('h3', {}, '내용'), h('div.cmds', {}, v.pages.map((p) => h('div.page', {}, !p.first && [h('h3', {}, [p.wait, p.kind].filter(Boolean).join(' · ')), p.cond && h('div.why', {}, rows(p.cond).map(why))],

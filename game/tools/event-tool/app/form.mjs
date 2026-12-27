@@ -1,3 +1,5 @@
+import { gradeHint, supportsGrade } from './reach.mjs';
+import { grades } from '../grades.mjs';
 // 고치는 칸의 조각: 고르기 · 숫자 · 글 · 조건 · 지표.
 import { $, h, icon, iconBtn, toast } from './dom.mjs';
 import { DATA, MEMBERS, NAME, WEEK } from './data.mjs';
@@ -97,23 +99,41 @@ function eventPick(label, ok, on) {
   q.addEventListener('focus', fill); q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing) $('button', ul)?.click(); if (ev.key === 'Escape') { ev.stopPropagation(); ul.hidden = true; } });
   return h('div.pick', {}, q, ul);
 }
-/** 조건: 자료에 있던 것(fixed)은 보기만, 툴로 넣은 것(cond)은 넣고 뺀다. put(새 조건) */
-function condBox(cond, putCond, fixed = [], none, depth = 0) {
-  const any = !!cond?.any, list = !cond ? [] : cond.all ?? cond.any ?? [cond], slot = h('div.slot');
-  const pack = (l, how = any) => putCond(!l.length ? undefined : !depth && l.length === 1 && !l[0].all && !l[0].any ? l[0] : how ? { any: l } : { all: l }), add = (a) => pack([...list, a]);
+// 기존 숫자 갈래와 발생 조건에 같은 편집 칸을 쓴다.
+export function statCondition(slot, first, save) {
   /** 상대 지표의 처음 값: 멤버 지표면 다른 멤버의 같은 지표 */
   const other = (c) => (STAT.get(c.stat)?.who === 'member' ? { stat: c.stat, who: MEMBERS.find((m) => m.id !== c.who).id } : { stat: 'popularity', who: 'team' });
   const range = ({ how, n, m }) => (how === 'min' ? { min: n } : how === 'max' ? { max: n } : how === 'eq' ? { min: n, max: n } : how === 'ne' ? { min: n, max: n, not: true } : how === 'mid' ? { min: Math.min(n, m), max: Math.max(n, m) } : how === 'on' ? { min: 1 } : { max: 0 });
-  const statForm = (first) => openForm(slot, miniForm({ how: 'min', cmp: '>', to: null, ...first }, (c, change) => [kindTag('지표'), statPick(c, (stat, who) => change(() => Object.assign(c, { stat, who, how: isFlag(stat) ? 'on' : c.how.startsWith('o') ? 'min' : c.how, to: isFlag(stat) ? null : c.to }))),
+  return openForm(slot, miniForm({ how: 'min', cmp: '>', to: null, week: 0, ...first }, (c, change) => [kindTag('지표'), statPick(c, (stat, who) => change(() => Object.assign(c, { stat, who, grade: supportsGrade(stat) ? c.grade : undefined, how: isFlag(stat) ? 'on' : c.how.startsWith('o') ? 'min' : c.how, to: isFlag(stat) ? null : c.to }))),
       isFlag(c.stat) ? sel('값', c.how, [['on', '켜짐'], ['off', '꺼짐']], (v) => { c.how = v; })
-        : [sel('상대', c.to ? 'stat' : 'num', [['num', '숫자'], ['stat', '다른 지표']], (v) => change(() => { c.to = v === 'stat' ? other(c) : null; })),
+        : [sel('상대', c.grade ? 'grade' : c.to ? 'stat' : 'num', [['num', '고정 수치'], ...(supportsGrade(c.stat) ? [['grade','난이도 연동']] : []), ['stat', '다른 지표']], (v) => change(() => {
+            c.to = v === 'stat' ? other(c) : null;
+            c.grade = v === 'grade' ? 'B' : undefined;
+          })),
+          c.grade ? [
+            sel('난이도', c.grade, grades.map(g => [g, g+'등급 이상']), v => change(() => { c.grade = v; })),
+            sel('미리 볼 주차', String(c.week), Array.from({length:24},(_,i) => [String(i), (i+1)+'주 미리 보기']), v => change(() => { c.week = +v; })),
+            h('span', {}, '대체값'),
+            numIn('대체값', c.n, v => { c.n = v; }, { min:0, max:100 }),
+            h('small.hint', {}, gradeHint(c,c.week)+' · 실제 주차에 맞춰 바뀌어요. 기준이 없거나 25주부터는 대체값 이상이면 돼요.')] :
           c.to ? [statPick(c.to, (stat, who) => change(() => { c.to = { stat, who }; }), false, '상대 ', numOpts()), sel('견주기', c.cmp, Object.entries(CMP), (v) => { c.cmp = v; })]
             : [numIn('값', c.n, (v) => { c.n = v; }, money(c.stat)), c.how === 'mid' && [h('span', {}, '~'), numIn('까지', c.m, (v) => { c.m = v; }, money(c.stat))], sel('견주기', c.how, [['min', '이상'], ['max', '이하'], ['eq', '같음'], ['ne', '같지 않음'], ['mid', '사이']], (v) => change(() => { c.how = v; }))]]],
     (c) => {
       const { stat, who, to } = c;
       if (to && to.stat === stat && to.who === who) return toast('같은 지표끼리는 견줄 수 없어요. 다른 지표를 골라 주세요.');
-      add(to ? { stat, who, cmp: c.cmp, to: { ...to } } : { stat, who, ...range(c) });
+      if (c.grade) {
+        if (!Number.isInteger(c.n) || c.n < 0 || c.n > 100) return toast('대체값은 0~100 사이의 정수로 적어 주세요.');
+        return save({ stat, who, grade: c.grade, fallback: c.n });
+      }
+      save(to ? { stat, who, cmp: c.cmp, to: { ...to } } : { stat, who, ...range(c) });
     }));
+}
+
+/** 조건: 자료에 있던 것(fixed)은 보기만, 툴로 넣은 것(cond)은 넣고 뺀다. put(새 조건) */
+function condBox(cond, putCond, fixed = [], none, depth = 0) {
+  const any = !!cond?.any, list = !cond ? [] : cond.all ?? cond.any ?? [cond], slot = h('div.slot');
+  const pack = (l, how = any) => putCond(!l.length ? undefined : !depth && l.length === 1 && !l[0].all && !l[0].any ? l[0] : how ? { any: l } : { all: l }), add = (a) => pack([...list, a]);
+  const statForm = (first, save = add) => statCondition(slot, first, save);
   const period = (value, save) => {
     const first = value?.day ?? 0, last = value?.until ?? 6;
     const fields = (x, key, label) => [
@@ -157,6 +177,8 @@ function condBox(cond, putCond, fixed = [], none, depth = 0) {
     if (c.all || c.any) return h('div.route-group', {}, h('b', {}, '조건 묶음'),
       iconBtn('x', '묶음 빼기', () => replace(i)), condBox(c, (x) => replace(i, x), [], undefined, depth + 1));
     const row = h('div.cut', {}, whyOne(c),
+      supportsGrade(c.stat) && (c.grade || (c.min !== undefined && c.max === undefined && !c.not)) &&
+        h('button.btn.soft', { onclick: () => statForm({ stat:c.stat, who:c.who, grade:c.grade, n:c.fallback ?? c.min, m:100 }, x => replace(i,x)) }, '기준 수정'),
       c.during && h('button.btn.soft', { onclick: () => period(c.during, (x) => replace(i, x)) }, '기간 수정'),
       iconBtn('x', '조건 빼기', () => replace(i)));
     return grouped ? h('div.why', {}, row) : row;

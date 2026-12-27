@@ -1,3 +1,4 @@
+import { reach } from './reach';
 // 「봤다 · 골랐다」 기록과 조건. 이벤트 id는 이벤트 툴의 것과 같다(TUT/d1.greet · INC/sick · e.k3x9a).
 import rules from '../../config/rules.json';
 import returns from '../../data/return-loop.json';
@@ -57,6 +58,7 @@ export function check(s: GameState, c: Cond | undefined): boolean {
   if ('in' in c) return s.members.some((m) => m.id === c.in) !== !!c.not;
   const v = read(s, c.who, c.stat);
   if (v === undefined) return false; // 떠난 멤버처럼 값이 없으면 not · '!='이어도 거짓
+  if ('grade' in c) return v >= reach(s.day, c);
   if ('cmp' in c) {
     const w = read(s, c.to.who, c.to.stat);
     if (w === undefined) return false;

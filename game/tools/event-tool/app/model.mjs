@@ -1,3 +1,5 @@
+import { limitKey } from '../grades.mjs';
+import { describeLimits } from '../original.mjs';
 // 셈: 바탕 + 내 변경 = EV. index()가 다시 셈한다. 본편 줄 고치기도 여기.
 import { h, uniq } from './dom.mjs';
 import { DATA, MEMBERS, SPOTS, VIEWS, WEEK, deep, optsOf, sceneOf, textAt } from './data.mjs';
@@ -58,7 +60,9 @@ function dress(v, touched, patched) {
   };
   const pages = v.pages.map((p, i) => ({ ...p, end: p === gatePage(v) ? gate?.fx?.[''] : undefined, list: p.list.flatMap((c) => (c.c === 'say' ? say(c) : [{ ...c, opts: c.opts.map((o) => opt(o, marks[i], p.id)) }])) }));
   const at = gate?.at;
-  return { ...v, pages, add: gate?.if, ...(at ? { when: `${spanText(at)}${at.until === undefined ? '부터' : ''} 조건이 맞으면` } : {}), ...(moved ? { ...seatOf(moved.day), when: whenText(moved), day: [moved.day, moved.until ?? moved.day], moved: true } : {}) };
+  const limits = DB.marks[limitKey(v.id)]?.limits;
+  const condition = limits ? { originalCond:v.cond, cond:describeLimits(v.cond,limits,DATA.stats) } : {};
+  return { ...v, ...condition, pages, add: gate?.if, ...(at ? { when: `${spanText(at)}${at.until === undefined ? '부터' : ''} 조건이 맞으면` } : {}), ...(moved ? { ...seatOf(moved.day), when: whenText(moved), day: [moved.day, moved.until ?? moved.day], moved: true } : {}) };
 }
 function ownView(id) {
   const e = DB.events[id], r = DB.days[id], kind = e.kind === 'LINK' && e.room === 'group' ? '단톡' : e.kind ?? '장면';

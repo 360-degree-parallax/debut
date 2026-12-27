@@ -1,3 +1,4 @@
+import { originalMin } from './original-min';
 import type {GameState} from './model';
 import {open,when} from './story-mark';
 import {rush} from './rush';
@@ -52,7 +53,7 @@ export function eligibleStories(s:GameState){
     const n=no(e.id),i=(n-1)%4,row=Math.floor((n-1)/4);
     switch(e.id[0]){
       case 'L':
-        if(rapport(i)<(row>=9?35:12))return false;
+        if(rapport(i)<originalMin(s,'SERIES/'+e.id,team[i]!,'rapport',row>=9?35:12))return false;
         return [n===3||stage,!!s.team?.set,trained,stage,!!album.length||trained,recent,
           gap,signing,finished(i),stage,!!records.length,!!records.length][row];
       case 'R':{

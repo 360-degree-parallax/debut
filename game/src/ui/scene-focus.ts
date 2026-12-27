@@ -120,6 +120,18 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T03-charm01-good')]: .50, [practice('T01-charm04-mid')]: .42, [practice('T03-charm02-good')]: .40, [practice('T03-vocal01-mid')]: .48,
   [practice('T02-vocal06-mid')]: .53, [practice('T02-vocal08-mid')]: .53, [practice('T03-dance06-mid')]: .54, [practice('T02-dance03-mid')]: .50,
   [practice('T20-dance03-mid')]: .53, [practice('T02-live-start')]: .51,
+  // 새로 고른 그림 41장(DEC-432)
+  [day('fanlive-T02')]: .46, [day('lesson-T20')]: .43, [day('practice-T02')]: .51, [day('practice-T20')]: .49,
+  [day('escort-T03-T20')]: .55, [day('studio-T01')]: .54, [day('live-T02-T20')]: .49, [day('trip-T01-T03')]: .50,
+  [day('free-T02-T03')]: .52, [day('mock-T01-T03')]: .50, [day('specialty-T01')]: .52, [practice('T03-vocal06-mid')]: .50,
+  [practice('T01-vocal09-good')]: .48, [practice('T01-vocal02-mid')]: .48, [practice('T03-vocal07-mid')]: .46, [practice('T01-vocal11-good')]: .46,
+  [practice('T02-vocal07-mid')]: .57, [practice('T01-vocal01-good')]: .44, [practice('T01-vocal07-mid')]: .54, [practice('T01-dance06-mid')]: .48,
+  [practice('T20-dance09-mid')]: .51, [practice('T20-dance02-good')]: .52, [practice('T03-dance11-good')]: .56, [practice('T01-dance09-good')]: .53,
+  [practice('T02-dance09-mid')]: .46, [practice('T20-dance08-good')]: .54, [practice('T20-rap09-mid')]: .64, [practice('T20-rap03-good')]: .51,
+  [practice('T01-rap04-good')]: .50, [practice('T03-charm07-mid')]: .46, [practice('T02-charm03-good')]: .53, [practice('T03-charm01-mid')]: .46,
+  [practice('T20-charm06-good')]: .42, [practice('T03-charm05-good')]: .53, [practice('T20-charm04-good')]: .60, [practice('T02-charm07-good')]: .55,
+  [practice('T20-rehearsal-mid')]: .50, [practice('T01-rehearsal-mid')]: .49, [practice('T01-mock-mid')]: .46, [practice('T01-mock-good')]: .49,
+  [practice('T20-live-good')]: .51,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);

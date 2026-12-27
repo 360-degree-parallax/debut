@@ -16,7 +16,8 @@ export interface StatDef { name: string; who: 'team' | 'member'; type: 'num' | '
 export type Val = number | { rand: [number, number] } | { stat: string; who: string };
 export interface StatSet { stat: string; who: string; op: '=' | '+' | '-' | '*' | '/' | '%'; a: Val }
 export type { StatSet as Set };
-export type Atom = { stat: string; who: string; min?: number; max?: number; not?: true }
+export type Atom = { stat: string; who: string; grade: import('./reach').Grade; fallback: number }
+  | { stat: string; who: string; min?: number; max?: number; not?: true }
   /** 지표끼리 견주기. min · max · not과 함께 쓰지 않는다 */
   | { stat: string; who: string; cmp: '>' | '>=' | '=' | '!=' | '<=' | '<'; to: { stat: string; who: string } } | { ev: string; beat?: string; ans?: string; not?: true }
   | { in: string; not?: true }; // 그 멤버가 지금 팀에 있는가
@@ -33,7 +34,7 @@ export interface EventDb {
   maps: Record<string, { name: string; lanes: string[] }>;
   events: Record<string, EventDef>;
   start: Record<string, Record<string, number>>;
-  marks: Record<string, { if?: Cond; fx?: Record<string, StatSet[]>; at?: { day: number; until?: number } }>;
+  marks: Record<string, { limits?: Record<string, { min: number; grade?: import('./reach').Grade; weeks?: Record<string, import('./reach').Grade> }>; if?: Cond; fx?: Record<string, StatSet[]>; at?: { day: number; until?: number } }>;
   lines: Record<string, LineEdit[]>;
 }
 /** 언제나 부를 때 읽는다. 테스트 플레이와 시험이 제자리에서 바꾼다 */

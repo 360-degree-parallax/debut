@@ -1,4 +1,5 @@
 import {notBefore} from './chat-model';
+import { originalMin } from './original-min';
 import endings from '../../data/link-casual-end.json';
 import bank from '../../data/link-casual.json';
 import type {GameState} from './model';
@@ -83,7 +84,7 @@ export function casualForce(s:GameState,ev:string):Sent{
   if(!r||!ch)return false;
   if(ch.used[prefix+r.id]!==undefined)return 'sent';
   if(!s.firstWeek08?.free||!cast.every(id=>s.members.some(m=>m.id===id))||ch.closed[r.room]!==undefined||
-     r.lines.some(([who])=>ch.closed[who!]!==undefined)||!condOk(s,ev)||r.close&&(s.rel.mgr[r.room]?.rapport??0)<48||
+     r.lines.some(([who])=>ch.closed[who!]!==undefined)||!condOk(s,ev)||r.close&&(s.rel.mgr[r.room]?.rapport??0)<originalMin(s,ev,r.room,'rapport',48)||
      r.tasks&&!workToday(s).some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)))||
      r.aside&&!ch.threads.some(t=>t.vars.casual===r.aside&&t.at>=s.day*1440&&t.at+15<=minute(s))||
      r.after&&!ch.threads.some(t=>t.room===r.room&&
@@ -120,7 +121,7 @@ export function pulseCasual(s:GameState){
     const candidates=rows.filter(r=>{
       if(ch.used[prefix+r.id]!==undefined||blocked.has(r.room)||
          r.lines.some(([who])=>ch.closed[who!]!==undefined)||!when(s,'CASUAL/'+r.id,inDays(s))||!open(s,'CASUAL/'+r.id))return false;
-      if(r.close&&(s.rel.mgr[r.room]?.rapport??0)<48)return false;
+      if(r.close&&(s.rel.mgr[r.room]?.rapport??0)<originalMin(s,'CASUAL/'+r.id,r.room,'rapport',48))return false;
       if(r.room!=='group'&&seen(r.room)>=2)return false;
       if(r.tasks)return slot==='activity'&&jobs.some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)));
       if(r.aside)return slot==='aside'&&today.some(t=>t.vars.casual===r.aside&&t.at+15<=now);

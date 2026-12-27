@@ -313,6 +313,9 @@ export function possible(cond, sit) {
   if (from) {
     const got = sit.ans?.[from.ev.split('@')[0]];
     if (got !== undefined) ok = from.ans === undefined ? got !== '' : got === from.ans;
+  } else if (cond.grade) {
+    const got = sit.stat?.[`${cond.who}.${cond.stat}`];
+    if (got !== undefined && sit.gradeMin) ok = got >= sit.gradeMin(cond);
   } else if (cond.stat && !cond.cmp) {
     const got = sit.stat?.[`${cond.who}.${cond.stat}`];
     if (got !== undefined) ok = (cond.min === undefined || got >= cond.min) && (cond.max === undefined || got <= cond.max);
