@@ -29,6 +29,22 @@ jobs:
       - name: 이벤트 자료 검사(깃허브에서 바로 고친 값이 틀리면 게임을 올리지 않음)
         run: node tools/event-apply.mjs --check
         working-directory: game
+      # 밸런스와 판정 코드가 같으면 앞서 검증한 표를 다시 쓴다. 초안은 배포에 영향을 주지 않는다.
+      - name: 플레이 입력이 같은 96판 결과 찾기
+        id: reach
+        uses: actions/cache@v4
+        with:
+          path: .reach-cache
+          key: reach-v1-${{ hashFiles('game/config/**', 'game/data/**', 'game/src/core/**', 'game/src/game.ts', 'game/tools/event-compare/long/**', 'game/tools/event-tool/*grades.mjs', 'game/package-lock.json') }}
+      - name: 밸런스 변경 시 96판 실행
+        if: steps.reach.outputs.cache-hit != 'true'
+        working-directory: game
+        run: |
+          npm run simulate:grades
+          mkdir -p ../.reach-cache
+          cp src/core/reach.json ../.reach-cache/
+      - name: 게임과 이벤트 툴에 같은 주차별 기준 적용
+        run: cp .reach-cache/reach.json game/src/core/reach.json
       - run: npm run build-play
         working-directory: game
         env:

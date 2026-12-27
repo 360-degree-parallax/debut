@@ -70,6 +70,7 @@ function textOf(c) {
   if (c.all || c.any) return (c.all ?? c.any).map((x) => x.all || x.any ? '(' + textOf(x) + ')' : textOf(x)).join(c.all ? ' · ' : ' 또는 ');
   if (c.t !== undefined) return c.t;
   if (c.in !== undefined) return `${subject(isMember(c.in) ? ROLE[c.in] : '없는 멤버')} 팀에 ${c.not ? '없으면' : '있으면'}`;
+  if (c.grade) return `${statText(c)} ${c.grade}등급 이상 · 기준이 없으면 ${c.fallback} 이상`;
   if (c.cmp) return cmpText(c);
   if (c.stat) { const v = rangeText(c); return c.not ? `${subject(statText(c))} ${v}${/[2459]$/.test(v) ? '가' : '이'} 아니면` : `${statText(c)} ${v}`; }
   const [id, m] = c.ev.split('@'), v = EV.get(id), title = (m ? `${NAME[m] ?? '없는 멤버'} ` : '') + quote(v?.title ?? '지운 이벤트');

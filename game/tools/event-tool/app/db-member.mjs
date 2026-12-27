@@ -1,3 +1,4 @@
+import { reachTable } from './reach.mjs';
 // 데이터베이스 「멤버」: 큰 처음 옷 그림 + 「설정」(보기만) / 「이벤트와 이어진 값」(바로 고침).
 // 설정 글은 build가 원본에서 읽어 온 것(member-data.mjs). 셈 · 돌아오기는 지표 화면(db-stat.mjs)의 것을 그대로 쓴다.
 import { $, comma, h, icon, toast, uniq } from './dom.mjs';
@@ -87,7 +88,7 @@ function preview(m, s, see) {
   const v = draftFor(m, s); if (v === null) return false;
   const was = startOf(s.id, m.id), { open, shut } = effect(see, was, v);
   return h('div.mbpre', { role: 'status' }, h('span', {}, h('b', {}, `${was} → ${v}`), ` · 새로 열리는 이벤트 ${comma(open)} · 막히는 이벤트 ${comma(shut)}`,
-    h('small', {}, '처음 값에서 이 지표 조건만 따진 수예요. 새로 시작하는 게임에만 적용되고, 하던 저장은 그대로예요.')),
+    h('small', {}, '처음 값에서 이 지표 조건만 따진 수예요. 새로 시작하는 게임에만 적용되고, 하던 저장은 그대로예요. 변경을 반영해 배포할 때 96판을 다시 돌려 난이도 기준을 갱신해요.')),
     h('button.btn.soft', { onclick: () => go({ mbDraft: null }) }, '그만두기'), h('button.btn.main', { onclick: () => { ui.mbDraft = null; putStart(m.id, s.id, v); } }, '저장'));
 }
 const back = (m) => ({ db: '멤버', member: m.id, label: m.name });
@@ -152,7 +153,7 @@ function useList(m, s, l, how, day) {
 }
 function opened(m, s, x) {
   const sorted = [...x.see].sort((a, b) => (b.need?.n ?? -1) - (a.need?.n ?? -1));
-  return h('div.mbopen', {},
+  return h('div.mbopen', {}, reachTable(m.id, s.id),
     h('div', {}, h('h5', {}, `보는 이벤트 · 필요한 값`), useList(m, s, sorted, 'see')),
     h('div', {}, h('h5', {}, `바꾸는 이벤트 · 어느 답에서 얼마`), useList(m, s, x.up, 'up')),
     (x.daySee.length > 0 || x.dayUp.length > 0) && h('details.mbday', { open: !!ui.mbDay, ontoggle: (ev) => { if (ev.target.open !== !!ui.mbDay) go({ mbDay: ev.target.open }); } },
