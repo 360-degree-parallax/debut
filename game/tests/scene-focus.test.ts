@@ -1,6 +1,6 @@
 // 가로 새 장면 그림(scene-focus.ts): 표의 파일이 모두 있고 1216×832이며, 자리 계산이 칸 모양에 맞는지.
 import { describe, expect, it } from 'vitest';
-import { dayArt, isScene, SCENE_FOCUS, SCENE_H, SCENE_W, scenePos } from '../src/ui/scene-focus';
+import { dayArt, dayPart, isScene, SCENE_FOCUS, SCENE_H, SCENE_W, scenePos } from '../src/ui/scene-focus';
 import { VN_FACE_UP } from '../src/ui/vn-face-up';
 import { pictureRatio } from '../src/ui/vn-picture';
 
@@ -15,8 +15,8 @@ function size(path: string): [number, number] {
 }
 
 describe('새 장면 그림', () => {
-  it('표의 241장이 모두 있고 1216×832', () => {
-    expect(Object.keys(SCENE_FOCUS)).toHaveLength(241);
+  it('표의 266장이 모두 있고 1216×832', () => {
+    expect(Object.keys(SCENE_FOCUS)).toHaveLength(266);
     for (const p of Object.keys(SCENE_FOCUS)) expect([p, ...size(p)]).toEqual([p, SCENE_W, SCENE_H]);
   });
   it('첫 장면 그림은 작은 판도 같은 비율', () => {
@@ -40,8 +40,13 @@ describe('월~금 카드의 그림(DEC-419)', () => {
     expect(dayArt('lesson', ['T02'])).toBe('art/day/lesson-T02.webp');
     expect(dayArt('duovideo', ['T03', 'T02'])).toBe('art/day/duovideo-T02-T03.webp'); // 순서는 상관없음
     expect(dayArt('lesson', ['T02', 'T03'])).toBeUndefined();
-    expect(dayArt('lesson', ['T01'])).toBeUndefined();
+    expect(dayArt('lesson', ['T20'])).toBeUndefined();
     expect(dayArt('dinner', [])).toBeUndefined();
+  });
+  it('넷이 함께하는 날은 팀 안의 몇 사람 그림을 씀', () => {
+    expect(dayPart('live', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/live-T02-T03.webp');
+    expect(dayPart('live', ['T20', 'T01', 'T02'])).toBeUndefined(); // 팀에 없는 사람의 그림은 안 씀
+    expect(dayPart('choreo', ['T20', 'T01', 'T02', 'T03'])).toBeUndefined();
   });
   it('폴더의 그림은 모두 표에 있음', () => {
     for (const p of Object.keys(files).filter(p => p.includes('/art/day/'))) expect(isScene(p.replace('../public/', ''))).toBe(true);
