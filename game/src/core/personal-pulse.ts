@@ -1,8 +1,9 @@
 import {followPosts,nextPublication} from './conditional';
+import {rush} from './rush';
 import {posts,firstTeam} from './series';
 import {hashStr} from "./rng";
 import {RULES,type Rules} from "./config";
-import {note,open} from "./story-mark";
+import {note,open,when} from "./story-mark";
 import type {FeedPost,GameState} from './model';
 import {ensureChat} from './chat';
 import first from '../../data/feed.json';
@@ -230,7 +231,7 @@ export function planExtra(s:GameState,state:PersonalState){
          (source.replyAt?.at(-1)??prev.at)>start)return false;
     }
     const k=p.id.slice(-3),n=Number(k.slice(1));
-    if(!p.parent&&day-debut<(postDay.get(k)??0))return false;
+    if(!p.parent&&!when(s,evOf(p.id),day-debut>=(postDay.get(k)??0)))return false;
     if(n>=13&&n<=16&&a.phase!=='gap')return false;
     if(k==='T01'&&a.phase!=='gap')return false;
     if(['S18','T19','D12','J11'].includes(k)&&!a.fansigns)return false;
@@ -242,11 +243,14 @@ export function planExtra(s:GameState,state:PersonalState){
     return !history.some(([key,h])=>stories[key]?.member===p.member&&day-Math.floor(h.at/1440)<interval);
   });
   const rank=(id:string)=>hashStr(s.feed!.salt+'|extra|'+day+'|'+id);
-  candidates.sort((x,y)=>Number(!!y.parent)-Number(!!x.parent)||rank(x.id)-rank(y.id));
+  candidates.sort((x,y)=>rush(evOf(x.id))-rush(evOf(y.id))||Number(!!y.parent)-Number(!!x.parent)||rank(x.id)-rank(y.id));
   const post=candidates.find(p=>p.review.length);
-  const direct=candidates.find(p=>!p.review.length);
+  // 옮긴 검수 글이 기다리는 동안 같은 멤버의 다른 글을 올리면 간격에 걸려 기간이 지난다
+  const direct=candidates.find(p=>!p.review.length&&!(post&&rush(evOf(post.id))<1e9&&p.member===post.member));
   const busy=Object.values(state.private).some(x=>x.day===day);
-  if(post&&!busy&&!direct?.parent&&(day-debut)%2===0){
+  // 답글이 검수 글보다 먼저인데, 기간을 정해 옮긴 검수 글은 답글에 밀리지 않는다
+  const yieldTo=direct&&post&&(rush(evOf(direct.id))<rush(evOf(post.id))||direct.parent&&rush(evOf(post.id))===1e9);
+  if(post&&!busy&&!yieldTo&&(day-debut)%2===0){
     contact(s,post.id,now(s));
   }else if(direct&&(direct.parent||(day-debut)%3===0)){
     const k=direct.id.slice(-3);
@@ -292,16 +296,18 @@ function plan(s:GameState,R:Rules,state:PersonalState){
   const rank=(id:string)=>hashStr(s.feed!.salt+'|personal|'+day+'|'+id);
   const pool=Object.keys(stories).filter(eligible).sort((a,b)=>rank(a)-rank(b));
   const publicPool=pool.filter(id=>!choices[id]&&!checks[id]);
-  const priority=[...(day===policy.start?['D13']:[]),...(day===policy.start+1?['J13']:[]),...(recording?['J58']:[]),'J39','T32','D25','S20','J35','T26','J38','D28','S49'];
+  const priority=[...pool.filter(x=>rush(evOf(x))<1e9).sort((a,b)=>rush(evOf(a))-rush(evOf(b))),...(day===policy.start?['D13']:[]),...(day===policy.start+1?['J13']:[]),...(recording?['J58']:[]),'J39','T32','D25','S20','J35','T26','J38','D28','S49'];
   const id=priority.find(x=>publicPool.includes(x))??publicPool[0];
   if(id){
     const morning=['T15','T47','J25'].includes(id);
     const evening=['T02','S04','J03','book','D20','D04','J22','S13','S40','T20','T46','T49','T50','X01','T14','S28','J58'].includes(id);
     state.queue.push({id,at:start+(id==='S05'?103:id==='T01'?352:morning?480:evening?1150:day===policy.start?540:720)});
   }
-  if(day%policy.contactEvery===0&&id!=='J15'){
-    const available=pool.filter(key=>choices[key]||checks[key]);
-    const key=available.find(x=>day%2===0?!!checks[x]:!!choices[x])??available[0];
+  const available=pool.filter(key=>choices[key]||checks[key]);
+  const moved=available.filter(x=>rush(evOf(x))<1e9).sort((a,b)=>rush(evOf(a))-rush(evOf(b)))[0];
+  // J15를 올리는 날은 톡을 쉰다(J51이 같은 날 간다). 기간을 정해 옮긴 톡은 쉬지 않는다
+  if(day%policy.contactEvery===0&&(id!=='J15'||moved)){
+    const key=moved??available.find(x=>day%2===0?!!checks[x]:!!choices[x])??available[0];
     if(key)contact(s,key,now(s));
   }
   if(debut)for(const key of delayed){

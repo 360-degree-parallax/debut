@@ -5,7 +5,7 @@ import content from '../../data/duo.json';
 import {weekday} from './calendar';
 import type {GameState, SkillId, TaskOrder} from './model';
 import type {Rules} from './config';
-import {note,open} from './story-mark';
+import {movedAt,note,open,when} from './story-mark';
 import type {GameEvent} from './events';
 import {gain,points} from './points';
 
@@ -31,6 +31,9 @@ const location=(job:Job)=>{
   return [];
 };
 
+// 툴에서 옮긴 것은 데뷔 뒤 며칠 대신 옮긴 날을 따름
+const due=(s:GameState,id:string)=>when(s,id,unlocked(s,duoDays[id]));
+
 // A preview never consumes random numbers or marks a scene watched.
 export function planDuo(s:GameState,jobs:Job[],R:Rules){
   if(jobs.some(j=>j.task==='care_leave'))return;
@@ -55,7 +58,7 @@ function chooseDuo(s:GameState,contexts:string[][],R:Rules){
   const rest=restAfterBroadcast(s);
   const choices=scenes.flatMap(scene=>{
     if(rest&&!scene.after)return [];
-    if(!unlocked(s,duoDays[scene.id])||!open(s,scene.id))return [];
+    if(!due(s,scene.id)||!open(s,scene.id))return [];
     if(scene.id==='태05'&&!canContinue(s,R))return [];
     // 나머지 팀원이 나오지 않는 두 사람 원고만 결원 때도 사용한다.
     if(!full&&(!['승01','태01','승02','승03','태02','도08','준01','준02','준03','준04','준05','준07'].includes(scene.id)||
@@ -69,9 +72,10 @@ function chooseDuo(s:GameState,contexts:string[][],R:Rules){
   });
   if(s.company.debutDay!=null){
     // 오래 밀린 첫 편 때문에 방금 본 장면의 '어제'가 끊기지 않게 한다.
-    const followDay=(scene:DuoScene)=>scene.after?duoDays[scene.id]!:-1;
+    const day=(id:string)=>movedAt(id)?.day??s.company.debutDay!+(duoDays[id]??0);
+    const followDay=(scene:DuoScene)=>scene.after?day(scene.id):-1;
     return choices.sort((a,b)=>followDay(b.scene)-followDay(a.scene)||
-      duoDays[a.scene.id]!-duoDays[b.scene.id]!)[0];
+      day(a.scene.id)-day(b.scene.id))[0];
   }
   // A short observation window can expire while waiting behind unrelated shoots.
   const next=choices.filter(x=>x.scene.after);
@@ -109,7 +113,7 @@ export function attachDuo(s:GameState,uid:string,ev:GameEvent,R:Rules){
   if(!pending||pending.uid!==uid||pending.day!==s.day||s.processed.includes(ev.id)||
     s.duo?.some(x=>x.day===s.day||x.id===pending.id))return;
   const scene=sceneById(pending.id);
-  if(!scene||!unlocked(s,duoDays[scene.id])||!scene.pair.every(id=>s.members.some(m=>m.id===id)))return;
+  if(!scene||!due(s,scene.id)||!scene.pair.every(id=>s.members.some(m=>m.id===id)))return;
   if(scene.after&&!s.duo?.some(e=>e.id===scene.after))return;
   if(scene.id==='태05'&&!canContinue(s,R))return;
   recordSet(s,scene,ev,R);

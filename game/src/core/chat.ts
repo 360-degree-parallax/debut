@@ -11,7 +11,9 @@ import {startLunch} from './day6';
 import {contactScene,firstContact} from './tutorial-b';
 import {closeEvent,eventReplies,replyEvent} from './event-run';
 import {RULES} from './config';
-import {bare,has,note,open,threadKey} from './story-mark';
+import {bare,has,movedAt,note,open,threadKey,when as due} from './story-mark';
+import { condOk, type Sent } from './moved-due';
+import { movedToday, sendMoved } from './moved-send';
 // LINK 채팅 — 선연락 엔진(DEC-084 · 086 · 088, 08-spec/systems/con-05-chat.md). 화면 · 브라우저 API를 쓰지 않는다.
 // 아침 · 칸 끝 · 밤 세 번 '연락 뽑기': 후보를 모아(상태 띠 · 칸 결과 · 기억 태그 · 멤버 사이 · 생활 조각 · 단톡 잡담 · 바깥 인물)
 // 멤버 선연락 성향 × 계기 무게 × 시간대로 점수를 매기고 그날 몫(4~6)만 시각 도장을 찍어 넣는다. 사건 · 잡연락 · 매니저 먼저 톡은 몫과 따로.
@@ -165,7 +167,7 @@ const pickW = <T>(rng: Rng, xs: T[], w: (x: T) => number): T | undefined => {
 };
 const coreAvg = (m: Member) => CORE_SKILLS.reduce((a, k) => a + m.skills[k], 0) / CORE_SKILLS.length;
 
-function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
+export function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
   // Changing the number of LINK messages must not reroll the next activity.
   const ch=campaign(st)?st.chat:undefined;
   const rng = new Rng(ch?.sceneRng??st.rng);
@@ -649,12 +651,16 @@ export function drawChat(st: GameState, when: 'morning' | 'slot' | 'night', R: R
 }
 
 function junk(st: GameState, ch: ChatState, rng: Rng, at: number): ChatThread | undefined {
-  const free = CHAT.junk.filter((j) => (ch.used[j.id] ?? -999) <= st.day - 7);
-  const j = free[rng.int(0, Math.max(0, free.length - 1))] ?? CHAT.junk[0]!;
+  const all = CHAT.junk.filter((j) => due(st, 'JUNK/' + j.id)); // 툴에서 날을 옮긴 것은 그때만
+  const free = all.filter((j) => (ch.used[j.id] ?? -999) <= st.day - 7);
+  const j = free[rng.int(0, Math.max(0, free.length - 1))] ?? all[0]!;
   if(freeLink(st)&&j.kind!=='invite'){
     if(ch.used.spamWeek===Math.floor(st.day/7))return;
     ch.used.spamWeek=Math.floor(st.day/7);
   }
+  return junkThread(st, ch, rng, j, at);
+}
+function junkThread(st: GameState, ch: ChatState, rng: Rng, j: (typeof CHAT.junk)[number], at: number): ChatThread {
   ch.used[j.id] = st.day;
   const vars = { 그룹: st.group.name, 회사: st.company.name, 이름: st.members[rng.int(0, st.members.length - 1)]?.name ?? '' };
   const text = render(j.text, vars) ?? j.text;
@@ -1196,15 +1202,58 @@ function maybeCall(st: GameState, ch: ChatState, rng: Rng, R: Rules, when: 'slot
     if(st.day<2)return null;
     const blocked=new Set((ch.callbacks??[]).filter(x=>redialOpen(st,x,R)).map(x=>x.member));
     if(drawFirstCall(st,R,rng,blocked))return [];
-    if(freeLink(st))return null;
+    if(freeLink(st)){ // 56일 전에는 통화를 안 건다. 툴에서 옮긴 것만 예외
+      opts.splice(0,opts.length,...opts.filter(o=>movedAt('CHAT/calls/'+o.def.id)));
+      if(!opts.length)return null;
+    }
   }
   if (!opts.length || (!opts.some((o) => o.urgent) && rng.next() >= K.p)) return null;
   const o = pickW(rng, opts.some(x=>x.urgent)?opts.filter(x=>x.urgent):opts, (x) => x.w);
   if (!o) return null;
   ch.callDay = st.day;
+  if (movedAt('CHAT/calls/' + o.def.id)) ch.used['sent:CHAT/calls/' + o.def.id] = st.day;
   const at = when === 'night' ? st.day * 1440 + Math.max(st.minute, K.nightFrom) + rng.int(0, 90) : absNow(st) + rng.int(5, 30);
   ch.call = { id: `call${st.day}:${o.m.id}`, member: o.m.id, script: o.def.id, other:o.other, at, status: 'ring', urgent: o.urgent, thread: null };
   return [];
+}
+
+/** 옮긴 일반 전화를 오늘 꼭 건다(확률 · 하루 한 통 · 가중치는 건너뜀). 앞 통화가 끝나야 건다 */
+function callForce(st: GameState, R: Rules, ev: string): Sent {
+  const ch = ensureChat(st), K = C(R).call, at = movedAt(ev)!, def = CHAT.calls.find((c) => 'CHAT/calls/' + c.id === ev);
+  if (!def || def.id === 'studio_frame' || def.id === CHAT.first.mgrCall) return false;
+  if ((ch.used['sent:' + ev] ?? -1) >= at.day) return 'sent';
+  if (!callOpen(st, R) || !condOk(st, ev) || st.day < 2 && def.id !== 'call_fan_worry') return false;
+  const fits = st.members.flatMap((m) => {
+    const urgent = m.state.mental <= K.urgentMental;
+    if (ch.closed[m.id] !== undefined || !!def.urgent !== urgent) return [];
+    const vars = memberCond(st, m, def.when, R, {});
+    return vars && phoneReady(st, m.id, def.id) && !ch.callbacks?.some((x) => x.member === m.id && redialOpen(st, x, R))
+      ? [{ m, urgent, other: vars._other, w: propensity(st, m, R) }] : [];
+  }).sort((a, b) => b.w - a.w);
+  const o = fits[0];
+  if (!o) return false;
+  if (!o.urgent && st.phase !== 'night' || hasBlocking(st) || ch.call && ['ring', 'live', 'later'].includes(ch.call.status)) return 'wait';
+  ch.callDay = st.day;
+  ch.used['sent:' + ev] = st.day;
+  const time = st.phase === 'night' ? Math.max(absNow(st), st.day * 1440 + K.nightFrom) : absNow(st) + 5;
+  ch.call = { id: `call${st.day}:${o.m.id}`, member: o.m.id, script: def.id, other: o.other, at: time, status: 'ring', urgent: o.urgent, thread: null };
+  return 'sent';
+}
+function junkForce(st: GameState, _: Rules, ev: string): Sent {
+  const ch = ensureChat(st), j = CHAT.junk.find((x) => 'JUNK/' + x.id === ev);
+  if (!j || j.kind === 'invite') return false;
+  if ((ch.used[j.id] ?? -1) >= movedAt(ev)!.day) return 'sent';
+  if (!condOk(st, ev)) return false;
+  withRng(st, (rng) => junkThread(st, ch, rng, j, absNow(st)));
+  return 'sent';
+}
+/** 툴에서 날을 정한 것 중 오늘 꼭 보낼 것. 없으면 아무것도 건드리지 않는다 */
+export function forceMoved(st: GameState, R: Rules): void {
+  const ids = movedToday(st);
+  if (!ids.length) return;
+  const ch = ensureChat(st);
+  if (ch.day !== st.day) withRng(st, (rng) => newDay(st, ch, rng, R));
+  sendMoved(st, R, ids, { CHAT: callForce, JUNK: junkForce });
 }
 
 export const ringing = (st: GameState): ChatCall | null => {
@@ -1480,6 +1529,7 @@ export function chatPulse(st: GameState, R: Rules): void {
   syncUrgentLink(st, R); // 급한 카드 ↔ 그 방의 말풍선(DEC-227). 연락 뽑기(chatOpen)보다 먼저 — LINK만 열려 있어도
   if (!chatOpen(st, R)) return;
   if (st.opening && (st.opening.stage === 'prologue' || st.opening.stage === 'select')) return;
+  forceMoved(st, R);
   drawChat(st, 'morning', R);
   if (st.day === lunchDay(st)) startLunch(st);
   lkDraw(st, R, 'morning'); // LINK 관계 사건: 이어지는 장면 · 새 사건 한 통(link-events.ts)
@@ -1500,6 +1550,7 @@ export function chatAfterSlot(st: GameState, members: string[], grade: string, u
   expireLaterCall(st, R);
   const g = grade === 'great' ? 'great' : grade === 'fail' || grade === 'botch' ? 'bad' : null;
   const slotGrade = g ? Object.fromEntries(members.map((id) => [id, g])) as Record<string, 'great' | 'bad'> : {};
+  forceMoved(st, R);
   drawChat(st, 'morning', R);
   drawChat(st, 'slot', R, { slotGrade }, `slot:${uid}`);
   pulseLinkLife(st,R,'slot',members);

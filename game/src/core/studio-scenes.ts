@@ -1,4 +1,4 @@
-import { note } from './story-mark';
+import { note, open, when } from './story-mark';
 import {bandPoints} from './gain-band';
 import data from '../../data/studio-scenes.json';
 import type {GameState} from './model';
@@ -40,7 +40,8 @@ export function settle(s:GameState,w:StudioState,R:Rules){
     deltas.push({kind:'state',member:id,stat:'stamina',by:ratio*(mode==='rest'?cfg.parallelRest:-cfg.parallelFatigue)});
   }
   if(deltas.length)applyEvent(s,{id:'studio/'+r.id,day:s.day,minute:s.minute,kind:'studio',deltas,contacts:[],memories:[]},R);
-  if(s.day<cfg.sceneStartDay||s.day===cfg.recordingDay)return;
+  const early=s.day<cfg.sceneStartDay,asks=(id:string)=>when(s,'STUDIO/'+id,!early)&&open(s,'STUDIO/'+id);
+  if(s.day===cfg.recordingDay||early&&!data.some(x=>asks(x.id)))return;
   const list=w.requests??=[],last=list.at(-1);
   // 답장 당일에는 이어 붙이지 않는다. 전원이 실제로 다시 맞춘 날에 한 건만 기록.
   if((r.task==='practice_group'||r.task==='train_team4')&&
@@ -66,6 +67,6 @@ export function settle(s:GameState,w:StudioState,R:Rules){
   // 새 부탁만 분산한다. 이미 온 부탁의 답장과 재회는 실제 수행일 그대로 둔다.
   const threshold=cfg.requestWeeks[list.length];
   if(w.mission&&threshold!==undefined&&w.week+1<threshold)return;
-  const p=data.find(x=>active[x.id]===x.mode&&!list.some(y=>y.id===x.id));
+  const p=data.find(x=>active[x.id]===x.mode&&!list.some(y=>y.id===x.id)&&asks(x.id));
   if(p){list.push({id:p.id,day:s.day});send(s,p.id,p.ask)}
 }

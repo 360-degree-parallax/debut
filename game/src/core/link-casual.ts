@@ -5,7 +5,8 @@ import type {ChatThread} from './chat-model';
 import {workToday,partOf} from './link-scenes';
 import {hashStr} from './rng';
 import {RULES} from './config';
-import {note,open} from './story-mark';
+import {movedAt,note,open,when} from './story-mark';
+import {condOk,type Sent} from './moved-due';
 
 type Row = {
   id:string; room:string; lines:string[][];
@@ -23,9 +24,12 @@ const busy=(s:GameState,room:string)=>s.chat!.closed[room]!==undefined||
   s.inbox.some(m=>(room==='group'?m.channel==='group':m.channel==='dm'&&m.from===room)&&
     m.incident&&s.incidents.some(i=>i.uid===m.incident&&i.status==='open'));
 
+const inDays=(s:GameState)=>s.day>=2&&s.day<56;
+const evOf=(id:string)=>'CASUAL/'+id.replace(/^end:(.+)$/,'$1-end');
+// 툴에서 옮긴 안부가 하나라도 있으면 원래 기간 밖에서도 본다. 안 옮긴 것은 줄마다 기간을 다시 본다.
 function ready(s:GameState){
   const call=s.chat?.call;
-  return !!s.chat&&s.firstWeek08?.free&&s.day>=2&&s.day<56&&!s.pendingScene&&
+  return !!s.chat&&s.firstWeek08?.free&&(inDays(s)||rows.some(r=>movedAt(evOf(r.id))))&&!s.pendingScene&&
     call?.status!=='ring'&&call?.status!=='live'&&cast.every(id=>s.members.some(m=>m.id===id));
 }
 
@@ -35,6 +39,7 @@ export function casualOptions(s:GameState,room:string){
   const ch=s.chat!,now=minute(s);
   const t=ch.threads.filter(x=>x.room===room&&x.vars.casual).at(-1);
   if(!t||t.chosen.length||t.at>now||Math.floor(t.at/1440)!==s.day)return;
+  if(!inDays(s)&&!movedAt(evOf(t.vars.casual!)))return;
   if(ch.threads.some(x=>x!==t&&x.room===room&&last(x)>=t.at)||
      s.inbox.some(m=>m.channel==='dm'&&m.from===room&&m.day*1440+m.minute>=t.at))return;
   const options=lookup.get(t.vars.casual!)?.options;
@@ -62,10 +67,33 @@ function yesterday(s:GameState,blocked:Set<string>):Row|undefined {
     const t=ch.threads.filter(x=>x.room===room).at(-1);
     const id=t?.vars.casual;
     if(!t || !id || t.chosen.length || Math.floor(t.at/1440)!==s.day-1 || !Object.hasOwn(endings,id))continue;
+    if(!inDays(s)&&!movedAt(evOf(id)))continue;
     if(s.inbox.some(m=>m.channel==='dm'&&m.from===room&&m.day*1440+m.minute>=t.at))continue;
     const text=endings[id as keyof typeof endings];
     return {room,id:'end:'+id,lines:text.split('\n').map(line=>[room,line])};
   }
+}
+
+/** 옮긴 안부를 오늘 꼭 보낸다(시간대 창 · 하루 방 몫 · 순서는 건너뜀) */
+export function casualForce(s:GameState,ev:string):Sent{
+  const r=lookup.get(ev.slice(7)),ch=s.chat;
+  if(!r||!ch)return false;
+  if(ch.used[prefix+r.id]!==undefined)return 'sent';
+  if(!s.firstWeek08?.free||!cast.every(id=>s.members.some(m=>m.id===id))||ch.closed[r.room]!==undefined||
+     r.lines.some(([who])=>ch.closed[who!]!==undefined)||!condOk(s,ev)||r.close&&(s.rel.mgr[r.room]?.rapport??0)<48||
+     r.tasks&&!workToday(s).some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)))||
+     r.aside&&!ch.threads.some(t=>t.vars.casual===r.aside&&t.at>=s.day*1440&&t.at+15<=minute(s))||
+     r.after&&!ch.threads.some(t=>t.room===r.room&&
+       (t.vars.daily===r.after?t.chosen.includes('daily-0'):t.vars.casual===r.after&&t.chosen.includes('0'))&&
+       s.day-Math.floor(last(t)/1440)>=(r.days??2)))return false;
+  if(s.pendingScene||ch.call?.status==='ring'||ch.call?.status==='live'||busy(s,r.room))return 'wait';
+  const at=Math.max(minute(s),...ch.threads.filter(t=>t.room===r.room).map(t=>last(t)+1));
+  const lines=r.lines.map(([from,text])=>({from:from!,text:text!,at}));
+  ch.threads.push({id:prefix+s.day+':moved:'+r.id,tpl:prefix+r.id,room:r.room,kind:r.room==='group'?'group':'member',
+    members:[...new Set(lines.map(l=>l.from))],lines,at,turn:-1,status:'read',read:false,chosen:[],vars:{casual:r.id}});
+  ch.used[prefix+r.id]=s.day;
+  ch.used[prefix+'last:'+r.room]=s.day;
+  return 'sent';
 }
 
 // Each window can deliver once. No progression RNG, quota, action ticket or message sequence is consumed.
@@ -88,7 +116,7 @@ export function pulseCasual(s:GameState){
     const recent=(room:string)=>ch.used[prefix+'last:'+room]??-1;
     const candidates=rows.filter(r=>{
       if(ch.used[prefix+r.id]!==undefined||blocked.has(r.room)||
-         r.lines.some(([who])=>ch.closed[who!]!==undefined)||!open(s,'CASUAL/'+r.id))return false;
+         r.lines.some(([who])=>ch.closed[who!]!==undefined)||!when(s,'CASUAL/'+r.id,inDays(s))||!open(s,'CASUAL/'+r.id))return false;
       if(r.close&&(s.rel.mgr[r.room]?.rapport??0)<48)return false;
       if(r.room!=='group'&&seen(r.room)>=2)return false;
       if(r.tasks)return slot==='activity'&&jobs.some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)));

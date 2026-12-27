@@ -13,6 +13,7 @@ import {greetingDay} from './weekly-prologue';
 import {lineAuthor,clips,extras,hasClip,identity,namedLine,publicName,releaseStories} from './pulseStories';
 import { ensureBook } from "./todo";
 import {releasePersonal,reviewPersonal,type Publish} from './personal-pulse';
+import {rush} from './rush';
 import {friday,notifyFriday} from './day5';
 import {fridayStory} from './tutorial-b';
 import {ensureChat} from './chat';
@@ -41,7 +42,7 @@ import { featureOpen } from './opening';
 import { hashStr } from './rng';
 import { fixedRival } from './rival';
 import { phaseFits } from './story-phase';
-import { note, open } from './story-mark';
+import { note, open, when } from './story-mark';
 import { taskDef, type TaskResult } from './tasks';
 import { chooseCut, cutById, cuts } from './pulsePhotos';
 import { render } from '../text/josa';
@@ -937,13 +938,13 @@ export function openingSocial(st: GameState, R: Rules) {
   const board=!fs.buzz.some(b=>b.at<=at);
   if(earlyPulse(st)){
     if(!st.inbox.some(m=>m.id==='opening:lineup'))return;
-    for(const t of earlyThreads)if(t.day===0&&(t.tag?board:posts))publishEarly(st,R,t,at);
+    for(const t of earlyThreads)if(t.day===0&&(t.tag?board:posts)&&open(st,'EARLY/'+t.key))publishEarly(st,R,t,at);
     return;
   }
   if (!fs.posts.some(p=>p.at<=at && !p.rx?.pending)) {
     for (const id of ['fan_light','fan_all']) {
       const text = fanDef(id)?.posts[0];
-      if (!text) continue;
+      if (!text || !open(st,'FANACC/'+id)) continue;
       addPost(st,R,{kind:'fan',author:id,text,at,photo:null,signal:null,
         likes:likesFor(st,R,'fan',1),lines:[]});
     }
@@ -979,16 +980,21 @@ function fanPosts(st: GameState, R: Rules, n: number) {
       if(writer)writer.lastDay=st.day;
       continue;
     }
-    const def = fanDef(a.id)!;
-    const who = st.members.length ? hpick(st.members, `${a.id}|${st.day}`).id : null;
-    const v = vars(st, who);
-    const photo = def.type === '홈마' || def.type === '편집계' ? fill(`{이름} ${def.type === '홈마' ? '고화질 사진' : '편집 짤'} 한 장면`, v) : null;
-    addPost(st, R, {
-      at: st.day * 1440 + 1290 + i * 7, kind: 'fan', author: a.id, photo, text: fill(hpick(def.posts, `${a.id}|p|${st.day}`), v),
-      likes: likesFor(st, R, 'fan', a.stage === 'core' ? 1.3 : 1), lines: hpick(D.comments.fan!, `${a.id}|c|${st.day}`).map((l) => fill(l, v)), signal: null,
-    });
-    a.lastDay = st.day;
+    if(open(st,'FANACC/'+a.id))plainFanPost(st,R,a,at);
   }
+}
+
+function plainFanPost(st: GameState, R: Rules, a: FanAccount, at: number) {
+  const fs = ensureFeed(st, R);
+  const def = fanDef(a.id)!;
+  const who = st.members.length ? hpick(st.members, `${a.id}|${st.day}`).id : null;
+  const v = vars(st, who);
+  const photo = def.type === '홈마' || def.type === '편집계' ? fill(`{이름} ${def.type === '홈마' ? '고화질 사진' : '편집 짤'} 한 장면`, v) : null;
+  addPost(st, R, {
+    at, kind: 'fan', author: a.id, photo, text: fill(hpick(def.posts, `${a.id}|p|${st.day}`), v),
+    likes: likesFor(st, R, 'fan', a.stage === 'core' ? 1.3 : 1), lines: hpick(D.comments.fan!, `${a.id}|c|${st.day}`).map((l) => fill(l, v)), signal: null,
+  });
+  a.lastDay = st.day;
 }
 
 // ── 밤: 팬 글 · BUZZ 채우기 · 팬 계정 마음 · 검수 · 악플 · 라이벌 ─────
@@ -1048,15 +1054,27 @@ export function feedNight(st: GameState, R: Rules): string[] {
       count--;
     }
   }
+  // 툴에서 첫 두 달 앞뒤로 옮긴 팬 글은 평소 길 밖에서도 올린다(옮긴 것만)
+  const moved=(ev:string)=>when(st,ev,false)&&open(st,ev);
+  // 하룻밤에 하나라, 기간을 정해 옮긴 글을 먼저 본다(없으면 원래 차례)
+  const soonFirst=()=>[...earlyThreads].sort((a,b)=>rush('EARLY/'+a.key)-rush('EARLY/'+b.key));
   if(earlyPulse(st)){
+    const night=Math.max(day*1440+1290,abs(st));
+    fs.fans.filter(a=>(a.stage==='core'||a.stage==='steady')&&moved('FANACC/'+a.id)&&!fs.posts.some(p=>p.author===a.id&&Math.floor(p.at/1440)===day))
+      .forEach((a,i)=>plainFanPost(st,R,a,night+i*7));
     // 기존 사건과 장편 팬 글 우선. 매일 강제로 핫게를 채우지 않는다.
     const at=Math.max(day*1440+1290,abs(st));
-    for(const t of earlyThreads){
-      if(!t.day||!eligible(st,t,at))continue;
-      if(t.tag?fs.buzz.some(b=>Math.floor(b.at/1440)===day):count<=0||story)continue;
+    for(const t of soonFirst()){
+      if(!when(st,'EARLY/'+t.key,!!t.day)||!eligible(st,t,at))continue;
+      if(rush('EARLY/'+t.key)===1e9&&(t.tag?fs.buzz.some(b=>Math.floor(b.at/1440)===day):count<=0||story))continue;
       if(publishEarly(st,R,t,at))break;
     }
   }else{
+    for(const t of soonFirst()){
+      const at=Math.max(day*1440+1290,abs(st));
+      if(!when(st,'EARLY/'+t.key,false)||!eligible(st,t,at))continue;
+      if(publishEarly(st,R,t,at)){if(!t.tag)count--;break}
+    }
     fanPosts(st,R,count);
     // BUZZ: 오늘 글이 핫게 수보다 적으면 평소 글로 채움
     const todayBuzz = fs.buzz.filter((b) => Math.floor(b.at / 1440) === day).length;
@@ -1083,24 +1101,26 @@ export function feedNight(st: GameState, R: Rules): string[] {
     const V = R.feed.review, T = R.feed.troll;
     if (fs.lastDraft === null || day - fs.lastDraft >= V.draftEveryDays) {
       fs.lastDraft = day;
-      const m = hpick(st.members, `${seedKey(st)}|draft|${day}`);
+      const draftOk = (i: number) => {
+        const d = D.drafts[i]!, partner=feedJson.drafts[i]?.partner;
+        if(partner&&!st.members.some(x=>x.id===partner))return false;
+        if (feedJson.drafts[i]?.evidence === 'sleep' && !st.members.some(x => x.id === 'T20')) return false;
+        // 날 판정: 첫 주 소재 제한 · 시기 꼬리표(story-phase.ts: 녹음 · 티저 · 쇼케이스 글이 그 전에 안 나오게). 툴에서 옮긴 글은 옮긴 때
+        return when(st, 'DRAFT/' + i, !(day < 7 && (d.topic?.startsWith('word:') || d.topic?.startsWith('PULSE-V1-'))) && phaseFits(feedJson.drafts[i]?.phase,st,R)) && open(st, 'DRAFT/' + i);
+      };
+      // 기간을 정해 옮긴 원고가 있으면 그 글 주인의 차례로 먼저 낸다
+      const due = D.drafts.map((_, i) => i).filter((i) => rush('DRAFT/' + i) < 1e9 && draftOk(i) && (!D.drafts[i]!.member || st.members.some((x) => x.id === D.drafts[i]!.member)))
+        .sort((a, b) => rush('DRAFT/' + a) - rush('DRAFT/' + b))[0];
+      const m = st.members.find((x) => x.id === (due === undefined ? undefined : D.drafts[due]!.member)) ?? hpick(st.members, `${seedKey(st)}|draft|${day}`);
       const eligible = cuts.filter(c => {
         const b=bibleEntry(c.id);
         if(c.id.startsWith('PULSE-V1-')&&(!b||b.after||day<7||b.member!==m.id))return false;
         return (!c.afterDebut || st.company.debutDay!=null) &&
           [c.partner,b?.partner].every(id=>!id||st.members.some(other=>other.id===id));
       });
-      const cut = chooseCut(fs.photoShelf ?? { count: 0, history: [] }, m.id, eligible, R.feed.photoInterval);
+      const cut = due !== undefined ? undefined : chooseCut(fs.photoShelf ?? { count: 0, history: [] }, m.id, eligible, R.feed.photoInterval);
       // 첫 주도 작성자를 확인한다. 이전 시드의 선택이 유효하면 그대로 쓴다.
-      const pool = D.drafts.flatMap((d, i) => {
-        if (day < 7 && (d.topic?.startsWith('word:') || d.topic?.startsWith('PULSE-V1-'))) return [];
-        const partner=feedJson.drafts[i]?.partner;
-        if(partner&&!st.members.some(x=>x.id===partner))return [];
-        if(!phaseFits(feedJson.drafts[i]?.phase,st,R))return []; // 시기 꼬리표(story-phase.ts): 녹음 · 티저 · 쇼케이스 글이 그 전에 안 나오게
-        if (feedJson.drafts[i]?.evidence === 'sleep' && !st.members.some(x => x.id === 'T20')) return [];
-        if (!open(st, 'DRAFT/' + i)) return [];
-        return day < 7 || !d.member || d.member === m.id ? [i] : [];
-      });
+      const pool = D.drafts.flatMap((d, i) => draftOk(i) && (day < 7 || !d.member || d.member === m.id) ? [i] : []);
       const roll = hashStr(`${seedKey(st)}|${m.id}|draft|${day}`);
       const picked = pool[roll % pool.length]!;
       const owner = D.drafts[picked]?.member;
@@ -1108,8 +1128,8 @@ export function feedNight(st: GameState, R: Rules): string[] {
         ? pool.filter(i => !D.drafts[i]!.member || D.drafts[i]!.member === m.id)
         : pool;
       // 이전 추첨이 겹칠 때만 다시 고른다. 사진 글의 item 0은 원고 번호가 아니다.
-      let item = cut ? 0 : eligibleDrafts[roll % eligibleDrafts.length]!;
-      if (!cut) {
+      let item = cut ? 0 : due ?? eligibleDrafts[roll % eligibleDrafts.length]!;
+      if (!cut && due === undefined) {
         const recent = new Set(fs.tasks.flatMap(t =>
           t.kind === 'draft' && !t.cutId && t.member === m.id && day + 1 - t.day <= 7
             ? [D.drafts[t.item]?.text] : []));
@@ -1132,10 +1152,11 @@ export function feedNight(st: GameState, R: Rules): string[] {
       }
     }
     const pressure = st.group.opinion < T.opinionBelow || st.group.popularity >= T.popularityAtLeast;
-    if (day >= T.startDay && pressure && (fs.lastTroll === null || day - fs.lastTroll >= T.everyDays)) {
+    const trolls = D.trolls.flatMap((_, i) => when(st, 'TROLL/' + i, day >= T.startDay) && open(st, 'TROLL/' + i) ? [i] : []);
+    if (trolls.length && pressure && (fs.lastTroll === null || day - fs.lastTroll >= T.everyDays)) {
       fs.lastTroll = day;
       const m = hpick(st.members, `${seedKey(st)}|troll|${day}`);
-      const item = hashStr(`${seedKey(st)}|${m.id}|troll|${day}`) % D.trolls.length;
+      const item = trolls.filter((i) => rush('TROLL/' + i) < 1e9).sort((a, b) => rush('TROLL/' + a) - rush('TROLL/' + b))[0] ?? trolls[hashStr(`${seedKey(st)}|${m.id}|troll|${day}`) % trolls.length]!;
       const uid = `troll:d${day}:${m.id}`;
       fs.tasks.push({ uid, kind: 'troll', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       const text = fill(D.trolls[item]!.text, vars(st, m.id));

@@ -35,12 +35,12 @@ export const isEvent = (id: string): boolean => id.startsWith('e.');
 const table = days.scenes as Record<string, Place>;
 const kindOf = (s: GameState, id: string) => eventOf(s.story?.runs[id]?.ev ?? id)?.kind;
 /** 배치 표의 한 줄. 멤버마다 하나씩인 이벤트는 같은 줄을 같이 쓴다 */
-const placeOf = (id: string): Place | undefined => table[baseId(id)];
+export const placeOf = (id: string): Place | undefined => table[baseId(id)];
 const member = (s: GameState, id: string) => s.members.find((m) => m.id === id);
-const roomOf = (d: EventDef) => d.room ?? d.who?.[0] ?? '';
+export const roomOf = (d: EventDef) => d.room ?? d.who?.[0] ?? '';
 
 /** 칸의 시각(분) */
-const AT: Record<Spot, number> = { morning: 480, start: 600, noon: 720, end: 1080, night: 1140, side: 1140 };
+export const AT: Record<Spot, number> = { morning: 480, start: 600, noon: 720, end: 1080, night: 1140, side: 1140 };
 
 export const isPeriod = (p: Place): boolean => p.day !== undefined && (p.until ?? p.day) > p.day;
 /** 겹칠 때 먼저인 차례: 다른 이벤트가 넘긴 것 → 메인 → 기간(끝이 가까운 것) → 조건. 같으면 order */
@@ -206,10 +206,12 @@ export function eventDone(s: GameState, R: Rules, id: string): boolean {
 }
 
 // ── LINK · PULSE · 메일로 보내기 ──
+/** LINK · PULSE · 메일이 갈 수 있는 마지막 날. 기간이 아니면 다음 날까지 */
+export const lastSend = (p: Place): number | undefined => (p.day === undefined ? undefined : (p.until ?? p.day) + (isPeriod(p) ? 0 : 1));
 /** 때가 됐는가. 정한 날에 못 간 것은 다음 날 바로 간다(기간은 지나면 안 간다). 주말은 시계가 흐르지 않아 아침에 간다 */
-function timeTo(s: GameState, p: Place): boolean {
+export function timeTo(s: GameState, p: Place): boolean {
   const last = p.until ?? p.day;
-  if (p.day !== undefined && (s.day < p.day || s.day > last! + (isPeriod(p) ? 0 : 1))) return false;
+  if (p.day !== undefined && (s.day < p.day || s.day > lastSend(p)!)) return false;
   const [h, m] = (p.time ?? '').split(':').map(Number);
   return p.day !== undefined && s.day > last! || s.phase === 'night' || s.day % 7 > 4 || s.minute >= (p.time ? h! * 60 + (m ?? 0) : AT[p.spot]);
 }
@@ -239,18 +241,27 @@ function asking(s: GameState, R: Rules, room: string): boolean {
     || room === 'T02' && taegunOptions(s, R).length > 0;
 }
 
+/** 때가 돼도 지금 못 보내는 까닭. 없으면 ''. send와 event-why.ts가 같이 쓴다 */
+export type SendBlock = '' | 'link' | 'invite' | 'member' | 'closed' | 'asking' | 'feed';
+export function sendBlock(s: GameState, R: Rules, id: string, d: EventDef): SendBlock {
+  const room = roomOf(d);
+  if (d.kind === 'PULSE') return feedOpen(s, R) ? '' : 'feed';
+  if (d.kind !== 'LINK') return '';
+  if (!linkOpen(s, R)) return 'link';
+  if (pendingInvite(s)) return 'invite';
+  if (room !== 'group') {
+    if (!member(s, room)) return 'member';
+    if (isClosed(s, room)) return 'closed';
+  }
+  // 시각이 정해진 것은 그 시각에서 본다: 그날 밤에야 생기는 물음(저녁 반응)은 낮의 LINK를 막지 않는다
+  const due = arrivalAt(s, R, id, room);
+  return (due.set ? atClock(s, due.at % 1440, () => asking(s, R, room)) : asking(s, R, room)) ? 'asking' : '';
+}
 function send(s: GameState, R: Rules, id: string, d: EventDef): void {
-  const room = roomOf(d), g = storyOf(s);
-  if (d.kind === 'LINK') {
-    if (!linkOpen(s, R) || pendingInvite(s) || room !== 'group' && (!member(s, room) || isClosed(s, room))) return;
-    // 같은 방에 답할 것이 있으면 답한 뒤에 보낸다(기간이 지나도 잃지 않는다)
-    // 시각이 정해진 것은 그 시각에서 본다: 그날 밤에야 생기는 물음(저녁 반응)은 낮의 LINK를 막지 않는다
-    const due = arrivalAt(s, R, id, room);
-    if (due.set ? atClock(s, due.at % 1440, () => asking(s, R, room)) : asking(s, R, room)) {
-      if (!g.due.includes(id)) g.due.push(id);
-      return;
-    }
-  } else if (d.kind === 'PULSE' && !feedOpen(s, R)) return;
+  const room = roomOf(d), g = storyOf(s), block = sendBlock(s, R, id, d);
+  // 같은 방에 답할 것이 있으면 답한 뒤에 보낸다(기간이 지나도 잃지 않는다)
+  if (block === 'asking' && !g.due.includes(id)) g.due.push(id);
+  if (block) return;
   eventStart(s, R, id);
   const run = g.runs[id];
   if (!run) return;
@@ -273,9 +284,11 @@ function send(s: GameState, R: Rules, id: string, d: EventDef): void {
 export function passQuiet(s: GameState, R: Rules): void {
   for (let v; (v = tutPick(s, R, slotNow(s)))?.fresh && !eventOf(v.id)!.cmds.some((c) => c.c === 'say' || c.c === 'ask');) eventStart(s, R, v.id);
 }
+/** 첫 만남을 마치기 전에는 아무것도 오지 않는다 */
+export const delivering = (s: GameState): boolean => weekly(s) && (!!s.day || week1Day(s));
 /** LINK · PULSE · 메일을 때가 되면 보낸다 */
 export function deliverEvents(s: GameState, R: Rules): void {
-  if (!weekly(s) || !s.day && !week1Day(s)) return; // 첫 만남을 마치기 전에는 아무것도 오지 않는다
+  if (!delivering(s)) return;
   passQuiet(s, R);
   // 겹쳐서 미루는 장면은 적어 둔다. 다음 날 조건이 틀려져도 나온다
   for (const spot of Object.keys(AT) as Spot[]) for (const id of heldAt(s, spot)) if (!s.story?.held?.includes(id)) (storyOf(s).held ??= []).push(id);

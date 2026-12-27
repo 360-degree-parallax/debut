@@ -107,6 +107,7 @@ export function newsPitch(s:GameState):Pitch|undefined{
   const live=t.code.startsWith('L'),age=now8(s)-t.at;
   if(live?(s.day!==t.day+1||s.minute>=720):(age<360||age>2880))continue;
   const id=live?'live_slip':'good_review';
+  if(!open(s,'INC/'+id))continue; // 툴에서 옮긴 때 · 더한 조건은 이 길에도
   if(used.some(i=>i.page8?.take&&(i.id===id&&i.day>s.day-(live?8:7)||i.members[0]===cut.who&&i.day>s.day-14)))continue;
   const m=s.members.find(x=>x.id===cut.who);
   if(!m||live&&m.skills.comm>=35||!live&&s.group.popularity<6)continue;

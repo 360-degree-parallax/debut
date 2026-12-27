@@ -18,7 +18,7 @@ import {openPlan,trySwap,writeSwap,rememberRec} from './today-swap';
 import {previewBefore} from './week-preview';
 import {project} from './plan-tools';
 import type {Fixture} from './config';
-import {note} from './story-mark';
+import {note,open} from './story-mark';
 import {render} from '../text/josa';
 import DATA from '../../data/week-themes.json';
 
@@ -107,7 +107,7 @@ export function eveNight(s:GameState,R:Rules,F:Rec=TEST_FIXTURE):void{
   const w=s.studio;
   if(!w?.plan?.daily||s.phase!=='night'||w.eve?.day===s.day||w.week!==Math.floor(s.day/7)||s.day%7>4)return;
   const x=todayAct(s,w,R);
-  if(!x)return;
+  if(!x||!open(s,'EVE/'+x.act))return;
   const eve:Eve={day:s.day,act:x.act,...speakerOf(s,w,x)};
   w.eve=eve;
   if((E.routes as Record<string,string>)[x.act]!=='link')note(s,R,'EVE/'+x.act,undefined,eve.who);

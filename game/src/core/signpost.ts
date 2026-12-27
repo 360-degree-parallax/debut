@@ -1,5 +1,6 @@
 // DEC-131 목표 미리 알기(새 저장 opening.flow 'fixed4'만): ① 예보 줄(값 읽기는 signpost-state.ts) ② 대표 알림 · 멤버 지루함 톡(pressure.ts가 섞음) ③ 모의 평가(추천은 주간표 목표 강조, 카드 없음) ④ 큰 예산 저금 막대 · 회의 잠금(budget.ts) ⑤ 튜토리얼 홍보 일(주간표 DAY 5 예약, 가로막기 없음).
 // 값은 rules signpost(가안), 글은 data/signpost.json(자리글). 화면 · 브라우저 API 없음. 숨김 값은 안 읽음 — 인기 · 남은 날 · 잔고 · 고정비 · 본업 평균(보이는 값)만.
+import { open } from './story-mark';
 import type { Rules } from './config';
 import { savingTarget } from './budget';
 import { ensureOps, fixedPerMonth } from './company';
@@ -25,7 +26,7 @@ export function signpostNight(st: GameState, R: Rules): void {
   // 예보 ↓가 이어진 날 → 대표 알림(쉬는 날 수 지킴)
   const b = forecastBucket(st, R, next);
   sp.down = b === 'down' ? sp.down + 1 : 0;
-  if (sp.down >= S.ceoDown.days && (sp.ceoDay === undefined || next - sp.ceoDay >= ceoDownCooldown(st, R))) {
+  if (sp.down >= S.ceoDown.days && open(st, 'CEO/forecast') && (sp.ceoDay === undefined || next - sp.ceoDay >= ceoDownCooldown(st, R))) {
     sp.ceoDay = next;
     say(st, 'ceo', 'forecast-down', 'ceo', pickBy(SIGNPOST_TEXT.ceo.down, next), [], `fd${next}`);
   }
