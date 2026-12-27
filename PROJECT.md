@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-27 · Claude · `claude/event-tool-screens` · [#467](https://github.com/360-degree-parallax/debut/pull/467)(#465 위) · 이벤트 툴 새 화면(로드맵 · 캘린더 · 타임라인 · 이벤트 목록 · 플로우 · 멤버 · 지표), 있던 이벤트의 날짜 옮기기, 수치 고치기 통로 검토 중. 상태와 남은 일은 [인계 지시서](game/docs/event-tool/HANDOFF.md). 캘린더는 고른 시안으로 바꾸는 중(`claude/event-calendar-wip`). 이벤트 원고 · 배치 · 제작 완료 수 · 합계 유지.
+
 2026-12-27 · Claude · `claude/event-move-core` · [#465](https://github.com/360-degree-parallax/debut/pull/465)(#458 위) · 게임이 이벤트 툴에서 옮긴 날짜와 고친 수치를 읽는 부분 검토 중. 지금 자료에는 옮긴 것과 고친 것이 없어 배치와 원고는 그대로다. 제작 완료 수 · 분모 · 합계 유지. 남은 일: 최종 코드로 24주 · 옛 저장 비교.
 
 2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴 검토 중. 배치와 이벤트를 한곳에서 고친다: 맵(메인 · 기간 · 조건)과 데이터베이스(멤버 · 지표 · 이벤트), 새 탭 테스트 플레이, GitHub 저장. 1주차와 2주차 이후의 배치 자료 셋은 [event-days.json](game/data/event-days.json) 한 표로, 툴에서 만든 이벤트와 지표는 [event-db.json](game/data/event-db.json)에 있다. 이벤트 자료는 [툴로만 고치게 잠근다](AGENTS.md). 이 PR이 main에 병합될 때 적용되는 기준이다. 있던 장면의 날 · 순서 · 글과 지표 값은 그대로다. 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 병합 뒤 main 가지 보호 켜기와 첫 저장 확인, 실기기 확인.

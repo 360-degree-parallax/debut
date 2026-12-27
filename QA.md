@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+2026-12-27 · Claude · `claude/event-tool-screens` · [#467](https://github.com/360-degree-parallax/debut/pull/467) · 화면별 시험 통과. 남은 확인: `event-tool-ui.mjs`, 5,000개와 10,000개 속도, 실기기, 옮긴 이벤트 일부가 나오지 않는 문제([인계 지시서](game/docs/event-tool/HANDOFF.md) 4절).
+
 2026-12-27 · Claude · `claude/event-move-core` · [#465](https://github.com/360-degree-parallax/debut/pull/465) · 단위 시험 334개 통과. 최종 코드의 24주 비교와 옛 저장 열기는 남음.
 
 2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴과 비주얼노벨 지표 게이지 검토 중

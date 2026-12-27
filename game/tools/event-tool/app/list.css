@@ -1,5 +1,5 @@
 /* 이벤트 목록: 거르기 줄 · 표 · 오른쪽 쓰기 칸 */
-.db.lt.ev .list{display:flex;flex-direction:column;min-width:0;min-height:0}
+.db.lt.ev:not(.show) .list{display:flex;flex-direction:column;min-width:0;min-height:0}
 .lt .lhead{gap:6px;flex-wrap:wrap;padding:8px 12px 4px}.lt .lhead h2{margin-right:auto;font-size:18px}.lt .lhead .btn{height:44px}
 .lt .howrow{flex-wrap:wrap;gap:6px;margin:0 12px 6px;align-items:center}
 .lt .howrow select{height:44px;max-width:150px;padding:0 8px;border-radius:8px;background:var(--soft);font-size:14px;font-weight:600}
@@ -67,7 +67,7 @@ body:has(.box[data-for=list]) .split.r{display:none}
 .newbox select,.newbox input{height:44px;padding:0 10px;border:1px solid var(--line2);border-radius:8px}.newbox input{width:100%}.newbox .seg button{min-height:44px}
 .newbox .dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.newbox .btn{height:44px}
 @media (max-width:999px){
-  .lt .lhead{padding:4px 8px 2px}.lt .howrow{margin:0 8px 4px;flex-wrap:nowrap;overflow-x:auto}.lt .howrow>*{flex:none}.chiprow{margin:0 8px 4px;flex-wrap:nowrap;overflow-x:auto}.chiprow>*{flex:none}
+  .lt .lhead{padding:4px 8px 2px}.lt .howrow{margin:0 8px 4px;gap:4px}.lt .howrow select{max-width:104px}.chiprow{margin:0 8px 4px}
   body:has(.box[data-for=list]) .pane{left:0;width:auto!important}
 }
 @media (max-height:480px){.lt .lhead h2 small{display:none}}
