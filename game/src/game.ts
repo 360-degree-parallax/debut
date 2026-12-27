@@ -31,6 +31,7 @@ import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, nameManage
 import {ticketThread} from './core/day7';
 import { beginCameraDay, PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, managerNamed, tutSetMarker, tutTask, tutPick } from './core/tutscene';
 import { idolBadge, type IdolChange } from './core/idol';
+import { storyWait } from './core/story-wait';
 import { advance, dequeue, endDay, enqueue, finishAll, runUrgent, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
 import { chooseSettle, closeNotebook, openReport } from './core/notebook';
@@ -427,7 +428,7 @@ export const act = logged({
       const r = runWeekdays(st, R, {
         start: (x) => act.start(x),
         finish: (x) => { act.finishAll(x); },
-        endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+        endDay: (x) => { if (storyWait(x) || !canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
         ...opts,
       });
       const w = st.studio;
@@ -450,7 +451,7 @@ export const act = logged({
       const r = nextDay(st, R, {
         start: (x) => act.start(x),
         finish: (x) => { act.finishAll(x); },
-        endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+        endDay: (x) => { if (storyWait(x) || !canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
         ...opts,
       }, from);
       if (done && st.day !== from && st.dayFlow) st.dayFlow.cuts = [...st.dayFlow.cuts.filter((c) => c.day !== from && Math.floor(c.day / 7) === Math.floor(from / 7)), done];

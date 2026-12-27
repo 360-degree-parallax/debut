@@ -134,7 +134,7 @@ export function NightMoon({ s, R, studio, jobIds, run, dday, go, items, act, wee
         <button type="button" class="nm-item" data-night-item={x.key} data-chip={x.chip} data-room={x.room}
           data-must={x.must || undefined} aria-label={x.aria} onClick={() => act(x)}>
           <MiniFace face={x.face} />
-          <span>{x.label}{x.must && <small>{TEXT.locked}</small>}</span>
+          <span>{x.label}{x.must && <small>{x.act.type === 'review' ? TEXT.locked : TEXT.lockedLink}</small>}</span>
           {x.due && !x.must && <em class={x.due}>{x.due === 'today' ? TEXT.today : TEXT.later}</em>}
         </button></li>)}</ul>
       {list.rest > 0 && <button type="button" class="nm-more" data-chip-more onClick={() => setPage((n) => n + 1)}>{nightText(TEXT.more, { n: list.rest })}</button>}

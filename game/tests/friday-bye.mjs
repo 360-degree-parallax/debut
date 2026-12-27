@@ -115,6 +115,8 @@ try {
       if(await click('.inc-talk .inc-close')||await click('.inc-talk .opt:not([disabled])')){await p.waitForTimeout(700);continue}
       // 금요일 주말 약속 대화가 열려 있으면 HOME으로 나가기 전에 답함
       if(await click('.ivt-later')){await p.waitForTimeout(900);continue}
+      // 이야기 LINK는 답해야 하루를 마친다: 방이 열려 있으면 첫 답
+      if(!await p.locator('section.df:visible').count()&&await click('.chat-opt:not([disabled])')){await p.waitForTimeout(900);continue}
       // 사건 뒤 메신저에 남아 있으면 HOME으로
       if(!await p.locator('section.df:visible').count()&&!await fb.count()){await p.locator('.mtabs button',{hasText:'HOME'}).first().click({timeout:3000}).catch(()=>{});await p.waitForTimeout(700);if(await p.locator('section.df:visible').count())continue}
       // 저녁 전화가 와 있으면 뒤 화면이 가려지므로 먼저 넘김

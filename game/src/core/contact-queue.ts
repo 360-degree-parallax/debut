@@ -23,7 +23,7 @@ export function syncContacts(s:GameState){
   if(!ch)return;
   const call=ch.call;
   const free=freeLink(s);
-  // 유료 구간에도 시리즈 전화는 답할 LINK를 기다린다. 기존 POST와 LINK 순서는 유지.
+  // 유료 구간에도 시리즈 전화는 그 멤버에게 답할 LINK를 기다린다. 기존 POST와 LINK 순서는 유지.
   if(!free&&!call?.waitingForLink&&!(call?.status==='ring'&&call.script.startsWith('lk:phone')))return;
   const start=s.day*1440,now=start+s.minute,night=s.phase==='night';
   // 하루를 한 번에 끝낸 날의 밤: 「지금」(연습 끝 시각)으로 밀거나 당기지 않는다. 연락은 정한 시각에, 연습 중에 답해 풀린 것은 답한 뒤에
@@ -50,7 +50,9 @@ export function syncContacts(s:GameState){
   // 일반 연락 간격은 LINK끼리만 적용한다. 마지막 답의 같은 틱에서 수신을 연다.
   const due=(at:number)=>at<=now||(night&&at<start+1440);
   if(call?.status==='ring'&&due(call.at)){
-    if(list.some(x=>due(x.at)||x.id===q.active)||Array.from(callbacks.values()).some(t=>due(t.at))){
+    // 전화와 LINK는 따로 온다. 거는 멤버에게 답할 말이 남았을 때만 이야기가 어긋나지 않게 기다린다
+    const asked=new Set(ch.threads.filter(t=>t.room===call.member).map(key)),mine=callbacks.get(call.member);
+    if(list.some(x=>asked.has(x.id)&&(due(x.at)||x.id===q.active))||mine&&due(mine.at)){
       call.waitingForLink=true;
     }else if(call.waitingForLink){
       delete call.waitingForLink;

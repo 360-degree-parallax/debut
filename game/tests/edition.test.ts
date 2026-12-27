@@ -1,4 +1,5 @@
 // 첫 출시 유료판(DEC-189 · 190): 무료 구간 경계 · 소유 · 배속 · 구매 화면 신호.
+import {answerStories} from './answer-stories';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, newStoryGame, R } from '../src/game';
 import { canChooseSpeed, freeWeeks, FULL_EDITION, needsPurchase, owned, resumeWeek, salePrice } from '../src/core/edition';
@@ -108,6 +109,8 @@ describe('유료판 화면 저장', () => {
     expect(act.week.run(pending, (d) => edition.tryStartDay(d)).stop).toBe('choice');
     expect(edition.isBlocked()).toBe(false);
     const s = planned(56, 2); // Use an uninterrupted day so the run reaches the purchase check.
+    act.week.run(s, (d) => edition.tryStartDay(d));
+    answerStories(s); // 이야기 LINK에 답한 뒤 구매 확인에 닿는다
     act.week.run(s, (d) => edition.tryStartDay(d));
     expect(s.day).toBe(56);
     expect(edition.isBlocked()).toBe(true);

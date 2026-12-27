@@ -1,4 +1,5 @@
 // DEC-197 「한 번 정하고 하루씩」의 엔진: 확정 뒤 잠금 · 하루 마감 직전 멈춤 · 다음 날 버튼 한 번.
+import {answerStories} from './answer-stories';
 import {expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
@@ -60,6 +61,7 @@ it('하루 마감 직전에서 멈추고 다음 날 버튼은 한 번만 넘긴�
   expect([first.stop,s.day,s.phase]).toEqual(['day',70,'night']);
   expect(act.week.run(s).stop).toBe('day'); // 다시 불러도 넘어가지 않음
   expect(s.day).toBe(70);
+  answerStories(s);
   const back=deserialize(serialize(s));
   expect([back.day,back.phase,back.studio?.plan?.daily]).toEqual([70,'night',true]);
   expect(act.week.next(back,70)).not.toBeNull();

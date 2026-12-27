@@ -7,6 +7,7 @@ import {arrived} from './chat';
 import {weekReview} from './week-review';
 import {dueReviews} from './wordReview';
 import {incidentDef} from './incidents';
+import {storyWait} from './story-wait';
 
 export interface EndDayItem {
   kind:'link'|'review'|'cards'|'incident';
@@ -24,14 +25,16 @@ const name=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name;
 export function endDayItems(s:GameState,reviewRequired:boolean):EndDayItem[]{
   const out:EndDayItem[]=[];
   const waits=(s.chat?.threads??[]).filter(t=>t.status==='wait'&&t.kind!=='group'&&t.kind!=='call'&&!isPosterThread(t)&&!urgentHeld(t)&&arrived(s,t));
+  const story=storyWait(s)?.room;
   const rooms=new Set(waits.map(t=>t.room));
+  if(story)rooms.add(story);
   for(const room of rooms){
     const who=name(s,room);
     // 급한 톡만 남은 방: 멤버가 대신 정하지 않고 카드 기한까지 기다린다(DEC-227)
     const mine=waits.filter(t=>t.room===room), urgent=mine.every(isUrgentLink);
     const last=urgent&&mine.every(t=>(s.hand?.cards.find(c=>c.uid===t.vars?.card)?.expires??s.day)<=s.day);
-    out.push({kind:'link',key:'link:'+room,title:'LINK 답장 대기 · '+(who??'업무 연락'),
-      note:urgent?(last?TEXT.urgent.endLast:TEXT.urgent.endLater):who?'그대로 두면 멤버가 스스로 결정해요':'답장을 기다리는 연락이에요',action:'답장',target:room});
+    out.push({kind:'link',key:'link:'+room,title:'LINK 답장 대기 · '+(who??(room==='group'?'단톡':'업무 연락')),
+      note:room===story?'답해야 하루를 마칠 수 있어요':urgent?(last?TEXT.urgent.endLast:TEXT.urgent.endLater):who?'그대로 두면 멤버가 스스로 결정해요':'답장을 기다리는 연락이에요',action:'답장',target:room,...(room===story?{must:true}:{})});
   }
   for(const t of dueReviews(s))out.push({kind:'review',key:t.uid,
     title:'PULSE 검수 · '+(name(s,t.member)??'멤버')+' 게시물'+(t.heldReview?' (보류 중)':''),
