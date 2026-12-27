@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-27 · Codex · codex/resume-checks · 병합 시 [Actions 시뮬레이션 재개](game/docs/event-tool/REACH.md) 적용. 검사 방식만 변경해 제작 합계 유지.
+
 - 2026-12-27 · Codex · `codex/event-grade-sync` · 병합 때 적용 · [고정 수치와 난이도 연동](game/docs/event-tool/REACH.md)을 이벤트 툴에 추가하고 첫 팀 26개 이벤트의 41개 조건을 주차별로 연결한다. 기존 도구 확장으로 제작 진행판 87/99, 충족 27/33은 유지한다.
 
 - 2026-12-27 · Claude · `claude/link-daytime` · 병합 때 적용 · LINK 톡 다섯 건이 글 속 때보다 일찍 오던 것을 고침(저녁 인사 · 「오늘 연습」 실패 톡 · 양치와 야식 · 23시 16분 · 저녁 못 먹은 밥솥). 글과 저장 형식은 그대로이고 도착 시각만 늦춤. 제작 진행판 합계는 유지.

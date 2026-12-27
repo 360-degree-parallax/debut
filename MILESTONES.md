@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-27 · Codex · codex/resume-checks · 전 구간 검증 자동화. 플레이 판정·합계 유지. 다음 검수는 중단된 묶음의 재개와 96판 합산.
+
 2026-12-27 · Codex · [#463](https://github.com/360-degree-parallax/debut/pull/463) · [집필 기준 개정](00-bible/03-scenario.md#review) 검토 중. M1~M2 원고와 실행 변경 없음. 플레이 판정·합계 유지. 다음 검수는 기존 사건의 실제 선택 경로별 대조.
 
 2026-12-27 · Codex · codex/predebut-retention · 첫 팀 데뷔 전 이탈 상담에서 두 이유를 동등하게 인정한다. 신호 시점과 계약 조건은 유지한다.
