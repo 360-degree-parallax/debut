@@ -43,7 +43,7 @@ function findings() {
     }
     const known = new Set(list.filter((x) => x.group === 'error').flatMap((x) => x.ids));
     for (const { v, t } of entries()) { const why = t.edit && offHours(rowOf(v)); if (why && !known.has(v.id)) list.push({ group: 'note', ids: [v.id], text: why }); }
-    for (const c of clashes(entries())) list.push({ group: 'clash', ids: c.ids.slice(0, 6), text: c.text });
+    for (const c of clashes(entries())) list.push({ group: 'clash', ids: c.ids.slice(0, 6), text: c.text, kind: c.kind, level: c.level });
     const { broken, loops } = window.FLOW.refs();
     for (const b of broken) list.push({ group: 'link', ids: EV.has(b.id) ? [b.id] : [], text: b.text });
     for (const [kind, text] of [['run', '끝없이 이어지는 고리예요.'], ['wait', '서로를 기다려서 나오지 못할 수 있어요.']]) for (const g of loops[kind]) list.push({ group: 'link', ids: g.slice(0, 6), text });
@@ -52,15 +52,69 @@ function findings() {
   }
   return cache.list;
 }
-const goRow = (id) => h('button.go', { onclick: () => go(id) }, h('span', {}, h('b', {}, EV.get(id)?.title ?? id)), icon('next'));
-const row = (x) => h('div.finding', {}, h('p', {}, h('span.tag' + (x.group === 'error' ? '.k-지표' : ''), {}, GROUPS[x.group]), ' ', x.text), x.ids.map(goRow));
+/** 급한 차례. 처음에는 개수가 있는 것 중 앞의 것을 연다 */
+const URGENT = ['error', 'clash', 'link', 'note', 'review'];
+/** 지금 판정이 아는 시간 충돌의 이름(clashes의 kind) */
+const CLASH = { room: '같은 방', member: '같은 멤버', busy: '답 기다림', early: '일찍 감', order: '앞뒤 순서' };
+/** 등급 알림의 긴 문장 → { head, cells: [[주, 무엇]], rest }. 문장은 reach.mjs가 만든다 */
+function gradeParts(text) {
+  const cells = [], put = (w, v) => cells.push([w, v]);
+  let head = text, rest = '';
+  const at = text.search(/\d+주(?:부터)?[ ,]/);
+  if (at < 0 || !/(→|대체값)/.test(text)) return null;
+  head = text.slice(0, at).replace(/(이전 기준과 달라요\.)?\s*·?\s*$/, '').trim();
+  const body = text.slice(at), tail = /^(.*?)\s*대체값 (\S+) 이상을 써요\.$/.exec(body);
+  if (tail) {
+    for (const w of tail[1].match(/\d+주(부터)?/g) ?? []) put(w, `대체값 ${tail[2]}`);
+  } else {
+    for (const part of body.split(/ · |, /)) {
+      const m = /^(\d+주) (.+?) → (.+)$/.exec(part) ?? /^(\d+주) (대체값 .+)$/.exec(part);
+      if (m) put(m[1], m[3] === undefined ? m[2] : `${m[2]}→${m[3]}`); else rest += (rest && ', ') + part;
+    }
+  }
+  if (!cells.length) return null;
+  // 같은 값이 이어지는 주는 「1~4주」로
+  const out = [];
+  for (const [w, v] of cells) {
+    const n = +/\d+/.exec(w)[0], last = out.at(-1);
+    if (last && last.v === v && last.to === n - 1 && !w.endsWith('부터') && !last.open) last.to = n; else out.push({ from: n, to: n, v, open: w.endsWith('부터') });
+  }
+  return { head, rest, cells: out.map((c) => [c.open ? `${c.from}주부터` : c.from === c.to ? `${c.from}주` : `${c.from}~${c.to}주`, c.v]) };
+}
+const opened = new Set();
+const title = (id) => EV.get(id)?.title ?? id;
+const goRow = (id) => h('button.go', { onclick: () => go(id) }, h('span', {}, h('b', {}, title(id))), icon('next'));
+function what(x) {
+  const g = x.group === 'note' && gradeParts(x.text);
+  if (g) return h('div.fwhat', {}, g.head && h('span', {}, g.head), h('span.gcells', { title: x.text }, g.cells.map(([w, v]) => h('span.gcell', {}, h('small', {}, w), v))), g.rest && h('span', {}, g.rest));
+  return h('div.fwhat', {}, x.group === 'review' ? x.text.slice(x.text.indexOf(' · ') + 3) : x.text);
+}
+const level = (x) => (x.group === 'clash' ? CLASH[x.kind] ?? '시간 충돌' : GROUPS[x.group]);
+const row = (x) => h('div.finding.f-' + x.group + (x.level ? '.l-' + x.level : ''), {}, h('span.flv', {}, level(x)), h('div.fgo', {}, x.ids.map(goRow)), what(x));
+/** 같은 이벤트의 것은 한 줄로 묶고 펼친다 */
+function grouped(list) {
+  const by = new Map();
+  list.forEach((x, i) => { const key = x.group !== 'clash' && x.ids.length === 1 ? x.group + x.ids[0] : i; (by.get(key) ?? by.set(key, []).get(key)).push(x); });
+  return [...by.values()];
+}
+/** 묶은 줄의 한 마디: 등급 알림은 지표 이름, 나머지는 첫 문장 */
+const brief = (xs) => [...new Set(xs.map((x) => (x.group === 'note' && gradeParts(x.text)?.head) || x.text))].join(' · ');
+function block(xs) {
+  if (xs.length === 1) return row(xs[0]);
+  const x = xs[0], key = x.group + x.ids[0], open = opened.has(key);
+  return h('div.fgroup', {}, h('div.finding.f-' + x.group, {}, h('span.flv', {}, level(x)), h('div.fgo', {}, goRow(x.ids[0])),
+    h('div.fwhat.one', {}, h('span.fsum', { title: xs.map((y) => y.text).join('\n') }, brief(xs)), h('button.fmore', { 'aria-expanded': String(open), onclick: () => { open ? opened.delete(key) : opened.add(key); paint(); } }, `${xs.length}건 ${open ? '접기' : '펼치기'}`))),
+    open && xs.map((y) => h('div.finding.sub', {}, h('span'), h('span'), what(y))));
+}
 function checkPage(box) {
-  const g = GROUPS[ui.check] ? ui.check : 'error', list = findings().filter((x) => x.group === g);
-  const tabs = h('div.vtabs', { role: 'group', 'aria-label': '검수 갈래' }, Object.entries(GROUPS).map(([k, name]) => h('button' + (k === g ? '.on' : ''), { 'aria-pressed': String(k === g), onclick: () => { ui.check = k; ui.scroll.check = 0; paint(); } }, `${name} ${findings().filter((x) => x.group === k).length}`)));
-  const page = h('div.checks', { onscroll: () => { ui.scroll.check = page.scrollTop; } }, h('article.post.wide', {}, h('h2', {}, '검수'), tabs, h('p.none', {}, SAY[g]),
-    list.slice(0, 100).map(row), list.length > 100 && h('p.none', {}, `${list.length - 100}개 더 있어요. 위의 것부터 고쳐 주세요.`), !list.length && h('p.none', {}, '없어요.')));
+  const all = findings(), count = (k) => all.filter((x) => x.group === k).length;
+  const g = GROUPS[ui.check] ? ui.check : URGENT.find(count) ?? 'error', list = all.filter((x) => x.group === g), rows = grouped(list);
+  const tabs = h('div.ftabs', { role: 'group', 'aria-label': '검수 갈래' }, Object.entries(GROUPS).map(([k, name]) => h('button' + (k === g ? '.on' : '') + (count(k) ? '.has.f-' + k : ''), { 'aria-pressed': String(k === g), onclick: () => { ui.check = k; ui.scroll.check = 0; paint(); } }, `${name} ${count(k)}`)));
+  const page = h('div.checks', { onscroll: () => { ui.scroll.check = page.scrollTop; } },
+    all.length ? [h('p.fsay', {}, SAY[g]), rows.slice(0, 100).map(block), rows.length > 100 && h('p.fnone', {}, `${rows.length - 100}줄 더 있어요. 위의 것부터 고쳐 주세요.`), !list.length && h('p.fnone', {}, '없어요.')] : h('p.fnone.ok', {}, '저장할 수 있어요'));
+  box.replaceChildren(h('div.fchk', {}, h('nav.fnav', {}, h('h2', {}, '검수'), tabs), page));
   // 눌러서 갔다 돌아와도 보던 자리
-  box.replaceChildren(page); page.scrollTop = ui.scroll.check ?? 0;
+  page.scrollTop = ui.scroll.check ?? 0;
 }
 
 export { checkPage, findings };

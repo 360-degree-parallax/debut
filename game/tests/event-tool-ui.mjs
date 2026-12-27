@@ -389,6 +389,27 @@ try {
     await c.close();
   }
 
+  // ── 검수: 급한 것부터 열고, 누르면 그 자리로 갔다가 보던 자리로. 오류와 시간 충돌은 시험용 저장 씨앗으로 만든다
+  {
+    const { c, p, by } = await open(1363, 800);
+    const ask = [{ c: 'ask', opts: [{ id: 'a', label: '네', list: [] }, { id: 'b', label: '아니요', list: [] }] }];
+    const room = (title) => ({ title, kind: 'LINK', room: 'T01', who: [], cmds: ask }), at = (time) => ({ day: 8, spot: 'noon', time, order: 10, map: 'LINK', lane: '2주' });
+    await p.evaluate((v) => localStorage.setItem('debut.tool.2', JSON.stringify(v)), { events: { 'e.one': room('첫 답 연락'), 'e.two': room('둘째 답 연락') }, days: { 'e.one': at('13:00'), 'e.two': at('13:30') }, texts: { 'link-events.json': [['없어진 글', '고친 글']] } });
+    await p.reload(); await p.waitForFunction(() => window.TOOL);
+    await by('검수').click();
+    const tabs = p.getByRole('group', { name: '검수 갈래' }), on = () => tabs.locator('[aria-pressed=true]').textContent();
+    assert.match(await on(), /^오류 [1-9]/);
+    assert.match(await p.locator('.checks').textContent(), /원래 글이 달라져서/);
+    const fold = p.locator('.fmore').first();
+    if (await fold.count()) { const n = await p.locator('.checks .finding').count(); await fold.click(); assert.ok(await p.locator('.checks .finding').count() > n, '같은 이벤트는 묶고 펼친다'); }
+    await tabs.getByRole('button', { name: /^시간 충돌/ }).click();
+    const clash = p.locator('.checks .finding', { hasText: '같은 방' }).first();
+    assert.equal(await clash.locator('.flv').textContent(), '같은 방');
+    await clash.locator('.go').first().click(); assert.ok(await p.locator('.pane').count());
+    await by('검수').click(); assert.match(await on(), /^시간 충돌/);
+    await c.close();
+  }
+
   // ── 이벤트 목록: 44px 한 줄, 옛 저장은 눌러야 보이고, 종류 상자와 멤버 얼굴로 거른다
   for (const [w, h, least] of [[1363, 800, 12], [844, 390, 5]]) {
     const { c, p, by } = await open(w, h);
