@@ -108,6 +108,18 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T20-rap04-mid')]: .41, [practice('T02-rap06-mid')]: .54, [practice('T03-rap06-mid')]: .56, [practice('T20-rap06-mid')]: .46,
   [practice('T01-charm02-mid')]: .41, [practice('T03-charm02-mid')]: .56, [practice('T20-charm02-mid')]: .43, [practice('T20-live-mid')]: .60,
   [practice('T01-dance01-good')]: .42, [practice('T20-dance01-good')]: .39, [practice('T02-dance01-start')]: .52,
+  // 새로 고른 그림 42장(DEC-430)
+  [day('free-T01-T20')]: .56, [day('live-T03-T20')]: .44, [day('live-T01-T02')]: .47, [day('camera-T20')]: .47,
+  [practice('T03-vocal09-good')]: .53, [practice('T03-vocal04-good')]: .66, [practice('T02-vocal02-good')]: .50, [practice('T02-dance09-good')]: .53,
+  [practice('T03-dance05-good')]: .44, [practice('T20-dance10-good')]: .48, [practice('T01-dance05-good')]: .52, [practice('T02-dance08-good')]: .51,
+  [practice('T03-dance03-good')]: .48, [practice('T20-dance09-good')]: .51, [practice('T02-dance10-good')]: .49, [practice('T02-dance08-mid')]: .53,
+  [practice('T20-dance10-mid')]: .46, [practice('T20-rap04-good')]: .48, [practice('T03-rap01-good')]: .50, [practice('T02-rap07-mid')]: .50,
+  [practice('T02-rap08-mid')]: .58, [practice('T02-rap09-mid')]: .50, [practice('T03-rap06-good')]: .46, [practice('T02-rap06-good')]: .50,
+  [practice('T02-rap05-mid')]: .50, [practice('T20-rap02-good')]: .50, [practice('T02-rap01-mid')]: .58, [practice('T20-rap01-good')]: .53,
+  [practice('T02-rap07-good')]: .54, [practice('T02-rap04-good')]: .51, [practice('T01-rap08-good')]: .48, [practice('T03-rap09-mid')]: .51,
+  [practice('T03-charm01-good')]: .50, [practice('T01-charm04-mid')]: .42, [practice('T03-charm02-good')]: .40, [practice('T03-vocal01-mid')]: .48,
+  [practice('T02-vocal06-mid')]: .53, [practice('T02-vocal08-mid')]: .53, [practice('T03-dance06-mid')]: .54, [practice('T02-dance03-mid')]: .50,
+  [practice('T20-dance03-mid')]: .53, [practice('T02-live-start')]: .51,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
