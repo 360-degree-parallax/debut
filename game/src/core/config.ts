@@ -80,6 +80,7 @@ export interface Rules {
   linkCare: LinkCareRules;
   /** 멤버가 먼저 제안하는 만남(P1-01, 가안) */
   worldInvite: import('./life/invite').WorldInviteRules;
+  worldAsk: import('./life/ask').WorldAskRules;
   /** 첫 팀 개인 이야기 12주(P1-02, 가안) */
   worldStory: import('./life/stories').WorldStoryRules;
   /** 장소별 방문 장면(P1-03, 가안) */
@@ -443,6 +444,7 @@ export const RULES: Rules = {
   hand: Object.fromEntries(Object.entries(r.hand).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HandRules,
   linkCare: Object.fromEntries(Object.entries(r.linkCare).map(([k, x]) => [k, v(x)])) as unknown as LinkCareRules,
   worldInvite: Object.fromEntries(Object.entries(r.worldInvite).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldInvite'],
+  worldAsk: Object.fromEntries(Object.entries(r.worldAsk).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldAsk'],
   worldStory: Object.fromEntries(Object.entries(r.worldStory).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldStory'],
   worldPlace: Object.fromEntries(Object.entries(r.worldPlace).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldPlace'],
   worldMemo: Object.fromEntries(Object.entries(r.worldMemo).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldMemo'],

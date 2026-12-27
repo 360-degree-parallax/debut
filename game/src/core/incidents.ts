@@ -308,7 +308,7 @@ function openOne(st: GameState, def: IncidentDef, members: string[], hard: boole
   const from = def.channel === 'dm' && members[0] ? members[0] : 'system';
   st.inbox.push({
     id: `${inc.uid}#msg`, day: st.day, minute: st.minute, channel: def.channel, from, to: 'manager',
-    text: (def.id==='skip_practice'&&members[0]&&previous(st,members[0])?previous(st,members[0])+' 오늘 밤 운영 → 연습 불참에서 대책을 정해 주세요. ':'')+(storyText ?? fillText(st, again ?? def.text, members)), read: false, incident: inc.uid,
+    text: (def.id==='skip_practice'&&members[0]&&previous(st,members[0])?previous(st,members[0])+' 밤에 LINK로 연락이 오거나 운영 → 연습 불참을 열면 대책을 정할 수 있어요. ':'')+(storyText ?? fillText(st, again ?? def.text, members)), read: false, incident: inc.uid,
   });
   return inc;
 }

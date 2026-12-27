@@ -127,10 +127,30 @@ def rival():
     out += [f'## {when[k]}\n\n> {x}\n' for k, x in d['news'].items()]
     for k, x in d['move'].items():
         out.append(f'## {move[k]} 뒤 기사\n\n순위가 올랐을 때\n\n> {x["up"]}\n\n그대로거나 내렸을 때\n\n> {x["down"]}\n')
+    out.append('## 데뷔 뒤 PULSE에 보이는 노바 레이블 계정 글\n')
+    out += [f'{when[k]}\n\n> {d["label"][k]}\n' for k in ('soon', 'come', 'tired')]
+    out.append('## 데뷔 뒤 순위 대응으로 올리는 공식 글\n')
+    out += [f'{move[k]} · 고르는 이름 「{x["name"]}」\n\n> {x["text"]}\n' for k, x in d['post'].items()]
     return '\n'.join(out)
 
 
-pages = {'01-invite.md': invite, '02-story.md': story, '03-place.md': place, '04-memo.md': memo, '05-work.md': work, '06-pair.md': pair, '07-rival.md': rival}
+def ask():
+    d = read('world-ask')
+    head = {'case': ('연습에 빠져 면담이 필요할 때', ('absRest', 'absTalk')), 'due': ('약속한 날이 다가왔을 때', ('keep', 'move')), 'weary': ('체력이 낮을 때', ('care',))}
+    out = ['# LINK 초안 · 답하면 만나는 연락\n', HEAD.format('world-ask'), '네 명 × 세 용건. 운영 창에서 하던 불참 면담 · 약속 지키기 · 회복 동행을 밤 LINK에서 답으로 고른다. 답하지 않아도 잃는 것은 없다.\n']
+    for id, m in d['members'].items():
+        me = NAME[id]
+        out.append(f'## {me}\n')
+        for k, (label, picks) in head.items():
+            r = m[k]
+            out.append(f'### {label}\n\n' + says(me, r['lines']))
+            for c in picks:
+                out.append(says('나', [r['say'] if c == 'care' else d['choices'][c]]) + says(me, r[c]))
+    out.append('## 다음으로 미룰 때\n\n' + says('나', [d['later']]))
+    return '\n'.join(out)
+
+
+pages = {'01-invite.md': invite, '02-story.md': story, '03-place.md': place, '04-memo.md': memo, '05-work.md': work, '06-pair.md': pair, '07-rival.md': rival, '08-ask.md': ask}
 for name, make in pages.items():
     path, text = here / name, make().rstrip() + '\n'
     if '--check' in sys.argv:

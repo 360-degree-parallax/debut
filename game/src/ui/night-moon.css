@@ -58,6 +58,8 @@
 .nm-rows .nm-face{grid-row:1/3}
 .nm-name{grid-column:2;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:max(13.5px,calc(15 * var(--u)));line-height:1.25}
 .nm-name>span{margin-left:.45em;font-weight:500;color:#cdbfe8}
+.nm-name>span[data-now=ask]{color:var(--fl-mint,#bafffc)}
+.nm-name>span[data-now=rift]{color:#ffb3b3}
 .nm-name>em{margin-left:.45em;font-weight:600;color:#ffb3b3}
 .nm-rows li>b{grid-column:3;font-weight:600;font-size:max(14px,calc(16 * var(--u)));color:var(--fl-mint,#bafffc);font-variant-numeric:tabular-nums}
 .nm-bar{grid-column:2/4;height:max(3px,calc(4 * var(--u)));border-radius:4px;background:#ffffff1c;overflow:hidden}

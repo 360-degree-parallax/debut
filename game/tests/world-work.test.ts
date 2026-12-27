@@ -3,7 +3,7 @@ import script from '../data/world-work.json'
 import {act,newStoryGame,R} from '../src/game'
 import {book} from '../src/core/life/shared'
 import {chooseLife,views} from '../src/core/life/index'
-import {entrusted} from '../src/core/life/delegate'
+import {entrusted,setEntrust} from '../src/core/life/delegate'
 import {bundled,followOf,followText,isGeneral,noteWork,roomFor,slotsToday,takeSlot} from '../src/core/life/workload'
 import {checkIncidents,incidentDef,INCIDENTS} from '../src/core/incidents'
 import {Rng} from '../src/core/rng'
@@ -81,4 +81,12 @@ describe('반복 업무 줄이기',()=>{
   for(const id of R.worldWork.general)expect((script.digest as any)[id],id).toBeTruthy()
  })
  it('다른 시작 방식의 판에는 적용하지 않는다',()=>{const s=start();s.opening!.flow='normal' as any;had(s,'late_night',72);expect(bundled(s,'late_night',R)).toBe(false);expect(roomFor(s,'late_night',R)).toBe(true)})
+ it('맡긴 일 스위치는 하나씩 따로 바뀌고, 둘 다 맡긴 옛 저장도 이어서 바꾼다',()=>{
+  const s=start(),b=book(s);s.phase='morning';setEntrust(s,'letters',true)
+  expect([entrusted(b,'letters'),entrusted(b,'posts')]).toEqual([true,false]);expect(b.personal).toBeUndefined()
+  const lines=b.journal.length;setEntrust(s,'letters',true);expect(b.journal.length).toBe(lines)
+  const t=start(),o=book(t);o.numbers.delegate=1;setEntrust(t,'posts',false)
+  expect([entrusted(o,'letters'),entrusted(o,'posts')]).toEqual([true,false])
+  setEntrust(t,'letters',false);expect(o.numbers.delegate).toBe(0)
+ })
 })

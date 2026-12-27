@@ -106,7 +106,7 @@ export function NightMoon({ s, R, studio, jobIds, run, dday, go, items, act, wee
   const [page, setPage] = useState(0);
   const rows = memberRows(s, R, studio), line = teamLine(s, R, studio, week), list = pageItems(items, page);
   // 네 줄에 이미 적힌 일정 이름은 아래 한 줄에서 뺌
-  const team = { ...line, parts: line.parts.filter((p) => !rows.some((r) => r.what === p.text)) };
+  const team = { ...line, parts: line.parts.filter((p) => !rows.some((r) => !r.now && r.what === p.text)) };
   return <MemberScreen.Provider value="home">
     <div class="nm-bg" aria-hidden="true" style={{ '--nm-dorm': cssUrl('art/story/dorm-night.webp') }} />
     <Sky day={s.day} />
@@ -121,7 +121,7 @@ export function NightMoon({ s, R, studio, jobIds, run, dday, go, items, act, wee
       <Week day={s.day} />
       <ul class="nm-rows">{rows.map((r) => <li key={r.id} data-night-member={r.id} data-up={r.value || undefined}>
         <MiniFace face={{ member: r.id }} />
-        <span class="nm-name">{r.name}<span>{r.what}</span>{r.tired && <em data-tired>{TEXT.tired}</em>}</span>
+        <span class="nm-name">{r.name}<span data-now={r.now?.tone}>{r.now?.text ?? r.what}</span>{r.tired && <em data-tired>{TEXT.tired}</em>}</span>
         {r.value > 0 && <><b>+{r.value.toLocaleString('ko-KR')}</b><i class="nm-bar" style={{ '--w': r.bar }} /></>}
       </li>)}</ul>
       {team.parts.length > 0 && <p class="nm-team" data-night-team>{team.parts.map((p) => <span key={p.text} data-visit-gains={p.visit || undefined}>{p.text}</span>)}</p>}

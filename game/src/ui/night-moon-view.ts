@@ -22,6 +22,9 @@ import { isUrgentLink } from '../core/urgent-link';
 import { dayJobs, jobName } from '../core/week-grid';
 import { evalAverage } from '../core/week-preview';
 import { dueReviews } from '../core/wordReview';
+import { cracked } from '../core/life/bond';
+import { location } from '../core/life/outing';
+import { render } from '../text/josa';
 import { growToday } from './day-grow';
 import { showOf } from './day-arc-view';
 
@@ -41,7 +44,8 @@ export function moonPath(f: number, r: number): string {
 }
 
 // ── 네 사람 ─────────────────────────────────────────────
-export interface NightMember { id: string; name: string; what: string; value: number; /** 막대 0~1 */ bar: number; tired: boolean }
+export interface NightMember { id: string; name: string; what: string; value: number; /** 막대 0~1 */ bar: number; tired: boolean; /** 지금 근황. 있으면 일정 대신 보임(운영 창 재기획 HOME B안) */ now?: NightNow }
+export interface NightNow { text: string; tone: 'ask' | 'rift' | 'plain' }
 const given = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name.slice(1) ?? '';
 const RESTING = /^(rest_|sched_rest|care_leave)/;
 const jobsToday = (s: GameState, w: StudioState): Job[] => w.actual?.[s.day % 7] ?? dayJobs(w, s.day % 7);
@@ -52,6 +56,19 @@ export function companyNames(s: GameState): string[] {
     return showOf(s, slot)?.name ?? s.activity?.sched[s.day]?.[slot]?.label ?? (h?.type === 'fixed' ? h.label : '');
   });
   return [...new Set(names.filter(Boolean))];
+}
+/** 답을 기다리는 말 → 잡아 둔 약속 → 깊은 갈등 → 지금 있는 곳. 오른 실력이 보이는 날은 있는 곳 대신 일정을 둔다. */
+export function memberNow(s: GameState, R: Rules, id: string, grew: boolean): NightNow | undefined {
+  if (s.opening?.flow !== 'fixed4' || s.phase !== 'night') return undefined;
+  const wait = s.chat?.threads.find((t) => t.room === id && t.status === 'wait' && /^(meet|ask|story|memo|care):/.test(t.life ?? '') && arrived(s, t));
+  if (wait) return { text: wait.life!.startsWith('meet:') ? TEXT.nowMeet : TEXT.nowAsk, tone: 'ask' };
+  const due = s.teamOps?.numbers['due' + id], left = due === undefined ? -1 : due - s.day;
+  if (left >= 0) return { text: left > 1 ? fill(TEXT.nowDue, { n: left }) : left ? TEXT.nowDue1 : TEXT.nowDue0, tone: 'plain' };
+  const rift = cracked(s, R).find((p) => p.a === id || p.b === id);
+  if (rift) return { text: render(TEXT.nowRift, { 이름: given(s, rift.a === id ? rift.b : rift.a) }) ?? '', tone: 'rift' };
+  if (grew) return undefined;
+  const at = location(s, id);
+  return { text: at === '숙소' ? TEXT.nowHome : fill(TEXT.nowAt, { name: at }), tone: 'plain' };
 }
 export function memberRows(s: GameState, R: Rules, w: StudioState): NightMember[] {
   const grows = growToday(s), tired = new Set(tiredMembers(s, R).map((m) => m.id));
@@ -68,7 +85,7 @@ export function memberRows(s: GameState, R: Rules, w: StudioState): NightMember[
       // 회사 일정이 있는 날은 짠 연습 대신 그 일정
       what = off ? TEXT.rest : company.length ? company.join(' · ') : busy ? jobName(busy) : TEXT.rest;
     }
-    return { id: m.id, name: given(s, m.id), what, value, bar: 0, tired: tired.has(m.id) };
+    return { id: m.id, name: given(s, m.id), what, value, bar: 0, tired: tired.has(m.id), now: memberNow(s, R, m.id, value > 0) };
   });
   const top = Math.max(0, ...rows.map((r) => r.value));
   return rows.map((r) => ({ ...r, bar: top ? r.value / top : 0 }));

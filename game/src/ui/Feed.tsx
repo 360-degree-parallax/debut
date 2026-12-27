@@ -20,6 +20,9 @@ import {
 } from '../core/feed';
 import type { GameState, Message } from '../core/model';
 import { act, R } from '../game';
+import WR from '../../data/world-rival.json';
+import { rivalReplies } from '../core/life/rival-post';
+import { rivalBoard, type Move } from '../core/life/nova';
 import { fixedOfT, tutPostThought } from '../core/tutscene';
 import './feed.css';
 import { Money, Num } from './num';
@@ -232,8 +235,16 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
   const thought = script && mo ? tutPostThought(s, mo.member === null ? 'group' : mo.task ? 'task' : 'member') : null;
   const times = (Object.keys(T.times) as TimeId[]).filter((k) => timeOpen(s, R, k));
   const tones = Object.keys(T.tone) as ToneId[];
-  const ready = !!(photo && tone && time) && left > 0 && timeOpen(s, R, time);
-  const text = mo ? officialPreview(s, R, mo.key, tone) : null;
+  const canPost = !!(photo && tone && time) && left > 0 && timeOpen(s, R, time);
+  // 데뷔 뒤 밤에는 말투 자리에서 이번 주 순위 대응을 고른다(PULSE B). 단추로 일상 글과 오간다
+  const { spent, list: replies } = rivalReplies(s, R, mo?.key ?? 'group');
+  const [respond, setRespond] = useState(!spent);
+  const [move, setMove] = useState<Move>('own');
+  const replying = respond && replies.length > 0;
+  const reply = replying ? replies.find((x) => x.id === move) ?? replies[0]! : null;
+  const board = rivalBoard(s, R);
+  const text = reply ? reply.text : mo ? officialPreview(s, R, mo.key, tone) : null;
+  const ready = canPost && !(reply && spent);
   const sc = scheduledOfficial(s);
   const reserved=s.feed?.posts.find(p=>p.id===sc?.id);
   const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -246,7 +257,7 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
     if (!ready || sent.current) return;
     sent.current = true;
     let err: string | null = null;
-    run((x) => { err = act.feed.post(x, photo, tone, time!); });
+    run((x) => { err = reply ? act.feed.rival(x, mo!.key, reply.id, time!) : act.feed.post(x, photo, tone, time!); });
     if (err) sent.current = false; else close();
   };
   const group = s.group.name || '우리 팀';
@@ -262,7 +273,7 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
       <section class="postsheet pu-screen" role="dialog" aria-modal="true" aria-label={PW.title}>
         <header class="ps-head pu-top">
           <button class="pu-back" aria-label="뒤로" onClick={close}>‹</button>
-          <b>PULSE</b><small class="pu-subtitle">{PW.title}</small>{!!footage(s).length&&<button class="ep-action" onClick={()=>showFilm(true)}>보관 영상 {footage(s).length}</button>}{!!drafts.length&&<button class="ep-action" onClick={()=>setDesk(true)}>촬영본 {drafts.length}</button>}<span class="ps-left">오늘 {left}회 남음</span>
+          <b>PULSE</b><small class="pu-subtitle">{PW.title}</small>{!!footage(s).length&&<button class="ep-action" onClick={()=>showFilm(true)}>보관 영상 {footage(s).length}</button>}{!!drafts.length&&<button class="ep-action" onClick={()=>setDesk(true)}>촬영본 {drafts.length}</button>}{!sc && left > 0 && replies.length > 0 && <button type="button" class="ep-action" data-reply-toggle onClick={() => setRespond(!respond)}>{respond ? WR.board.normal : WR.board.respond}</button>}<span class="ps-left">{replying && board?.us && board.nova ? `${board.fresh ? WR.board.title : WR.board.last} · ${WR.board.us} ${board.us}위 · ${board.name} ${board.nova}위` : `오늘 ${left}회 남음`}</span>
         </header>
         <div class={sc?"ps-body pl-reserved":"ps-body"}>
           {sc && (
@@ -287,10 +298,11 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
               </div>
             </div>
             <div class="ps-group pl-tone">
-              <h3><em>02</em> {PW.tone}</h3>
+              <h3><em>02</em> {replying ? WR.board.respond : PW.tone}</h3>
               <div class="ps-opts">
-                {tones.map(k=><button key={k} class={'ps-opt'+(tone===k?' on':'')} aria-pressed={tone===k} disabled={!left} onClick={()=>setTone(k)}>{mo ? officialPreview(s, R, mo.key, k) : T.tone[k].label}</button>)}
+                {replying ? replies.map((x) => <button key={x.id} data-reply={x.id} class={'ps-opt' + (reply!.id === x.id ? ' on' : '')} aria-pressed={reply!.id === x.id} disabled={!left || spent} onClick={() => setMove(x.id)}>{x.name}<small>{x.effect}</small></button>) : tones.map(k=><button key={k} class={'ps-opt'+(tone===k?' on':'')} aria-pressed={tone===k} disabled={!left} onClick={()=>setTone(k)}>{mo ? officialPreview(s, R, mo.key, k) : T.tone[k].label}</button>)}
               </div>
+              {replying && spent && <p class="pu-sub">{WR.board.spent}</p>}
             </div>
           </div>
           {mo && <article class="pu-live" aria-live="polite">

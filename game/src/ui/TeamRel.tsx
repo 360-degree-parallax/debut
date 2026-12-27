@@ -4,6 +4,7 @@ import type { GameState } from '../core/model';
 import { R } from '../game';
 import { featureOpen } from '../core/opening';
 import { pairKey } from '../core/model';
+import { cracked } from '../core/life/bond';
 import { available } from '../core/studio';
 import { firstWeekend } from '../core/first-week08';
 import { personalDay } from '../core/week-plan';
@@ -55,7 +56,7 @@ function spots(n: number): Pt[] {
   });
 }
 /** 선 모양과 이름 칩 자리. 네 명의 대각선 두 짝은 「나」 아래로 서로 반대쪽에 휘게 해 겹치지 않게 함. */
-function shape(e: MapEdge, ids: string[], p: Pt[]): { d: string; chip: Pt } {
+function shape(e: MapEdge, ids: string[], p: Pt[], rift = false): { d: string; chip: Pt } {
   const at = e.members.map((id) => ids.indexOf(id)).sort((a, b) => a - b), CENTER = centerOf(ids.length);
   if (e.kind === 'mgr') {
     const q = p[at[0]!]!;
@@ -66,7 +67,8 @@ function shape(e: MapEdge, ids: string[], p: Pt[]): { d: string; chip: Pt } {
   if (ids.length === 4 && at[1]! - at[0]! === 2) {
     const c = { x: at[0] === 0 ? 36 : 64, y: 86 };
     // 이름 칩은 위쪽 끝에서 3할 자리: 매니저 선 칩 두 줄의 한가운데라 어느 쪽에도 붙지 않음
-    const u = 0.31;
+    // 갈등 칩은 언제나 보이고 매니저 선 칩과 함께 뜨므로 한가운데(DEC-369 자리에서는 좁은 폰에서 누르는 칸이 겹침)
+    const u = rift ? 0.5 : 0.31;
     return { d: `M${a.x} ${a.y}Q${c.x} ${c.y} ${b.x} ${b.y}`, chip: { x: a.x * (1 - u) ** 2 + c.x * 2 * u * (1 - u) + b.x * u * u, y: a.y * (1 - u) ** 2 + c.y * 2 * u * (1 - u) + b.y * u * u } };
   }
   return { d: `M${a.x} ${a.y}L${b.x} ${b.y}`, chip: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - (ids.length === 4 && a.x === b.x ? -1 : 0) } }; // 세로 선 칩은 조금 위: 휜 선의 칩과 나란히 붙지 않게
@@ -84,11 +86,16 @@ export function TeamRelMap({ s, nav }: { s: GameState; nav: TeamNav }) {
   const p = spots(ids.length), CENTER = centerOf(ids.length);
   const openEdge = (e: MapEdge) => e.kind === 'mgr' ? nav.go('mgr', e.members[0]) : nav.go('pair', pairKey(e.members[0]!, e.members[1]!));
   const dim = (e: MapEdge) => !!focus && !e.members.includes(focus);
-  const lines = map.edges.map((e) => ({ e, ...shape(e, ids, p) }));
   const byRank = (a: MapEdge, b: MapEdge) => rankOf(b) - rankOf(a);
   const pairs = map.edges.filter((e) => e.kind === 'pair');
-  const changed = pairs.filter((e) => e.arrow).sort(byRank).slice(0, 2);
-  const nearest = pairs.filter((e) => e.stage).sort(byRank).slice(0, 2);
+  // 갈등이 깊은 둘: 선은 산호색, 오른쪽 맨 위에 한 장(운영 창 재기획 관계 A안). 조정은 아직 운영 창에 있음
+  const rifts = new Set(cracked(s, R).map((x) => pairKey(x.a, x.b)));
+  const isRift = (e: MapEdge) => e.kind === 'pair' && rifts.has(pairKey(e.members[0]!, e.members[1]!));
+  const lines = map.edges.map((e) => ({ e, ...shape(e, ids, p, isRift(e)) }));
+  const worst = [...rifts][0], worry = worst && pairs.find((e) => pairKey(e.members[0]!, e.members[1]!) === worst);
+  const rest = pairs.filter((e) => e !== worry), room = worry ? 1 : 2;
+  const changed = rest.filter((e) => e.arrow).sort(byRank).slice(0, room);
+  const nearest = rest.filter((e) => e.stage && !isRift(e)).sort(byRank).slice(0, room);
   const colorOf = (id: string) => map.nodes.find((n) => n.id === id)!.color;
   /** 선의 양 끝(자리 · 색): 매니저 선은 흰빛에서 멤버 색으로 */
   const ends = (e: MapEdge) => {
@@ -100,29 +107,29 @@ export function TeamRelMap({ s, nav }: { s: GameState; nav: TeamNav }) {
   const card = (e: MapEdge) => {
     const [a, b] = e.members as [string, string], art = pairScreenArt(a, b);
     return <button key={e.id} class={'t1-photo ' + (e.arrow ?? '')} data-change={e.id} style={art ? { backgroundImage: 'url(' + portraitUrl(art.file) + ')' } : undefined} onClick={() => openEdge(e)}>
-      <span><small>{e.arrow === 'down' ? T.farther : e.stage ?? RELMAP_TEXT.noStage}</small>{pairTitle(a, b)}</span></button>;
+      <span><small data-rift={isRift(e) || undefined}>{isRift(e) ? `${T.crack} · ${fill(T.crackEffect, { n: Math.round((1 - R.worldPair.growth.crack) * 100) })}` : e.arrow === 'down' ? T.farther : e.stage ?? RELMAP_TEXT.noStage}</small>{pairTitle(a, b)}</span></button>;
   };
   const node = focus ? map.nodes.find((n) => n.id === focus) : null;
   /** 그 사람의 줄: 나 먼저, 다음은 가까운 순 */
   const mine = node ? map.edges.filter((e) => e.members.includes(node.id)).sort((a, b) => (a.kind === b.kind ? byRank(a, b) : a.kind === 'mgr' ? -1 : 1)) : [];
-  const weight = (e: MapEdge) => { const [w, o] = LINE[rankOf(e) + 1]!; return !focus ? [w, o] : dim(e) ? [w, 0.12] : [Math.max(w, 2.4), 1]; };
+  const weight = (e: MapEdge) => { const [w, o] = isRift(e) ? [3, 1] as const : LINE[rankOf(e) + 1]!; return !focus ? [w, o] : dim(e) ? [w, 0.12] : [Math.max(w, 2.4), 1]; };
   return (
     <div class="t1-rel">
       <section class="t1-sky nb-map" aria-label={RELMAP_TEXT.mapLabel}>
         <svg class="t1-glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {lines.map(({ e, d }, i) => rankOf(e) >= 2 && !dim(e) && <path key={e.id} d={d} fill="none" stroke={'url(#t1g' + i + ')'} style={{ strokeWidth: '16px', opacity: 0.55 }} stroke-linecap="round" vector-effect="non-scaling-stroke" />)}
+          {lines.map(({ e, d }, i) => rankOf(e) >= 2 && !dim(e) && !isRift(e) && <path key={e.id} d={d} fill="none" stroke={'url(#t1g' + i + ')'} style={{ strokeWidth: '16px', opacity: 0.55 }} stroke-linecap="round" vector-effect="non-scaling-stroke" />)}
         </svg>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs>{lines.map(({ e }, i) => { const [from, to] = ends(e); return <linearGradient key={e.id} id={'t1g' + i} gradientUnits="userSpaceOnUse" x1={from!.p.x} y1={from!.p.y} x2={to!.p.x} y2={to!.p.y}>
             <stop offset="0.12" stop-color={from!.c} /><stop offset="0.88" stop-color={to!.c} /></linearGradient>; })}</defs>
-          {lines.map(({ e, d }, i) => { const [w, o] = weight(e); return <path key={e.id} class={'t1-edge' + (dim(e) ? ' dim' : '')} d={d} fill="none" stroke={'url(#t1g' + i + ')'}
+          {lines.map(({ e, d }, i) => { const [w, o] = weight(e); return <path key={e.id} class={'t1-edge' + (dim(e) ? ' dim' : '')} d={d} fill="none" stroke={isRift(e) ? GUARD : 'url(#t1g' + i + ')'}
             style={{ strokeWidth: w + 'px', opacity: o }} stroke-linecap="round" vector-effect="non-scaling-stroke" />; })}
           {lines.map(({ e, d }) => <path key={'h' + e.id} class="t1-hit" data-edge={e.id} d={d} fill="none" vector-effect="non-scaling-stroke" onClick={() => openEdge(e)} />)}
         </svg>
-        {lines.filter(({ e }) => e.stage && (focus ? !dim(e) : rankOf(e) >= 1)).map(({ e, chip }) => (
+        {lines.filter(({ e }) => isRift(e) ? !dim(e) : e.stage && (focus ? !dim(e) : rankOf(e) >= 1)).map(({ e, chip }) => (
           <button key={e.id} class="t1-stage" data-edge={e.id} style={{ left: chip.x + '%', top: chip.y + '%' }}
-            aria-label={title(e) + ' ' + e.stage + (e.arrow ? ' ' + arrowText(e.arrow) : '')} onClick={() => openEdge(e)}>
-            <span>{e.stage}{e.arrow && <b aria-hidden="true">{ARROW[e.arrow]}</b>}</span>
+            data-rift={isRift(e) || undefined} aria-label={title(e) + ' ' + (isRift(e) ? T.crack : e.stage) + (e.arrow ? ' ' + arrowText(e.arrow) : '')} onClick={() => openEdge(e)}>
+            <span>{isRift(e) ? T.crack : e.stage}{e.arrow && !isRift(e) && <b aria-hidden="true">{ARROW[e.arrow]}</b>}</span>
           </button>
         ))}
         <div class="t1-me" style={{ left: CENTER.x + '%', top: CENTER.y + '%' }} aria-hidden="true">{T.me}</div>
@@ -141,10 +148,11 @@ export function TeamRelMap({ s, nav }: { s: GameState; nav: TeamNav }) {
             {mine.map((e) => { const other = e.members.find((x) => x !== node.id); return (
               <button key={e.id} class="t1-row nb-row" onClick={() => openEdge(e)}>
                 {e.kind === 'mgr' ? <><i class="tp-me" aria-hidden="true">{T.me}</i><span>{T.me}</span></> : <><Face id={other!} /><span>{given(s, other!)}</span></>}
-                <em>{e.stage ?? RELMAP_TEXT.noStage}{e.arrow && ' ' + ARROW[e.arrow]}<span class="tp-go-mark" aria-hidden="true"> ›</span></em>
+                <em data-rift={isRift(e) || undefined}>{isRift(e) ? T.crack : e.stage ?? RELMAP_TEXT.noStage}{e.arrow && ' ' + ARROW[e.arrow]}<span class="tp-go-mark" aria-hidden="true"> ›</span></em>
               </button>
             ); })}
           </div> : <>
+            {worry && <><h3>{T.worry}</h3>{card(worry)}</>}
             <h3>{!changed.length ? T.near : changed.every((e) => e.arrow === 'up') ? T.weekCloser : T.week}</h3>
             {changed.length ? changed.map(card) : nearest.length ? nearest.map(card) : <p class="t1-muted">{T.none}</p>}
           </>}

@@ -30,6 +30,8 @@ export interface WorldRivalRules{
  teaser:number[]
 }
 const KEEP=16
+/** PULSE의 라이벌 소식 · 순위 · 대응은 우리가 데뷔한 날부터 보인다(사용자 지시 2026-12-27). */
+export const rivalOpen=(s:State,day=s.day)=>s.opening?.flow==='fixed4'&&s.company.debutDay!=null&&day>=s.company.debutDay
 const weekOf=(day:number)=>Math.floor(day/7)
 const last=<T>(xs:readonly T[])=>xs[xs.length-1]
 /** 그날의 라이벌. 없으면(옛 저장의 첫 밤 전 · 다른 시작 방식) undefined */
@@ -72,7 +74,7 @@ export function addMove(s:State,b:Book,kind:Move,R:Rules){
 }
 function news(s:State,R:Rules,key:string,text:string,vars:Record<string,string>={}){
  const id='nova:'+key+':d'+s.day,name=fixedRival(s,R)!.name
- if(!s.inbox.some(m=>m.id===id))s.inbox.push({id,day:s.day,minute:s.minute,channel:'news',from:'system',to:'manager',read:false,text:render(text,{라이벌:name,그룹:s.group.name,...vars})??text})
+ if(!s.inbox.some(m=>m.id===id))s.inbox.push({id,day:s.day,minute:s.minute,channel:'news',from:'system',to:'manager',read:!rivalOpen(s),text:render(text,{라이벌:name,그룹:s.group.name,...vars})??text})
 }
 /** 순위가 나온 밤: 실제 순위를 적고, 그 주에 고른 대응이 있으면 기사로 돌아온다. */
 export function rankNight(s:State,b:Book,us:number,nova:number,from:number,R:Rules){
@@ -84,6 +86,7 @@ export function rankNight(s:State,b:Book,us:number,nova:number,from:number,R:Rul
 }
 /** 밤마다: 다음 날의 주가 바뀌면 한 주를 움직이고, 달라진 것만 알린다. */
 export function novaNight(s:State,b:Book,R:Rules){
+ if(!rivalOpen(s))for(const m of s.inbox)if(m.id.startsWith('nova:'))m.read=true // 아직 PULSE에 안 보이는 소식은 안 읽음으로 세지 않는다
  const w=weekOf(s.day+1),fresh=(last(b.nova?.weeks??[])?.w??-1)<w,old=!b.nova&&s.day>7
  const n=growNova(s,b,w,R)
  if(!n||!fresh||old)return
@@ -95,14 +98,33 @@ export function novaNight(s:State,b:Book,R:Rules){
  else if(x.act==='rest')news(s,R,'tired',script.news.tired)
 }
 const trend=(now:number,was:number)=>now>was+.5?'오르는 중':now<was-.5?'주춤':'그대로'
+/** 라이벌의 다가오는 새 노래가 우리 활동과 겹치는지 */
+export function novaOverlap(s:State,R:Rules):boolean{
+ const n=s.teamOps?.nova,c=s.activity?.comeback
+ return !!n&&c!=null&&n.come*7<c+R.offseason.calendar.activeDays&&(n.come+R.worldRival.comeback.weeks)*7>c
+}
+export interface RivalBoard{name:string;act:Act;fresh:boolean;us?:number;nova?:number}
+/** PULSE 첫 화면의 순위 두 줄. 우리 데뷔 전 · 옛 저장은 undefined */
+export function rivalBoard(s:State,R:Rules):RivalBoard|undefined{
+ const fx=fixedRival(s,R),x=novaAt(s,s.day),r=last(s.teamOps?.nova?.ranks??[])
+ if(!fx||!x||!rivalOpen(s)||s.day<fx.debut)return
+ return {name:fx.name,act:x.act,fresh:!r||s.day-r.day<7,us:r?.us,nova:r?.nova}
+}
+/** 노바 레이블 계정이 직접 올린 것으로 보여 줄 소식(기사로 남는 것은 undefined) */
+export function labelPost(s:State,id:string,day:number,R:Rules):{text:string;overlap:boolean}|undefined{
+ const kind=id.split(':')[1] as 'soon'|'come'|'tired',fx=fixedRival(s,R)
+ if(!id.startsWith('nova:')||!fx||!['soon','come','tired'].includes(kind))return
+ const at=weekOf(day+1)
+ return {text:render(script.label[kind],{라이벌:fx.name})??'',overlap:kind!=='tired'&&s.teamOps?.nova?.come===at+(kind==='soon'?R.worldRival.comeback.notice:0)&&novaOverlap(s,R)}
+}
 export function novaLines(s:State,R:Rules):string[]{
  const fx=fixedRival(s,R),n=s.teamOps?.nova,x=novaAt(s,s.day)
  if(!fx||!n||!x)return []
  if(s.day<fx.debut)return [fx.name+' · 데뷔 전 · 공개된 것은 연습 영상뿐이에요.']
- const W=R.worldRival,was=n.weeks.filter(v=>v.w<x.w).slice(-3)[0]??x,r=last(n.ranks),a=s.activity
+ const W=R.worldRival,was=n.weeks.filter(v=>v.w<x.w).slice(-3)[0]??x,r=last(n.ranks)
  const out=[fx.name+' · 이번 주 '+{train:'연습',promo:'홍보',rest:'휴식',come:'새 노래 활동'}[x.act]+' · 실력 '+trend(x.skill,was.skill)+' · 인지도 '+trend(x.fame,was.fame)+(x.tired>=W.rest.at?' · 지쳐 있음':'')]
  const at=weekOf(s.day),left=n.come-at
- if(left>0&&left<=W.comeback.notice)out.push(fx.name+' 새 노래 · '+left+'주 뒤'+(a?.comeback!=null&&n.come*7<a.comeback+R.offseason.calendar.activeDays&&(n.come+W.comeback.weeks)*7>a.comeback?' · 우리 활동과 겹쳐요':''))
+ if(left>0&&left<=W.comeback.notice)out.push(fx.name+' 새 노래 · '+left+'주 뒤'+(novaOverlap(s,R)?' · 우리 활동과 겹쳐요':''))
  out.push(r?'최근 음악방송 · 우리 '+r.us+'위 · '+fx.name+' '+r.nova+'위':'우리 순위는 데뷔한 뒤 음악방송부터 나와요.')
  return out
 }

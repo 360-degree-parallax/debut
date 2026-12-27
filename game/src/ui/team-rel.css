@@ -24,7 +24,7 @@
 .wrap.app main.tabbed .pane-me.t1 .t1-photo {position:relative;display:block;flex:1;width:100%;min-height:80px;max-height:180px;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:#261f3d 50% 14%/cover;box-shadow:none;text-align:left;color:#fff}
 .wrap.app main.tabbed .pane-me.t1 .t1-photo>span {position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;padding:34px 16px 8px;background:linear-gradient(#120c2400,#120c24f5 88%);font:600 19px/1.3 var(--px-ui-font)}
 .t1-photo>span small {color:#e3d6ff;font:500 13.5px var(--px-ui-font)}
-.t1-photo.down>span small {color:var(--coral)}
+.t1-photo.down>span small,.t1-photo>span small[data-rift],.t1-stage[data-rift] span,.t1-focus em[data-rift] {color:var(--coral)}
 
 /* 얼굴을 누른 판 */
 .t1-focus {display:flex;flex-direction:column}

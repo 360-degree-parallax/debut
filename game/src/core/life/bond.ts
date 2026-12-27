@@ -59,6 +59,9 @@ export function tieLine(s:State,p:PairRel,R:Rules):string{
  const t=tieOf(s,p,R),part=samePart(s,p.a,p.b)
  return both(s,p)+' · '+{crack:'갈등이 깊어요',mended:'갈등을 풀고 다시 맞추는 중이에요',spar:'서로 실력을 겨루는 중이에요',battle:part?part+' 파트를 두고 경쟁해요':'경쟁심이 커졌어요',far:'아직 서먹해요',close:'호흡이 잘 맞아요',plain:'무난해요'}[t]+' · 합동 연습과 무대 성장'+percent(R,t)
 }
+/** 풀지 않은 갈등이 있는 둘(깊은 순). 관계 지도와 HOME 밤이 함께 읽는다. */
+export const cracked=(s:State,R:Rules):PairRel[]=>s.opening?.flow!=='fixed4'?[]:
+ pairsOf(s).filter(p=>tieOf(s,p,R)==='crack').sort((x,y)=>closeness(x)-closeness(y))
 /** 평가 전에 보여 줄 가장 걱정되는 둘과 할 수 있는 일 */
 export function riskLine(s:State,R:Rules):string{
  const r=s.opening?.flow==='fixed4'?riskiest(s,R):undefined

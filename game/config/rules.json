@@ -669,6 +669,13 @@
       "source": "P1-02 개인 이야기 연락은 팀 주 3회, 답하지 않으면 7일 뒤 다시"
     }
   },
+  "worldAsk": {
+    "when": {
+      "value": {"due": 1, "stamina": 45, "again": 7, "weary": 7, "expire": 2},
+      "status": "가안",
+      "source": "운영 창 재기획 LINK B안. 약속은 마감 전날부터 한 번, 불참 면담은 같은 멤버 7일 간격, 회복 동행은 체력 45 미만일 때 팀 7일에 한 번, 답 기다림 2일"
+    }
+  },
   "worldInvite": {
     "when": {
       "value": {"fromDay": 7, "rapport": 35, "shared": 3, "perWeek": 2, "gap": 7, "away": 10, "stamina": 35},

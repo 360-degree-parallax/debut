@@ -1,3 +1,5 @@
+import { replyRival } from './core/life/rival-post';
+import type { Move } from './core/life/nova';
 import { eveMorning } from './core/evening';
 import { finishPersonalDay } from './core/week-plan';
 import { withRelDelta } from './core/rel-delta';
@@ -636,6 +638,8 @@ export const act = logged({
       if (!err) tutPosted(st, R, photo==='intro08'?'group':photo, time, before); // 첫 주 대본: 사진 · 예약 여부 기록
       return err;
     },
+    /** 공식 글로 하는 순위 대응(PULSE) */
+    rival: (st: GameState, photo: string, move: Move, time: TimeId) => replyRival(st, R, photo, move, time),
     review: (st: GameState, uid: string, c: DraftChoice) => reviewDraft(st, R, uid, c),
     troll: (st: GameState, uid: string, c: TrollChoice, tell: boolean) => answerTroll(st, R, uid, c, tell),
     fav: (st: GameState, fan: string) => toggleFav(st, R, fan),

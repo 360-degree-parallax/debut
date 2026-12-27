@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-27 · Claude · claude/zen-mendel-hoa3uv · game/data/world-ask.json 신설(네 명 × 세 용건, 멤버 연락과 답 · 매니저 말 62줄, 공통 답 5줄, 지문 4줄). world-rival.json에 노바 레이블 계정 글 3편과 공식 글 3편 추가. 상태는 초안이라 확정 원고 수와 편성 수에 합산하지 않음. 새 그림 없음.
+
 2026-12-27 · Claude · codex/world-07 · game/data/world-rival.json 신설. 라이벌 소식 4편과 대응 뒤 기사 6편. 상태는 초안이라 확정 원고 수와 편성 수에 합산하지 않음. 새 그림 없음.
 
 2026-12-27 · Claude · codex/world-06 · game/data/world-pair.json 신설. 트레이너 메일 3편. 상태는 초안이라 확정 원고 수와 편성 수에 합산하지 않음. 새 그림 없음.
