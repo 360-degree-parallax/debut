@@ -398,8 +398,18 @@ export function contentScale(taskId: string, skill: string, R: Rules): number {
   if (!C || !C.tasks.includes(taskId) || !C.skills.includes(skill)) return 1;
   return C.mult;
 }
+/** 둘째 월말까지 본업 연습과 약점 보완에 적용한다. 한 번에 오르는 점수 범위는 그대로다. */
+export function trainingScale(st: GameState | undefined, task: string, approach: string, R: Rules): number {
+  if (st?.opening?.flow !== 'fixed4' || st.company.debutDay != null ||
+      st.day > R.opening.checkpoints[1]!.day) return 1;
+  if (task === 'train_team4' && st.day < 2) return 1; // 첫 이틀의 안내 연습 유지
+  if (!['train_solo', 'train_joint', 'train_team4', 'train_drill'].includes(task) || approach === 'charm') return 1;
+  return R.growth.earlyTraining ?? 1;
+}
+
 function scalePractice(st: GameState, res: TaskResult, R: Rules): void {
-  const mult = practiceScale(res.def.id, R);
+  const success = res.roll.grade === 'success' || res.roll.grade === 'great';
+  const mult = practiceScale(res.def.id, R) * (success ? trainingScale(st, res.def.id, res.approach.id, R) : 1);
   for (const d of res.event.deltas) if (d.kind === 'skill' && d.by > 0) d.by *= mult * contentScale(res.def.id, d.skill, R);
 }
 

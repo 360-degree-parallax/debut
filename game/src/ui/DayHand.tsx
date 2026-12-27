@@ -503,7 +503,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
       return {
         uid: c.uid, kind: c.kind, task: c.task, approach: ap, members: c.members, pv,
         cat: CAT_NAME[catOf(c.task)], catId: catOf(c.task), origin: HAND_DATA.origin[originOf(c)], left: cardLeft(s, c), title: taskDef(c.task) ? cardTitle(c) : c.task,
-        ids, who: whoText(s, ids), chance: pv?.chance ?? null, line: valueLine(pv, R, H.line), chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
+        ids, who: whoText(s, ids), chance: pv?.chance ?? null, line: valueLine(pv, R, H.line, s), chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
       };
     });
   }
@@ -575,7 +575,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
       const pv = previewOrder(s, { task: d.task, approach, members: [] }, R, cur);
       const ids = whoIds(s, d.task, []);
       return { uid: `prog:${d.id}`, kind: 'program', task: d.task, approach, members: [], pv, cat: CAT_NAME[d.cat], catId: d.cat, origin: '', left: '', title: d.name,
-        ids, who: whoText(s, ids), chance: null, line: valueLine(pv, R, H.line), chips: chipFx(pv), reason: HAND_DATA.programNote[d.id], fx: taskHint(s, d.task, approach, [], R), note: null };
+        ids, who: whoText(s, ids), chance: null, line: valueLine(pv, R, H.line, s), chips: chipFx(pv), reason: HAND_DATA.programNote[d.id], fx: taskHint(s, d.task, approach, [], R), note: null };
     });
     const allRows = [...pickRows, ...basics];
     const shownRows = catF === 'all' ? allRows : allRows.filter((r) => r.catId === catF);

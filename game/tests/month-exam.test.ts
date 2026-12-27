@@ -104,3 +104,12 @@ it('지난 날을 건너뛰고 체력 20 미만인 멤버의 최저일을 찾는
   expect(lowestStamina([null,day(20)])).toBeUndefined();
   expect(lowestStamina([null,day(19),day(6),day(6),day(30)])).toEqual({day:2,id:before.members[1]!.id,value:6});
 });
+
+it('첫 월말 2,200점 경계에서 예상과 실제 판정이 일치하며 후속 기본선은 유지한다',()=>{
+  expect(C.map(c=>points(c.target,R))).toEqual([2200,2600,3000]);
+  for(const score of [21.9,22]){
+    const s=at(0);
+    for(const m of s.members)m.skills.vocal=m.skills.dance=m.skills.rap=score;
+    expect(agree(s).e.pass).toBe(score===22);
+  }
+});

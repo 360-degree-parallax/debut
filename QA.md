@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+2026-12-27 · Codex · codex/first-exam-training · [첫 팀 12주 재측정](game/docs/first-exam-training.md) · 변경 전후 각 100판. 첫 평가 경계, 첫 이틀과 9주차 제외, 성공·실패별 증가량, 주간 합동 연습 예상치와 소모량을 검사한다.
+
 2026-12-27 · Codex · 검수판 18장면 중 픽스 564문장의 화자와 본문 순서 대조. 첫 만남 화자 변경에 맞춰 동작 검사를 고쳤고, 주간 첫 연습과 프롤로그·밤 연락 검사 통과.
 2026-12-27 · Codex · codex/late-week-balance · #423 후속 3차 · [재현 명령과 결과](game/docs/link-casual-playtest.md)
 
