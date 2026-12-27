@@ -74,7 +74,7 @@ function Center({ s, R, id, urgent, onChange, go }: { s: GameState; R: Rules; id
   const img = ceo ? ceoImg('arms', BUST) : memberImg(portraitUrl(outfitArt(id, wornOutfit(s, id))), 'arms', { screen: 'home', aspect: BUST });
   const say = urgent ? null : frontSpeech(s, R, id);
   const label = shortName(s, id);
-  // DEC-424 답을 기다리는 톡은 본문 대신 알림 한 줄. 누르면 LINK 방으로
+  // DEC-425 답을 기다리는 톡은 본문 대신 알림 한 줄. 누르면 LINK 방으로
   const note = urgent?.ask ? { room: id, label: urgent.label, text: TEXT.note.urgent } : say?.wait && say.room ? { room: say.room, label: nightText(TEXT.reply, { 이름: label }), text: TEXT.note.wait } : null;
   return <>
     <div class={'nm-bust' + (ceo ? ' ceo' : '')} data-front={id}><img alt="" src={img.src} style={img.style} draggable={false} />

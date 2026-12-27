@@ -82,7 +82,7 @@ try {
       const saved = () => p.evaluate(() => localStorage.getItem('debut-save'));
       if (kind === 'prep') {
         assert.match(await at('.arc-dday').innerText(), /쇼케이스까지/);
-        // DEC-424: 카드 · 직접 잡는 일을 HOME에서 세 장씩. 고르기만 해서는 저장이 바뀌지 않음
+        // DEC-425: 카드 · 직접 잡는 일을 HOME에서 세 장씩. 고르기만 해서는 저장이 바뀌지 않음
         const seen = new Set(), names = () => at('.dp-card').evaluateAll((l) => l.map((x) => x.dataset.card));
         const kept = await saved();
         assert.equal(await at('.dp-card').count(), 3);

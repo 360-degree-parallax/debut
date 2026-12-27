@@ -1,4 +1,4 @@
-/* HOME에서 일정 고르기(DEC-424): 그림이 카드 전체, 글은 아래에서 올라오는 그라데이션 위에만. 테두리는 네 모서리의 꺾인 선 */
+/* HOME에서 일정 고르기(DEC-425): 그림이 카드 전체, 글은 아래에서 올라오는 그라데이션 위에만. 테두리는 네 모서리의 꺾인 선 */
 .wrap.app .arc button.dp-card{--l:12px;--w:1.5px;--a:#cdbfe8;--b:#a890d8;--c:#8d74c4;--d:#6f58a8;position:absolute;z-index:8;padding:0;border:0;border-radius:0;background:none;box-shadow:0 0 0 1px #ffffff2e;color:#fff;text-align:left;overflow:visible;transition:left .28s ease-out,top .28s ease-out,width .28s ease-out,height .28s ease-out}
 .wrap.app .arc button.dp-card.on{--l:24px;--w:2.5px;--a:#fff;--b:#c9a8ff;--c:#a673ff;--d:#7b45e0;z-index:9;box-shadow:0 0 0 1px #ffffff66,0 12px 28px #0a0518cc}
 .dp-card::after{content:'';position:absolute;inset:-6px;pointer-events:none;background:

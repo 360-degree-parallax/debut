@@ -1,4 +1,4 @@
-// 주간 요청(DEC-120): 요청한 사람 · 한 줄 · 진행. HOME 「오늘 정리」에 놓는다(DEC-424). 엔진은 core/raising.ts.
+// 주간 요청(DEC-120): 요청한 사람 · 한 줄 · 진행. HOME 「오늘 정리」에 놓는다(DEC-425). 엔진은 core/raising.ts.
 import type { GameState } from '../core/model';
 import { askLabel, askResults, raisingText, weeklyAsks } from '../core/raising';
 import { act } from '../game';

@@ -869,7 +869,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.locator('[data-chip=all]').click(); await page.waitForTimeout(80);
       await rec('회사 일정 HOME 알림 창');
       if (!await page.locator('[data-alert], .al-none').count()) errs.push('회사 일정 HOME 알림: 보낸 사람도 빈 글도 없음');
-      await page.locator('[data-alert-note]').click(); await page.waitForTimeout(80); // DEC-424 숫자와 안내는 「오늘 정리」
+      await page.locator('[data-alert-note]').click(); await page.waitForTimeout(80); // DEC-425 숫자와 안내는 「오늘 정리」
       await rec('회사 일정 HOME 오늘 정리');
       await page.locator('[data-arc-res]').click(); await page.locator('.tr-money').waitFor();
       await rec('팀 기록 통장');
@@ -1233,7 +1233,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec('오늘 홈(두 타일)');
     await mainBtn('오늘 홈');
   } else await rec('오늘 홈(안 보임)');
-  // ② 고르기(DEC-424): 카드와 직접 잡는 일을 HOME에서 세 장씩 · 쪽마다 큰 카드 셋을 모두 · 사람 · 방식까지
+  // ② 고르기(DEC-425): 카드와 직접 잡는 일을 HOME에서 세 장씩 · 쪽마다 큰 카드 셋을 모두 · 사람 · 방식까지
   if (await page.locator('[data-arc=home] .dp-card').count()) {
     const seen = new Set();
     for (let k = 0; k < 8; k++) {
