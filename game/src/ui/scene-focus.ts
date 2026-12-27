@@ -73,6 +73,7 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T20-dance04-bad')]: .45, [practice('T20-dance04-good')]: .42, [practice('T01-dance11-start')]: .48, [practice('T01-dance11-good')]: .50,
   [practice('T01-dance11-bad')]: .50, [practice('T01-charm05-start')]: .50, [practice('T02-charm02-start')]: .48, [practice('T03-leave-bad')]: .42,
   [practice('T20-mock-start')]: .46,
+  [story('w08-nhf')]: .52, // 8주 NHF 데뷔 무대(DEC-423)
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
