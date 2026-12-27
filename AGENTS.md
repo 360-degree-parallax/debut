@@ -42,7 +42,7 @@ Codex와 Claude 모두 변경·제작·검수 작업 시작 시 [PROJECT.md](PRO
 | 인물·관계·호칭 | [CHARACTER](00-bible/02-character.md) | [화법](00-bible/02-character.md#voice) |
 | 대사·SNS·사건·예시 한 줄 | [SCENARIO](00-bible/03-scenario.md) | [초고 전 필수 원문과 문체 검수](AGENT-WORKFLOWS.md#writing) |
 | 화면·시안·모션 | [UX/BX · 어두운 톤(DEC-209) · 픽셀 재질(DEC-259)](00-bible/04-ux-bx.md#fanlight) | [화면 규격과 상태](AGENT-WORKFLOWS.md#ux-bx) |
-| 도트·CG·이미지 | [ART](00-bible/05-art.md) | [승인 원화와 연결](AGENT-WORKFLOWS.md#assets) |
+| 도트·CG·이미지 | [ART](00-bible/05-art.md) · [고른 그림은 모두 색 검토와 톤 보정](00-bible/05-art-color.md) | [승인 원화와 연결](AGENT-WORKFLOWS.md#assets) |
 
 [DB·화면 키](01-database/README.md) · [승인 원문·사례](02-reference/README.md) · [사건 분기](AGENT-WORKFLOWS.md#이벤트맵-사용과-갱신) · [문서 갱신](AGENT-WORKFLOWS.md#bible-maintenance) · [시장조사](AGENT-WORKFLOWS.md#research)
 

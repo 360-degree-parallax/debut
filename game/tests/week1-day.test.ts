@@ -78,7 +78,7 @@ it('한 주를 지나면 2주차 월요일 아침에 첫 주 이야기가 다시
 });
 
 it('점심 이야기는 오전과 오후 사이, 온종일 한 칸이면 가운데에 낀다', () => {
-  const part = (half: LivePart['half']): LivePart => ({ half, start: 480, end: 720, title: '', task: '', people: ['T01'], before: [{ who: 'T01', stage: 'start' }, { who: 'T01', stage: 'mid' }], after: [{ who: 'T01', stage: 'good' }], result: [], notes: [], gains: [] });
+  const part = (half: LivePart['half']): LivePart => ({ half, start: 480, end: 720, title: '', task: '', people: ['T01'], before: [{ who: 'T01', stage: 'mid' }], after: [{ who: 'T01', stage: 'good' }], result: [], notes: [], gains: [] });
   expect(noonHold([part('am'), part('pm')])).toBeGreaterThan(5000);
   expect(noonHold([part('pm')])).toBe(0);
   expect(noonHold([part('am')])).toBe(Infinity);
