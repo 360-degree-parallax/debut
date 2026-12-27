@@ -2,6 +2,8 @@
 
 2026-12-26 · Codex · codex/link-reply-hint · #433 HOME 일정 교체와 주말 진행 수정 병합·배포 완료. 2차 LINK 답장 표시 검토 후 DEC-417 이후 후반 밸런스를 다시 잰다.
 
+2026-12-26 · Codex · [#434](https://github.com/360-degree-parallax/debut/pull/434) 구현 완료 · LINK 태건·도하·준희 각 57편(후속·선연락 포함), 준익 DB와 컨펌분 대조 기준 추가. UX 초안·신규 검토본. 본편 제작 집계와 판정 유지. 다음 검수는 가로 화면에서 21번의 두 답장을 따로 골라 날짜를 넘기고 46번과 53번을 대조한다.
+
 2026-12-27 · Claude · [DEC-421](06-decisions/decision-log.md) · `claude/project-thread-xluz3o` · 운영 기능 15개와 월말 평가 기준을 합친 통합 PR 진행 · 관련 구간 첫 월말 ~ 데뷔 평가. 자동 플레이 결과라 M1~5 체크와 판정 유지. 다음 검수: 사람 플레이로 데뷔 평가까지, 촬영 위주 진행의 통과율.
 
 2026-12-26 · Codex · codex/weekend-schedule-fix · #423 후속 1차 · HOME 주간 잠금과 주말 화면 복귀 검토 중. 다음 순서는 LINK 답장 발견성, DEC-417 이후 후반 밸런스 재측정이다.

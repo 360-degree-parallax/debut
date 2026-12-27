@@ -26,6 +26,19 @@ const follow: Partial<Record<Key,[Key,number]>> = {
   D0:['video',1], D1:['demo',4], D2:['tape',1], E0:['song',2], E4:['tea',2],
   E5:['walk',1], song:['sing',3]
 };
+const schedules: Record<string,number> = {
+  train_solo:11, practice_group:12, train_team4:12, train_joint:13, field_shoot:14,
+  train_variety:15, rest_out:16, care_dinner:17, rel_meal:17, song_rehearsal:18
+};
+// 방 안의 원고 번호, 선택 인덱스, 답장 후 최소 경과일, 다음 원고 번호
+const continuations = [
+  [21,0,2,46],[22,1,2,47],[23,0,2,48],[24,1,2,49],[25,0,2,50],[46,1,2,51],[41,0,2,52]
+] as const;
+const incoming = [
+  [21,1,1,53],[22,0,2,54],[26,1,1,55],[27,0,1,56],[42,1,2,57]
+] as const;
+const elapsed = (s: GameState,t: ChatThread) => s.day - Math.floor((t.lines.at(-1)?.at ?? t.at)/1440);
+const numbered = (room:string,n:number) => dailyKey(prefix+room+'-'+n);
 const jobs: Record<string,Key[]> = {
   practice_group:['D0','D2'], train_team4:['D0','D2'], train_joint:['D0','D2'],
   train_solo:['D1','D5'], train_open:['D8'], train_drill:['D8'],
@@ -66,18 +79,26 @@ export function dailyChoices(s: GameState, to: string) {
   });
   const ids = new Set<Key>();
   const offer = (id: Key) => { if (owner(id)===room && !used(s,id) && !log.some(t=>t.vars.daily===id)) ids.add(id); };
+  const add = (n:number) => {
+    const id=numbered(room,n);
+    if(id) offer(id);
+  };
   for (const t of log) {
+    if (profile) for (const [source,index,delay,target] of continuations) {
+      if (t.vars.daily===numbered(room,source) && t.chosen.includes('daily-'+index) && elapsed(s,t)>=delay) add(target);
+    }
     const pair = follow[t.vars.daily as Key];
     if (!pair || !t.chosen.includes('daily-0')) continue;
     const [id,delay] = pair;
-    const age = s.day - Math.floor((t.lines.at(-1)?.at ?? t.at)/1440);
+    const age = elapsed(s,t);
     if (age>=delay && (delay!==1 || age===1)) offer(id);
   }
   for (const job of workToday(s).filter(x=>partOf(x,room))) {
     if (profile) {
       const id = profile.tasks[job.task];
-      if (id==='T03-02' && !['T01','T02','T03','T20'].every(member=>partOf(job,member))) continue;
-      if (id) offer(id);
+      const eligible=id && (id!=='T03-02' || ['T01','T02','T03','T20'].every(member=>partOf(job,member)));
+      if (eligible && !used(s,id)) offer(id);
+      else if (schedules[job.task]) add(schedules[job.task]!);
       continue;
     }
     const id = jobs[job.task]?.find(k=>!used(s,k));
@@ -87,8 +108,18 @@ export function dailyChoices(s: GameState, to: string) {
   if (profile) {
     if (profile.tired && m.state.stamina<=30) offer(profile.tired);
     if (profile.quiet && m.state.mental<=40) offer(profile.quiet);
-    const pool = profile.everyday;
-    for (let i=0; i<pool.length && ids.size<5; i++) offer(pool[(s.day+i)%pool.length]!);
+    if (m.state.stamina<=30 && (!profile.tired || used(s,profile.tired))) add(19);
+    if (m.state.mental<=40 && (!profile.quiet || used(s,profile.quiet))) add(20);
+    const rel=s.rel.mgr[room];
+    if (rel && (rel.rapport>=48 || rel.chemi>=43)) {
+      const before=ids.size;
+      for(let i=0;i<5 && ids.size===before;i++) add(41+(s.day+i)%5);
+    }
+    // 기존 일상 첫 후보의 5일 주기를 보존한다. 신규 일상은 하루 세 칸 이동한다.
+    if(ids.size<5) offer(profile.everyday[s.day%5]!);
+    const offset=room==='T02'?0:room==='T03'?7:14;
+    for(let i=0;i<20 && ids.size<5;i++) add(21+(s.day*3+offset+i)%20);
+    for(let i=1;i<5 && ids.size<5;i++) offer(profile.everyday[(s.day+i)%5]!);
     return [...ids].slice(0,5).map(choice);
   }
   if (m.state.stamina<=30) offer('check');
@@ -136,15 +167,27 @@ export function finishDaily(t: ChatThread,choice: string,at: number) {
   t.status='done'; t.turn=-1; t.read=true;
   return true;
 }
-export function dailyPing(s: GameState,at: number) {
-  const room = original;
+export function dailyPing(s: GameState,at: number,tail:(room:string)=>number=()=>at) {
   const ch=s.chat;
-  if(!ch || used(s,'joke') || ch.closed[room]!==undefined || !s.members.some(m=>m.id===room)) return false;
-  const joke=history(s,room).find(t=>t.vars.daily==='E1' && t.chosen.includes('daily-0'));
-  if(!joke || s.day-Math.floor((joke.lines.at(-1)?.at ?? joke.at)/1440)<3 || ch.threads.some(t=>t.room===room && t.status==='wait')) return false;
-  const t: ChatThread={id:'life:daily:'+ch.seq++,tpl:'daily:joke',kind:'life',room,members:[room],at,
-    lines:[],turn:0,status:'wait',read:false,chosen:[],vars:{}};
-  beginDaily(s,t,'joke');
-  ch.threads.push(t);
-  return true;
+  if(!ch) return false;
+  for (const source of ch.threads) {
+    const {room}=source;
+    if(!source.vars.daily || ch.closed[room]!==undefined || !s.members.some(m=>m.id===room)) continue;
+    const age=elapsed(s,source);
+    let id:Key|undefined;
+    if(room===original) {
+      if(source.vars.daily==='E1' && source.chosen.includes('daily-0') && age>=3) id='joke';
+    } else if(Object.hasOwn(profiles,room) && age<=7) {
+      for(const [n,index,delay,target] of incoming) {
+        if(source.vars.daily===numbered(room,n) && source.chosen.includes('daily-'+index) && age>=delay) id=numbered(room,target);
+      }
+    }
+    if(!id || used(s,id) || ch.threads.some(t=>t.room===room && t.status==='wait')) continue;
+    const t: ChatThread={id:'life:daily:'+ch.seq++,tpl:prefix+id,kind:'life',room,members:[room],at:Math.max(at,tail(room)),
+      lines:[],turn:0,status:'wait',read:false,chosen:[],vars:{}};
+    beginDaily(s,t,id);
+    ch.threads.push(t);
+    return true;
+  }
+  return false;
 }
