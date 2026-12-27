@@ -410,6 +410,30 @@ try {
     await c.close();
   }
 
+  // ── 검수에서 글 문제를 누르면 집필 화면의 그 칸으로. 글 문제가 아니면 전처럼 이벤트 자리로
+  {
+    const { c, p, by } = await open(1363, 800);
+    const say = (text) => ({ c: 'say', who: 'T01', text }), day = (time) => ({ day: 8, spot: 'noon', time, order: 10, map: '본편', lane: '2주', sub: '화' });
+    const ev = (title, cmds) => ({ title, kind: '장면', who: ['T01'], cmds });
+    await p.evaluate((v) => localStorage.setItem('debut.tool.2', JSON.stringify(v)), {
+      events: { 'e.line': ev('빈 줄', [say('먼저 갈게요.'), say('')]), 'e.ans': ev('빈 답', [say('갈까요?'), { c: 'ask', opts: [{ id: 'a', label: '네', list: [] }, { id: 'b', label: '', list: [] }] }]), 'e.name': ev('', [say('안녕하세요.')]), 'e.if': { ...ev('조건', [say('네.')]), cond: { ev: 'e.none' } } },
+      days: { 'e.line': day('12:07'), 'e.ans': day('12:20'), 'e.name': day('12:30'), 'e.if': day('12:40') } });
+    await p.reload(); await p.waitForFunction(() => window.TOOL);
+    const here = () => p.evaluate(() => { const a = document.activeElement; return [a.className, a.dataset.line ?? '', !!a.closest('.writer')]; });
+    for (const [text, at] of [['빈 글이', '1'], ['이름이 빈 답', '1.1'], ['제목을', '']]) {
+      await by('검수').click();
+      const row = p.locator('.checks .finding', { hasText: text }).first();
+      await row.locator('.go').click();
+      const [cls, line, inside] = await here();
+      assert.ok(inside, `${text}: 집필 화면이 열린다`); assert.equal(line, at, text); if (!at) assert.match(cls, /wr-title/);
+      await p.keyboard.press('Escape'); await p.locator('.writer').waitFor({ state: 'detached' });
+    }
+    await by('검수').click();
+    await p.locator('.checks .finding', { hasText: '지운 이벤트를 가리키고' }).first().locator('.go').click();
+    assert.equal(await p.locator('.writer').count(), 0); assert.ok(await p.locator('.pane').count());
+    await c.close();
+  }
+
   // ── 이벤트 목록: 44px 한 줄, 옛 저장은 눌러야 보이고, 종류 상자와 멤버 얼굴로 거른다
   for (const [w, h, least] of [[1363, 800, 12], [844, 390, 5]]) {
     const { c, p, by } = await open(w, h);
