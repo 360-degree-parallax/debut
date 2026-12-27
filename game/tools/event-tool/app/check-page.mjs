@@ -11,6 +11,7 @@ import { entries, entry, reviewList } from './entries.mjs';
 import { problems, whereId } from './changes.mjs';
 import { go } from './map.mjs';
 import { paint } from './frame.mjs';
+import { openWriter } from './writer.mjs';
 
 const GROUPS = { error: '오류', note: '알림', clash: '시간 충돌', link: '연결', review: '검토 목록' };
 const SAY = { error: '고치지 않으면 저장할 수 없어요.', note: '저장은 되지만 확인해 주세요. 난이도는 이 브라우저에서 직전에 본 기준과 비교해요.', clash: '같은 때에 몰리거나 서로 기다리는 것이에요.', link: '끊어진 연결과 서로 되도는 고리예요. 확인해 주세요.', review: '배치 유형을 자료만으로 정하지 못해 지금 동작 그대로 둔 것이에요.' };
@@ -83,14 +84,30 @@ function gradeParts(text) {
 }
 const opened = new Set();
 const title = (id) => EV.get(id)?.title ?? id;
-const goRow = (id) => h('button.go', { onclick: () => go(id) }, h('span', {}, h('b', {}, title(id))), icon('next'));
+/** 글에서 고칠 오류면 집필 화면의 그 칸(제목 · 대본 줄 번호). 조건이나 날짜 문제면 undefined */
+function spotOf(id, text) {
+  const cmds = DB.events[id]?.cmds;
+  if (!cmds) return undefined;
+  if (text.startsWith('제목을')) return 'title';
+  const blank = (t) => !String(t ?? '').trim(), ask = (ok) => cmds.findIndex((c) => c.c === 'ask' && ok(c)), hit = (i) => (i < 0 ? undefined : String(i));
+  if (text.startsWith('글이 하나도')) { const i = cmds.findIndex((c) => c.c === 'say' || c.c === 'ask'); return String(i < 0 ? cmds.length : i); }
+  if (text.startsWith('빈 글이')) return hit(cmds.findIndex((c) => c.c === 'say' && blank(c.text)));
+  if (text.startsWith('이름이 빈 답')) {
+    const i = ask((c) => c.opts.some((o) => blank(o.label))), k = i < 0 ? 0 : cmds[i].opts.findIndex((o) => blank(o.label));
+    return i < 0 ? undefined : k ? `${i}.${k}` : String(i);
+  }
+  if (text.startsWith('답이 하나뿐')) return hit(ask((c) => c.opts.length < 2));
+  if (text.startsWith('답은 네 개까지')) return hit(ask((c) => c.opts.length > 4));
+  return undefined;
+}
+const goRow = (id, text = '') => h('button.go', { onclick: () => { const at = spotOf(id, text); at === undefined ? go(id) : openWriter({ id, at }); } }, h('span', {}, h('b', {}, title(id))), icon('next'));
 function what(x) {
   const g = x.group === 'note' && gradeParts(x.text);
   if (g) return h('div.fwhat', {}, g.head && h('span', {}, g.head), h('span.gcells', { title: x.text }, g.cells.map(([w, v]) => h('span.gcell', {}, h('small', {}, w), v.replace(/^([SABCD])→\1 /, '$1 기준 ')))), g.rest && h('span', {}, g.rest));
   return h('div.fwhat', {}, x.group === 'review' ? x.text.slice(x.text.indexOf(' · ') + 3) : x.text);
 }
 const level = (x) => (x.group === 'clash' ? CLASH[x.kind] ?? '시간 충돌' : GROUPS[x.group]);
-const row = (x) => h('div.finding.f-' + x.group + (x.level ? '.l-' + x.level : ''), {}, h('span.flv', {}, level(x)), h('div.fgo', {}, x.ids.map(goRow)), what(x));
+const row = (x) => h('div.finding.f-' + x.group + (x.level ? '.l-' + x.level : ''), {}, h('span.flv', {}, level(x)), h('div.fgo', {}, x.ids.map((id) => goRow(id, x.text))), what(x));
 /** 같은 이벤트의 것은 한 줄로 묶고 펼친다 */
 function grouped(list) {
   const by = new Map();
@@ -102,7 +119,7 @@ const brief = (xs) => [...new Set(xs.map((x) => (x.group === 'note' && gradePart
 function block(xs) {
   if (xs.length === 1) return row(xs[0]);
   const x = xs[0], key = x.group + x.ids[0], open = opened.has(key);
-  return h('div.fgroup', {}, h('div.finding.f-' + x.group, {}, h('span.flv', {}, level(x)), h('div.fgo', {}, goRow(x.ids[0])),
+  return h('div.fgroup', {}, h('div.finding.f-' + x.group, {}, h('span.flv', {}, level(x)), h('div.fgo', {}, goRow(x.ids[0], xs.find((y) => spotOf(y.ids[0], y.text) !== undefined)?.text)),
     h('div.fwhat.one', {}, h('span.fsum', { title: xs.map((y) => y.text).join('\n') }, brief(xs)), h('button.fmore', { 'aria-expanded': String(open), onclick: () => { open ? opened.delete(key) : opened.add(key); paint(); } }, `${xs.length}건 ${open ? '접기' : '펼치기'}`))),
     open && xs.map((y) => h('div.finding.sub', {}, h('span'), h('span'), what(y))));
 }
