@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-27 · Codex · [#463](https://github.com/360-degree-parallax/debut/pull/463) · [집필 기준 개정](00-bible/03-scenario.md#review) 검토 중. M1~M2 원고와 실행 변경 없음. 플레이 판정·합계 유지. 다음 검수는 기존 사건의 실제 선택 경로별 대조.
+
 2026-12-27 · Codex · codex/predebut-retention · 첫 팀 데뷔 전 이탈 상담에서 두 이유를 동등하게 인정한다. 신호 시점과 계약 조건은 유지한다.
 
 2026-12-27 · Codex · codex/debut-training-goals · 데뷔 평가 전후 각 200판에서 훈련 위주 0→5판, 목표 우선 2→11판 통과. 팀 인원과 인기 기준은 유지한다.
