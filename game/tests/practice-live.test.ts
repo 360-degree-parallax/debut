@@ -10,7 +10,7 @@ import {serialize} from '../src/core/save';
 import {tutPick} from '../src/core/tutscene';
 import {CARD_TEXT,dayCards,methodNo} from '../src/core/morning-card';
 import {confirmMorning,setPick,visitsOn} from '../src/core/morning-detail';
-import {liveLines,lineMs,beats,cutSet,liveParts,PACE,practicePath,shotsOf,watched,type Cue} from '../src/ui/practice-live';
+import {liveLines,lineMs,beats,cutSet,liveParts,PACE,practicePath,resultArt,shotsOf,watched,type Cue} from '../src/ui/practice-live';
 import {points} from '../src/core/points';
 import {SCENE_FOCUS} from '../src/ui/scene-focus';
 import NOTES from '../data/practice-lines.json';
@@ -46,6 +46,23 @@ describe('그림 고르기',()=>{
   it('받은 그림은 모두 자리표에 있고 이름이 사람 · 묶음 · 단계로 풀린다',()=>{
     expect(files).toHaveLength(382);
     for(const p of files){expect(p).toMatch(/^art\/practice\/T(01|02|03|20)-[a-z]+(\d\d)?-(mid|good|bad)\.webp$/);expect(SCENE_FOCUS[p],p).toBeDefined()}
+  });
+  it('연습하는 그림이 있으면 성공 · 실패 그림도 꼭 있다. 없는 것은 같은 사람의 같은 종목에서 빌린다(DEC-444)',()=>{
+    const lent:string[]=[];
+    for(const p of files.filter(x=>x.endsWith('-mid.webp'))){
+      const set=p.slice('art/practice/'.length,-'-mid.webp'.length);
+      if(/-(clinic|leave|lead)$/.test(set))continue;
+      for(const st of ['good','bad'] as const){
+        const src=resultArt(set,st,has);
+        expect(src,set+' '+st).toBeDefined();
+        expect(src!.startsWith('art/practice/'+set.slice(0,4)),src).toBe(true);
+        expect(src!.endsWith('-'+st+'.webp'),src).toBe(true);
+        if(src!==practicePath(set,st)){lent.push(set+' '+st);expect(resultArt(set,st,has)).toBe(src)}
+        else expect(has(src)).toBe(true);
+      }
+    }
+    expect(lent.length).toBeGreaterThan(0);
+    expect(resultArt('T01-clinic','bad',p=>p.includes('-dance-'))).toBeUndefined();
   });
   it('고른 연습의 그림 → 그 종목 → 같은 종목의 다른 연습 차례이고, 다른 사람 그림은 쓰지 않는다',()=>{
     const only=(...sets:string[])=>(p:string)=>sets.some(x=>p===practicePath(x,'mid'));

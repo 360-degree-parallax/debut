@@ -220,3 +220,18 @@ export const dayPair = (act: string, team: readonly string[], turn: number): str
   const path = turn % 2 ? dayPart(act, team, turn >> 1) : undefined;
   return path && /-T\d\d-T\d\d\.webp$/.test(path) ? path : undefined;
 };
+
+/** 그림이 아직 없는 활동이 빌려 쓰는 비슷한 활동. 앞에 있을수록 더 비슷함(DEC-444) */
+const DAY_KIN: Readonly<Record<string, readonly string[]>> = {
+  lesson: ['studio', 'practice', 'duo'], studio: ['lesson', 'practice'], duo: ['practice', 'choreo', 'mock', 'studio'], joint: ['choreo', 'duo', 'mock'], choreo: ['duo', 'mock'],
+  rehearsal: ['live'], open: ['live', 'mock'], duovideo: ['camera', 'photo'], photo: ['adshoot'], adshoot: ['photo'],
+  escort: ['free', 'leave'], leave: ['free', 'trip'], trip: ['free', 'leave'], dinner: ['meal'], meal: ['dinner', 'dorm'], mediate: ['duo'],
+};
+/** 딱 맞는 그림이 없는 날: 비슷한 활동을 그린 그림. 한둘이 나오는 날은 같은 사람들이 그려진 것만, 여럿이면 팀 가운데 몇 사람을 그린 것 */
+export function dayKin(act: string, cast: readonly string[], team: readonly string[], turn = 0): string | undefined {
+  for (const kin of Object.prototype.hasOwnProperty.call(DAY_KIN, act) ? DAY_KIN[act]! : []) {
+    const path = cast.length === 1 || cast.length === 2 ? dayArt(kin, cast) : dayPart(kin, team, turn);
+    if (path) return path;
+  }
+  return undefined;
+}
