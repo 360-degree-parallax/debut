@@ -197,6 +197,49 @@
         width: 210px;
       }
     }
+
+    .register,
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: 16px;
+      background: white;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .register > *,
+    .gallery > * {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .gallery {
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    }
+    .gallery img {
+      width: 100%;
+      height: 118px;
+      object-fit: contain;
+      background: #edf0f9;
+      border-radius: 10px;
+    }
+    .gallery small {
+      display: block;
+    }
+    .gallery button {
+      font-size: 13px;
+      max-width: 100%;
+    }
+    img {
+      max-width: 100%;
+      border-radius: 8px;
+    }
+    article input[type='file'] {
+      width: 100%;
+      font-size: 13px;
+    }
+    nav {
+      align-self: start;
+    }
   </style>
   <header>
     <strong>DEBUT STUDIO</strong><small id="version"></small><button id="review">변경 검토</button

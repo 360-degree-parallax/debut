@@ -47,7 +47,38 @@ node studio/cli.mjs apply /tmp/undo.json /tmp/redo.json
 | 의상 | 12 | 옷장 이름 |
 | 화면 문구 | 18 | 수첩 관계 및 옷장 문구 |
 
-수량은 최초 구현 시점의 원본 기준이다. 인물별 호칭·말투 및 서사, LINK·PULSE·NOVEL 원본, 신규 그림 업로드, 상품 가격, 곡 등록, 개별 이벤트 편집은 이 화면에서 지원하지 않는다. 기존 이벤트 자료는 기존 도구를 사용한다. 공용 원본에서 표시한 필드만 수정하며 다른 항목은 그대로 둔다.
+### 추가 편집과 등록
+
+| 분야 | 항목 | 범위 |
+|---|---:|---|
+| 공연 운영 | 4 | 녹음·준비 시간, 앙코르, 인사 효과 |
+| 성장과 평가 | 8 | 그룹 성장 점수, 유형 유지·교체·평가 기준 |
+| 호칭과 말투 | 57 | 두 사람 12방향의 직접·단체 호칭, 매니저 호칭과 비중, 연장자 말높이 |
+
+기본 설정 185항목에 더해 등록 곡과 상품은 별도 목록으로 관리한다. ‘작업 현황’에서 분야를 연다. ‘채널 연결’은 기존 이벤트 맵 및 #484 인계 PR로 이동한다. #484의 원본, 편집기, 저장 형식은 여기서 수정하지 않는다.
+
+- **관계도**에서 두 사람을 고른다. 한 방향만 바꾸면 반대 방향은 유지된다. 직접·단체 호칭은 `config/studio-addresses.json`에서 대화 지시문을 만들 때 사용한다. 빈칸은 기존 나이 규칙을 따른다. 이미 작성된 대사와 과거 저장은 바뀌지 않는다. 실시간 대화 모델은 연결하지 않는다.
+- **호칭과 말투**에서 매니저 호칭의 비중 합계를 멤버별로 100%에 맞춘다. 호칭 허용 조건을 유지한다. `rules/linkVoice` 변경 시 확정된 원문과 말높이 회귀 시험도 실행한다. 이미 확정한 호칭을 임의로 바꾸거나 연장자에게 반말을 적용하면 검사가 반영을 거부하고 이번 묶음을 되돌릴 수 있다.
+- **이미지**에서 두 사람 그림, 데모와 상품의 사용처를 본다. 해당 편집 화면에서 PNG·JPEG·WebP 파일을 선택한다. 최대 입력 12MB, 한 변 4096px, 변환 후 약 4MB다. 브라우저가 WebP로 다시 인코딩한다. 새 이미지 적용에는 Python 3와 Pillow가 필요하다. 서버를 쓴다면 localhost 등 보안 컨텍스트에서 연다.
+- 파일은 내용별 이름으로 public/activity-cards에 추가한다. 등록이나 교체를 취소하면 연결은 원상복구되지만 이미 반영한 파일을 자동 삭제하지 않는다. 다른 참조가 없는지 확인 후 정리한다. 브라우저 저장 한도를 넘기면 초안 보존이 되지 않으므로 즉시 파일로 내보낸다.
+- **곡 등록**에서 고유 ID, 기준 데모, 곡명, 소개와 두 장의 그림을 등록한다. 선택한 데모의 판정과 기존 대사를 물려받는다. 신규 음원이나 고유한 대사는 생성하지 않는다. 공개 후 새 제작의 후보 풀에 포함되며 기존 후보가 저장된 회차는 유지된다.
+- **상품 등록**에서 고유 ID, 착용 멤버, 세트, 상품명, 가격과 그림을 등록한다. 상품은 승인과 그림 대조가 끝난 뒤 해당 멤버의 의상 목록에서 미보유 미리보기로 확인한다. 구매·지급을 자동 실행하지 않는다. 보유 의상은 기존 착용·정산 규칙을 사용한다.
+
+### 등록과 공개 구분
+
+등록 및 복제 후 ‘등록 저장’ → ‘변경 검토’ → ‘반영 파일 만들기’ → 앞의 check·apply 절차를 거친다. 등록과 수정은 `studio/library.json`에 보관한다. 게임은 `config/studio-live.json`에 공개한 기록만 추가로 읽는다. 공개한 상품의 착용 멤버와 등록 유형은 바꾸지 않는다. 기본 곡 및 상품과 같은 ID를 쓸 수 없다.
+
+검토를 마친 담당자만 아래 명령에서 예시 ID를 실제 ID로 바꿔 실행한다. 상품은 실제 그림 대조를 마친 경우에만 승인한다. 게임 공개 파일을 갱신하는 단계이며 GitHub 배포는 별개다.
+
+```sh
+node studio/cli.mjs approve studio-example-song --approved-song
+node studio/cli.mjs approve studio-example-outfit --approved-art-matched
+npm run check
+git diff -- config data studio/library.json
+git status --short -- public/activity-cards
+```
+
+공개 검사 실패 시 그 직전의 공개본으로 복구한다. 성공 후 수정이 필요하면 해당 ID의 등록 정보를 다시 검토하고 재승인한다. 이미 공개된 항목의 삭제는 차단한다. 등록 시 생성된 복구 파일로 공개본을 삭제할 수 없다. 신규 그림은 Git 추적 여부도 확인한다.
 
 ## 개발 검증
 
@@ -55,7 +86,7 @@ node studio/cli.mjs apply /tmp/undo.json /tmp/redo.json
 node studio/test.mjs
 npm run check
 # Chromium과 Playwright 설치 환경에서 기준 원본으로 생성한 HTML 사용
-CHROMIUM_PATH=/usr/bin/chromium node studio/browser-test.mjs /tmp/debut-edit/index.html /tmp/browser-edit.json /tmp/results/before.json /tmp/results/after.json
+CHROMIUM_PATH=/usr/bin/chromium node studio/browser-test.mjs /tmp/debut-edit/index.html /tmp/browser-edit.json /tmp/results/before.json /tmp/results/after.json /tmp/browser-register.json
 ```
 
 가로 6종에서 각 편집 분야의 가로 넘침을 검사한다. 브라우저 시험의 900ms 및 410000원은 확인 전용이다. 시험 파일을 본편에 반영하지 않는다.

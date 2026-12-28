@@ -5,8 +5,10 @@ function el(tag, text, attrs = {}) {
 const { fields, base } = source
 const storageKey = 'debut:studio:v1:' + base
 const changes = new Map()
-const groups = [...new Set(fields.map((f) => f.group))]
+const groups = [...new Set(fields.map((f) => f.group)), ...extraGroups]
 const hints = {
+  '호칭과 말투':
+    '멤버별 비중의 합계는 100%입니다. 호칭 허용 조건은 유지합니다. 본편 확정 호칭·말높이 검사에 어긋나면 적용이 취소됩니다.',
   배경음: '기본 음량은 기존 사용자가 저장한 음량을 유지합니다. 시간은 밀리초 단위입니다.',
   '게임 규칙': '월 활동비는 데뷔 뒤에 적용됩니다. 변경한 수치는 자동 플레이로 대조하세요.',
   '인물 관계': '판정 수치는 모든 인물에게 적용됩니다. 선 색과 굵기는 수첩 표시만 바꿉니다.',
@@ -29,7 +31,10 @@ function update(field, value) {
 }
 function save() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify([...changes.values()]))
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({ changes: [...changes.values()], uploads: usedUploads() }),
+    )
     status('이 브라우저에 저장됨 · 게임 반영 전')
   } catch {
     status('브라우저 저장 불가 · 반영 파일을 내려받으세요', true)
@@ -38,8 +43,20 @@ function save() {
 function row(f) {
   const item = el('article', '')
   const info = el('div', '')
-  const input = f.type === 'asset' ? el('select', '') : el('input', '', { type: f.type })
+  const input = f.options ? el('select', '') : el('input', '', { type: f.type })
+  if (f.type === 'tone') for (const label of f.options) input.add(new Option(label, label))
   if (f.type === 'asset') {
+    if (!f.locked)
+      info.append(
+        fieldLabel(
+          '그림 업로드',
+          createAsset((name) => {
+            update(f, name)
+            save()
+            render()
+          }),
+        ),
+      )
     for (const file of f.options) input.add(new Option(file.split('/').pop(), file))
     const preview = el('img', '', { alt: f.label, width: 128 })
     const refresh = () => (preview.src = source.pictures[input.value])
@@ -48,6 +65,7 @@ function row(f) {
     preview.src = source.pictures[changes.get(f.id)?.after ?? f.value]
   }
   input.value = changes.get(f.id)?.after ?? f.value
+  if (f.type === 'address') input.placeholder = '자동 호칭'
   input.disabled = !!f.locked
   input.setAttribute('aria-label', f.label)
   if (f.type === 'number') Object.assign(input, { step: 'any', min: f.min, max: f.max })
@@ -109,6 +127,7 @@ function render() {
   for (const b of $('nav').children)
     b.setAttribute('aria-pressed', String(!query && active === b.dataset.group))
   if (!query && active === '자동 플레이 비교') return comparison()
+  if (!query && extraGroups.includes(active)) return desk(active)
   const review = !query && active === '변경 검토'
   if (review)
     $('hint').textContent =
@@ -120,7 +139,12 @@ function render() {
         ? changes.has(f.id)
         : f.group === active,
   )
-  if (!list.length) content.append(el('p', review ? '변경한 항목이 없습니다.' : '검색 결과가 없습니다.'))
+  const records = items().filter((r) =>
+    query ? JSON.stringify(r).toLowerCase().includes(query) : review && changes.has('item/' + r.id),
+  )
+  for (const r of records) content.append(entry(r, review))
+  if (!list.length && !records.length)
+    content.append(el('p', review ? '변경한 항목이 없습니다.' : '검색 결과가 없습니다.'))
   for (const f of list) content.append(row(f))
 }
 function show(group) {
@@ -233,9 +257,13 @@ function comparison() {
 }
 $('version').textContent = '제작 설정 / ' + base.slice(0, 8)
 for (const group of groups) {
-  const b = el('button', group + '  ' + fields.filter((f) => f.group === group).length, {
-    onclick: () => show(group),
-  })
+  const b = el(
+    'button',
+    extraGroups.includes(group) ? group : group + '  ' + fields.filter((f) => f.group === group).length,
+    {
+      onclick: () => show(group),
+    },
+  )
   b.dataset.group = group
   $('nav').append(b)
 }
@@ -250,7 +278,7 @@ $('download').onclick = () => {
     status(e.message, true)
     return
   }
-  const bundle = { format: 'studio/v1', base, changes: [...changes.values()] }
+  const bundle = { format: 'studio/v1', base, uploads: usedUploads(), changes: [...changes.values()] }
   const url = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' }))
   el('a', '', { href: url, download: 'studio-' + base.slice(0, 8) + '.json' }).click()
   setTimeout(() => URL.revokeObjectURL(url), 30000)
@@ -259,7 +287,15 @@ $('download').onclick = () => {
 status('원본 불러오는 중')
 try {
   let skipped = 0
-  for (const c of JSON.parse(localStorage.getItem(storageKey) || '[]')) {
+  const draft = JSON.parse(localStorage.getItem(storageKey) || '[]')
+  for (const [name, url] of Object.entries(draft.uploads ?? {})) addPicture(name, url)
+  for (const c of draft.changes ?? draft) {
+    if (c.id.startsWith('item/')) {
+      const current = source.book.items[c.id.slice(5)] ?? null
+      if (JSON.stringify(current) === JSON.stringify(c.before)) changes.set(c.id, c)
+      else skipped++
+      continue
+    }
     const f = fields.find((x) => x.id === c.id)
     if (!f || f.locked || f.value !== c.before) {
       skipped++

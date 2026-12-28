@@ -39,7 +39,11 @@ try {
     'package.json',
   ])
     cpSync(join(root, part), join(work, part), { recursive: true })
-  for (const part of ['node_modules', 'public']) symlinkSync(join(root, part), join(work, part), 'junction')
+  mkdirSync(join(work, 'studio'))
+  cpSync(join(root, 'studio/library.json'), join(work, 'studio/library.json'))
+  mkdirSync(join(work, 'public'))
+  cpSync(join(root, 'public/activity-cards'), join(work, 'public/activity-cards'), { recursive: true })
+  symlinkSync(join(root, 'node_modules'), join(work, 'node_modules'), 'junction')
   function play(side) {
     const path = join(dir, side + '.json')
     execFileSync(

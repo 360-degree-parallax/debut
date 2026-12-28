@@ -75,11 +75,79 @@ export function catalog(data) {
     for (const [key, s] of Object.entries(data[file].text))
       if (typeof s === 'string')
         add('화면 문구', file, ['text', key], (file === 'relmap' ? '인물 관계' : '의상') + ' · ' + key)
+  for (const [k, label, min, max] of [
+    ['recordMinutes', '공연곡 녹음 시간 (분)', 1, 840],
+    ['dailyMinutes', '공연 준비 시간 (분)', 1, 840],
+    ['encoreStamina', '앙코르 체력 소모', 0, 100],
+    ['greetMotivation', '인사 의욕 효과', 0, 100],
+  ]) {
+    add('공연 운영', 'rules', ['showOperations', 'value', k], label, 'number', min, max)
+  }
+  for (const [k, label] of Object.entries({ success: '성공', great: '대성공', nominee: '후보', win: '수상' }))
+    add('성장과 평가', 'rules', ['groupLevel', 'value', k], label + ' · 그룹 성장 점수', 'number', 0, 1000)
+  for (const [k, label] of Object.entries({
+    keepMargin: '현재 유형 유지 여유',
+    confirmMonths: '유형 확정 개월',
+    replaceGap: '유형 교체 점수 차',
+    windowDays: '유형 평가 기간 (일)',
+  }))
+    add('성장과 평가', 'rules', ['idol', k, 'value'], label, 'number', 1, 364)
+  const voice = data.rules.linkVoice
+  const name = (id) => data['roster-seeds'].members.find((m) => m.id === id)?.name ?? id
+  for (const pair of Object.keys(data['studio-addresses'])) {
+    for (const [key, label] of [
+      ['direct', '직접'],
+      ['group', '단체'],
+    ]) {
+      add(
+        '호칭과 말투',
+        'studio-addresses',
+        [pair, key],
+        pair.split('>').map(name).join(' → ') + ' · ' + label + ' 호칭',
+        'address',
+      )
+    }
+  }
+  for (const [id, options] of Object.entries(voice.addressWeights.value)) {
+    for (const [i, option] of options.entries()) {
+      const path = ['linkVoice', 'addressWeights', 'value', id, String(i)]
+      const label = name(id) + ' → 매니저 · ' + (option.when.join(' + ') || '기본')
+      add('호칭과 말투', 'rules', [...path, 'text'], label)
+      add('호칭과 말투', 'rules', [...path, 'w'], label + ' 비중 (%)', 'number', 0, 100)
+    }
+  }
+  for (const id of Object.keys(voice.third.value))
+    add(
+      '호칭과 말투',
+      'rules',
+      ['linkVoice', 'third', 'value', id, 'text'],
+      name(id) + ' · 제삼자에게 매니저 지칭',
+    )
+  for (const pair of Object.keys(voice.toOlder.value)) {
+    add(
+      '호칭과 말투',
+      'rules',
+      ['linkVoice', 'toOlder', 'value', pair],
+      pair.split('>').map(name).join(' → '),
+      'tone',
+    )
+    fields.at(-1).options = ['반말', '해요']
+  }
   return fields
 }
 
 export function validate(field, value) {
   const tokens = (s) => JSON.stringify((s.match(/\{[^{}]+\}/g) || []).sort())
+  if (field.type === 'address') {
+    if (
+      typeof value !== 'string' ||
+      !/^(?:[가-힣A-Za-z]+(?: [가-힣A-Za-z]+)*)?$/.test(value) ||
+      value.length > 16
+    )
+      throw Error('호칭은 16자 이내 한글·영문으로 입력하거나 비워 두세요')
+    return
+  }
+  if (field.type === 'tone' && !field.options.includes(value)) throw Error('말높이를 확인하세요')
   if (field.type === 'asset') {
     if (!field.options.includes(value)) throw Error('등록된 그림만 선택하세요')
     return
@@ -105,6 +173,13 @@ export function validate(field, value) {
 }
 
 export function checkRelations(fields, changes) {
+  const totals = new Map()
+  for (const f of fields.filter((f) => f.path[1] === 'addressWeights' && f.path.at(-1) === 'w')) {
+    const id = f.path[3]
+    totals.set(id, (totals.get(id) ?? 0) + (changes.get(f.id)?.after ?? f.value))
+  }
+  for (const [id, total] of totals)
+    if (total !== 100) throw Error(id + ' 호칭 비중 합계가 ' + total + '%입니다. 100%로 맞추세요.')
   const value = (k) => {
     const f = fields.find((x) => x.id === 'rules/relations/' + k)
     return changes.get(f.id)?.after ?? f.value

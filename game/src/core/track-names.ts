@@ -1,5 +1,5 @@
+import { demos } from './studio-catalog';
 import type { GameState } from './model';
-import demos from '../../data/songs.json';
 import names from '../../data/track-names.json';
 
 // 기존 앨범과 직접 지은 앨범의 이름은 변경하지 않는다. 곡은 비주얼과 고정 트랙 ID로 찾는다.

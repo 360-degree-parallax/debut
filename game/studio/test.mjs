@@ -15,9 +15,15 @@ const noop = () => {}
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'studio-unit-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
-  for (const d of ['config', 'data', 'public/activity-cards']) mkdirSync(join(dir, d), { recursive: true })
+  for (const d of ['config', 'studio', 'data', 'public/activity-cards'])
+    mkdirSync(join(dir, d), { recursive: true })
   for (const file of [
     'config/rules',
+    'config/studio-addresses',
+    'config/studio-live',
+    'studio/library',
+    'data/songs',
+    'data/costume-products',
     'data/event-db',
     'data/bgm',
     'data/relmap',
@@ -111,5 +117,94 @@ test('관계 판정의 기간과 기준을 묶음 단위로 검증한다', () =>
   assert.throws(
     () => plan(game, bundle({ id: 'rules/relations/hiLo/value/down', before: 45, after: 60 })),
     /하락/,
+  )
+})
+
+import { approve, library, images } from './library.mjs'
+const options = fields.find((f) => f.type === 'asset').options
+const song = {
+  id: 'studio-sample',
+  kind: 'song',
+  title: '샘플',
+  line: '시험용',
+  template: 'station',
+  art: options[0],
+  artRevised: options[1],
+}
+const outfit = {
+  id: 'studio-shirt',
+  kind: 'product',
+  member: 'T01',
+  setId: 'trial',
+  price: 3000,
+  art: options[1],
+  name: '시험 상의',
+}
+const register = (r) => ({ id: 'item/' + r.id, before: null, after: r })
+
+test('곡과 상품을 등록·재조회하고 복구해도 공개 목록은 유지된다', (t) => {
+  const dir = fixture(t)
+  const draft = bundle(register(song), register(outfit))
+  const undo = commit(dir, draft, noop)
+  assert.deepEqual(library(dir).items[song.id], song)
+  assert.deepEqual(library(dir).items[outfit.id], outfit)
+  assert.deepEqual(library(dir).live, {})
+  assert.equal(plan(dir, draft).writes.length, 0)
+  commit(dir, undo, noop)
+  assert.deepEqual(library(dir).items, {})
+})
+test('중복 ID·잘못된 멤버·음수 가격·승인 플래그 주입·미등록 데모를 차단한다', (t) => {
+  const dir = fixture(t)
+  for (const row of [
+    { ...song, template: 'missing' },
+    { ...song, id: '../path' },
+    { ...outfit, approved: true },
+    { ...outfit, member: 'unknown' },
+    { ...outfit, price: -1 },
+    { ...outfit, art: '../img.webp' },
+  ])
+    assert.throws(() => plan(dir, bundle(register(row))))
+  assert.throws(() => plan(dir, bundle(register(song), register(song))))
+})
+test('상품 승인과 그림 대조 전에는 공개하지 않으며 공개 검증 실패 시 원본을 유지한다', (t) => {
+  const dir = fixture(t)
+  const undo = commit(dir, bundle(register(outfit)), noop)
+  assert.throws(() => approve(dir, outfit.id, '--approved-song', options, noop))
+  assert.throws(() =>
+    approve(dir, outfit.id, '--approved-art-matched', options, () => {
+      throw Error('실패')
+    }),
+  )
+  assert.deepEqual(library(dir).live, {})
+  approve(dir, outfit.id, '--approved-art-matched', options, noop)
+  assert.equal(library(dir).live[outfit.id].artMatched, true)
+  assert.throws(() => commit(dir, undo, noop), /공개한/)
+})
+test('그림 이름·내용 불일치, 외부 경로와 잘못된 형식을 거부한다', (t) => {
+  const dir = fixture(t)
+  for (const key of ['activity-cards/studio-fake.webp', '../../fake.webp'])
+    assert.throws(() => images(dir, { [key]: 'data:image/webp;base64,Zm9v' }))
+  assert.throws(() => images(dir, { bad: 'data:image/svg+xml,<svg/>' }))
+})
+test('두 사람의 직접 호칭만 변경하고 반대 방향과 단체 호칭을 보존한다', (t) => {
+  const dir = fixture(t)
+  const id = 'studio-addresses/T01>T02/direct'
+  const undo = commit(dir, bundle({ id, before: '', after: '태건 형' }), noop)
+  const pairs = JSON.parse(snapshot(dir).raw['studio-addresses'])
+  assert.equal(pairs['T01>T02'].direct, '태건 형')
+  assert.equal(pairs['T02>T01'].direct, '')
+  assert.equal(pairs['T01>T02'].group, '')
+  commit(dir, undo, noop)
+  assert.equal(snapshot(dir).fields.find((f) => f.id === id).value, '')
+})
+test('호칭 비중 합계와 지원하지 않는 말높이를 검사한다', (t) => {
+  const dir = fixture(t)
+  assert.throws(
+    () => plan(dir, bundle({ id: 'rules/linkVoice/addressWeights/value/T01/0/w', before: 70, after: 90 })),
+    /100%/,
+  )
+  assert.throws(
+    () => plan(dir, bundle({ id: 'rules/linkVoice/toOlder/value/T01>T02', before: '해요', after: 'auto' })),
+    /말높이/,
   )
 })

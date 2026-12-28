@@ -1,3 +1,4 @@
+import { stock as products } from '../core/studio-catalog';
 import { debutTitle, trackLabel } from '../core/track-names';
 // 컬렉션 「넷의 색이 섞인 판」(DEC-229, 시안 WC1x~WC4x · 테두리 WB). 가로 전체 화면. 좌표는 시안 993×459, 1시안px = --k.
 // 모양은 DEC-298 「손에 든 앨범」(그림 DEBUT-rc-pt-2). 재킷 · 사진은 새 멤버 그림 + 멤버 색 · 장소 배경(data art 표).
@@ -9,7 +10,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import type { ComponentChildren } from 'preact';
 import text from '../../data/record-shop.json';
 import activity from '../../data/activity.json';
-import products from '../../data/costume-products.json';
 import type { GameState } from '../core/model';
 import { shelfInOrder, type AlbumEntry, type AlbumEntryTrack } from '../core/album-shelf';
 import { AIM_TEXT, recentLooks, shortName } from '../core/album-aim';
@@ -141,14 +141,20 @@ function ReplayBody({ s, t }: { s: GameState; t: TrophyRow }) {
 export function CostumeList({ s, catalog }: { s: GameState; catalog: readonly CostumeProduct[] }) {
   const owned = eligibleProducts(catalog).filter((p) => ownsCostume(s, p.id));
   const sets = completedSets(s, R, catalog);
-  if (!owned.length) return <p>{text.lists.noCostume}</p>;
-  return <>{owned.map((item) => {
+  const available = eligibleProducts(catalog).filter(p => p.art && !ownsCostume(s, p.id) && s.members.some(m => m.id === p.member));
+  const picture = (p: CostumeProduct) => p.art && <img src={import.meta.env.BASE_URL + p.art} alt={p.name || p.id} style={{maxWidth:'100%',maxHeight:'38vh',objectFit:'contain'}} />;
+  return <>{!owned.length && <p>{text.lists.noCostume}</p>}{owned.map((item) => {
     const history = s.costumes?.worn.filter((w) => w.costume === item.id && w.member === item.member).slice().reverse();
     return <details class="rk-card" key={item.id}><summary><small>{who(s, item.member)} · {fill(text.lists.wornN, { n: wearCount(s, item.member, item.id) })}</small>
       {item.name || item.id}{item.setId && sets.includes(item.setId) ? ' · ' + text.lists.set : ''}</summary>
+      {picture(item)}
       {history?.length ? history.map((w) => <p key={w.day + w.stage}>DAY {w.day + 1} · {STAGES[w.stage]}</p>) : <p>{text.lists.noWear}</p>}
     </details>;
-  })}</>;
+  })}{available.map(item => <details class="rk-card" key={item.id} data-rk-preview={item.id}>
+    <summary><small>{who(s, item.member)} · 미보유</small>{item.name || item.id}</summary>
+    {picture(item)}
+    {typeof item.price === 'number' && <p>{item.price.toLocaleString('ko-KR')}원</p>}
+  </details>)}</>;
 }
 export function TrophyList({ s, open }: { s: GameState; open?: string }) {
   const awards = trophiesOf(s, R).slice().sort((a, b) => b.day - a.day);

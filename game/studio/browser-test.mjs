@@ -45,8 +45,27 @@ try {
     [1363, 800],
   ]) {
     await page.setViewportSize({ width, height })
-    for (const group of ['배경음', '인물 관계', '두 사람 그림', '의상', '곡명', '화면 문구']) {
-      await page.getByRole('button', { name: new RegExp(group) }).click()
+    for (const group of [
+      '배경음',
+      '인물 관계',
+      '두 사람 그림',
+      '의상',
+      '곡명',
+      '화면 문구',
+      '곡 등록',
+      '상품 등록',
+      '이미지',
+      '공연 운영',
+      '성장과 평가',
+      '채널 연결',
+      '호칭과 말투',
+      '관계도',
+      '작업 현황',
+    ]) {
+      await page
+        .locator('nav')
+        .getByRole('button', { name: new RegExp('^' + group) })
+        .click()
       assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), group + ' ' + width)
     }
   }
@@ -55,6 +74,36 @@ try {
     await page.locator('input[type=file]').nth(i).setInputFiles(file)
   await page.locator('h3').waitFor()
   console.log(await page.locator('h3').innerText())
+  if (process.argv[6]) {
+    await page.getByRole('button', { name: '곡 등록', exact: true }).click()
+    await page.getByText('＋ 새 곡').click()
+    await page.getByLabel('고유 ID').fill('studio-newtrack')
+    await page.getByLabel('곡명', { exact: true }).fill('시험 데모')
+    await page.getByLabel('한 줄 소개').fill('등록 시험')
+    await page.getByLabel('원안 그림 업로드').setInputFiles('public/activity-cards/C03.webp')
+    await page.getByText(/새 그림 선택됨/).waitFor()
+    await page.getByText('등록 저장').click()
+    await page.getByText('시험 데모', { exact: true }).waitFor()
+    await page.getByRole('button', { name: '상품 등록', exact: true }).click()
+    await page.getByText('＋ 새 상품').click()
+    await page.getByLabel('고유 ID').fill('studio-outfit')
+    await page.getByLabel('상품명').fill('시험 상품')
+    await page.getByLabel('세트 ID').fill('trial')
+    await page.getByLabel('가격 (원)').fill('1500')
+    await page.getByLabel('상품 그림', { exact: true }).selectOption({ index: 1 })
+    await page.getByText('등록 저장').click()
+    await page.getByText('시험 상품', { exact: true }).waitFor()
+    await page.reload()
+    await page.locator('#review').click()
+    await page.getByText('시험 상품', { exact: true }).waitFor()
+    await page.getByText('시험 데모', { exact: true }).waitFor()
+    await page.getByRole('button', { name: '관계도', exact: true }).click()
+    await page.getByLabel('표승재 → 진태건 · 직접 호칭').fill('태건 형')
+    await page.locator('nav').getByRole('button', { name: '작업 현황', exact: true }).click()
+    const second = page.waitForEvent('download')
+    await page.locator('#download').click()
+    await (await second).saveAs(process.argv[6])
+  }
   assert.deepEqual(errors, [])
 } finally {
   server.close()
