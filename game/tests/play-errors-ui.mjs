@@ -155,7 +155,7 @@ try {
       p = await open('monday'); await p.locator('.gw-tile[data-goal=rest]').click(); await p.locator('[data-pick-go]').click();
       await p.locator('[data-day="1"] button').click(); await p.locator('[data-day-act]').nth(1).click(); await p.locator('[data-day="1"] button').click(); await p.locator('[data-lead=T20]').click();
       const acts = () => p.locator('[data-day]').evaluateAll((x) => x.map((e) => e.dataset.act).join()), was = await acts();
-      assert.match(await p.locator('.gw-head [data-fact=stamina]').innerText(), /\d+ → \d+/); await shot('06-week');
+      assert.match(await p.locator('.gw-text.is-week [data-fact=stamina]').innerText(), /\d+ → \d+/); await shot('06-week');
       await page.reload(); await frame(); await p.locator('.gw[data-page=week]').waitFor(); assert.equal(await acts(), was, '새로고침하면 바꾼 요일이 사라짐');
       assert.equal(await p.locator('[data-lead=T20]').getAttribute('aria-pressed'), 'true');
       await p.locator('.gw-back').click(); await p.locator('.gw-tile[data-goal=song]').click(); await p.locator('.gw-tile[data-goal=rest]').click(); await p.locator('[data-pick-go]').click(); assert.equal(await acts(), was, '다른 카드에 다녀오면 바꾼 요일이 사라짐');

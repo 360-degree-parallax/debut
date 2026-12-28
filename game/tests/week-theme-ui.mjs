@@ -210,21 +210,27 @@ try {
     // ② 주간 일정: 하루에 하나. 집중할 사람은 눌러도 칸 크기가 그대로고, 다시 누르면 넷이 고르게
     await p.locator('[data-pick-go]').click(); await p.locator('.gw[data-page=week]').waitFor();
     const acts = () => p.locator('[data-day]').evaluateAll((x) => x.map((e) => e.dataset.act).join());
-    const nums = () => p.locator('.gw-head [data-fact]').allInnerTexts(), wide = () => p.locator('[data-lead]').evaluateAll((x) => x.map((e) => Math.round(e.getBoundingClientRect().width)));
+    const nums = () => p.locator('.gw-text.is-week [data-fact]').allInnerTexts(), wide = () => p.locator('[data-lead]').evaluateAll((x) => x.map((e) => Math.round(e.getBoundingClientRect().width)));
     assert.equal(await acts(), 'practice,joint,dorm,trip,free'); assert.equal(await p.locator('[data-peak]').getAttribute('data-day'), '3');
     const even = await nums(), size0 = await wide(); await shot('03c-week-rest', '.gw');
     await p.locator('[data-lead=T02]').click(); assert.notDeepEqual(await nums(), even, '집중할 사람을 골라도 수가 같음'); assert.deepEqual(await wide(), size0); await shot('03d-week-lead', '.gw');
     assert.match(await p.locator('.gw-bar').innerText(), /진태건 집중/);
     await p.locator('[data-lead=T02]').click(); assert.deepEqual(await nums(), even);
-    // 요일을 누르면 아래에서 바꾸고, 같은 요일을 다시 누르면 멤버로 돌아온다
-    await p.locator('[data-day="1"] button').click(); const opts = await p.locator('[data-day-act]').count(); assert.ok(opts >= 10, '바로 고르는 활동 ' + opts); // DEC-394: 넣을 수 있는 활동을 모두, 옆으로 넘겨 고름
+    // 요일을 누르면 그 카드에서 앞뒤 후보로 넘기고, 같은 요일을 다시 누르면 닫힌다. 멤버 줄은 내내 그대로
+    await p.locator('[data-day="1"] button').click(); const seenActs = new Set([(await acts()).split(',')[1]]); // DEC-394: 넣을 수 있는 활동을 모두, 옆으로 넘겨 고름
+    const total = Number((await p.locator('.gw-count').innerText()).split('/')[1]); assert.equal(await p.locator('[data-day-prev][data-day-all]').count(), 1);
     await shot('03e-week-day', '.gw');
     await p.locator('[data-day-act]').nth(1).click(); assert.notEqual(await acts(), 'practice,joint,dorm,trip,free'); await shot('03f-week-day-on', '.gw');
-    await p.locator('[data-day-act]').first().click(); assert.equal(await acts(), 'practice,joint,dorm,trip,free');
+    seenActs.add((await acts()).split(',')[1]);
+    while (!await p.locator('[data-day-next][data-day-all]').count()) { await p.locator('[data-day-next]').click(); seenActs.add((await acts()).split(',')[1]); assert.ok(seenActs.size <= total); }
+    assert.equal(seenActs.size, total, '끝까지 넘겨도 못 본 활동이 있음'); assert.ok(total >= 10, '바로 고르는 활동 ' + total); await shot('03f2-week-day-last', '.gw');
+    for (let i = 1; i < total; i++) await p.locator('[data-day-prev]').click();
+    assert.equal(await acts(), 'practice,joint,dorm,trip,free');
     await p.locator('[data-day-all]').click(); await p.locator('.wkd-pick').waitFor(); assert.equal(await p.locator('.wkd-span').count(), 0); await shot('03g-week-all');
     await p.locator('.wb-back').click(); await p.locator('[data-day="3"] button').click(); await p.locator('[data-day-act]').nth(1).click();
     assert.equal(await p.locator('[data-missed]').count(), 1); await shot('03h-week-missed', '.gw');
-    await p.locator('[data-day="3"] button').click(); assert.equal(await p.locator('[data-lead]').count(), 4);
+    assert.equal(await p.locator('[data-lead]').count(), 4); await p.locator('[data-day="3"] button').click(); assert.equal(await p.locator('.gw-side').count(), 0); assert.equal(await p.locator('[data-lead]').count(), 4);
+    for (const d of [0, 4]) { await p.locator(`[data-day="${d}"] button`).click(); await shot('03h' + d + '-week-edge', '.gw'); await p.locator(`[data-day="${d}"] button`).click(); }
     await p.locator('.gw-back').click(); await p.locator('.gw-tile[data-goal=group-video]').click(); await shot('03i-video', '.gw');
     await p.locator('.gw-tile[data-goal=song]').click(); await shot('03j-song', '.gw');
     await p.locator('[data-pick-go]').click(); await shot('03k-song-week', '.gw'); await p.locator('.gw-back').click();

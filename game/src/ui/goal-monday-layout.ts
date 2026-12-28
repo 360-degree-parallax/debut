@@ -19,10 +19,26 @@ export function stageOf(boxW:number,boxH:number):Stage{
     return Array.from({length:n},(_,i)=>({x:w-SIDE-tw,y:y+i*(th+gap),w:tw,h:th}));
   };
   // ② 주간 일정
-  const x=mix(194,246,t)+wide*.14,gap=mix(8,11,t),cw=(w-SIDE-x-gap*4)/5,grow=Math.min(tall,Math.max(0,cw*1.95-171)),ch=171+grow+Math.min(0,h-349),y=80+(tall-grow)*.4;
+  const x=mix(194,246,t)+wide*.14,gap=mix(8,11,t),cw=(w-SIDE-x-gap*4)/5,grow=Math.min(tall,Math.max(0,cw*1.95-204)),ch=204+grow+Math.min(0,h-349),y=56+(tall-grow)*.4;
   return {k,w,h,narrow:t<.6,
     pick:{poster:{w:pw,fade:mix(112,130,t),veil:[84,h-250,h-170,h-70]},text,tiles},
-    week:{poster:{w:x-34,fade:mix(78,96,t),veil:[70,h-189,h-77,h]},x,day:i=>({x:x+i*(cw+gap),y,w:cw,h:ch}),label:ch-93,bar:Math.min(mix(348,396,t)+wide*.3,460)}};
+    week:{poster:{w:x-34,fade:mix(78,96,t),veil:[60,h-226,h-150,h]},x,day:i=>({x:x+i*(cw+gap),y,w:cw,h:ch}),label:ch-93,bar:Math.min(mix(348,396,t)+wide*.3,460)}};
+}
+/** 요일 하나를 바꾸는 동안의 자리: 그 카드가 커지고 양옆에 앞뒤 후보가 선다. 이웃 요일은 가려지는 만큼 칸을 줄이고, 맨 끝 요일은 나머지 넷이 남은 폭을 나눠 갖는다 */
+export interface Slot extends Rect{/** 그림을 왼쪽으로 민 만큼(카드 뒤로 들어간 것처럼 보이게) */cut:number;/** 요일 글자의 가운데 */mid:number}
+export interface Deck{on:Rect;prev:Rect;next:Rect;days:Slot[]}
+export const SLIVER=44;
+export function deckOf(day:(i:number)=>Rect,b:number):Deck{
+  const all=[0,1,2,3,4].map(day),r=all[b]!,first=all[0]!,last=all[4]!,end=last.x+last.w,gap=all[1]!.x-first.x-first.w,w=r.w+6;
+  const x=Math.max(first.x+SLIVER,Math.min(end-SLIVER-w,r.x-3)),on={x,y:r.y-6,w,h:r.h+12},side={y:r.y+14,w:SLIVER,h:r.h-28},from=x-SLIVER,to=x+w+SLIVER;
+  const edge=b===0||b===4,slim=(end-first.x-(to-from)-gap*4)/4,start=b?first.x:to+gap;
+  const days=all.map((o,i):Slot=>{
+    if(i===b)return {...on,cut:0,mid:x+w/2};
+    if(edge){const at=start+(b?i:i-1)*(slim+gap);return {...o,x:at,w:slim,cut:0,mid:at+slim/2}}
+    const left=i>b?Math.max(o.x,to):o.x,right=i<b?Math.min(o.x+o.w,from):o.x+o.w;
+    return {...o,x:left,w:right-left,cut:left-o.x,mid:o.x+o.w/2};
+  });
+  return {on,prev:{x:from,...side},next:{x:x+w,...side},days};
 }
 const EASE=[1,.96,.85,.68,.5,.32,.15,.04,0];
 /** a에서 b까지 부드럽게 사라지는 가림막(선 없이 그림을 잇는다) */
