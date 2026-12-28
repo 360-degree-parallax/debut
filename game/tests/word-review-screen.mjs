@@ -51,10 +51,12 @@ try {
       const bad = await p.evaluate(() => {
         const all = (q) => [...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect());
         const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
-        const cards = all('.rc-card'), memos = all('.rc-memo'), out = [];
+        const cards = all('.rc-card'), out = [];
         for (const t of all('.rc-text, .rc-say:not(.rc-sr)')) if (cards.some((c) => hit(c, t))) out.push('글과 메모');
         for (const f of all('.rc-foot button')) if (cards.some((c) => hit(c, f))) out.push('메모와 단추');
-        for (const m of memos) if (m.bottom > innerHeight + 1) out.push('메모 글이 화면 밖');
+        const boxes = [...document.querySelectorAll('.rc-card')];
+        if (boxes.some((c) => { const b = c.getBoundingClientRect(); return b.top < 0 || b.left < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1; })) out.push('메모 카드가 화면 밖');
+        if (boxes.some((c) => c.scrollHeight > c.clientHeight + 1)) out.push('메모 글이 카드에서 잘림');
         for (const f of all('.rc-foot button')) if (f.height < 43.5) out.push('낮은 단추');
         return out;
       });
