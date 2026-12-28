@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-28 · Codex · `codex/character-map-plan` · [이벤트 맵 인물 관리 설계](01-database/character-map-plan.md) · 인물 24명과 계정·방·배역 연결 제안. 구현 전으로 제작 87/99, 완료 27/33 유지.
+
 - 2026-12-28 · Codex · `codex/first-week-video` · 병합 시 첫 주 합동 영상 목표의 실제 촬영 기록을 인정한다. 기존 기능 수정으로 제작 합계 유지.
 
 - 2026-12-27 · Codex · [#478](https://github.com/360-degree-parallax/debut/pull/478) · 병합 시 업무 취소·저장 검사·주간 예상과 판정·계약 차감 수정. 기존 기능 회귀 수정으로 제작 합계 유지.
