@@ -3,6 +3,7 @@ import preact from '@preact/preset-vite';
 import art from './tools/art-plugin.mjs';
 import { fix } from './src/dev/mine.ts';
 import dataPatch from './tools/data-patch.mjs';
+import plainEvents from './tools/plain-events.mjs';
 
 // 새 판(저장 없음)이 처음 여는 프롤로그 화면 묶음(Opening)을 index를 받는 동안 같이 받게 함.
 // 저장이 있거나 데이터 절약 모드면 건너뜀(모바일 데이터 아낌). 개발 서버에는 번들이 없어 아무것도 안 함.
@@ -57,7 +58,7 @@ export default defineConfig({
   base: './',
   // 화면 시험 여러 개가 같은 폴더에서 동시에 개발 서버를 띄울 때 캐시를 따로 씀(tools/verify.mjs). 없으면 vite 기본 자리
   ...(process.env.VITE_CACHE_DIR ? { cacheDir: process.env.VITE_CACHE_DIR } : {}),
-  plugins: [dataPatch(), preact(), art(), warmOpening(), testPlay()],
+  plugins: [dataPatch(), ...(process.env.PLAIN_EVENTS ? [plainEvents()] : []), preact(), art(), warmOpening(), testPlay()],
   // CSS는 한 파일로: 늦게 받는 화면의 CSS가 뒤늦게 붙어 uxui.css(맨 마지막에 덮음) 순서를 깨지 않게
   build: {
     cssCodeSplit: false,
