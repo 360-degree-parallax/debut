@@ -29,7 +29,7 @@
 | 화면 | 상태 | 그림 |
 |---|---|---|
 | 지표, 새 지표 | 완성 | [지표](screens/stat.jpg) · [새 지표](screens/stat-new.jpg) |
-| 타임라인 | 완성 | [그림](screens/timeline.jpg) |
+| 타임라인 | 완성. 위는 하루 흐름, 아래는 같은 차례의 목록(`app/day.mjs` · `app/daytable.mjs`). 빈 곳을 끌어 구간 만들기는 저장 형식에 시각 구간이 없어 안 함 | [그림](screens/timeline.jpg) |
 | 로드맵 | 완성. 10,000개 속도만 안 잼 | [그림](screens/roadmap.jpg) |
 | 플로우 | 완성 | [그림](screens/flow.jpg) |
 | 멤버 | 완성. 이벤트 하나만 쓰는 원래 수치도 고침(3-2) | [그림](screens/member.jpg) |
