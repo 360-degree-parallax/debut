@@ -48,6 +48,9 @@
 .wrap.app .gw .gw-nums.is-sum>span{display:grid;min-width:34px;font-size:13.5px;line-height:17px;letter-spacing:-.04em}
 .wrap.app .gw .gw-nums.is-sum b{font-size:14px;line-height:18px;letter-spacing:-.03em}
 .wrap.app .gw .is-narrow .gw-nums{gap:10px}
+/* 작은 폰: 지출 · 의욕까지 세 칸이 멤버 막대 앞에서 끝나게 */
+.wrap.app .gw .is-narrow .gw-nums.is-sum{gap:0 5px}
+.wrap.app .gw .is-narrow .gw-nums.is-sum b{font-size:13.5px;letter-spacing:-.045em;word-spacing:-.2em}
 /* 포스터의 글 */
 .gw-text{position:absolute;z-index:8;bottom:16px}
 .gw-text.is-week{bottom:9px}
