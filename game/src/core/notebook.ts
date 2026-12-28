@@ -1,3 +1,4 @@
+import {closeBusiness} from './economy';
 import { crowdGain } from './crowd';
 import { monthSnapshot } from './career-history';
 import { issueOffers, completeAssignment, preparationOf, postProject, projectsFor, firstPaid, lessonFees } from './personal-settlement';
@@ -89,6 +90,7 @@ function trainedToday(st: GameState): string[] {
 /** endDay가 날짜를 넘기기 전에 부름. 체급 고정비(§15-4) + 레슨. */
 export function chargeDaily(st: GameState, R: Rules): void {
   completeAssignment(st);
+  closeBusiness(st,R);
   ensureLedger(st);
   const N = R.notebook;
   const deltas: Delta[] = [];

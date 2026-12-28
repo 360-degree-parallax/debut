@@ -1,3 +1,4 @@
+import {BusinessCards} from './BusinessCards';
 // 주간 일정 ☰ 「그 밖의 일정」: 다른 화면에 자리가 없는 것만. 후속 제안 · 팬 행사 · 멤버 개별 시간(DEC-224에서 옮겨 온 것).
 // 규칙 · 값은 core 그대로. 숨김 값은 내지 않는다.
 import {useState} from 'preact/hooks';
@@ -36,6 +37,7 @@ export function WeekExtra({s,w,put,onPick}:{s:GameState;w:StudioState;put:(w:Stu
   const booked=focused?Array.from({length:5},(_,day)=>timetable(day<s.day%7?w.actual?.[day]??[]:dayJobs(w,day),R)
     .filter(r=>participants(s,r.job).includes(focused.id)).map(r=>'월화수목금'[day]+' '+(r.half==='am'?'오전':'오후')+' '+jobName(r.job))).flat():[];
   return <>
+    <BusinessCards s={s} w={w} put={put}/>
     {follows.length>0&&<section class="st-box wx-follow"><b>후속 제안</b>{follows.map(o=>row(o.job.card!,o.job,cardTitle(s.hand!.cards.find(c=>c.uid===o.job.card)!),0))}</section>}
     {showFans&&<section class="st-box wx-fans"><b>{DORM_TEXT.fan.head}</b>{fans.map(f=>row(f.id,f.job,DORM_TEXT.fan.events[f.id].name,fanCost(s,f.id,R),f.block))}</section>}
     <section class="st-box wx-members">

@@ -28,3 +28,7 @@
 .wrap.app.tab-today:has(.wg.wx)>nav.mtabs{background:#0e0920;border-color:#ffffff1f}
 .wrap.app.tab-today:has(.wg.wx)>nav.mtabs button{color:#c9bde0;background:transparent}
 .wrap.app.tab-today:has(.wg.wx)>nav.mtabs button:is(.on,[aria-current=page]){color:var(--fl-mint);box-shadow:none}
+.wx .business-cards,.wx .business-preview{display:grid;gap:8px}
+.wx .business-cards button{width:100%;padding:8px 12px;white-space:normal;text-align:left}
+.wx .business-preview{padding:8px 12px;overflow-wrap:anywhere}
+.wx .business-preview button{color:var(--fl-mint);text-align:center}

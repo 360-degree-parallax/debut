@@ -1,3 +1,4 @@
+import {recommendBusiness} from './business-plan';
 // 월요일 목표 카드(DEC-338 「주간 운영 개편」): 이번 주에 정말 할 수 있는 목표를 최대 세 장 고르고, 목표마다 월~금 추천 일정을 만든다.
 // 후보 · 해금 · 달성 판정은 mission-flow.ts · weekly-missions.ts, 넣을 수 있는 활동은 week-blocks.ts가 그대로 정한다. 글은 data/week-themes.json.
 // 난수 · 화면을 쓰지 않고, 미리보기는 복사본만 만진다.
@@ -136,6 +137,7 @@ function routePlan(s:GameState,w:StudioState,R:Rules,F:Rec,c:Pick<ThemeCard,'id'
       break;
     }
   });
+  if(g&&asked&&planPeak(c.id,next,R)>=0)next=recommendBusiness(s,next,R,candidate=>planPeak(c.id,candidate,R)>=0);
   const peak=planPeak(c.id,next,R);
   return {next,ok:!!g&&asked&&peak>=0,peak,days:planDays(s,next,R)};
 }

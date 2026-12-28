@@ -1,3 +1,4 @@
+import {economicIndex,amount,investStart,reliefStart} from './economy';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {dayJobs} from './week-grid';
@@ -20,7 +21,10 @@ export function cashFlow(s:GameState,R:Rules){
  for(let day=s.day;day<monday+7;day++){
    if(!s.processed.includes('fx'+day))fixed+=daily;
    if(!w||w.week!==Math.floor(day/7)||day===s.day&&(w.started===day||s.phase!=='morning'))continue;
-   for(const j of dayJobs(w,day%7))booked+=jobCost(s,j,R);
+   for(const j of dayJobs(w,day%7)){
+     const i=economicIndex(j.task);
+     booked+=i>=investStart&&i<reliefStart?-amount(s,i):jobCost(s,j,R);
+   }
  }
  return {weeks,fixed,booked,remaining:s.company.balance-fixed-booked};
 }

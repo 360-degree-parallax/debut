@@ -1,3 +1,4 @@
+import {ECON,weekendOptions,spendWeekend,weekendOffer} from '../core/economy';
 // 주말 = 일어난 일만(DEC-273). 토요일에 일이 바로 열리고 VN 대화 창에서 줄 → 답 하나 → 반응 → 오른 값 → 「월요일로」.
 // 방 화면 · 「나가 보기」 · 일요일 밤 방은 없음. 무엇이 오는지 · 성장 · 글 · 두 번째 만남은 core/weekend-room 그대로.
 // 첫 주말과 정기권이 오는 주는 일요일을 한 번 거치고(원고가 거기서 열림), 답할 정기권이 있으면 LINK 알림과 함께 한 화면.
@@ -36,6 +37,10 @@ function Gain({s,skill,by}:{s:GameState;skill:string;by:number}){
 
 export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(room:string)=>void}){
   const v=roomView(s);
+  const options=weekendOptions(s);
+  const week=Math.floor(s.day/7);
+  const settled=s.day%7===5&&s.processed.includes('saturday:'+week);
+  const traveled=settled&&s.processed.includes('purchase:'+week);
   const now=v?.now,a=v?.a,story=!!v&&storyWeekend(s),sundayDay=s.day%7===6;
   const sent=v&&sundayEvening(s)?ticketThread(s):undefined,ticket=sent&&!sent.chosen.length?sent:undefined;
   // 원고가 있는 주말의 일요일: 일은 토요일에 끝남
@@ -47,7 +52,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   };
   useLayoutEffect(()=>{if(!v)run(x=>{act.weekendRoom.open(x)})},[s.day,!v]);
   // 토요일 일은 바로 열림. 보충 연습과 고를 것이 있는 주만 먼저 고름
-  useLayoutEffect(()=>{if(a&&now!.stage==='news'&&!now!.drill&&!now!.practice)run(x=>{act.weekendRoom.go(x)})},[s.day,!a,now?.stage]);
+  useLayoutEffect(()=>{if(!options&&a&&now!.stage==='news'&&!now!.drill&&!now!.practice)run(x=>{act.weekendRoom.go(x)})},[s.day,!a,now?.stage]);
   // 토 · 일에 고정 일정이 있는 주말: 화면 없이 그 일로
   useLayoutEffect(()=>{if(now?.busy)run(x=>{act.weekendRoom.closeBusy(x);act.endDay(x)})},[s.day,now?.busy]);
   // 승인 원고의 칸 채우기(장면을 보고 돌아올 때마다), 일요일에 남은 것이 없으면 월요일로 한 번
@@ -61,7 +66,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
 
   const done=!!now.gain,drill=!sunday&&!!now.drill&&now.stage==='news'&&!!a,practice=!sunday&&now.practice;
   // 토요일 일이 열리기 전 한 번은 빈 화면(효과에서 바로 엶)
-  if(a&&now.stage==='news'&&!drill&&!practice)return null;
+  if(!options&&a&&now.stage==='news'&&!drill&&!practice)return null;
   const toSunday=story&&!sundayDay;
   const go=<button class="wkr-go" onClick={()=>{play('tap');leave()}}>{toSunday?'일요일로':'월요일로'}</button>;
   const person=a?.tab===2;
@@ -77,7 +82,17 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   </>:undefined;
 
   let lines:VnLine[],choices;
-  if(sunday){
+  if(options){
+    lines=[{who:'',text:'토요일에 무엇을 할까요?'}];
+    choices=<div class="choices weekend-answers">
+      <button class="choice wkr-answer" onClick={()=>run(x=>{if(a)act.weekendRoom.go(x);else if(x.weekendRoom?.now)x.weekendRoom.now.stage='night'})}>{a?.name??'휴식'}</button>
+      {options.job&&<button class="choice wkr-answer" onClick={()=>run(x=>{spendWeekend(x,R,false)})}>{options.job[0]}<small>+{options.job[2]}만 원</small></button>}
+      {options.trip&&<button class="choice wkr-answer" onClick={()=>run(x=>{spendWeekend(x,R,true)})}>멤버들과 여행<small>−{ECON.trip}만 원 · 멘탈과 신뢰도 상승</small></button>}
+    </div>;
+  }else if(settled){
+    lines=[{who:'',text:traveled?'멤버들과 여행 · −'+ECON.trip+'만 원':weekendOffer(s)?.[0]+' · +'+weekendOffer(s)?.[2]+'만 원'}];
+    choices=<div class="we-scene-end wk-end">{go}</div>;
+  }else if(sunday){
     // _todo: codex 문구 — 일요일 한 줄(소식 없는 주말의 회복 한 줄을 같이 씀)
     lines=[{who:'',text:'주말 동안 푹 쉬었다.'}];
     choices=<div class="we-scene-end wk-end">{go}</div>;
@@ -113,7 +128,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
     lines=[{who:'',text:'주말 동안 푹 쉬었다.'}];
     choices=<div class="we-scene-end wk-end">{go}</div>;
   }
-  const kind=sunday?'sunday':practice?'practice':drill?'choose':'event';
+  const kind=options?'options':settled?'settled':sunday?'sunday':practice?'practice':drill?'choose':'event';
   const title=(sunday?'일요일':'토요일')+(practice?' | 보충 연습':a&&!sunday?' | '+a.name:'');
   return <VnStage key={s.day+kind} state={s} label={title} chapter={title} class={'wk-vn'+(person&&!sunday&&!practice?' wk-person':'')}
     bg={picture?null:bg} picture={picture} scenery={scenery} banner={banner} cast={[]} lines={lines} choices={choices}

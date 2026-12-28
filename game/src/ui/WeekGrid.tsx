@@ -97,7 +97,7 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
     saveFocus={f=>{let e='';run(x=>{e=act.week.focus(x,f)});return e}}
     confirm={startWeek} confirmLabel={weekLabel} sealed={sealed}
     changeLock={w.plan?()=>unlock(sealed?w.week:undefined):undefined}
-    more={{label:EXTRA.title,open:()=>openTools(true)}}
+    more={{label:w.week?EXTRA.title+" · 수익과 투자":EXTRA.title,open:()=>openTools(true)}}
     notice={w.mission?.selected?missionName(w)+' · '+missionHint(w):undefined}/>;
   const {day,half,index}=pick;
   const old=days[day]?.[index]?.job;

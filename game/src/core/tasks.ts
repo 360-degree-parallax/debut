@@ -1,3 +1,4 @@
+import {economicTasks} from './economy';
 // 업무 18개(data/tasks.json). 업무마다 접근 방식 2~4개, 일부는 기술 단계가 있어야 열림.
 // 판정은 처리 전 스냅샷으로: 성공 가능성 → d100 → 4단계(DEC-073). 결과는 사건(GameEvent) 하나.
 import tasksJson from '../../data/tasks.json';
@@ -69,7 +70,7 @@ export const FIXED_TASKS: TaskDef[] = (handJson as unknown as { fixed: TaskDef[]
 export const ACT_TASKS: TaskDef[] = (activityJson as unknown as { tasks: TaskDef[] }).tasks;
 
 export function taskDef(id: string): TaskDef | undefined {
-  return TASKS.find((t) => t.id === id) ?? FIXED_TASKS.find((t) => t.id === id) ?? ACT_TASKS.find((t) => t.id === id);
+  return TASKS.find((t) => t.id === id) ?? FIXED_TASKS.find((t) => t.id === id) ?? ACT_TASKS.find((t) => t.id === id) ?? economicTasks.find(t=>t.id===id);
 }
 export function approachOf(t: TaskDef, id: string): Approach | undefined {
   return t.approaches.find((a) => a.id === id);

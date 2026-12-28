@@ -1,3 +1,4 @@
+import {weekendOffer} from '../core/economy';
 import {copyOpen} from '../core/plan-compare'
 // 주간 일정 두 화면(DEC-196, 2026-12-22 사용자 확정): 일주일 보기 · 활동 고르기. 개인 연습 설정 · 주말 고르기.
 // 규칙은 core/week-blocks.ts(블록 → 실제 날짜 칸), 예상은 core/week-preview.ts(성공 가정, 저장 안 바꿈). 화면은 고른 것을 보여 주고 저장만 부른다.
@@ -198,6 +199,7 @@ export function WeekBlocks(p:WeekBlocksProps){
           {!p.sealed&&<>{fillable&&<button class="wb-ghost wb-fill" onClick={e=>{closeMenu(e);fill()}}>{UI.recommend}</button>}
           {missionOpen&&p.run&&<button class="wb-ghost" onClick={e=>{closeMenu(e);editMission()}}>{UI.mission}</button>}
           {p.more&&<button class="wb-ghost wb-more" onClick={e=>{closeMenu(e);p.more?.open()}}>{p.more.label}</button>}</>}
+          {s.day%7<5&&weekendOffer(s)&&<p class="wkd-spend">토요일 외주 · {weekendOffer(s)![0]} +{weekendOffer(s)![2]}만 원</p>}
           <p class="wkd-spend">보유 <b class="wkd-money">{won(Math.round(s.company.balance))}</b><br/>예정 지출 <b>{won(money.cost)}</b> · 남는 돈 <b>{won(money.balance)}</b></p>
           <p class="wkd-spend">{clock.skillDebut?'데뷔 평가':'월말 평가'} {clock.skillLeft}일 남음{upcoming?<><br/>{offerName(upcoming.task)} 제안까지 인기 {num(Math.max(1,cp(upcoming.at)-cp(popNow)))}</>:null}</p>
           {p.notice&&<p class="wkd-spend">주간 목표 · {p.notice}</p>}

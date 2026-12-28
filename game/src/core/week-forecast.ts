@@ -1,3 +1,4 @@
+import {amount,economicIndex,investStart,reliefStart,reserve} from './economy';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {weeklyProgress,jobCost,participants,dilemma,route,type StudioState} from './studio';
@@ -26,9 +27,13 @@ export function forecast(s:GameState,w:StudioState,R:Rules){
      if(row)warn(row.index,who(m.id)+' 현재 체력 낮음');
    }
    for(const {job,index} of plan.rows){
-     const price=jobCost(state,job,R);
+     const i=economicIndex(job.task);
+     const investment=i>=investStart&&i<reliefStart;
+     // 실행 시 잔액이 모자라면 결제만 건너뛴다. 하루 진행 자체를 막지 않는다.
+     const price=investment?-amount(state,i):jobCost(state,job,R);
      cost+=price;
-     if(price&&s.company.balance-cost<R.support.minBalance)warn(index,'예정 지출을 감당하기 어려워요');
+     if(investment&&s.company.balance-cost<reserve(state))warn(index,'최소 잔액이 부족하면 결제하지 않아요');
+     else if(price&&s.company.balance-cost<R.support.minBalance)warn(index,'예정 지출을 감당하기 어려워요');
      if(!plan.reason)preview.receipts.push({day:abs,task:job.task,approach:job.approach,members:participants(s,job),
        note:'',grade:'success',parallel:{},minutes:0,id:'preview-'+day+'-'+index,title:''});
    }

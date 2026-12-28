@@ -2667,10 +2667,12 @@
       "status": "가안",
       "source": "DEC-128 — 마이너스가 이만큼 이어지면 둘째 단계: 연습실 비용 오름(레슨비 × trainFeeMult) + 돈 되는 일 카드가 손패에 들어옴 (값은 DEC-128 · 07-ideation/year-balance-sim-2026-12-12.md 「DEC-128 뒤」에서 맞춤)"
     },
+    "extendedDebtDays": {"value":14,"status":"가안","source":"경제 5차 · 장기 적자 기준"},
+    "extendedFeeMult": {"value":2,"status":"가안","source":"경제 5차 · 장기 적자 레슨비 배수"},
     "trainFeeMult": {
-      "value": 6,
+      "value": 1.5,
       "status": "가안",
-      "source": "DEC-128 — 둘째 단계에서 연습 업무 레슨비(notebook.lessonPerMemberDay) 배수 — 연습실 비용 (값은 DEC-128 · 07-ideation/year-balance-sim-2026-12-12.md 「DEC-128 뒤」에서 맞춤)"
+      "source": "경제 5차 · 적자 10일부터 적용하는 레슨비 배수"
     },
     "paidCards": {
       "value": 2,

@@ -4,7 +4,7 @@ import type { Rules } from './config';
 import type { GameState, PressureState } from './model';
 
 export interface PressureRulesValue {
-  debtDaysWarn: number; debtDaysLimitTraining: number; trainFeeMult: number;
+  debtDaysWarn: number; debtDaysLimitTraining: number; trainFeeMult: number; extendedDebtDays:number; extendedFeeMult:number;
   paidCards: number; paidCardDays: number; paidTasks: string[];
   boredomDays: number; boredomDrop: number; boredomEvery: number;
 }
@@ -28,6 +28,6 @@ export function debtStage(st: GameState): 0 | 1 | 2 {
   return st.pressure.limited ? 2 : st.pressure.warned ? 1 : 0;
 }
 /** 연습 업무 레슨비 배수(둘째 단계에서만 오름). */
-export const trainFeeMult = (st: GameState, R: Rules): number => (debtStage(st) === 2 ? R.pressure.trainFeeMult : 1);
+export const trainFeeMult = (st: GameState, R: Rules): number => debtStage(st)!==2?1:(st.pressure?.debtDays??0)>=R.pressure.extendedDebtDays?R.pressure.extendedFeeMult:R.pressure.trainFeeMult;
 /** 멤버가 지금 지루함이 이어진 날 수(테스트 · 화면은 숫자로 안 보임). */
 export const boredDays = (st: GameState, id: string): number => st.pressure?.bored[id] ?? 0;

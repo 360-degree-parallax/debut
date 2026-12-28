@@ -70,7 +70,7 @@ describe('값 · 글', () => {
   });
   it('⑥ 인기 목표 18(DEC-421: 16 → 18) · 압박 세기는 그대로', () => {
     expect(O.debutStage.popularity).toBe(18);
-    expect(R.pressure).toMatchObject({ boredomDays: 5, boredomDrop: 1, boredomEvery: 5, debtDaysWarn: 2, debtDaysLimitTraining: 10, trainFeeMult: 6 });
+    expect(R.pressure).toMatchObject({ boredomDays: 5, boredomDrop: 1, boredomEvery: 5, debtDaysWarn: 2, debtDaysLimitTraining: 10, trainFeeMult: 1.5, extendedDebtDays: 14, extendedFeeMult: 2 });
   });
   it('글: 첫 14일 구역(promo)은 검수 끝, 빈칸 없음, 숨김 낱말 · 숫자 · 퍼센트 없음', () => {
     expect((signpostJson as { _todo?: string })._todo).toBeUndefined();

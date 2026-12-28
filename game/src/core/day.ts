@@ -1,3 +1,4 @@
+import {economicIndex,runBusiness} from './economy';
 import {lifeNight as operationsNight} from './life/index'
 import {afterPair,nextPractice,pitches,offDay,fiftieth} from './first-team-stories';
 import {fieldAt,trainingOrders,follow8,takeAfter} from './free-eight';
@@ -174,7 +175,9 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   bandGains(res.event.deltas,res.def.id,R,partsOf(res.order,st.members.length)); // DEC-408 한 번에 오르는 폭
   attachDuo(st,res.order.uid,res.event,R);
   recoveryGrowth(st, res, R);
-  applyEvent(st, res.event, R);
+  const applied=applyEvent(st, res.event, R);
+  const business=economicIndex(order.task);
+  if(applied.applied&&business>=0)res.note=runBusiness(st,R,business);
   duoDone(st, R, res.order); // DEC-210 호흡
   recordPractice(st, res.order, res.event.id, R); // 멤버가 고른 연습(T1): 끝낸 연습만
   recordPair(st, res.order.members[0]); // 둘이 정한 연습(T2)

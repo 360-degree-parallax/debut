@@ -1,3 +1,5 @@
+import {board} from './week-ac';
+import {recommendBusiness} from './business-plan';
 // DEC-210 「추천으로 채우기」와 요일 고르기의 처음 놓임. 앞 요일을 마친 상태(week-preview)를 보고 그날의 활동 · 짝 · 종목을 정함.
 // 화면 · 브라우저 API를 쓰지 않는다.
 import type {GameState} from './model';
@@ -40,5 +42,9 @@ export function recommendWeek(s:GameState,w:StudioState,R:Rules,F:Rec):{next:Stu
     if(r.error)error=part.label+' · '+r.error;
     else {next=r.next;filled++}
   });
+  if(filled){
+    const original=board(s,w,R);
+    next=recommendBusiness(s,next,R,(_,key)=>!original[key]?.job);
+  }
   return {next,error,filled};
 }
