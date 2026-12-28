@@ -2,7 +2,9 @@
  "_about": "이벤트 툴의 데이터베이스. 04-scenario/event-inbox에 올린 변경을 game/tools/event-apply.mjs가 넣는다. 칸마다 { id: 값 }",
  "stats": {},
  "maps": {},
- "events": {},
+ "events": {
+  "e.s2i2svwt": {"title":"저장 시험","kind":"장면","who":["T01"],"art":"tut/office","cmds":[{"c":"say","who":"T01","text":"저장 시험이에요."}],"bond":{"who":"T01","stage":0}}
+ },
  "start": {},
  "marks": {
   "DAILY/close#close": {"limits":{"chemi":{"min":43,"weeks":{"3":"A","5":"B","6":"B","7":"B","8":"B","9":"C","10":"C","11":"D","12":"D"}}}},

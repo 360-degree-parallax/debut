@@ -87,6 +87,7 @@
   "w09": {"day":56,"spot":"morning","send":true},
   "w09.link": {"day":56,"spot":"night","send":true},
   "w10": {"day":63,"spot":"morning"},
-  "w10.link": {"day":63,"spot":"night","send":true}
+  "w10.link": {"day":63,"spot":"night","send":true},
+  "e.s2i2svwt": {"spot":"night","map":"관계","lane":"관계 장면","sub":"표승재"}
  }
 }
