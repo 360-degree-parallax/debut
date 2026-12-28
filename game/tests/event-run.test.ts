@@ -352,5 +352,10 @@ it('매니저와의 관계 이벤트는 그 멤버와 그 단계가 되어야 �
   level(10); level(50); expect(ready(s, 'e.near')).toBe(false); // 45점부터 1단계
   level(55); expect(ready(s, 'e.near')).toBe(true); expect(ready(s, 'e.away')).toBe(false);
   expect(placed(s, 'night')).toEqual(['e.near']);
+  // 첫 주에는 끼어들지 않고, 관계 장면이 하나 나오면 닷새를 쉰다
+  s.day = 7; expect(ready(s, 'e.near')).toBe(false); s.day = 60;
+  s.bondScenes = { ...(s.bondScenes ?? { seen: {}, pending: null, chain: {} }), lastCg: 57 }; expect(ready(s, 'e.near')).toBe(false); s.bondScenes.lastCg = -99;
+  DB.events['e.next'] = ev([say('또 왔어요?')], { who: [A], bond: { who: A, stage: 2 } }); table['e.next'] = { spot: 'night' } as Place;
   eventStart(s, R, 'e.near'); eventDone(s, R, 'e.near'); expect(ready(s, 'e.near')).toBe(false);
+  expect(ready(s, 'e.next')).toBe(false); s.day += 5; expect(ready(s, 'e.next')).toBe(true);
 });
