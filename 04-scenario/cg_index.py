@@ -115,8 +115,14 @@ def inventory(game, index):
     for key, name in zip(['monthly-great','monthly-close-pass','monthly-retry','delay','extend'],
                          ['월말 우수','월말 근소 통과','월말 재도전','데뷔 연기','기간 연장']):
         add('VN', key, name, 'art/story/'+key+'.webp', note='EvalScene · 평가 결과별 분기')
+    for i in range(4):
+        k = f"WEEKEND/meet-{i}"
+        index.setdefault(k, {"title": "주말 약속"})
+        add("VN", k, "주말 약속", f"weekend/meeting-{i}.webp", k)
     for k, beats in re.findall(r"^\s+([WH]\d\d):\[([^\]]+)\]", source('DormStoryArt.tsx'), re.M):
-        for i, beat in enumerate(re.findall(r"'([^']+)'", beats)):
+        for i, beat in enumerate(json.loads("[" + beats.replace("'", '"') + "]")):
+            if beat is None:
+                continue
             add('VN', k+'-'+str(i), index[k]['title'], 'art/story/dorm/'+k+'-'+str(i)+'.webp', k,
                 note='숙소 야간 장면 · 대사 기준 · '+beat)
     for m in ['T01','T02','T03','T20']:

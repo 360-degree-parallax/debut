@@ -1,3 +1,4 @@
+import { mountCG } from './cg.mjs';
 // DEBUT 이벤트 툴의 시작. build.mjs가 여기서부터 묶어 game 자료와 함께 play/events.html 한 파일로 만든다.
 // 내가 바꾼 것은 mine 하나에만 담기고, 그 꼴이 그대로 브라우저 저장 · 테스트 플레이 · GitHub 저장에 쓰인다(칸마다 { id: 값 }, null = 지움).
 import { $ } from './dom.mjs';
@@ -32,6 +33,7 @@ addView(listView); addView(flowView); // 주간표 · 하루는 여기에 더한
 scanOld(); tidy(); index();
 const kept = loadUi();
 frame();
+mountCG(openEvent);
 if (kept) {
   if (!views.some((v) => v.id === ui.view)) ui.view = 'map';
   const id = ui.paneId; // 보던 속성 칸

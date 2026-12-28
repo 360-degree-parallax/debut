@@ -33,7 +33,7 @@
 <p><b>PULSE</b>　개인 글은 1:1로 전체를 보여 줘요. 확대창 너비는 화면 너비 96%, 높이 78%, 768px 중 가장 작은 값이에요. 844×390에서는 304px예요. 소장함 4:5 미리보기는 양옆이 잘릴 수 있어요. 영상·음성·투표는 신규 사진에서 뺐어요.</p>
 <p>그림 수와 사용 경로 수는 달라요. 연결은 코드에서 찾은 표시 경로 기준이라 실제 플레이에서 보이거나 사진첩이 열린다는 뜻은 아니에요. 관계 그림은 DEBUT-Bond-2x1.zip 원화 장부와 대조했어요. 원고의 보류 상태는 그대로 둬요.</p></details></div>
 <nav id="cgMedia" aria-label="매체"></nav><nav id="cgState" aria-label="작업 상태"></nav>
-<input type="search" id="cgSearch" aria-label="CG 검색" placeholder="멤버 · 장면명 · 파일명 · 이벤트 ID">
+<input type="search" id="cgSearch" aria-label="CG 검색" placeholder="CG ID · 멤버 · 장면명 · 파일명 · 이벤트 ID">
 <section><strong id="cgCount" role="status"></strong><button id="cgReset">필터 초기화</button><button id="cgExport">목록 CSV 저장</button></section>
 <div id="cgCards"></div></div></main>
 <script type="application/json" id="data">DATAHERE</script>
@@ -61,10 +61,10 @@ function cgRender(){
   const url=c.local?c.file:''
   const label=c.file?'보관 원화 · 저장소 미등록':c.state
   const preview=url?'<img loading="lazy" src="'+esc(url)+'" alt="'+esc(c.name)+'">':'<div class="cgMissing">'+esc(label)+'</div>'
-  return '<article><small>'+esc(c.channel)+'　/　'+esc(c.key)+'</small>'+preview+
+  return '<article><small>'+esc(c.cgId)+'　'+esc(c.channel)+'　/　'+esc(c.key)+'</small>'+preview+
   '<div class="flags"><span class="'+(c.state==='연결'?'':'todo')+'">'+esc(c.state)+'</span>'+(c.improve?'<span class="warn">개선 필요</span>':'')+(c.ratio?'<span>기준 '+esc(c.ratio)+'</span>':'')+(c.w?'<span>'+c.w+' × '+c.h+'</span>':'')+'</div>'+
   '<h3>'+esc((c.member?human(c.member)+' · ':'')+c.name)+'</h3><p>'+esc(c.note)+'</p><footer>'+esc(c.file||'원화 미지정')+'</footer>'+
-  (c.event?'<p class="event">연결 이벤트 · '+esc(c.event)+'</p>':'')+'</article>'
+  (c.events.length?'<p class="event">'+c.events.map(id=>'<a href="events.html#e='+encodeURIComponent(id)+'">'+esc(id)+'</a>').join(' · ')+'</p>':'')+'</article>'
  }).join('')||'<p>맞는 항목이 없어요. 필터를 초기화해 보세요.</p>'
 }
 $('cgTitle').textContent='미연결 '+art.filter(c=>c.state==='미연결').length+'　 파일 누락 '+art.filter(c=>c.state==='파일 누락').length+'　 미연동 '+art.filter(c=>c.state==='미연동').length+'　 신규 제작 '+art.filter(c=>c.state==='신규 제작').length+'　 개선 필요 '+art.filter(c=>c.improve).length
@@ -73,9 +73,10 @@ $('cgState').onclick=e=>{if(e.target.dataset.value!==undefined){status=e.target.
 $('cgSearch').oninput=cgRender
 $('cgReset').onclick=()=>{channel=status=$('cgSearch').value='';cgRender()}
 $('cgExport').onclick=()=>{
- const lines=[['매체','ID','멤버','장면','연동','규격 판정','기준 비율','너비','높이','파일','이벤트','메모'],...visible.map(c=>[c.channel,c.key,human(c.member),c.name,c.state,c.improve?'개선 필요':'',c.ratio,c.w,c.h,c.file,c.event,c.note])]
+ const lines=[['CG ID','매체','기존 키','멤버','장면','연동','규격 판정','기준 비율','너비','높이','파일','이벤트','메모'],...visible.map(c=>[c.cgId,c.channel,c.key,human(c.member),c.name,c.state,c.improve?'개선 필요':'',c.ratio,c.w,c.h,c.file,c.events.join(" · "),c.note])]
  const csv=lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='DEBUT-CG.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
+$('cgSearch').value=new URLSearchParams(location.hash.slice(1)).get('cg')||''
 cgRender()
 </script></html>

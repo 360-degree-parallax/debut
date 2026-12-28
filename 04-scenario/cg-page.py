@@ -42,6 +42,17 @@ def events():
 template = (base / 'cg-page.html.in').read_text(encoding='utf8')
 assert template.count('DATAHERE') == 1
 rows = inventory(game, events())
+registry = json.loads((game / 'tools/event-tool/cg.json').read_text())
+by_file = {c['file']: c for c in registry}
+if len(by_file) != len(registry) or len({c['id'] for c in registry}) != len(registry):
+    raise ValueError('cg.json 중복 ID 또는 파일')
+if set(by_file) != {r['file'] for r in rows if r['file']}:
+    raise ValueError('CG 목록과 cg.json의 파일 차이를 확인하세요. 교체 시 ID 유지')
+for row in rows:
+    c = by_file.get(row['file'], {})
+    row.update(cgId=c.get('id', ''), events=c.get('events', []))
+    if c.get('replace') or c.get('redrawn'):
+        row['note'] = ('교체 필수' if c.get('replace') else '교체 시안') + ' · ' + row['note']
 page = template.replace('DATAHERE', json.dumps(rows, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
 if '--check' not in sys.argv:
     out = base.parent / 'play' / 'cg.html'

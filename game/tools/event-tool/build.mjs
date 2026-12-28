@@ -139,6 +139,17 @@ export const SCRIPT = await (async () => {
   if (/<\/script|<!--/i.test(code)) throw new Error('화면 코드에 </script나 <!--가 있으면 events.html이 끊겨요.');
   return code;
 })();
+DATA.cg = JSON.parse(readFileSync(join(import.meta.dirname, 'cg.json'), 'utf8'));
+const cgKeys = new Set();
+for (const { id, file, events: refs } of DATA.cg) {
+  if (!/^CG-\d{4,}$/.test(id) || !/^[\w/-]+\.webp$/.test(file) || !existsSync(join(import.meta.dirname, '../../public', file)) ||
+      cgKeys.has(id) || cgKeys.has(file) || refs.some(key => !byId.has(key)) || new Set(refs).size !== refs.length) {
+    throw Error('cg.json에서 중복 ID, 원화 경로와 이벤트 연결을 확인하세요. ' + id + ' ' + file);
+  }
+  cgKeys.add(id);
+  cgKeys.add(file);
+}
+
 /** app.css 뒤에 app/의 css를 이름 차례로 붙인다 */
 export const STYLES = ['app.css', ...readdirSync(join(import.meta.dirname, 'app')).filter((f) => f.endsWith('.css')).sort().map((f) => 'app/' + f)];
 
