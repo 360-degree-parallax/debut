@@ -41,7 +41,8 @@ describe('월~금 카드의 그림(DEC-419)', () => {
     expect(dayArt('duovideo', ['T03', 'T02'])).toBe('art/day/duovideo-T02-T03.webp'); // 순서는 상관없음
     expect(dayArt('lesson', ['T02', 'T03'])).toBeUndefined();
     expect(dayArt('lesson', ['T20'])).toBe('art/day/lesson-T20.webp'); // 새 그림(DEC-432)
-    expect(dayArt('specialty', ['T03'])).toBeUndefined();
+    expect(dayArt('specialty', ['T03'])).toBe('art/day/specialty-T03.webp'); // 새 그림(DEC-436)
+    expect(dayArt('specialty', ['T20'])).toBeUndefined();
     expect(dayArt('dinner', [])).toBeUndefined();
   });
   it('넷이 함께하는 날은 팀 안의 몇 사람 그림을 씀', () => {
@@ -49,7 +50,8 @@ describe('월~금 카드의 그림(DEC-419)', () => {
     expect(dayPart('trip', ['T20', 'T01', 'T04'])).toBeUndefined(); // 팀에 없는 사람의 그림은 안 씀
     expect(dayPart('live', ['T20', 'T01', 'T02'])).toBe('art/day/live-T01-T20.webp');
     expect(dayPart('live', ['T20', 'T01', 'T02'], 1)).toBe('art/day/live-T01-T02.webp'); // 그림이 두 장이 됨(DEC-430)
-    expect(dayPart('choreo', ['T20', 'T01', 'T02', 'T03'])).toBeUndefined();
+    expect(dayPart('choreo', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/choreo-T01-T02.webp'); // 새 그림(DEC-436)
+    expect(dayPart('joint', ['T20', 'T01', 'T02', 'T03'])).toBeUndefined();
     const four = ['T01', 'T02', 'T03', 'T20'];
     expect(dayPart('live', four, 1)).toBe('art/day/live-T01-T03.webp'); // 두 장이면 돌아가며
     expect([4, 5].map((n) => dayPart('trip', four, n)).sort()).toEqual(['art/day/trip-T01-T03.webp', 'art/day/trip-T02-T20.webp']); // 그림이 두 장이 됨(DEC-432)
