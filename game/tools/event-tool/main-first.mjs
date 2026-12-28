@@ -1,3 +1,4 @@
+import { bare } from './trace.mjs';
 // 본편에서 보내는 LINK와 메일 · 첫 공식 글 · 첫 주말 연락 · 9~10주
 import { vn } from './val.mjs';
 import { src, data, core } from './load.mjs';
@@ -19,7 +20,7 @@ const talk = (id, title, lines, day, order, { time = '밤', ...more } = {}) => p
 {
   const d2 = tut.TS.links.d2, code = src('core/tutscene.ts'), pick = (re) => re.exec(code)[1], ev = 'LINK/d2-first', REL = { c: '호감도', r: '신뢰도', g: '경계심' }, tl = (l) => (l.who === 'system' ? note(l.text) : said(l));
   const ride = pick(/id:'ride',label:'([^']+)'/), cover = pick(/id:'cover',label:'([^']+)'/), told = [pick(/t\.lines\[6\]!\.text='([^']+)'/), ...[...pick(/includes\('cover'\)\)\{\s*for\(const text of \[([^\]]+)\]/).matchAll(/'([^']+)'/g)].map((m) => m[1])];
-  const redial = d2.replies.find((r) => r.id === 'redial'), cut = redial.call.lines.findIndex((l) => l.text === `“${ride}”`);
+  const redial = d2.replies.find((r) => r.id === 'redial'), cut = redial.call.lines.findIndex((l) => bare(l.text) === `“${ride}”`);
   if (cut !== 4) throw Error('스피커 통화 자리');
   put({ id: ev, lane: '1주', sub: '화', order: 90, title: '저한테 전화 한 번만요', kind: 'LINK', when: `1주 화 ${d2.time}`, day: [1, 1], src: 'game/data/tutorial-scenes.json', beats: [
     { id: 'main', lines: d2.lines.map(tl), ask: d2.replies.map((r) => ({ id: r.id, label: r.label, fx: [...Object.entries(r.rel ?? {}).map(([k, n]) => vn(`표승재 ${REL[k]} ${num(n)}`, 'T01', { r: 'rapport', c: 'chemi', g: 'guard' }[k] ?? k, n)), vn(`나 ${core.talk.skillName(r.skill)} 경험`, '', r.skill, R.talk.expPerTalk, undefined, { once: true })],

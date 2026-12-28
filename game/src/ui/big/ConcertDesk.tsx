@@ -1,3 +1,4 @@
+import { stock as products } from '../../core/studio-catalog';
 // 콘서트 준비(DEC-221 UA1x · UB1x): 공연장 한 장 → 곡 순서(끌기 · 누르기) → 예매 중 객석.
 // 값 · 판정은 core/concert · core/shows 그대로. 여기는 같은 함수를 다른 모양으로 부를 뿐이다. 모양 DEC-299(stage.css).
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -9,7 +10,6 @@ import {
 } from '../../core/concert';
 import { recordMinutes, rescueShow, reserveShow, showDates } from '../../core/shows';
 import { eligibleProducts, ownsCostume } from '../../core/costumes';
-import products from '../../../data/costume-products.json';
 import { won } from '../../core/ledger';
 import { Ticket } from '../ShowDesk';
 import { BIG, C, band, fill, hall, songName } from './concert-text';

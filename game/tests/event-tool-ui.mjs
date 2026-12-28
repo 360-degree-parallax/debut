@@ -752,7 +752,7 @@ try {
     for (const x of ['＋ 답 고르기', '＋ 지표 바꾸기', '＋ 조건 분기']) await by(x).click();
     await look('new');
     await by('데이터베이스').click();
-    for (const x of ['지표', '멤버']) { if (w < 1000 && (await p.locator('.db .detail').isVisible())) await p.locator('.db .backto').click(); await p.locator('.dbtabs').getByText(x, { exact: true }).click(); await p.locator('.items button').first().click(); await look(x === '지표' ? 'stat' : 'member'); }
+    for (const x of ['지표', '멤버']) { if (w < 1000 && (await p.locator('.db .detail').isVisible())) await p.locator('.db .backto').click(); await p.locator('.dbtabs').getByText(x, { exact: true }).click(); if (x === '멤버' && w <= 1240) { await p.getByLabel('멤버 고르기', { exact: true }).selectOption('T01'); assert.equal(await p.locator('.mbhead h2').textContent(), '표승재'); } else await p.locator('.items button').first().click(); await look(x === '지표' ? 'stat' : 'member'); }
     await p.locator('.savebtn').click(); await look('changes'); await p.keyboard.press('Escape');
     // 맵에 놓은 새 이벤트의 「나오는 때」 · 「맵 자리」
     await p.evaluate(() => localStorage.setItem('debut.tool.2', JSON.stringify({ events: { 'e.seat': { title: '놓은 이벤트', kind: '장면', cmds: [{ c: 'say', who: '', text: '빈 연습실.' }] } }, days: { 'e.seat': { map: '본편', lane: '2주', sub: '수', order: 10, day: 9, spot: 'night' } } })));

@@ -1,3 +1,4 @@
+import { demos as songsJson } from './studio-catalog';
 // 데뷔곡 제작(07-ideation/debut-song-production-flow.md · manager-first-two-days-and-song-production.md (지움 — git 기록) · debut-preproduction-manager-flow.md).
 // 화면 · 브라우저 API를 쓰지 않는다. 값은 config/rules.json song(가안), 글은 data/songs.json(곡 설명은 기획 문서 원고, 나머지 자리글).
 // 시기(DEC-125 ①): 셋째 달 첫 아침(rules song.openDay) — 데뷔 평가 전. 평가는 곡을 채점하지 않아 고른 곡은 기록만 하고, 공개 기록 · 첫 결산은 데뷔 뒤 첫 활동(live)에 붙는다.
@@ -8,7 +9,6 @@
 //   ⑤ 정리 → 첫 활동일에 공개 기록(곡명 · 최종 편곡 · 실제 맡은 사람 · 크레딧) ⑥ 첫 결산 — 관찰 한 줄 + 다음 회의에 가져갈 것 하나.
 // 숨은 값(실력 · 기질)은 공개 무대가 맞았는지(landed) 한 칸만 가름하는 데 쓰고, 숫자는 저장 · 표시하지 않는다.
 // 저장은 선택 칸(st.song) — 없으면 현행 흐름. 번호는 그대로 SAVE_VERSION 6.
-import songsJson from '../../data/songs.json';
 import { ensureActivity } from './activity';
 import { RULES, type Rules } from './config';
 import { applyEvent, type Delta } from './events';

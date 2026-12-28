@@ -63,7 +63,7 @@ for (const e of core.first_calls.firstCalls) evt(e, 'p');
   const E = ev.id, pick = (id) => { const x = c.ask.find((y) => y.id === id); return T(`“${cut(x.label)}” 고름`, at(E, id, 'c')); };
   const st = (plan, day, sentDay) => W.workLine({ day }, { at: 0, prop: false, plan, sentDay }), note = (t) => ['수첩', t], box = (t) => ['', t];
   const send = { id: 'send', label: cut1(PO, />(요청 보내기)</) }, draft = { id: 'draft', label: cut1(NB, />(순서 변경 요청 초안 만들기)</) }, hand = { id: 'relay', label: cut1(PO, />(도하에게 현장 소개 맡기기)</) };
-  const ask = cut1(PO, /<p>(질문지 마지막 장에[^<]+)<\/p>/), same = cut1(PO, /'(오늘 보내면 도하의[^']+)'/), late = cut1(PO, /'(질문지가 마감돼[^']+)'/), tomorrow = cut1(PO, />(내일 작가에게서[^<]+)</), first = cut1(PO, />(변경 확정[^<]+)</), relay = cut1(PO, />(도하 재연 →[^<]+)</), title = cut1(CW, /title:'(촬영 질문지[^']+)'/), check = cut1(NB, />(다음 그룹 연습에서[^<]+)</), prop = cut1(NB, />(촬영 소품 · [^<]+)</);
+  const ask = cut1(PO, /<p>(질문지 마지막 장에[^<]+)<\/p>/), same = cut1(PO, /'(오늘 보내면 도하의[^']+)'/), late = cut1(PO, /'(질문지가 마감돼[^']+)'/), tomorrow = cut1(PO, />(내일 작가에게서[^<]+)</), first = cut1(PO, />(변경 확정[^<]+)</), relay = cut1(PO, />(도하 재연 →[^<]+)</), title = cut1(CW, /id:questionId,kind:'note',title:'([^']+)'/), check = cut1(NB, />(다음 그룹 연습에서[^<]+)</), prop = cut1(NB, />(촬영 소품 · [^<]+)</);
   const re = src(CW.slice(4)).match(/plan==='relay'\?'([^']+)':'([^']+)'/);
   ev.beats.push(
     { id: 'prop', kind: '업무', cond: pick('goggles'), lines: [note(st('prop', 0)), note(cut1(NB, />(질문지 맨 뒷장 · [^<]+)</))], ask: [draft] },

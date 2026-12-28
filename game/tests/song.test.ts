@@ -1,3 +1,4 @@
+import live from '../config/studio-live.json';
 // 데뷔곡 제작(core/song.ts): 새 저장만 · 셋째 달(데뷔 평가 전) · 후보 고정 · 편곡 한 번(수정이면 리허설 카드 한 장) · 역할 회의 뒤 곡 파트 · 녹음 테이크(표승재 훅) ·
 // 공개 기록 + PULSE 한 번 · 첫 결산 → 첫 컴백 콘셉트 추천. 옛 저장은 그대로.
 import { describe, expect, it } from 'vitest';
@@ -342,7 +343,10 @@ describe('4b. 센터 테이크 훅', () => {
 
 describe('5. 데이터 · 숨김 값', () => {
   it('데모 두 곡과 제작 단계 제목이 채워져 있다', () => {
-    expect(SONGS.map((s) => s.title)).toEqual(['셋 하면 뛰어!', 'LOVE IN FREEFALL']);
+    const extra = (Object.values(live) as {kind:string; id:string; title:string}[]).filter(r=>r.kind==='song');
+    expect(songsJson.songs.map(s=>s.title)).toEqual(['셋 하면 뛰어!', 'LOVE IN FREEFALL']);
+    expect(SONGS.map(s=>s.title)).toEqual(['셋 하면 뛰어!', 'LOVE IN FREEFALL', ...extra.map(r=>r.title)]);
+    expect(SONGS.map(s=>s.id)).toEqual(['station','glass', ...extra.map(r=>r.id)]);
     expect(songsJson).not.toHaveProperty('_todo');
     expect(songsJson.status).toBe('가안');
     for (const v of [SONG_TEXT.demo.head, SONG_TEXT.arrange.head, SONG_TEXT.parts.head, SONG_TEXT.summary.head, SONG_TEXT.review.head]) expect(v).toMatch(/^(?!.*\(자리글\))(?=.*\S)/);

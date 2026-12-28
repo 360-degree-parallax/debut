@@ -1,7 +1,7 @@
 // 오른쪽 칸: 읽기, 나오는 때와 자리, 맵 고치기.
 import { written, chName } from './time.mjs';
 import { $, app, h, icon, iconBtn, timeBox, toast, uid, uniq } from './dom.mjs';
-import { SPOTS, WEEK, sceneOf } from './data.mjs';
+import { codeOf, SPOTS, WEEK, sceneOf } from './data.mjs';
 import { DB, edit, group, mine, own, ui, undo } from './state.mjs';
 import { armText, atoms, kindOf, kindTag, link, nameOf, readable, rows, setText, statText, textOf } from './text.mjs';
 import { BRANCH, EV, branchOf, branchTag, byAns, bySeen, oddsOf, pct, weekOf } from './model.mjs';
@@ -81,7 +81,7 @@ function post(v) {
   // 시간 요약이 있으면 못 옮기는 까닭은 거기 한 번만
   const head = hooks.head?.(v), put = placing(v), seat = head && put?.classList?.contains('lock') ? null : put;
   return [bar(spotLine(v), side('left', -1, '앞 이벤트'), side('right', 1, '뒤 이벤트')),
-    h('article.post', {}, h('h2', {}, v.title), head, h('div.by', {}, avatar(v), h('span', {}, h('b', {}, (v.who ?? []).map(nameOf).join(' · ') || v.kind), h('small', {}, `${v.when} · ${v.kind}`)), placeBadge(v, true)),
+    h('article.post', {}, h('h2', {}, v.title), head, h('div.by', {}, avatar(v), h('span', {}, h('b', {}, (v.who ?? []).map(nameOf).join(' · ') || v.kind), h('small', {}, [codeOf(v.id), v.when, v.kind].filter(Boolean).join(' · '))), placeBadge(v, true)),
       e && h('p.none.readtime', {}, `읽기 예상 ${timeText(reading([e]))} · 대사 ${measure(v).max.l || written(v.pages)}개`),
       v.own && h('button.btn.main.blue.write', { onclick: () => openWriter({ id: v.id }) }, icon('edit'), '글 쓰기'),
       spanLine(v),

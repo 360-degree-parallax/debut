@@ -1,0 +1,62 @@
+{
+  "_about": "팀원 성격 종류와 인물별 성격. 관계의 공통 글(pair-common · manager-common)을 고를 때만 쓴다. 숨긴 기질 · 화법 숫자와는 따로다",
+  "status": "초안",
+  "types": [
+    {
+      "id": "care",
+      "name": "챙기는",
+      "does": "먼저 살펴 주고 간섭도 해요"
+    },
+    {
+      "id": "watch",
+      "name": "살피는",
+      "does": "지켜보고 기억해 둬요"
+    },
+    {
+      "id": "match",
+      "name": "맞추는",
+      "does": "상대 속도에 맞춰요"
+    },
+    {
+      "id": "compete",
+      "name": "겨루는",
+      "does": "지기 싫어서 붙어 봐요"
+    },
+    {
+      "id": "lift",
+      "name": "띄우는",
+      "does": "먼저 말 걸고 분위기를 풀어요"
+    },
+    {
+      "id": "dig",
+      "name": "파고드는",
+      "does": "하던 걸 끝까지 혼자 해요"
+    }
+  ],
+  "members": {
+    "T01": "watch",
+    "T02": "care",
+    "T03": "match",
+    "T04": "dig",
+    "T05": "lift",
+    "T06": "care",
+    "T07": "match",
+    "T08": "compete",
+    "T09": "compete",
+    "T10": "lift",
+    "T11": "match",
+    "T12": "lift",
+    "T13": "care",
+    "T14": "watch",
+    "T15": "watch",
+    "T16": "compete",
+    "T17": "compete",
+    "T18": "dig",
+    "T19": "care",
+    "T20": "compete",
+    "T21": "dig",
+    "T22": "dig",
+    "T23": "match",
+    "T24": "lift"
+  }
+}

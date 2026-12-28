@@ -1,6 +1,7 @@
 // 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07, handoff link-voice-v5.1.md). DEC-176: 관계 단계로 바꾸지 않음 — 플레이어 허용으로만.
 // 규칙값은 config/rules.json linkVoice. 화면 · 브라우저 API 없음. 화법 같은 숨김 값을 읽지 않고 글자로도 내지 않음.
 // 구분: 화자 · 실제 청자(매니저 / 멤버) · 채널 · 대면 여부 · 직접 부르기 / 제삼자에게 말하기.
+import pairAddresses from '../../config/studio-addresses.json';
 import persona from '../../data/link-voice.json';
 import type { Rules } from '../core/config';
 import type { GameState } from '../core/model';
@@ -184,7 +185,8 @@ export function aiGuide(st: GameState, id: string, c: AiGuideCtx, R: Rules): str
     const dir = R.linkVoice.toOlder[`${id}>${listener}`] ? 'older' : 'younger';
     const groupSeen = groupAgreement(st);
     const level = levelTo(id,listener,dir,R,{...c,groupSeen}).base;
-    const call = callMember(other.name,dir,'call',c.channel==='group');
+    const pair = pairAddresses[`${id}>${listener}` as keyof typeof pairAddresses];
+    const call = pair?.[c.channel==='group' ? 'group' : 'direct'] || callMember(other.name,dir,'call',c.channel==='group');
     return [`${p.name}의 말로 ${other.name}에게 답한다. 부를 때는 ‘${call}’. ${level==='해요'?'해요체':'반말'}만 쓴다.`,
       ...persona.common.slice(1), p.wants, ...persona.limits];
   }

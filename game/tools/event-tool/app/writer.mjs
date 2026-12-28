@@ -1,7 +1,7 @@
 // 집필 화면: 「새 이벤트」와 「글 쓰기」. 대본을 크게 쓰고 게임에서 보이는 모습을 함께 본다.
 // 한 글자라도 쓰기 전에는 이벤트를 만들지 않는다(ui.writer.virt). 글을 치는 동안에는 그 칸을 다시 그리지 않는다.
 import { $, app, clone, h, plain, timeBox, toast, uid } from './dom.mjs';
-import { DATA, MEMBERS, WEEK } from './data.mjs';
+import { DATA, MEMBERS, WEEK, crew } from './data.mjs';
 import { DB, draft, drafts, edit, editEvent, group, mine, past, setDay, ui } from './state.mjs';
 import { EV } from './model.mjs';
 import { putRow, rowOf, moveEvent, orderIn } from './seat.mjs';
@@ -9,6 +9,7 @@ import { CLOCK, SPOTS, channelOf, check, move, toMinute, toTime, chName } from '
 import { keepTokens, nameOf, readable, rows, setText, textOf } from './text.mjs';
 import { face, sel } from './form.mjs';
 import { entries, entry, passes } from './entries.mjs';
+import { bondText } from './model.mjs';
 import { NEW, newEventAt, openEvent, placeOfChannel } from './select.mjs';
 import { canAsk, changeKind } from './event-page.mjs';
 import { dropEvent, openItem } from './database.mjs';
@@ -106,7 +107,7 @@ const speaker = (who) => (who ? nameOf(who) : '지문');
 const picture = (who) => (DATA.faces[who] ? face(who) : h('i', { 'aria-hidden': 'true' }, who ? nameOf(who).slice(0, 1) : '글'));
 const firstSay = (e) => e.cmds.findIndex((c) => c.c === 'say');
 function choices(e, i) {
-  const members = MEMBERS.map((m) => m.id);
+  const members = crew(e).map((m) => m.id);
   if (e.kind === 'PULSE') return i === Math.max(0, firstSay(e)) ? members : ['팬', ...members, 'manager', ''];
   return ['', ...members, 'manager'];
 }
@@ -117,7 +118,7 @@ function nextWho(e, i) {
   const said = e.cmds.slice(0, i + 1).map((c) => c.c === 'say' && c.who).filter(Boolean), last = said.at(-1), other = said.filter((x) => x !== last).at(-1);
   return other ?? (e.who ?? []).find((x) => x !== last) ?? last ?? '';
 }
-const speak = (e, i, who) => { const c = at(e, i); c.who = who; if (!DATA.faces[who]) delete c.mood; if (MEMBERS.some((m) => m.id === who) && !e.who?.includes(who)) e.who = [...(e.who ?? []), who]; };
+const speak = (e, i, who) => { const c = at(e, i); c.who = who; if (!DATA.faces[who]) delete c.mood; if (crew(e).some((m) => m.id === who) && !e.who?.includes(who)) e.who = [...(e.who ?? []), who]; };
 
 // ── 대본
 const grow = (el) => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; };
@@ -143,7 +144,7 @@ function sayLine(e, c, i, virtual) {
       else if (ev.key === 'Backspace' && !area.value && !virtual && simple && i > 0) { ev.preventDefault(); remove(i); focusLine(i - 1); }
       else if (ev.key === 'Tab' && !ev.shiftKey && !mail) {
         ev.preventDefault();
-        const x = cur(), who = x.kind === 'PULSE' ? choices(x, i) : ['', ...(x.who?.length ? x.who : MEMBERS.map((m) => m.id)), 'manager'];
+        const x = cur(), who = x.kind === 'PULSE' ? choices(x, i) : ['', ...(x.who?.length ? x.who : crew(x).map((m) => m.id)), 'manager'];
         act((y) => speak(y, i, who[(who.indexOf(at(y, i).who) + 1) % who.length])); focusLine(i);
       }
     } });
@@ -204,13 +205,13 @@ function screen() {
 function meta() {
   const e = cur(), t = when(), who = e.who ?? [];
   return [
-    t.day === undefined ? h('p.wr-ro', {}, '날짜는 「조건 · 수치 고치기」에서 정해요.') : h('div.wr-when', { role: 'group', 'aria-label': '날짜' },
+    t.day === undefined ? h('p.wr-ro', {}, e.bond ? bondText(e.bond) + ' 나와요.' : '날짜는 「조건 · 수치 고치기」에서 정해요.') : h('div.wr-when', { role: 'group', 'aria-label': '날짜' },
       sel('주', String(Math.floor(t.day / 7)), Array.from({ length: 108 }, (_, i) => [String(i), `${i + 1}주`]), (v) => setWhen({ day: +v * 7 + (t.day % 7) })),
       sel('요일', String(t.day % 7), [...WEEK].map((d, i) => [String(i), d + '요일']), (v) => setWhen({ day: t.day - (t.day % 7) + +v })),
       sel('시간대', t.spot ?? 'night', Object.entries(SPOTS).filter(([k]) => k !== 'side'), (v) => setWhen({ spot: v })),
       timeBox('시각', t.time ?? '', (v) => setWhen({ minute: v ? toMinute(v) : null }))),
-    h('div.wr-faces', { role: 'group', 'aria-label': '멤버' }, MEMBERS.map((m) => { const on = who.includes(m.id); return h('button' + (on ? '.on' : ''), { 'aria-pressed': String(on), 'aria-label': m.name, onclick: () => act((x) => { x.who = on ? x.who.filter((i) => i !== m.id) : [...(x.who ?? []), m.id]; }) }, face(m.id), h('span', {}, m.name)); })),
-    e.kind === 'LINK' && h('label.wr-room', {}, '방', sel('방', e.room, [...MEMBERS.map((m) => [m.id, `${m.name}의 LINK`]), ...(MEMBERS.some((m) => m.id === e.room) ? [] : [[e.room, e.room === 'group' ? '단체 방' : '이 멤버의 방']])], (v) => act((x) => { x.room = v; })))];
+    h('div.wr-faces', { role: 'group', 'aria-label': '멤버' }, crew(e).map((m) => { const on = who.includes(m.id); return h('button' + (on ? '.on' : ''), { 'aria-pressed': String(on), 'aria-label': m.name, onclick: () => act((x) => { x.who = on ? x.who.filter((i) => i !== m.id) : [...(x.who ?? []), m.id]; }) }, face(m.id), h('span', {}, m.name)); })),
+    e.kind === 'LINK' && h('label.wr-room', {}, '방', sel('방', e.room, [...crew(e).map((m) => [m.id, `${m.name}의 LINK`]), ...(crew(e).some((m) => m.id === e.room) ? [] : [[e.room, e.room === 'group' ? '단체 방' : '이 멤버의 방']])], (v) => act((x) => { x.room = v; })))];
 }
 /** 글을 치는 동안: 쓰는 칸은 두고 미리보기 · 목록 · 저장 상태만 바꾼다 */
 function live() {
@@ -228,7 +229,7 @@ function draw() {
     onfocus: () => { run = null; },
     onkeydown: (ev) => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); $('[data-line]', node)?.focus(); } } });
   node.replaceChildren(
-    h('header', {}, h('button.btn.soft', { onclick: () => finish() }, `‹ ${view().id === 'week' ? `${ui.week}주차 캘린더` : view().name}`), title, h('span.wr-state', { role: 'status' }),
+    h('header', {}, h('button.btn.soft', { onclick: () => finish() }, `‹ ${w.back ? w.back : view().id === 'week' ? `${ui.week}주차 캘린더` : view().name}`), title, h('span.wr-state', { role: 'status' }),
       h('button.btn.soft.wr-drop', { onclick: () => { if (dropEvent(w.id)) shut(); } }, '지우기'), h('button.btn.main.blue', { onclick: () => finish() }, '다 썼어요')),
     dayList(),
     h('div.wr-mid', {}, h('div.wr-seg', { role: 'group', 'aria-label': '종류' }, CHANNELS.map((c) => h('button' + (c === channel() ? '.on' : ''), { 'aria-pressed': String(c === channel()), onclick: () => c !== channel() && setChannel(c) }, chName(c)))), script(e)),
@@ -255,9 +256,9 @@ function mount() {
 }
 /** to = { id } 있던 것 고쳐 쓰기 | { day, spot?, minute?, channel? } 새로 쓰기 */
 /** at = 열자마자 볼 칸: 'title' 또는 대본 줄 번호(data-line) */
-function openWriter({ id, day = ui.day, spot = 'night', minute, channel: ch = '본편', at }) {
+function openWriter({ id, made, back, day = ui.day, spot = 'night', minute, channel: ch = '본편', at }) {
   ui.lo = false;
-  ui.writer = { id: id ?? null, day, spot, minute, channel: ch, virt: null, pv: 0 };
+  ui.writer = { id: id ?? null, made, back, day, spot, minute, channel: ch, virt: null, pv: 0 };
   if (id) ui.writer.pv = Math.max(0, draft(id).cmds.findIndex((c) => c.c === 'say'));
   mount();
   if (at === 'title') node.querySelector('.wr-title').focus(); else focusLine(at ?? ui.writer.pv);
@@ -279,7 +280,7 @@ function finish(select = true) {
   if (!w) return;
   const id = alive() ? w.id : null;
   let note = '';
-  if (id && w.touched) {
+  if (id && (w.touched || w.made)) {
     if (w.made && !written({ ...draft(id), cmds: draft(id).cmds.filter((c) => !isEmpty(c)) })) {
       edit(() => { mine.events[id] = null; mine.days[id] = null; drafts.delete(id); }, true);
       note = '쓴 글이 없어서 만들지 않았어요.';
@@ -287,7 +288,7 @@ function finish(select = true) {
   }
   const kept = id && EV.has(id), t = kept ? when() : null;
   shut();
-  if (select && kept) {
+  if (w.back) { paint(); if (kept && w.made) note = '이벤트를 만들었어요.'; } else if (select && kept) {
     if (w.moved && t.day !== undefined) setDay(t.day);
     if (entry(id) && !passes(entry(id), ui.f, ui.q.trim().toLowerCase())) ui.peek = id;
     openEvent(id);

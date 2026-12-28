@@ -137,6 +137,8 @@ const fits = ({ from, to, days, need, every }, day, until) => day >= from && day
   && (!need && !every || Array.from({ length: Math.min((until ?? to) - day, every?.[0] ?? 6) + 1 }, (_, i) => day + i).some((d) => (!need || need.includes(d % 7)) && (!every || d % every[0] >= every[1])));
 export function check(db, days, ids, move = ids?.move, range = ids?.range) { // move = 날을 옮길 수 있는 있던 이벤트(move/index.mjs)
   const { stats = {}, maps = {}, events = {}, start = {}, marks = {}, lines = {}, patch = {} } = db, out = [], seen = new Set();
+  let guest; // 관계 이벤트의 주인공. 첫 팀이 아니어도 그 이벤트 안에서는 말하고 값이 바뀔 수 있다(그 인물이 팀에 있을 때만 나온다)
+  const onTeam = (x) => TEAM.includes(x) || (x !== undefined && x === guest);
   const bad = (where, text, soft) => { if (!seen.has(where + '\n' + text)) { seen.add(where + '\n' + text); out.push({ where, text, ...(soft ? { soft: true } : {}) }); } };
   /** 손으로 고친 파일은 모양이 틀릴 수 있다. 멈추지 않고 그 자리만 알린다 */
   const broken = new Set(), each = (box, fn, name = (id) => id) => { for (const [id, v] of Object.entries(box)) try { fn(id, v); } catch { broken.add(id); bad(name(id), '자료의 모양이 맞지 않아요. 툴에서 다시 저장해 주세요.'); } };
@@ -155,7 +157,7 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
   const pick = (where, { stat, who }) => {
     const d = STAT.get(stat);
     if (!d) bad(where, '지운 지표를 쓰고 있어요. 다른 지표를 골라 주세요.');
-    else if (d.who === 'member' ? !TEAM.includes(who) : who !== d.who) bad(where, `「${d.name}」 지표는 누구 값인지 다시 골라 주세요.`);
+    else if (d.who === 'member' ? !onTeam(who) : who !== d.who) bad(where, `「${d.name}」 지표는 누구 값인지 다시 골라 주세요.`);
     return d;
   };
   const set = (where, x) => {
@@ -209,7 +211,7 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
     if (!c) return;
     if (Object.hasOwn(c, 'grade') || Object.hasOwn(c, 'fallback')) {
       if (Object.keys(c).length !== 4 || !grades.includes(c.grade) || !metrics.includes(c.stat) ||
-          ![...TEAM,'me'].includes(c.who) || !Number.isInteger(c.fallback) || c.fallback < 0 || c.fallback > 100)
+          !(onTeam(c.who) || c.who === 'me') || !Number.isInteger(c.fallback) || c.fallback < 0 || c.fallback > 100)
         bad(where, '멤버 지표와 난이도, 기준이 없을 때 쓸 값(0~100)을 확인해 주세요.');
       else pick(where, c);
       return;
@@ -222,7 +224,7 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
     }
     const list = c.all ?? c.any, empty = () => bad(where, '빈 조건이 있어요. 조건을 넣거나 빼 주세요.');
     if (list) return list.length ? list.forEach((x) => cond(where, x)) : empty();
-    if (c.in !== undefined) return void (TEAM.includes(c.in) || bad(where, '없는 멤버를 가리키고 있어요. 다른 멤버를 골라 주세요.'));
+    if (c.in !== undefined) return void (onTeam(c.in) || bad(where, '없는 멤버를 가리키고 있어요. 다른 멤버를 골라 주세요.'));
     if (c.ev !== undefined) {
       if (deaf(c.ev.split('@')[0], c.ans, c.beat)) bad(where, c.ans === undefined ? '게임이 이 이벤트를 본 것을 따로 적지 않아서 조건으로 쓸 수 없어요. 다른 이벤트를 골라 주세요.' : '게임이 이 답을 따로 적지 않아서 조건으로 쓸 수 없어요. 다른 답을 골라 주세요.');
       return ref(where, c);
@@ -262,12 +264,12 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
       if (key === '이름' || key === '그룹') return '';
       if (!key.startsWith('@')) { bad(id, '글에 넣을 수 없는 { } 칸이 있어요. 「값 · 이름 넣기」로 다시 넣어 주세요.'); return ''; }
       const [a, who] = key.slice(1).split(':');
-      if (who === undefined) { if (a === 'me') me(); else if (!TEAM.includes(a)) bad(id, '없는 멤버를 가리키고 있어요. 다른 멤버를 골라 주세요.'); return ''; }
+      if (who === undefined) { if (a === 'me') me(); else if (!onTeam(a)) bad(id, '없는 멤버를 가리키고 있어요. 다른 멤버를 골라 주세요.'); return ''; }
       const d = STAT.get(a);
       if (who === 'me') me();
       pick(id, { stat: a, who: who === 'me' && d?.who === 'member' ? TEAM[0] : who });
       if (d?.type === 'flag') bad(id, `「${d.name}」 지표는 켜짐 · 꺼짐이라 글에 넣을 수 없어요. 글에서 빼 주세요.`);
-      if (TEAM.includes(who) && !inTeam(e.cond, who)) bad(id, '멤버의 값을 글에 넣었어요. 팀을 떠나면 어색하니 「팀에 있는지」 조건을 넣어 주세요.', true);
+      if (onTeam(who) && !inTeam(e.cond, who)) bad(id, '멤버의 값을 글에 넣었어요. 팀을 떠나면 어색하니 「팀에 있는지」 조건을 넣어 주세요.', true);
       return '';
     });
     if (/[{}]/.test(rest)) bad(id, '글에 닫히지 않은 { } 칸이 있어요. 괄호를 맞춰 주세요.');
@@ -281,8 +283,8 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
     if (blank(e.title)) bad(id, '제목을 적어 주세요.');
     if (says.some((c) => c.who === 'all') || e.who?.includes('all')) bad(id, '「모든 멤버」는 지표 바꾸기에서만 쓸 수 있어요. 다른 사람을 골라 주세요.');
     if (all.length && (e.kind === 'PULSE' || e.kind === '메일')) bad(id, `${e.kind}에는 답 고르기를 넣을 수 없어요. 답 고르기를 빼 주세요.`);
-    if (e.kind === 'PULSE' && top.length && !TEAM.includes(top[0].who)) bad(id, 'PULSE의 첫 글은 멤버가 올려야 해요. 말하는 사람을 멤버로 바꿔 주세요.');
-    if (e.kind === 'LINK' && room !== 'group' && !TEAM.includes(room)) bad(id, '어느 LINK 방으로 보낼지 골라 주세요.');
+    if (e.kind === 'PULSE' && top.length && !onTeam(top[0].who)) bad(id, 'PULSE의 첫 글은 멤버가 올려야 해요. 말하는 사람을 멤버로 바꿔 주세요.');
+    if (e.kind === 'LINK' && room !== 'group' && !onTeam(room)) bad(id, '어느 LINK 방으로 보낼지 골라 주세요.');
     if (all.some((o) => blank(o.label))) bad(id, '이름이 빈 답이 있어요. 답을 적어 주세요.');
     if (new Set(all.map((o) => o.id)).size < all.length) bad(id, '서로 구별되지 않는 답이 있어요. 하나를 지우고 다시 만들어 주세요.');
     if (gos(e).some((x) => !EV.has(x))) bad(id, '지운 이벤트로 이어져요. 이어지는 이벤트를 다시 골라 주세요.');
@@ -309,6 +311,8 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
     }
   };
   each(events, (id, e) => {
+    guest = e.bond?.who;
+    if (e.bond && (!/^T(0[1-9]|1\d|2[0-4])$/.test(guest) || ![0, 1, 2, 3, 4].includes(e.bond.stage) || e.for || !e.who?.includes(guest))) bad(id, '관계 이벤트의 멤버와 단계(0~4)를 다시 골라 주세요.');
     if (id.includes('@')) bad(id, '이벤트 번호에는 @를 쓸 수 없어요. 새 이벤트로 다시 만들어 주세요.');
     const says = e.cmds.flatMap((c) => (c.c === 'say' ? [c] : (c.opts ?? []).flatMap((o) => [o, ...(o.list ?? [])])));
     for (const t of says.flatMap((c) => [c.text, c.label, ...Object.values(c.by ?? {})])) if (typeof t === 'string') braces(id, e, t);
@@ -321,7 +325,7 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
     }
     if (!e.for.length) return bad(id, '만들 멤버를 한 명 이상 골라 주세요.');
     if (new Set(e.for).size < e.for.length) bad(id, '만들 멤버에 같은 멤버가 두 번 들어 있어요. 하나를 빼 주세요.');
-    if (e.for.some((m) => !TEAM.includes(m))) return bad(id, '없는 멤버를 가리키고 있어요. 다른 멤버를 골라 주세요.');
+    if (e.for.some((m) => !onTeam(m))) return bad(id, '없는 멤버를 가리키고 있어요. 다른 멤버를 골라 주세요.');
     if (says.some((c) => Object.entries(c.by ?? {}).some(([m, t]) => !e.for.includes(m) || blank(t)))) bad(id, '만들 멤버가 아닌 멤버의 글이 있거나 빈 멤버별 글이 있어요. 멤버별 글을 다시 적어 주세요.');
     if (e.for.length > 1 && e.cmds.flatMap((c) => (c.c === 'say' ? [c] : (c.opts ?? []).flatMap((o) => o.list ?? []))).some((c) => c.who === 'me' && !c.by)) bad(id, '멤버별 말투를 확인해 주세요.', true);
     for (const m of e.for) one(id, as(e, m));

@@ -17,6 +17,7 @@ import { weeksOf } from './stats.mjs';
 import { counts, jump, needText } from './db-stat.mjs';
 import { limit, openItem, putStart } from './database.mjs';
 import { paint } from './frame.mjs';
+import { CAST, castList, portrait, relScreen, typePick, typesOn } from './db-rel.mjs';
 
 /** 필요한 값 · 바뀌는 양의 글(보기만) */
 function valueText(r, how) {
@@ -34,7 +35,8 @@ const memberStats = () => [...STAT.values()].filter((s) => s.who === 'member');
 function faces(tabs, m) {
   const to = (id) => go({ dbItem: id, mbStat: null, mbDraft: null, mbEx: 0 });
   tabs?.append(h('div.items.mbfaces', { role: 'group', 'aria-label': '멤버' }, MEMBERS.map((x) => h('button' + (x.id === m.id ? '.on' : ''), { 'aria-pressed': String(x.id === m.id), 'aria-label': x.name, onclick: () => to(x.id) },
-    x.about.art.face && h('img', { src: x.about.art.face, alt: '' }), h('b', {}, x.name)))));
+    x.about.art.face && h('img', { src: x.about.art.face, alt: '' }), h('b', {}, x.name)))),
+    h('div.mbwho', {}, sel('멤버 고르기', m.id, [{ group: '첫 팀', list: CAST.filter((x) => x.first).map((x) => [x.id, x.name]) }, { group: '그 밖의 플레이어블', list: CAST.filter((x) => !x.first).map((x) => [x.id, x.name]) }], to)));
 }
 
 /** 그림. 고른 것 하나만 불러온다 */
@@ -184,9 +186,24 @@ function bars(m, val) {
   }), h('button.btn.line.mball', { onclick: all }, '지표에서 모두 보기'), h('button.btn.main', { onclick: events }, `${m.name} 이벤트 ${comma(eventCount(m.id))}`, icon('next')));
 }
 
+/** 첫 팀이 아닌 인물의 설정: 게임 프로필에 있는 것만 */
+const brief = (m) => h('div.mbcols', {}, h('div', {}, block('기본', '게임 프로필', [['고향', m.hometown], ['나이', m.age ? `${m.age}세` : '아직 정하지 않았어요'], ['좋아함', m.likes?.join(' · ')], ['싫어함', m.dislikes?.join(' · ')], ['취미', m.hobbies?.join(' · ')], ['특기', m.specialty]].filter(([, v]) => v))));
+/** 24명 목록과 그 사람의 관계. 첫 팀이 아니면 설정도 여기서 본다 */
+function relation(root, m) {
+  faces($(':scope > .dbtabs', root.parentElement), m);
+  const rel = m.first || ui.mbView !== 'set', key = `${m.id}.rel.${rel ? ui.relView ?? '' : 'set'}`, at = $('.cast', root)?.scrollTop ?? ui.scroll.cast ?? 0;
+  const view = (k, t) => h('button' + ((rel ? 'rel' : 'set') === k ? '.on' : ''), { 'aria-pressed': String((rel ? 'rel' : 'set') === k), onclick: () => go({ mbView: k }) }, t);
+  const scroll = h('div.mbscroll', { onscroll: () => { ui.scroll.mb = { ...ui.scroll.mb, [key]: scroll.scrollTop }; } }, rel ? relScreen(m) : brief(m)), list = castList(m);
+  root.classList.remove('show');
+  root.replaceChildren(list, h('section.mbmain', {}, h('div.mbhead', {}, portrait(m.id), h('h2', {}, m.name), typesOn() && typePick(m), h('div.seg', { role: 'group', 'aria-label': '보기' }, view('set', '설정'), m.first && view('val', '이벤트와 이어진 값'), view('rel', '관계'))), scroll));
+  list.scrollTop = at; scroll.scrollTop = ui.scroll.mb?.[key] ?? 0;
+}
+
 /** 데이터베이스의 「멤버」. root = 탭 아래 칸 */
 function memberScreen(root) {
-  if (!MEMBERS.some((x) => x.id === ui.dbItem)) ui.dbItem = MEMBERS[0].id;
+  const someone = CAST.find((x) => x.id === ui.dbItem) ?? CAST.find((x) => x.id === MEMBERS[0].id); ui.dbItem = someone.id;
+  root.classList.toggle('rlx', !someone.first || ui.mbView === 'rel');
+  if (!someone.first || ui.mbView === 'rel') return relation(root, someone);
   const m = MEMBERS.find((x) => x.id === ui.dbItem), a = m.about, val = ui.mbView === 'val', key = `${m.id}.${val ? 'val' : 'set'}`;
   faces($(':scope > .dbtabs', root.parentElement), m);
   const view = (k, t) => h('button' + ((val ? 'val' : 'set') === k ? '.on' : ''), { 'aria-pressed': String((val ? 'val' : 'set') === k), onclick: () => go({ mbView: k }) }, t);
@@ -195,7 +212,7 @@ function memberScreen(root) {
   root.classList.remove('show');
   root.replaceChildren(art(m), h('section.mbmain' + (val ? '.val' : ''), {},
     h('div.mbhead', {}, h('h2', {}, m.name), h('span', {}, `${m.age}세 · ${+month}월 ${+day}일 · ${a.hometown} · ${a.height}cm`), (a.concept ?? []).map((c) => h('em', {}, c)),
-      h('div.seg', { role: 'group', 'aria-label': '보기' }, view('set', '설정'), view('val', '이벤트와 이어진 값'))),
+      h('div.seg', { role: 'group', 'aria-label': '보기' }, view('set', '설정'), view('val', '이벤트와 이어진 값'), view('rel', '관계'))),
     scroll, bars(m, val)));
   scroll.scrollTop = ui.scroll.mb?.[key] ?? 0;
   // 아래 막대에서 온 것은 그 줄로
