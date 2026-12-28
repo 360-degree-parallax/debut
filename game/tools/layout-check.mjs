@@ -570,13 +570,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (!day) await guide('swap');
     if (await page.locator('[data-day-act]').count() >= 2 && await page.locator('[data-day-act][aria-pressed=true]').count() === 1) swaps++;
     if (!day) { // 전체 활동까지 열리고 돌아옴
+      while (!await page.locator('[data-day-all]').count()) await page.locator('[data-day-next]').click(); // 「자세히 고르기」는 마지막 쪽 끝에 있다
       await page.locator('[data-day-all]').click();
       await page.locator('.wb-pick').waitFor();
       await rec('첫 주 전체 활동');
       await page.locator('.wb-pick .wb-back').click();
       await page.locator('[data-day-act]').first().waitFor();
     }
-    await page.locator(`[data-day="${day}"] button.gw-day`).click();
+    await page.locator('[data-day-cancel]').click(); // 고르는 화면은 「취소」로 닫는다
     if (!day) await guide('go'); // 바꾸기를 닫으면 마지막 안내
   }
   if (swaps !== 5) errs.push('첫 주 요일 다섯 날 바꾸기 불가 ' + swaps);
