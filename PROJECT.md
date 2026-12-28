@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-- 2026-12-28 · Codex · `codex/economy-schedule` · 경제 5차 진행 · 주간 수익과 투자, 주말 외주·여행, 위기 대응과 정산을 본편 작업 가지에 연결. [시설 구매·홍보 대행](07-ideation/economy-company-post.md)은 기획만 완료. 기존 제작 근거 87/99, 산출물 27/33 유지.
+- 2026-12-28 · Codex · [#487](https://github.com/360-degree-parallax/debut/pull/487) · [POST 고도화](07-ideation/post-business.md) 후속 기획 추가. 구현 전으로 제작 집계 유지. 경제 5차 진행 · 주간 수익과 투자, 주말 외주·여행, 위기 대응과 정산을 본편 작업 가지에 연결. [시설 구매·홍보 대행](07-ideation/economy-company-post.md)은 기획만 완료. 기존 제작 근거 87/99, 산출물 27/33 유지.
 
 - 2026-12-28 · Codex · `codex/first-week-video` · 병합 시 첫 주 합동 영상 목표의 실제 촬영 기록을 인정한다. 기존 기능 수정으로 제작 합계 유지.
 

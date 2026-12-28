@@ -1,6 +1,6 @@
 # DEBUT 후속 기획 백로그
 
-- 2026-12-28 · Codex · `codex/economy-schedule` · [회사 시설과 홍보 대행](economy-company-post.md) · 회사 손익에서 시설 구매, POST에서 계약하는 안. 기획 완료, 구현 대기. 본편의 주간 일정·장부 연결 후 중복 결제와 일정 소모 0건을 검수한다.
+- 2026-12-28 · Codex · [#487](https://github.com/360-degree-parallax/debut/pull/487) · [POST 고도화](post-business.md) 기획 완료, 경제 제안 ID 통합과 계약 이행 검수 대기. [회사 시설과 홍보 대행](economy-company-post.md) · 회사 손익에서 시설 구매, POST에서 계약하는 안. 기획 완료, 구현 대기. 본편의 주간 일정·장부 연결 후 중복 결제와 일정 소모 0건을 검수한다.
 
 2026-12-16에 등록한 30개 검토 과제다. 번호는 이 문서 안에서만 쓰며 우선순위는 기획 검토 순서다. [개발 로드맵](../06-decisions/roadmap.md)과 [사용자 결정 기록](../06-decisions/decision-log.md)을 함께 확인한다.
 
