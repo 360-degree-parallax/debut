@@ -1,3 +1,4 @@
+import { rivalLevel } from './member-level';
 import { note } from './story-mark';
 import {closeYear} from './career-history';
 import { syncTrophies } from './trophies';
@@ -535,7 +536,7 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
 }
 
 // ── 주간 순위 ──────────────────────────────────────
-export interface RankEntry { id: string; name: string; score: number; us: boolean }
+export interface RankEntry { level?: number; id: string; name: string; score: number; us: boolean }
 
 /** 그 주(0~3) 순위표. 시드 고정 — 같은 상태면 같은 결과. */
 export function weekRanking(st: GameState, a: ActivityState, week: number, R: Rules): { list: RankEntry[]; rookie: number; parts: Record<'music' | 'album' | 'broadcast' | 'vote', number> } {
@@ -553,18 +554,23 @@ export function weekRanking(st: GameState, a: ActivityState, week: number, R: Ru
   const rookie = K.rookie && a.cycle <= K.rookie.cycles ? K.rookie.boost : 1; // 신인(데뷔 활동) 가산
   const ours = (parts.music + parts.album + parts.broadcast + parts.vote) * rookie;
   const rng = rngOf(a, 'rank', a.cycle, week);
-  const list: RankEntry[] = [{ id: 'us', name: st.group.name, score: ours, us: true }];
+  const level=rivalLevel(st);
+  // 구 공개 모집 저장은 이미 시작한 순위 경쟁의 배율을 유지한다.
+  const rivalFactor=(lv:number)=>st.opening && st.opening.flow!=='fixed4' ? 1 : 1+(lv-1)/500;
+  const list: RankEntry[] = [{ level, id: 'us', name: st.group.name, score: ours, us: true }];
   const n = Math.max(0, a.cycle - 1);
   for (const r of ACT_DATA.rivals) {
     const on = rng.next() < K.rivalComebackChance;
     const s = (r.base + r.grow * n) * (1 - K.rivalSpread + 2 * K.rivalSpread * rng.next()) * (on ? 1 : K.rivalOffFactor);
-    list.push({ id: r.id, name: r.name, score: s, us: false });
+    const opponent=rivalLevel(st,0);
+    list.push({ id: r.id, name: r.name, level:opponent, score:s*rivalFactor(opponent), us:false });
   }
   if (st.day >= a.nova.debut) {
     const N = ACT_DATA.novaGroup;
     const debutWeeks = st.day - a.nova.debut < 28 ? 1.15 : 1;
     const s = (N.base + N.grow * n) * debutWeeks * (1 - K.rivalSpread + 2 * K.rivalSpread * rng.next());
-    list.push({ id: 'nova', name: a.nova.name, score: s, us: false });
+    const opponent=rivalLevel(st,5);
+    list.push({ id: 'nova', name: a.nova.name, level:opponent, score:s*rivalFactor(opponent), us:false });
   }
   list.sort((x, y) => y.score - x.score);
   return { list, parts, rookie };

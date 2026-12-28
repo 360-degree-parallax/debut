@@ -39,7 +39,8 @@ export function mergeEffects(...list: (Effects | undefined)[]): Effects {
 function weakest(st: GameState, id: string): SkillId {
   const m = st.members.find((x) => x.id === id)!;
   const ks: SkillId[] = SKILLS;
-  return ks.reduce((a, k) => (m.potential.ceiling[k] - m.skills[k] > m.potential.ceiling[a] - m.skills[a] ? k : a), ks[0]!);
+  const target=st.opening && st.opening.flow!=='fixed4' ? m.practiceTargets ?? m.potential.ceiling : m.potential.ceiling;
+  return ks.reduce((a, k) => (target[k] - m.skills[k] > target[a] - m.skills[a] ? k : a), ks[0]!);
 }
 
 export function buildEvent(
@@ -147,7 +148,15 @@ export function growthAmount(st: GameState, memberId: string, skill: SkillId, sl
     : same(prev?.start[memberId]) ? [prev!.start[memberId], prev!.growthStart[memberId]] : [undefined, undefined];
   const ref = to?.[skill];
   const offset = start!=null&&ref!=null&&start===from?.[skill] ? Math.max(0,ref-start) : 0;
-  const gap = remaining - Math.min(offset, remaining * 0.2);
+  // 성장 상한을 열어도 중후반에 모든 종목이 동시에 급성장하지 않도록
+  // 데뷔 후에는 특기 95, 일반 75부터 완만하게. 남은 거리의 20%는 항상 인정한다.
+  const pace = m.potential.lean.includes(skill) ? 95 : 75;
+  const distance = st.company.debutDay == null ? remaining :
+    Math.min(remaining,Math.max(remaining*0.2,pace-m.skills[skill]));
+  // 구 공개 모집 판은 종목별 과거 속도를 이어가되 과거 한계점에서도 성장이 멈추지 않는다.
+  const oldTarget = st.opening && st.opening.flow!=='fixed4' ? m.practiceTargets?.[skill] : undefined;
+  const gap = oldTarget == null ? distance - Math.min(offset, distance * 0.2)
+    : Math.max(remaining * 0.05,oldTarget-m.skills[skill]);
   const f = (field ? G.fieldFactor?.[skill] : undefined) ?? G.innateFactor[skill] ?? 1; // 현장 성장은 fieldFactor가 있으면 그것(매혹은 활동으로 큼)
   const mf = G.motivationFactor;
   const mot = mf ? mf.at0 + ((mf.at100 - mf.at0) * m.state.motivation) / 100 : 1;

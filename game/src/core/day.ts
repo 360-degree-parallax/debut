@@ -1,3 +1,4 @@
+import { settleLevels } from './member-level';
 import {lifeNight as operationsNight} from './life/index'
 import {afterPair,nextPractice,pitches,offDay,fiftieth} from './first-team-stories';
 import {fieldAt,trainingOrders,follow8,takeAfter} from './free-eight';
@@ -326,6 +327,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   debtNight(st, R); // DEC-128 돈 압박: 마이너스 밤 수 · 대표 경고 · 둘째 단계
   boredomNight(st, R); // DEC-128 멤버 지루함: 연습만 한 날 수 · 의욕 − · 불만 톡
   signpostNight(st, R); // DEC-131 목표 미리 알기: 인기 기록 · 예보 ↓ 대표 알림 · 모의 평가 · 큰 예산 저금
+  settleLevels(st);
   recordGrowth(st);
   posterEvening(st, R); // DEC-377 밤 화면을 거치지 않은 날
   st.day += 1;

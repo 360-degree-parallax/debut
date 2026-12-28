@@ -195,9 +195,10 @@ function growCands(st: GameState, R: Rules, rng: Rng): Cand[] {
       if (!best || mg > best.margin) best = { name: t.name, skill: axis, margin: mg };
     }
     if (best) out.push(growCard(st, R, m, best.skill, pickText(rng, D.near), 1.5, 'near', { 유형: best.name }));
-    // 포텐까지 많이 남은 축(숨김 값 → 글로만)
-    const gapK = SKILLS.reduce((a, k) => (m.potential.ceiling[k] - m.skills[k] > m.potential.ceiling[a] - m.skills[a] ? k : a), SKILLS[0]!);
-    if (gapK !== weak && m.potential.ceiling[gapK] - m.skills[gapK] >= G.gapMin) out.push(growCard(st, R, m, gapK, pickText(rng, D.gap), 1, 'gap'));
+    // 종목별 훈련 추천 순서 유지. 도달 가능한 실력은 전원 100.
+    const target=m.practiceTargets ?? m.potential.ceiling;
+    const gapK = SKILLS.reduce((a, k) => (target[k] - m.skills[k] > target[a] - m.skills[a] ? k : a), SKILLS[0]!);
+    if (gapK !== weak && target[gapK] - m.skills[gapK] >= G.gapMin) out.push(growCard(st, R, m, gapK, pickText(rng, D.gap), 1, 'gap'));
   }
   // 짝 연습: 콤비가 하한 이상인 쌍 중 가장 높은 쌍
   const pairs = Object.values(st.rel.pairs).filter((p) => p.combi >= G.pairMin).sort((a, b) => b.combi - a.combi);

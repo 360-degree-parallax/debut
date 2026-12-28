@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-28 · Codex · `codex/member-level` · 멤버별 레벨·경험치, 보충 영입 계약과 주간 경쟁 수준을 개발했다. [이벤트맵 인계](09-handoff/claude-member-level-event-map.md)는 Claude 담당. 미병합으로 기존 제작 완료 수 유지.
+
 - 2026-12-28 · Codex · `codex/first-week-video` · 병합 시 첫 주 합동 영상 목표의 실제 촬영 기록을 인정한다. 기존 기능 수정으로 제작 합계 유지.
 
 - 2026-12-27 · Codex · [#478](https://github.com/360-degree-parallax/debut/pull/478) · 병합 시 업무 취소·저장 검사·주간 예상과 판정·계약 차감 수정. 기존 기능 회귀 수정으로 제작 합계 유지.

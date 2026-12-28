@@ -1,3 +1,4 @@
+import { restoreLevel } from './member-level';
 import firstCast from '../../data/first-cast.json';
 // 저장 · 불러오기. 버전 번호 + 변환 함수. 저장소(localStorage)는 화면 층이 맡는다.
 import { SKILLS, SAVE_VERSION, type GameState } from './model';
@@ -153,7 +154,9 @@ export function deserialize(text: string): GameState {
   // 기존 저장에도 누락된 인물 나이만 보충한다. 영입 전 후보도 포함한다.
   if (isObj(s.manager)) s.manager.age ??= RULES.managerAge;
   const fillAge = (m: unknown) => {
-    if (!isObj(m) || m.age != null) return;
+    if (!isObj(m)) return;
+    restoreLevel(m as unknown as GameState['members'][number]);
+    if (m.age != null) return;
     const age = roster.members.find(x => x.id === m.id)?.age;
     if (age != null) m.age = age;
   };

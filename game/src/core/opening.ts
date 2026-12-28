@@ -1,3 +1,4 @@
+import { prepareCandidate, contractBlock } from './member-level';
 import { crowdPoints } from './crowd';
 import { noteMoney } from './ledger';
 import { exam } from './month-exam';
@@ -88,7 +89,7 @@ const SELECT_AXES: string[] = [...TEMPERS, ...SPEECHES];
 /** 셀렉 후보 한 명: 숨김 값을 다 뽑고, 면접 · 첫인상 어긋남(−1~1)과 얼굴 시드를 저장. */
 function makeSelectCand(id: string, rng: Rng, R: Rules, F: Fixture): SelectCand {
   const seed = ROSTER.find((x) => x.id === id)!;
-  const member = castMember(seed, rng, R, F, { skillBelowCeiling: R.opening.select.skillBelowCeiling });
+  const member = castMember(seed, rng, R, F, { legacyStart:true, skillBelowCeiling: R.opening.select.skillBelowCeiling });
   const axes = [...SELECT_AXES, ...CORE_SKILLS];
   const tilt = Object.fromEntries(axes.map((k) => [k, Math.round(rng.range(-1, 1) * 100) / 100]));
   const tiltW = Object.fromEntries(SELECT_AXES.map((k) => [k, Math.round(rng.range(-1, 1) * 100) / 100]));
@@ -444,6 +445,7 @@ function draw(st: GameState, route: CastRoute, n: number, R: Rules, F: Fixture):
         ? { skillBelowCeiling: C.street.skillBelowCeiling, sizeShift: Math.round(rng.range(C.street.sizeShift[0] - 0.49, C.street.sizeShift[1] + 0.49)) }
         : { skillBelowCeiling: route === 'audition' ? C.audition.skillBelowCeiling : C.released.skillBelowCeiling };
       const member = castMember(seed, rng, R, F, opts);
+      prepareCandidate(st, member, rng.state);
       const win = Object.fromEntries(SKILLS.map((k) => [k, rng.next()])) as Record<SkillId, number>;
       out.push({ member, route, day: st.day, win });
     }
@@ -479,7 +481,7 @@ export function castRoute(st: GameState, route: CastRoute, R: Rules, F: Fixture)
   return draw(st, route, n, R, F);
 }
 
-export type SignBlock = '없는 후보' | '빈자리 없음' | '단계';
+export type SignBlock = '신임' | '잔고' | '없는 후보' | '빈자리 없음' | '단계';
 
 /** 후보를 연습생으로 들임. 방출 연습생은 상처 기억 하나를 갖고 옴. */
 export function signCandidate(st: GameState, id: string, R: Rules, F: Fixture): SignBlock | null {
@@ -488,6 +490,14 @@ export function signCandidate(st: GameState, id: string, R: Rules, F: Fixture): 
   const c = o.offers.find((x) => x.member.id === id);
   if (!c) return '없는 후보';
   if (st.members.length >= teamSize(st, R)) return '빈자리 없음';
+  const blocked=contractBlock(st,c.member);
+  if (blocked) return blocked;
+  if (c.member.quote) {
+    const fee=c.member.quote.fee;
+    noteMoney(st,-fee,'영입 계약금','casting');
+    st.company.balance-=fee;
+    delete c.member.quote;
+  }
   o.offers = o.offers.filter((x) => x !== c);
   const m = c.member;
   joinMember(st, m, R, F);

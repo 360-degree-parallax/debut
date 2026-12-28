@@ -1,4 +1,5 @@
-// 새 게임 만들기. 포텐은 씨앗(DEC-065)에서, 센스 · 기질 · 화법 · 시작 실력은 뽑기.
+import { initialProgress } from './member-level';
+// 새 게임은 Lv.1. 종목 추천과 기존 공개 모집·빠른 시작의 초기 실력만 이전 추첨을 사용한다.
 // 관계 시작값은 주입(공통값, 미정 → 시험값). 인물별 손으로 쓴 값 없음(DEC-060).
 import rosterJson from '../../data/roster-seeds.json';
 import type { Fixture, Rules } from './config';
@@ -47,7 +48,7 @@ export function expandPotential(size: PotentialSize, lean: SkillId[], rng: Rng, 
 export const POTENTIAL_SIZES: PotentialSize[] = ['작음', '보통', '큼', '아주 큼'];
 
 /** 캐스팅 길마다 다른 점(창업 판, rules opening): 시작 실력이 천장에서 얼마나 아래인지 · 포텐 크기를 몇 칸 옮길지. */
-export interface CastOpts { skillBelowCeiling?: [number, number]; sizeShift?: number }
+export interface CastOpts { legacyStart?: boolean; skillBelowCeiling?: [number, number]; sizeShift?: number }
 
 export function castMember(seed: RosterSeed, rng: Rng, R: Rules, F: Fixture, opts: CastOpts = {}): Member {
   const base = seedToPotential(seed.seed, R);
@@ -61,12 +62,25 @@ export function castMember(seed: RosterSeed, rng: Rng, R: Rules, F: Fixture, opt
   const draw = (range: number[]) => Math.round(rng.range(range[0] as number, range[1] as number));
   const temper = Object.fromEntries(TEMPERS.map((t) => [t, draw(F.memberStart.temper)])) as Member['temper'];
   const speech = Object.fromEntries(SPEECHES.map((t) => [t, draw(F.memberStart.speech)])) as Member['speech'];
-  return {
+  // 과거 난수 순서를 유지한다. 성장 상한은 전원 공통, 첫 팀의 실력표를 우선한다.
+  const practiceTargets={...ceiling};
+  const fixed=R.opening.fixed4Start[seed.id];
+  for (const k of SKILLS) {
+    ceiling[k]=100;
+    if (!opts.legacyStart) skills[k]=fixed?.[k] ?? 15;
+  }
+  if (!fixed && !opts.legacyStart) {
+    const primary=lean.length ? lean : ['stage' as SkillId];
+    for (const k of primary) skills[k]+=22/primary.length;
+  }
+  const member:Member = {
     id: seed.id, name: seed.name, age: seed.age, position: seed.position,
-    skills, potential: { size, lean, ceiling }, sense: draw(F.memberStart.sense),
+    skills, practiceTargets, potential: { size, lean, ceiling }, sense: draw(F.memberStart.sense),
     temper, speech, state: { ...F.memberStart.state },
     heartEligible: null, // 하트 대상 미정 → 비활성
   };
+  member.progress=initialProgress(member);
+  return member;
 }
 
 export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture): GameState {
@@ -74,7 +88,7 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
   const members = memberIds.map((id) => {
     const s = ROSTER.find((x) => x.id === id);
     if (!s) throw new Error(`없는 멤버 id: ${id}`);
-    return castMember(s, rng, R, F);
+    return castMember(s, rng, R, F, {legacyStart:true});
   });
   const st: GameState = {
     version: SAVE_VERSION, rng: rng.state, day: 0, minute: R.dayStartMinute, mode: modeOn(0, F.calendar, R), phase: 'morning',
@@ -82,7 +96,7 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
       name: '매니저', age: R.managerAge, fame: F.manager.fame,
       xp: { ...F.manager.xp }, apt: { ...F.manager.apt }, conscience: F.manager.conscience,
     },
-    group: { ...F.group }, company: { ...F.company, ceoStyle: seedCeoStyle(seed), debutDay: 0 }, // 대표 성향은 시드로(숨김) · 빠른 시작 = 이미 데뷔한 시험 팀
+    group: { ...F.group }, company: { ...F.company, ceoStyle: seedCeoStyle(seed), debutDay: 0 }, // 대표 성향은 시드로(숨김) · 빠른 시작 = 기존 공개 모집·빠른 시작
     members, rel: { mgr: {}, pairs: {}, loyal: {} },
     memories: [], tags: [], rivalry: [], processed: [], queue: [], running: null,
     incidents: [], cooldown: {}, results: [], idol: {},
@@ -116,12 +130,20 @@ export function joinMember(st: GameState, m: Member, R: Rules, F: Fixture): void
   for (const o of st.members) {
     st.rel.pairs[pairKey(o.id, m.id)] = { a: o.id < m.id ? o.id : m.id, b: o.id < m.id ? m.id : o.id, ...S.pair, high: null, lastContact: { combi: st.day, battle: st.day } };
   }
+  const former=st.formerLevels?.[m.id];
+  if (former) {
+    m.skills={...former.skills};
+    m.progress={...former.progress};
+    delete st.formerLevels![m.id];
+  }
   st.members.push(m);
   reclassify(st, R);
 }
 
 /** 멤버를 판에서 뺌(데뷔조 탈락): 관계 · 유형 추적도 지움. 기억 기록은 남김. */
 export function removeMember(st: GameState, id: string): void {
+  const m=st.members.find(x=>x.id===id);
+  if (m?.progress) (st.formerLevels??={})[id]={skills:{...m.skills},progress:{...m.progress}};
   st.members = st.members.filter((m) => m.id !== id);
   delete st.rel.mgr[id];
   delete st.rel.loyal[id];
