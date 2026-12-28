@@ -1,6 +1,6 @@
 # DEBUT 본편 마일스톤
 
-- 2026-12-28 · Codex · `codex/character-map-plan` · [이벤트 맵 인물 관리 설계](01-database/character-map-plan.md) · 문서만 변경해 M1~M5 판정 19/20 유지. 첫 구현 때 첫 팀과 기존 저장을 비교한다.
+- 2026-12-28 · Codex · `codex/character-map-plan` · [이벤트 맵 인물 관리 설계](01-database/character-map-plan.md) · PR #484 · 편집 설계만 변경해 M1~M5 판정 19/20 유지. 첫 구현 때 첫 팀과 기존 저장을 비교한다.
 
 2026-12-28 · Codex · `codex/first-week-video` · M1 첫 주 합동 영상 결산은 수정본 8개 시드 통과. 운영 검수는 열어 둔다. 병합 뒤 첫 금요일 결과와 2주차 연속 진행 재확인. 합계 유지.
 
