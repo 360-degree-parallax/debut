@@ -1,5 +1,7 @@
 # DEBUT · #147 소셜 및 관리 서비스 기획안
 
+**현행 대조**　[가로 전용 DEC-193](../../AGENTS.md#landscape)
+
 2026.12.16 · [이번 검수 §9 수첩에서 주간표로](#week-note) · [A안 구현 #154](https://github.com/360-degree-parallax/debut/pull/154) · [PULSE #152](https://github.com/360-degree-parallax/debut/pull/152)
 
 **현재 위치**　main c0c42b0에는 PULSE와 주간표가 반영됐다. #154의 밑줄·수첩 저장과 SCOOP 확인은 별도 검토 중이다. §9는 두 작업 사이의 편성 연결을 제안한다. §3·4·8의 목요일 예시는 §9의 고정 일정과 마감 규칙을 우선한다.

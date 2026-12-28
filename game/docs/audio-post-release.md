@@ -1,5 +1,7 @@
 # DEBUT 사운드 라이선스와 출시 후 점검
 
+제작 파일 수와 배포 권리 확인 건수를 구분한다. 저작자 표시가 필요한 음원은 [출처 기록](../public/audio/README.md)과 게임 내 표기를 함께 확인한다.
+
 [제작 진행판 26③](../../PROJECT.md#work-5) · [음원 제작 기록](../public/audio/README.md) · [44개 파일 대조표](../../05-validation/production-1221/audio.csv)
 
 **판정 보류 · 2026-12-21 · [기준 b3cab59e](https://github.com/360-degree-parallax/debut/commit/b3cab59ee195de5a35da7a633d5e792108e0c7c6)**

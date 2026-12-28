@@ -1,5 +1,7 @@
 # CON-05 매니저 · 회사 · 관계 설계 (지금 기준)
 
+**현행 대조**　[회사 운영 코드](../../game/src/core/company.ts)
+
 작성: Claude, 2026-12-11. **2026-12-11 정리: 낡은 안(§2 ~ §8, §9-1, §11 ~ §13)을 지우고 최신 결정만 남김.** 지운 내용은 git 기록(정리 직전 커밋 4bb1d92)에 있음. 살아남은 절은 번호를 바꾸지 않았음(결정 기록 · 지시서가 번호로 가리킴).
 - 근거: RES-084 A · B(**원문 대조 전**) · RES-049(B, 대조 끝) · RES-048 · 079.
 - 기준 결정: DEC-046 ~ DEC-059. 같이 읽을 것: [Day 루프](con-05-day-loop.md) · [3급 글 스키마](con-05-character-schema.md).
@@ -271,7 +273,7 @@
 - 모든 관계 값 0~100% · 화면에 숫자로 안 나옴 · 유저는 한줄평만 봄(DEC-053). **바뀜(2026-12-14): 매니저↔멤버 호감도 · 신뢰도 · 경계심 세 값은 숫자로 공개**(DEC-138, [05-relations](../05-relations.md)). 나머지(콤비 · 크랙 · 충성 등)는 그대로 숨김.
 - 한줄평 자리: 멤버 프로필(매니저 수첩) · 월말 보고서 멤버 칸 · 아침 브리핑(크게 바뀐 관계 하나만).
 - 한줄평은 구간이 바뀔 때만 바뀜. 바뀌면 브리핑에 「○○에 대한 인상이 바뀜」 한 줄.
-- 시작값 · 움직임 · 문턱 숫자는 [balance](con-05-relations-balance.md) · [bands](con-05-relations-bands.md) · [decay](con-05-relations-decay.md) · [tags](con-05-relations-tags.md)로 나뉘어 정리됨(`con-05-relations-rules.md`는 만들지 않음). 지금 값은 `game/config/rules.json` relations · [05-relations](../05-relations.md) 참고.
+- 시작값 · 움직임 · 문턱 숫자는 [balance](con-05-relations-balance.md) · [bands](con-05-relations-bands.md) · [decay](con-05-relations-decay.md) · [tags](con-05-relations-tags.md)로 나뉘어 정리됨(`con-05-relations-rules.md`는 만들지 않음). 지금 값은 [`game/config/rules.json`](../../game/config/rules.json) relations · [05-relations](../05-relations.md) 참고.
 
 ### 14-3. 멤버끼리 네 칸 (옛 §12-1에서 옮김)
 | | 배틀 높음 | 배틀 낮음 |

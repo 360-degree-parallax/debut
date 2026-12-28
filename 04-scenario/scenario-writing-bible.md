@@ -1,4 +1,5 @@
-> **레퍼런스 전용** · 현행 기준은 [03-scenario](../00-bible/03-scenario.md)에서 관리한다. [자료별 사용 범위](../02-reference/README.md#03-scenario)를 확인한다. 아래 원문의 과거 지시·수치·검토안은 현행 규칙에 우선하지 않는다.
+> **비교 자료** · [현행 기준](../00-bible/03-scenario.md) · [근거 목록](../02-reference/README.md)
+> DAY 4 B안은 목격담 예시다. 실제 `d4.morning`은 도하의 사람 흉내로 시작한다. [DAY 4 대본](../game/data/tutorial-scenes.json)
 
 # DEBUT 시나리오 집필 바이블
 

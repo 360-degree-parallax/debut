@@ -1,4 +1,7 @@
 # 프블 서바이벌 규칙 추가 조사 — 미배정 탐색 초안
+
+[관측표](data/res-055-survival-rules.csv) · [RES-055 전체 관측 17행 · 연결 페이지 발췌 14행](../02-reference/observation-audit.csv)
+
 > **RES-055** — Codex 탐색 초안. 2026-12-10 Claude가 번호를 붙이고 파일 이름을 바꿈(옛 이름 `bloom-survival-rules-followup-draft.md`). 원문 대조: [res-055-057-verification.md](res-055-057-verification.md)
 2026-12-11 KST | Codex | 기존 RES-046·049·050 연동, 신규 번호는 Claude 배정. [v0.2](../04-scenario/bloom-archive/bloom-survival-format-v02.md) 보강. 공개 기사 및 공식 영상 설명을 읽은 탐색; 전체 회차 시청·독립 원문 대조 아님.
 

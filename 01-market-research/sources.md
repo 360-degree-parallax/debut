@@ -1,5 +1,9 @@
 # 출처 아카이브
-기존 대화에서 실제 확보한 링크만 기록. 이번 작성 시 재접속/신규 조사하지 않음.
+리디는 2024년 11월 13일 웹소설 누적 조회 5억 8천만 회와 전자책 28권 출간을 발표했다. 조회 수는 독자 수나 유료 구매자 수가 아니다. [발행사 발표](https://ridicorp.com/2024/11/debutordie/)
+
+[다른 원문과 비교 범위](../02-reference/source-review.md)
+
+## 초기 조사에서 수집한 주소
 - 데못죽 원작: https://page.kakao.com/content/56325530?tab_type=about
 - 리디 데못죽 공식 보도자료(2024-11-13): https://ridicorp.com/2024/11/debutordie/
 - 연합뉴스 아이돌 소재 웹툰: https://www.yna.co.kr/view/AKR20220911026700005
@@ -24,5 +28,4 @@
 - 디어유 공시: https://kind.krx.co.kr/external/2025/08/14/002504/20250814007653/11012.htm
 - CENTER: https://idolcenterdebut.com/en/
 - PLAYORA: https://playora.lol/idol/
-- Fandom Tycoon: https://metadream.itch.io/fandom-tycoon
 - 월간아이돌·월간엔터테인먼트·Idol Manager 수치는 이전 조사에서 가져왔으나 이 대화에 원문 URL이 남아 있지 않아 재검증 필요.

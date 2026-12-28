@@ -1,5 +1,7 @@
 # 게임 하루가 몇 분 걸리나 — 실시간 재화(vigor) 다시 맞추기용 측정 (2026-12-13)
 
+**현행 대조**　[가로 전용 DEC-193](../AGENTS.md#landscape) · [하루 진행 코드](../game/src/core/day-flow.ts)
+
 작성: Claude(측정은 자동 플레이 스크립트). 근거: [bm-management-chat-2026-12-13.md §9](bm-management-chat-2026-12-13.md)의 「다음: 실제로 게임 하루를 하는 데 몇 분 걸리는지 재고 다시 맞춤」.
 범위: 측정과 보고만. 규칙 · `rules.json` 값은 바꾸지 않았다.
 표시: **측정** = 자동 플레이에서 직접 센 값 · **계산** = 측정값과 코드 값으로 셈 · **추정** = 내가 둔 가정(읽는 속도 등).
@@ -10,7 +12,7 @@
 3. **막대 한 칸(12)은 약 1.2시간(74분)치** 놀이다(빠른 47분 ~ 느린 109분, 지금 빌드). 12시간 만에 다시 가득 찬다. 재화를 쓰는 속도(분당 0.16)가 차는 속도(분당 0.017)의 약 10배다. [계산]
 4. **「1주차 완플」은 지켜진다.** DAY 8~14는 재화 7이 들고 약 43분(느린 사람 64분)이다. 12가 남아 있으면 5가 남는다. [계산]
 5. **재화가 실제로 막히는 사람은 한 번에 1.4~1.8시간 넘게 앉는 사람**이거나 하루 2.5~3시간 넘게 하는 사람이다. 하루 30분~1시간 하는 사람은 막대가 비지 않는다. 지금 값은 대부분에게 느슨하다. [계산]
-6. **먼저 챙길 것(발견):** 지금 빌드는 게임 1시간 = 실제 **3초**로 돈다(시험판 값, `src/game.ts`가 fixtures 값을 덮어씀). `rules.json`의 제품 기준은 **60초**다. 제품 값으로 가면 하루마다 기다림이 약 4분 붙어 보통 날이 4~5분 → 8분으로 늘어난다. 재화 값을 정하기 전에 어느 시계로 갈지 먼저 정해야 한다. [측정(코드) · 계산]
+6. **먼저 챙길 것(발견):** 지금 빌드는 게임 1시간 = 실제 **3초**로 돈다(시험판 값, [`src/game.ts`](../game/src/game.ts)가 fixtures 값을 덮어씀). `rules.json`의 제품 기준은 **60초**다. 제품 값으로 가면 하루마다 기다림이 약 4분 붙어 보통 날이 4~5분 → 8분으로 늘어난다. 재화 값을 정하기 전에 어느 시계로 갈지 먼저 정해야 한다. [측정(코드) · 계산]
 
 ## 방법
 - 스크립트 [`game/tools/playtime-measure.mjs`](../game/tools/playtime-measure.mjs): Playwright(chromium, 390×844 모바일)로 새 게임을 시작해 DAY 14까지 자동으로 누른다. `?dev&seed=12345`(layout-check와 같은 고정 판). 어림 변환은 [`game/tools/playtime-estimate.mjs`](../game/tools/playtime-estimate.mjs).
@@ -135,7 +137,7 @@ MS_PER_HOUR=3000 node tools/playtime-estimate.mjs out.json out2.json          # 
 한 번 도는 데 약 3~5분(자동). 가정 값은 `playtime-estimate.mjs` 위쪽 상수 `S`.
 
 ## 다시 잼(2026-12-13 · 최대 7 · 패스 14 · 30분에 1)
-값은 `config/rules.json` vigor: cap 7 · passCap 14 · energyRegenMinutes 30 · dayCost 1 · adRefill 2 × 하루 3번 · tutorialDays 7. 위 표들(최대 12 · 패스 18 · 1시간에 1)을 대신하지 않고 옆에 붙인다. 같은 방법(최소 플레이 · LINK 읽기 두 번, 14일, `?dev&seed=12345`, 390×844), 같은 가정 값(`playtime-estimate.mjs` 상수 S). 원자료: [raw-minimal-cap7.json](data/vigor-playtime-2026-12-13/raw-minimal-cap7.json) · [raw-link-engaged-cap7.json](data/vigor-playtime-2026-12-13/raw-link-engaged-cap7.json). 두 번 모두 `pageerror` 0건, 14일 끝까지 막힘 없이 돎. [측정]
+값은 [`config/rules.json`](../game/config/rules.json) vigor: cap 7 · passCap 14 · energyRegenMinutes 30 · dayCost 1 · adRefill 2 × 하루 3번 · tutorialDays 7. 위 표들(최대 12 · 패스 18 · 1시간에 1)을 대신하지 않고 옆에 붙인다. 같은 방법(최소 플레이 · LINK 읽기 두 번, 14일, `?dev&seed=12345`, 390×844), 같은 가정 값(`playtime-estimate.mjs` 상수 S). 원자료: [raw-minimal-cap7.json](data/vigor-playtime-2026-12-13/raw-minimal-cap7.json) · [raw-link-engaged-cap7.json](data/vigor-playtime-2026-12-13/raw-link-engaged-cap7.json). 두 번 모두 `pageerror` 0건, 14일 끝까지 막힘 없이 돎. [측정]
 
 - 측정 스크립트를 새 첫 화면에 맞췄다(`tools/playtime-measure.mjs`): 첫 화면 이름 + 성별 칸(`.start-form`) → 프롤로그에 성별 단계 없음 → 전화에 이름 칸 없음(그룹 이름 짓기 칸은 그대로) → 끝 버튼 없이 ▼로 끝나는 대본 장면을 `.vn-next`로 넘김. 재화 값은 건드리지 않음.
 - DAY 1 · 2의 글자 · 누름이 위 표보다 약간 큼(새 대본). 위 표와 비교할 때는 글이 바뀐 것까지 섞여 있다. [측정]

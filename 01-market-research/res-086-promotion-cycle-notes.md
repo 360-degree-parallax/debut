@@ -1,6 +1,8 @@
 # RES-086 데뷔 뒤 활동기 일정 구조 — 수집 근거표
 
-작성: Sonnet(수집), 2026-12-11. 상태: 부분 완료(원문 대조 전). 결론·시사점은 메인이 쓴다.
+[RES-086 전체 관측 70행 · 연결 페이지 발췌 48행](../02-reference/observation-audit.csv)
+
+작성: Sonnet(수집), 2026-12-11. 상태: 부분 완료(원문 대조 전).
 CSV: [data/res-086-promotion-cycle.csv](data/res-086-promotion-cycle.csv) (41줄: A 실제 일정 31 · B 게임 구조 10, 그중 재사용 3줄)
 접속 지역: 이 환경(미국 쪽 프록시). 위키백과는 WebFetch 요약을 거쳐 읽음. 막힌 곳은 없었음.
 

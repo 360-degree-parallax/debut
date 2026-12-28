@@ -82,8 +82,8 @@ DEBUT의 이벤트를 한곳에서 만들고, 고치고, 배치하는 툴이다.
 | `game/tools/event-tool/build.mjs`와 같은 폴더의 추출기 | 게임 자료를 읽어 `events.html` 하나로 만든다 |
 | `game/tools/event-tool/check-db.mjs` | 자료 검사. 툴 · 적용 · 시험이 함께 쓴다 |
 | `game/tools/event-apply.mjs` · `event-find.mjs` · `event-lock.mjs` | 넣기 · 찾기 · 잠금 |
-| `game/src/core/event-run.ts` · `event-expand.ts` | 새 이벤트를 돌리고, 멤버마다 펼친다 |
-| `game/src/core/stat.ts` · `story-mark.ts` | 지표 읽고 쓰기, 조건과 본 기록 |
+| [`game/src/core/event-run.ts`](../../src/core/event-run.ts) · `event-expand.ts` | 새 이벤트를 돌리고, 멤버마다 펼친다 |
+| [`game/src/core/stat.ts`](../../src/core/stat.ts) · `story-mark.ts` | 지표 읽고 쓰기, 조건과 본 기록 |
 | `game/src/dev/` | 테스트 플레이 |
 
 툴 열기: `cd game && npm ci && npm run tool`. 병합 전이라 웹 주소에는 아직 없다.

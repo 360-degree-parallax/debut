@@ -1,10 +1,8 @@
-# 08 사양 — 게임 사양
+# 게임 사양
 
-- `08-spec` = 게임 사양(확정 규칙과 시스템 설계).
-- `systems/` = 게임 시스템 설계서(`con-05-*`: 하루 루프 · 관계 · 활동 · 회사 등). 예전에는 `07-ideation/`에 있었음.
-- [05-relations.md](05-relations.md) = 관계 확정 개발 사양(DEC 기준 유효한 것만).
-- [_check.md](_check.md) = 사양 이관 중 확인 필요한 것 · 승인 대기 목록.
-- 기획안(아이디어 · 결정 전후)은 [07-ideation](../07-ideation/README.md)에 있음.
+[운영 기준](../00-bible/01-game.md) · [관계 사양](05-relations.md) · [승인 대기](_check.md) · [설계 제안](../07-ideation/README.md)
+
+시스템별 문서는 결정 당시의 선택지와 근거를 보존한다. 평일 편성은 [하루 단위](../game/src/core/week-blocks.ts)다. 매니저 기력, 계정 활력과 패스, AI 자유 대화와 대화권은 현행 기능에서 제외됐다([결정 기록](../06-decisions/decision-log.md) DEC-241·243 및 [기력 검사](../game/tests/no-manager-energy.test.ts)).
 
 ## systems/ 목록
 

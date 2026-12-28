@@ -1,5 +1,7 @@
 # 방향 정리와 다음 기획 후보 — 2026-12-13
 
+**현행 대조**　[자유 대화 보류 DEC-243](../06-decisions/decision-log.md)
+
 > 상태: 기획 후보(사용자 우선순위 결정 전). 근거: Codex 최근 작업(PR #14 주간 운영 · `game/docs/plans/card-system-plan-2026-12-13.md` · `studio-map-and-opportunity-plan-2026-12-13.md` · 인물 아이콘 기획), DEC-101~132, `flow-to-debut`, `money-recognition-uses`, 프로젝트 비전. 사용자 확인: "최근 Codex 작업물이 내 방향과 일치".
 
 ## 결론

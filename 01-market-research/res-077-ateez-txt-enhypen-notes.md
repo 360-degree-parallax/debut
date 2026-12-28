@@ -1,5 +1,8 @@
 # RES-077 노트 — ATEEZ · TXT · ENHYPEN (공개 스타일링 · 취향)
-조사일 2026-12-11. CSV: `data/res-077-ateez-txt-enhypen.csv` (57행, A 49 · B 8, record_id R077D-001~057).
+
+[RES-077 전체 관측 222행 · 연결 페이지 발췌 212행](../02-reference/observation-audit.csv)
+
+조사일 2026-12-11. CSV: [res-077-ateez-txt-enhypen.csv](data/res-077-ateez-txt-enhypen.csv) (57행, A 49 · B 8, record_id R077D-001~057).
 판단·시사점은 쓰지 않음. 원문을 연 것만 A·B. 기사 본문이 유료인 곳은 공개된 부분만 봄(근거표 열 참고).
 기사에 없는 칸은 '모름'. 실루엣(핏) 묘사는 거의 기사에 없어 '모름'이 많음.
 

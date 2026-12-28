@@ -1,5 +1,7 @@
 # 멤버 관계 · 36건
 
+[R2-01~R2-36 원고](../../game/data/conditional-276.json) · [해금 판정](../../game/src/core/conditional.ts)
+
 [검수표로 돌아가기](../conditional-276.md) · 날짜는 가장 이른 후보일이다. [실제 해금 조건](../../game/src/core/conditional.ts)과 플레이 이력에 따라 달라진다.
 
 ## R2-01 · 박자를 세는 사람

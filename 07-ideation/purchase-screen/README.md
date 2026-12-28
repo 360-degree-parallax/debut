@@ -107,10 +107,10 @@
 
 | 파일 | 할 일 |
 |---|---|
-| `game/src/ui/Purchase.tsx` | `Reel`(예고편)과 `Unlocked`의 여섯 칸을 이 화면으로 바꿈. 판매처 확인, 구매, 복원 순서는 그대로 |
-| `game/src/ui/purchase.css` | 새 배치 |
-| `game/data/edition-ui.json` | 5절의 글. `scenes`, `unlocked.tiles`, `resultPass`, `resultFail`, `included`는 다른 곳에서 안 쓰는지 확인한 뒤 뺌 |
-| `game/tests/purchase-flow.mjs` | 예고편, 평가 결과 한 줄, 여섯 칸을 보는 검사를 새 화면 검사로 바꿈. 구매 · 실패 · 복원 · 시험판 · 새로고침 검사는 그대로 둠 |
+| [`game/src/ui/Purchase.tsx`](../../game/src/ui/Purchase.tsx) | `Reel`(예고편)과 `Unlocked`의 여섯 칸을 이 화면으로 바꿈. 판매처 확인, 구매, 복원 순서는 그대로 |
+| [`game/src/ui/purchase.css`](../../game/src/ui/purchase.css) | 새 배치 |
+| [`game/data/edition-ui.json`](../../game/data/edition-ui.json) | 5절의 글. `scenes`, `unlocked.tiles`, `resultPass`, `resultFail`, `included`는 다른 곳에서 안 쓰는지 확인한 뒤 뺌 |
+| [`game/tests/purchase-flow.mjs`](../../game/tests/purchase-flow.mjs) | 예고편, 평가 결과 한 줄, 여섯 칸을 보는 검사를 새 화면 검사로 바꿈. 구매 · 실패 · 복원 · 시험판 · 새로고침 검사는 그대로 둠 |
 
 - `data-buy` `data-buy-later` `data-buy-restore` `data-buy-trial` `data-buy-resume` `data-unlocked` `data-purchase` 이름은 유지한다. 흐름 검사가 이 이름을 쓴다.
 - 「100」은 `rules.json`에서 계산한다. 「38」과 「6」은 `edition-ui.json`에 두고, 38은 무료 구간 뒤에 나오는 연결된 그림 수와 다르면 실패하는 검사를 붙인다.
@@ -122,7 +122,7 @@
 - 가격, 「나중에」, 버튼이 스크롤 없이 한 화면에 보인다.
 - 4절의 여덟 상태가 모두 맞게 나온다. 결제가 안 됐을 때 열리지 않는다.
 - 산 뒤 새로고침해도 다시 묻지 않고, 저장은 그대로다.
-- `cd game && npm run check`와 `tests/purchase-flow.mjs`를 통과한다.
+- `cd game && npm run check`와 [`tests/purchase-flow.mjs`](../../game/tests/purchase-flow.mjs)를 통과한다.
 - 처음 보는 사람 다섯 명에게 5초 보여 주고 「얼마인지, 무엇이 열리는지, 한 번만 내는지」를 묻는다. 네 명 이상 맞히면 통과(기준은 제안값).
 
 ## 11. 아직 정하지 않은 것

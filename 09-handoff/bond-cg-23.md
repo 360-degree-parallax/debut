@@ -1,5 +1,7 @@
 # Claude 인계 · 관계 이벤트 CG 23컷
 
+**현행 대조**　[관계 코드](../game/src/core/relations.ts)
+
 2026-12-18 · 원본 DEBUT-Bond-25-Final.zip 중 B16 두 컷을 제외한 23장. 모두 WebP 1560×780, 2:1. 이번 변경은 이미지와 매핑만 포함한다.
 
 ## 연결 순서

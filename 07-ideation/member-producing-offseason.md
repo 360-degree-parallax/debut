@@ -2,7 +2,7 @@
 
 - 상태: **확정(동선) · 값은 가안 · 구현은 PR 검토 중** — 2026-12-18 사용자 「권하는 안대로」, [PR #238](https://github.com/360-degree-parallax/debut/pull/238)
 - 기획 원문(편집용 문서): Claude Doc 「공백기 멤버 프로듀싱 앨범 기획」. 이 파일이 저장소 기준 원문이다.
-- 구현: `game/src/core/member-work.ts` · `game/data/member-work.json` · `game/config/rules.json memberWork` · 시험 `game/tests/member-work.test.ts`. 사양은 [tech-spec §59](../game/docs/tech-spec.md).
+- 구현: [`game/src/core/member-work.ts`](../game/src/core/member-work.ts) · [`game/data/member-work.json`](../game/data/member-work.json) · `game/config/rules.json memberWork` · 시험 [`game/tests/member-work.test.ts`](../game/tests/member-work.test.ts). 사양은 [tech-spec §59](../game/docs/tech-spec.md).
 - 요청: 「공백기에 애들이 프로듀싱 앨범내고 다른애들이 선연락하고 (물론 다른데서도 되는데 이때 좀 넣어주기)」(2026-12-18)
 
 ## 한 줄
@@ -55,5 +55,5 @@
 
 ## 검수 방법
 
-- `game/tests/member-work.test.ts` 14건: 씨앗 조건 · 차례 · 태건 대리 연락 · 쉬자 · 만료 · 활동기에는 씨앗 없음, 짝 · 결재 · 반려, 카드 보이기 · 업무 배정, 블록 세기 · 주 제한 · 발매일, 발매 결과, 품질 · 등급.
+- [`game/tests/member-work.test.ts`](../game/tests/member-work.test.ts) 14건: 씨앗 조건 · 차례 · 태건 대리 연락 · 쉬자 · 만료 · 활동기에는 씨앗 없음, 짝 · 결재 · 반려, 카드 보이기 · 업무 배정, 블록 세기 · 주 제한 · 발매일, 발매 결과, 품질 · 등급.
 - 값은 모두 `rules.json memberWork`의 가안. 공백기 한 바퀴를 시뮬로 돌려 히트 비율을 확인한 뒤 확정한다.

@@ -1,4 +1,7 @@
 # RES-063 등장인물 수와 제작 규모 — 결론
+
+[RES-063 전체 관측 71행 · 연결 페이지 발췌 66행](../02-reference/observation-audit.csv)
+
 2026-12-10 | Claude(메인 결론) · 수집·대조 Sonnet | 상태: **원문 대조 끝** — 확인 30·수정 7·삭제 1·미확인 20(대상 58, [대조](res-063-verification.md))
 근거: [노트](res-063-notes.md) · [CSV](data/res-063-cast-production-scale.csv)(71행, 16작) | 연동: DEC-032(24명 전원 같은 품질) · RES-052 · RES-058
 

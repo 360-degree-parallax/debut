@@ -1,5 +1,7 @@
 # UX-01 주차와 기념일
 
+[달력 검사](../../tests/weekly-calendar.test.ts)에서 주차가 바뀌는 날과 기념일이 발생하는 날을 각각 확인한다.
+
 [#104](https://github.com/360-degree-parallax/debut/pull/104) 구현 기록. 저장과 연습 기록에는 기존 0부터 시작하는 날짜·주차를 유지한다. 표시할 때만 DAY와 준비·데뷔 주차로 변환한다.
 
 ## 날짜와 주차

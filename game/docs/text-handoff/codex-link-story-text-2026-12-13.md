@@ -1,5 +1,7 @@
 # Codex 요청 — LINK 멤버 사연 글 · 상태 문구 · 들어온 일 카드 자리글 (2026-12-13)
 
+**현행 대조**　[당시 인계와 현행 수정 절차](README.md)
+
 > 보내는 쪽: Claude. 받는 쪽: Codex. 엔진은 main에 있다. 아래 자리의 「(자리글)」만 바꾸면 화면에 바로 나온다.
 > 기획: `07-ideation/link-status-story-2026-12-13.md` §2 · §7(사연 줄기), DEC-149. 화면: `game/docs/plans/link-home-profile-2026-12-13.md`.
 > 각 자리에는 `_hint`(방향)가 붙어 있다. 다 채우면 그 묶음의 `_todo: "codex"`를 지운다.
@@ -9,7 +11,7 @@
 - 상태 메시지에 게임 숫자를 쓰지 않는다. 「07:16」「0:47」「말씀드릴 것 3」처럼 **시각 · 초 · 개수처럼 보이는 글**은 된다(사연 단서).
 - 다른 작품 · 실제 그룹 · 회사 · 사람 이름과 대사를 옮기지 않는다. 미성년 멤버가 있으니 성적 맥락은 없다.
 - 상태 메시지는 짧게(대략 18자 안), 선톡 · 묻기 답은 말풍선 1~3개.
-- DAY 1~4 대본(`game/data/tutorial-scenes.json`)과 말투를 맞춘다. 대본과 다르게 새 설정을 만들지 않는다.
+- DAY 1~4 대본([`game/data/tutorial-scenes.json`](../../data/tutorial-scenes.json))과 말투를 맞춘다. 대본과 다르게 새 설정을 만들지 않는다.
 
 ## 1. 멤버 결 (요약)
 | 멤버 | 평소 | 지칠 때 | 가라앉을 때 | 신날 때 | 연락 습관 |
@@ -19,7 +21,7 @@
 | 남도하 T03 | 인사 · 감사, 공손 | 공손하지만 짧음 | 예전 작품이 스침 | 멤버 이름 | 낮 · 인사로 시작, 끝에 질문 |
 | 안준희 T20 | 큰소리 · 농담 | 밤에 바뀜 | 조용한 한 단어 | 「첫 소절은 내 거」류 | 저녁~새벽 · 짧게 연달아 · 음성 가끔 |
 
-## 2. 채울 자리 (`game/data/chat.json`)
+## 2. 채울 자리 ([`game/data/chat.json`](../../data/chat.json))
 | 자리 | 분량 | 무엇 |
 |---|---|---|
 | `profiles.memberPools.<멤버>.plain/tired/down/fired/mem` | 4명 × 5갈래 × 3~4줄 = 약 70 | 멤버별 상태 메시지. `mem`(좋은 기억)은 매니저만 알아들을 말 |
@@ -57,7 +59,7 @@
 `ma-seungjae-group-shot` · `ma-seungjae-sneakers` · `ma-seungjae-shot-by-other` · `ma-seungjae-shot-by-mgr` · `ma-seungjae-shot-by-junhee` · `ma-taegun-door-memo` · `ma-taegun-empty-desk` · `ma-taegun-eggroll` · `ma-doha-lane` · `ma-doha-alley` · `ma-doha-four-hands` · `ma-junhee-door-wedge` · `ma-junhee-outside-wait` · `ma-junhee-shaky-zoom` · `ma-junhee-shot-seungjae` · `ma-junhee-other-shot`
 (「남이 찍어 준 사진」류는 얼굴 대신 뒷모습 · 손 · 실루엣으로.)
 
-## 6. 들어온 일 카드 자리글 (`game/data/offer-card.json`, 12곳)
+## 6. 들어온 일 카드 자리글 ([`game/data/offer-card.json`](../../data/offer-card.json), 12곳)
 - 카드 버튼 「자세히 보고 넣기」 · 화살표 이름 · 긴급 장수 줄 · 「효과 n개 더 상세에서」 등.
 - `items`: 정산 항목 이름(대관비 · 출연료 …). 채우면 「지출 · 대관비 −3만원」처럼 나온다. 금액은 엔진이 넣으니 글에 금액을 쓰지 않는다.
 

@@ -1,8 +1,10 @@
 # RES-027 원문 대조 결과
 
-원문 대조 결과: 확인 13 / 수정 3 / 삭제 0 / 미확인 0 (대상 16)
+[관측표](data/res-027-cliff-paywall-benchmarks.csv) · [RES-027 관측 34행 중 재열람 텍스트가 있는 행 34개](../02-reference/observation-audit.csv)
 
-- 대상 문서: [res-027-cliff-paywall-benchmarks.md](res-027-cliff-paywall-benchmarks.md) (CSV 없음)
+당시 표본 16건 중 확인 13건, 수정 3건, 삭제 0건, 미확인 0건.
+
+- 대상 문서: [res-027-cliff-paywall-benchmarks.md](res-027-cliff-paywall-benchmarks.md) (당시 CSV 없음)
 - 대조일: 2026-12-10 · 대조자: Claude
 - 방법: 인용된 CLIFF 작품 페이지 6개를 하나씩 열어 봄. 서버에서 그려 주는 페이지는 curl, 비어 있는 페이지(work-07qquv · it-s-me · minhaicore)는 Playwright로 그려서 읽음. 로그인·결제·코인 구매 안 함. 성인 인증 회차는 열지 않음.
 - 접속: 이 환경의 클라우드 접속 지역, 영문판(`/en/`). 원화 환산은 하지 않음.

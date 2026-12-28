@@ -1,5 +1,8 @@
 # RES-077 RIIZE · CORTIS 옷차림 레퍼런스 노트
-수집일 2026-12-11, 접속 지역: 도구 기본(미국발 검색). 근거는 공개 기사 원문(A)과 검색 제목(D). 데이터: `data/res-077-riize-cortis.csv` (record_id `R077B-001`~`R077B-061`). 판단·시사점은 쓰지 않음.
+
+[RES-077 전체 관측 222행 · 연결 페이지 발췌 212행](../02-reference/observation-audit.csv)
+
+수집일 2026-12-11, 접속 지역: 도구 기본(미국발 검색). 근거는 공개 기사 원문(A)과 검색 제목(D). 데이터: [res-077-riize-cortis.csv](data/res-077-riize-cortis.csv) (record_id `R077B-001`~`R077B-061`). 판단·시사점은 쓰지 않음.
 
 주의: 화보 착장은 거의 전부 브랜드가 정한 협찬 옷이다. 사복 관측은 본인 발언(쇼핑·취향)만 쓸 수 있다. Weverse Magazine 글은 게재일이 페이지에 없다([모름]).
 

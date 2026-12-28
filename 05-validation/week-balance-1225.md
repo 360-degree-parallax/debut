@@ -88,7 +88,7 @@ DAILY=1 REPLY=1 NOEVE=1 FORCE=2:rest node tools/block-sim.mjs 20 16 out.json 21 
 | `week-themes.json` goals.group-video `route` 수요일 | 둘이 → 추천(자체 콘텐츠) | 「인지도」 카드인데 그 주 인기가 +0.1뿐이고 다른 카드에 다 뒤졌다. 인기 +2.1 · 매력 +4.3 · 본업 합 −3.9 |
 | `rules.json` weekDaily.report.trust | 3 → 1 | 누구나 매주 받아 DAY 112에 신임 중앙 100(main 53). 1이면 75. 잔고 · 상은 같다 |
 
-바꾼 검사: `tests/week-theme.test.ts` 세 개의 기대값.
+바꾼 검사: [`tests/week-theme.test.ts`](../game/tests/week-theme.test.ts) 세 개의 기대값.
 
 - 합동 영상 수요일: `duo` → `letter`.
 - 드는 돈 표시: 랩 카드의 추천에는 돈이 없고, 화요일을 레슨으로 바꾸면 「−15만원」이 보이는지로 바꿨다.

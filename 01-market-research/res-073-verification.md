@@ -1,9 +1,11 @@
 # RES-073 원문 대조 결과
 
-원문 대조 결과: 확인 16 / 수정 9 / 강등 5 / 미확인 0 (대상 30)
+[RES-073 관측 30행 중 재열람 텍스트가 있는 행 28개](../02-reference/observation-audit.csv)
+
+당시 대조 결과: 확인 16 / 수정 9 / 강등 5 / 미확인 0 (대상 30)
 
 - 대상 문서: [res-073-first-payment-trial-ux-notes.md](res-073-first-payment-trial-ux-notes.md) · [data/res-073-first-payment-trial-ux.csv](data/res-073-first-payment-trial-ux.csv)
-- 대조일: 2026-12-11 · 대조자: Sonnet(조사자와 다른 세션)
+- 대조일: 2026-12-11 · 별도 세션 검토
 - 방법: 줄마다 source_url을 curl로 하나씩 열어(약 2초 간격) 값을 찾음. 로그인·가입·결제 안 함. 헤드리스·UA 위장 없음.
 - 막힌 곳: 없음(전부 200으로 열림). 단 Baymard 2017 원 보고서와 증권사 분석 원문은 이 줄들의 출처가 아니라 못 봄.
 - 판정 뜻: 수정 = 등급·값·설명을 고침(D→B 등 등급 상향 포함). 강등 = 원문에 값이 없어 U, 값 NA.

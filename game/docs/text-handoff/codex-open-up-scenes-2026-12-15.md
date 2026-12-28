@@ -1,9 +1,11 @@
 # [Claude → Codex] 마음 여는 장면 4편 글 (G5 · DEC-164)
 
+**현행 대조**　[당시 인계와 현행 수정 절차](README.md)
+
 경계심을 크게 내리는 장면입니다. 뼈대(조건 · 효과 · 연결)는 들어가 있고 글만 비어 있습니다. 칸이 「(자리글)」인 동안에는 게임에서 장면이 열리지 않습니다.
 
 ## 쓸 곳
-- 파일: `game/data/open-up.json` — T01 승재 · T02 태건 · T03 도하 · T20 준희, 한 편씩.
+- 파일: [`game/data/open-up.json`](../../data/open-up.json) — T01 승재 · T02 태건 · T03 도하 · T20 준희, 한 편씩.
 - 칸: `title`, `lines`(장면 본문), `good`(잘 받아 줌: `label` = 매니저 선택지, `lines` = 반응), `bad`(그렇지 못함: 같은 구조).
 - 줄 형식: `["누가", "글"]`. 누가 = 멤버 id · `M`(매니저) · `N`(지문).
 - 다 쓰면 맨 위 `"status"`를 바꿔도 되지만, `_todo: codex` 표시는 남겨 둡니다(사용자가 나중에 고칠 곳 찾기용).
@@ -22,4 +24,4 @@
 
 ## 확인
 - `cd game && npm run check`(open-up 시험이 형식을 봄).
-- 연결 원문: [balance-plan §7](../../../08-spec/systems/balance-plan.md), 코드 `game/src/core/link-events.ts` `openUpEvents`.
+- 연결 원문: [balance-plan §7](../../../08-spec/systems/balance-plan.md), 코드 [`game/src/core/link-events.ts`](../../src/core/link-events.ts) `openUpEvents`.

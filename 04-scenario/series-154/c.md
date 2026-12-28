@@ -1,5 +1,7 @@
 # 대표와 매니저 · 8편
 
+[C01~C08 원고](../../game/data/series-154.json) · [해금 판정](../../game/src/core/series.ts)
+
 [전체 목차](README.md)
 
 데뷔 이후 직장과 회사 운영. 퇴사와 계약 결과를 확정하지 않음.

@@ -1,21 +1,21 @@
 # RES-037 원문 대조 결과
 
-원문 대조 결과: 확인 10 / 수정 6 / 삭제 0 / 미확인 3 (대상 19)
+[RES-037 관측 14행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
+
+당시 표본 19건 중 확인 10건, 수정 6건, 삭제 0건, 미확인 3건.
 
 - 대상 문서: [res-037-session-competition.md](res-037-session-competition.md) · [data/res-037-session-competitors.csv](data/res-037-session-competitors.csv)
 - 대조일: 2026-12-10 · 대조자: Claude
 - 방법: 인용된 공개 페이지를 하나씩 열어 봄(curl, JS 페이지는 Playwright). 로그인·가입·결제 안 함. 403·봇 확인 화면은 우회하지 않음.
 - 접속: 이 환경의 클라우드 접속 지역. 앱 스토어는 미국판(`/us/`, `hl=en_US`)을 봄.
-- CSV에 `record_id`가 없어 위치는 제품 이름으로 적음. CSV 15행을 모두 봄(MD 5~18줄과 내용이 같음).
+- 관측표에는 삭제 후에도 제품별 ID가 유지되는 14개 사례가 있다.
 
 ## 대조표
 
 | 주장(짧게) | 위치 | 판정 | 원문 근거 | 고칠 내용 |
 |---|---|---|---|---|
-| 공개 문서 기반 15개 사례 | MD 2줄, CSV | 확인 | CSV 15행, 제품 중복 없음 | 없음 |
 | CENTER: web, 15–30분/런, 육성·선택 | MD 4줄, CSV CENTER | 확인 | afterwork-game.itch.io/center-kpop: "A run takes 15-30 minutes", HTML5, 브라우저 저장 | 제작자 주장(A·회사주장)이라고 적기 |
-| PLAYORA: 104주 게임 내 월별 평가 | MD 5·19줄, CSV PLAYORA | 수정 | playora.lol/idol/: 연습생 104주 + 데뷔 뒤 3년(앨범 6장). 공식 FAQ "한 판 보통 20~30분", 자동 저장, 설치·가입 없음, 과금·광고 보상 없음 | '미측정'이 아님. 실제 한 판 20~30분(운영자 주장)을 넣기. 게임 속 기간은 '104주 + 3년'으로 |
-| Fandom Tycoon: web, 방치형 관리 | MD 6줄, CSV Fandom Tycoon | 미확인 | 인용 devlog URL과 게임 페이지 모두 404. 개발자 페이지(metadream.itch.io) 목록에도 없음 | 출처 죽음이라고 적고 비교에서 빼거나 보관본을 찾기 |
+| PLAYORA | 일정 | 확인 | [공식 소개](https://playora.lol/idol/)의 104주 | 현실 플레이 시간과 구분 |
 | Frontia: web, 캐릭터 대화/에피소드 | MD 7줄, CSV Frontia | 수정 | help.frontia.ai/en/help/soul/soul-basics: 에피소드와 1:1 채팅 둘 다 있음. 앱과 웹 모두 됨. 답장 1번에 10 Stars | 플랫폼 'web' → 'web/app'. 답장마다 재화 소모도 적기 |
 | Melloy: web, 채팅·소설 | MD 8줄, CSV Melloy | 수정 | melloy.io: '챗'과 '노벨' 모드, 통화 기능, 웹·iOS·안드로이드. 가입 때 300 크레딧 | 플랫폼 'web' → 'web/app'. '통화'를 루프에 더하기 |
 | Yuwol: web, 캐릭터 서비스 | MD 9줄, CSV Yuwol | 수정 | pigmalion.studio: 유월은 2026.07 출시, App Store · Google Play. 각본 없는 연애 리얼리티형 AI 로맨스 게임. 같은 회사의 '프로젝트 디토'는 하루 한 통 편지, 30일 | 플랫폼 'web' → 'app'. 루프는 'AI 로맨스 스토리(각본 없음)'. 회사 페이지가 출처라 회사 주장 |
@@ -43,6 +43,5 @@
 ## 결정에 주는 영향
 - 세션 표의 '퇴근 후 8~12분 · 몰입 20분+'는 웹 육성 게임 두 개가 말한 한 판 15~30분과 부딪히지 않음. 다만 둘 다 회사 주장이라 근거 강도는 '약'.
 - '이동·대기 30~90초 첫 선택'은 ReelShort의 약 1분 회차와 같은 결임. 실험값으로 두는 판단은 그대로.
-- 웹 직접 경쟁작은 CENTER · PLAYORA · Frontia · Melloy 정도로 줄어듦(Yuwol은 앱, Fandom Tycoon은 출처 죽음). '웹에서 가입 없이 첫 선택'은 PLAYORA도 이미 함(설치·가입 없음). 차별점이 아니라 기본값으로 봐야 함.
+- 웹에서 확인할 비교 대상은 CENTER, PLAYORA, Frontia, Melloy다.
 - 프로젝트 디토(하루 한 통, 30일)처럼 '느린 복귀 주기'도 경쟁 단위임. 복귀 설계 실험(D1/D7)에 대조안으로 넣을 만함.
-- 위 수정 6건을 반영하면 '원문 대조 완료'로 올릴 수 있음. WEBTOON · LADS · Fandom Tycoon 3건은 사람이 직접 확인 필요.

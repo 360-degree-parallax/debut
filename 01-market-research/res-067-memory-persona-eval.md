@@ -1,4 +1,9 @@
 # RES-067 AI 캐릭터의 기억 · 성격 유지 · 게임 상태 연동 · 품질 평가 — 결론
+
+[Character.AI 공지](https://blog.character.ai/memory/)에서 사용자가 고정한 메시지와 유료 Facts를 구분한다. 요약을 볼 수 있다는 설명만으로 편집 권한까지 추정할 수 없다.
+
+[RES-067 전체 관측 43행 · 연결 페이지 발췌 32행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론) · 수집·대조 Sonnet(서로 다른 세션) | 상태: **원문 대조 끝** — 확인 6 · 수정 10 · 강등 1 · 미확인 3(20줄, [대조](res-067-verification.md))
 근거: [노트](res-067-memory-persona-eval-notes.md)(§2·§5 일부 틀림: Kindroid 공식 문서는 열렸고, Convai의 게임 상태 연동 문서도 있음 · §6은 검수 전 초안, 이 문서가 대체) · [CSV](data/res-067-memory-persona-eval.csv)(20행, 대조 뒤 A 4 · B 7 · C 5 · D 3 · U 1) | 연동: RES-051 · RES-064 · RES-066 · RES-074 · DEC-032 · Codex 가안 §5·§6
 

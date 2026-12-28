@@ -1,10 +1,12 @@
 # W05 수첩 · W06 나 — 글 인계(Codex)
 
-2026-12-12 · DEC-100(새 글은 Codex가 씀) · DEC-102(수첩 [멤버][관계][기록] · 나 [현황][회사][설정]). 코드는 Claude가 자리(키)와 자리글만 만들었다. 파일: `game/data/notebook-ui.json`. 모든 값이 「(자리글) …」이고 `_todo: codex`가 붙어 있다. 키 이름은 바꾸지 말고 값만 채운다(다 쓰면 `_todo`를 지움). 기술 설명: `docs/tech-spec.md` §27.
+**현행 대조**　[당시 인계와 현행 수정 절차](README.md)
+
+2026-12-12 · DEC-100(새 글은 Codex가 씀) · DEC-102(수첩 [멤버][관계][기록] · 나 [현황][회사][설정]). 코드는 Claude가 자리(키)와 자리글만 만들었다. 파일: [`game/data/notebook-ui.json`](../../data/notebook-ui.json). 당시 자리글 상태는 데이터의 현재 값과 대조한다. 기술 설명: `docs/tech-spec.md` §27.
 
 ## 공통 규칙
 - 쉬운 한국어, 짧은 문장(15~35자 한 문장). 매니저 수첩 말투(담담, 관찰). 변수 없음.
-- 숫자 · 숨김 값 이름(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐) 금지 — `tests/notebook-view.test.ts` · `tests/text-sweep.test.ts`가 막는다.
+- 숫자 · 숨김 값 이름(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐) 금지 — [`tests/notebook-view.test.ts`](../../tests/notebook-view.test.ts) · [`tests/text-sweep.test.ts`](../../tests/text-sweep.test.ts)가 막는다.
 - 원인을 지어내지 않는다: 수첩은 「있었던 일」만 적는다. 「~해서 그렇다」 식 추측 금지.
 - 이미 화면에 있는 짧은 이름(탭 이름 · 머리글 · 「기록 없음」 · 「미해결」 · 「해결」 · 「다음 열림」)은 코드에 있다. 아래는 문장 자리만.
 

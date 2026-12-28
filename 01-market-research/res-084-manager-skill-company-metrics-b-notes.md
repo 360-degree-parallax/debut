@@ -1,5 +1,7 @@
 # RES-084 (B) 매니지먼트 시뮬: 플레이어 캐릭터 역량과 회사 지표 — 수집 메모
 
+[RES-084 전체 관측 133행 · 연결 페이지 발췌 97행](../02-reference/observation-audit.csv)
+
 관측만 적음. 결론·시사점은 없음(메인이 씀). 수집일 2026-12-11, 접속 지역: 이 환경(미국 쪽 프록시), 영어 페이지.
 CSV: [data/res-084-manager-skill-company-metrics-b.csv](data/res-084-manager-skill-company-metrics-b.csv) (63행, R084B-001~063)
 등급 집계: A 26 · B 20 · C 3 · D 7 · U 7. 수치(kind=수치) 4행, 나머지 정성.

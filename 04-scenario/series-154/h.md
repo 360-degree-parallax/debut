@@ -1,5 +1,7 @@
 # 공백기 생활 · 24편
 
+[H01~H24 원고](../../game/data/series-154.json) · [해금 판정](../../game/src/core/series.ts)
+
 [전체 목차](README.md)
 
 공동 숙소와 외출. 실제 지급·계약·휴무 조건 구분.

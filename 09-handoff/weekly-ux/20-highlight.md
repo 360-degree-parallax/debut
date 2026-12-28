@@ -5,7 +5,7 @@
 ## 목표
 주간 결과에서 멤버 한 명의 성장을 실제 연습과 사건 기록으로 확인한다.
 
-## 구현 후 확인할 사항
+## 검수할 동작
 - [ ] 등급 상승과 첫 성취를 실제 완료 기록에 연결한다. 성장 정체나 휴식에도 가짜 성과를 만들지 않는다.
 - [ ] 한 주에 여러 명의 성취가 있으면 네 명의 기록에 모두 접근한다. 내부 잠재력과 숨은 순위는 표시하지 않는다.
 - [ ] TEAM에서 관련 주차와 장면을 다시 볼 수 있다. 재독으로 성장 보상이 추가되지 않는다.
@@ -13,8 +13,4 @@
 ## 연결 과제
 UX-08 · UX-12 · #99
 
-검토할 위치 · game/src/ 아래 ui/MemberTakes.tsx · ui/PracticeResult.tsx · core/grade.ts
-
-기존 작업에서 구현한 부분은 통합 검증만 하고 차이가 남은 부분을 개발한다. 기존 BX와 픽스 원고를 유지한다.
-
-[UX/UI·BX 바이블](../../game/docs/plans/ux-bx-bible.md) · [졸업 기준](../../08-spec/systems/graduation-level.md)
+[관련 구현 · weekly-record](../../game/src/core/weekly-record.ts) · [화면 기준](../../00-bible/04-ux-bx.md)

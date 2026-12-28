@@ -1,6 +1,8 @@
 # RES-044 원문 대조 결과
 
-원문 대조 결과: 확인 30 / 수정 6 / 삭제 0 / 미확인 5 (대상 41)
+[RES-044 관측 83행 중 재열람 텍스트가 있는 행 42개](../02-reference/observation-audit.csv)
+
+당시 표본 41건 중 확인 30건, 수정 6건, 삭제 0건, 미확인 5건.
 
 - 대상 문서: [res-044-channels-ad-costs.md](res-044-channels-ad-costs.md) · [data/res-044-channels-ad-costs.csv](data/res-044-channels-ad-costs.csv)
 - 대조일: 2026-12-10 · 대조자: Claude

@@ -1,6 +1,6 @@
 # RES 번호 장부 (단일 기준)
 
-관리: Claude (AGENTS.md 「RES 번호 관리」). 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
+번호 관리 담당은 Claude다. 조사 완료와 개별 근거 확인은 구분한다. [원문 대조표](../02-reference/observation-audit.csv)에서 관측 ID로 찾는다. 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
 마지막 점검: 2026-12-11 — main(1539bcb까지), `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036`(fcc3596까지), `codex/junik-reference-2026-12-11`(044993f까지) 확인.
 
 **다음 새 번호: RES-107**
@@ -8,7 +8,7 @@
 상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
 | ID | 주제 | 상태 | 담당 | 문서 |
 |---|---|---|---|---|
-| RES-001~010 | 초기 레퍼런스(월간아이돌·프론티아·플레이브·데못죽·더 루키 등) | 원문 대조 완료(확인 18·수정 5·미확인 3) — 웹소설 조회 수 고침(망나니 PD 9,992만 등), Fandom Tycoon 404, 웹 직접 경쟁작은 CENTER·PLAYORA 둘 | 초기 | [market-landscape](../01-market-research/market-landscape.md) · [idol-webnovels](../01-market-research/idol-webnovels.md) · [대조](../01-market-research/res-001-010-verification.md) |
+| RES-001~010 | 초기 레퍼런스(월간아이돌·프론티아·플레이브·데못죽·더 루키 등) | 원문 대조 완료(확인 18·수정 5·미확인 3) — 웹소설 조회 수 고침(망나니 PD 9,992만 등), 웹 직접 경쟁작은 CENTER·PLAYORA 둘 | 초기 | [market-landscape](../01-market-research/market-landscape.md) · [idol-webnovels](../01-market-research/idol-webnovels.md) · [대조](../01-market-research/res-001-010-verification.md) |
 | RES-011 | 실사형 AI·가상 아이돌 팬 반응 | 완료(원문 대조) | Claude | [res-011](../01-market-research/res-011-ai-idol-reception.md) |
 | RES-012 | 활자돌·웹툰 팬의 실사화 수용 | 완료(원문 대조) | Claude | [res-012](../01-market-research/res-012-webnovel-live-action.md) |
 | RES-013 | 팬 채널과 반응 형식 | 완료(원문 대조) | Claude | [res-013](../01-market-research/res-013-fan-channels.md) |

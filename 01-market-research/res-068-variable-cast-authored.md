@@ -1,4 +1,7 @@
 # RES-068 가변 등장인물과 작가 집필 서사의 양립 — 결론
+
+[RES-068 전체 관측 29행 · 연결 페이지 발췌 20행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론) · 수집·대조 Sonnet(서로 다른 세션) | 상태: **원문 대조 끝** — 확인 9 · 수정 13 · 강등 0 · 미확인 4(26줄 + 재검색 3줄, [대조](res-068-verification.md))
 근거: [노트](res-068-variable-cast-authored-notes.md)(§2·§3 일부 틀림, 아래 반영 · §6은 검수 전 초안, 이 문서가 대체) · [CSV](data/res-068-variable-cast-authored.csv)(29행) | 연동: DEC-022(5인 데뷔) · DEC-032 · RES-048 · RES-050 · RES-063 · RES-072 · Codex 가안 §2·§4
 

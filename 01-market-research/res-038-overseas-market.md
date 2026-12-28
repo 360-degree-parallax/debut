@@ -1,4 +1,7 @@
 # RES-038 해외 시장
+
+[관측표](data/res-038-overseas-cases.csv) · [당시 검증표](res-038-verification.md) · [RES-038 관측 20행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
+
 2026-12-10 | Codex | 20개 시장별 사례(19개 고유, LADS 중복)
 ## 시장 근거
 Sensor Tower 2025 일본 모바일 게임 보고서 p26: 여성향 로맨스 테마 게임 글로벌 추정 매출 중 일본 34%, 중국 37%(2025 H1); 2023 H2 일본 69%, 중국 17%. 앱스토어/Google Play 추정이며 서드파티 안드로이드, 웹 매출 제외. 2025년 1~7월 일본 매출 순위 상위 10개는 아래 CSV에 기재. 이 수치를 DEBUT 웹게임 TAM으로 사용하지 않는다. https://assets.ctfassets.net/vfkpgemp7ek3/5nAPzKbgTyMvloJMc9zmXz/bc0ac76c138457cb6950a75b11b58817/2025_Japan_Mobile_Gaming_Insights_Report.pdf#page=26
@@ -15,7 +18,7 @@ Sensor Tower 2025 일본 모바일 게임 보고서 p26: 여성향 로맨스 테
 - Japan / Break My Case — 2025 Jan–Jul revenue rank 10 — https://assets.ctfassets.net/vfkpgemp7ek3/5nAPzKbgTyMvloJMc9zmXz/bc0ac76c138457cb6950a75b11b58817/2025_Japan_Mobile_Gaming_Insights_Report.pdf#page=26
 - China/global / Love and Deepspace — market breakout — https://sensortower.com/blog/2024-japan-mobile-gaming-market-insights
 - China/global / Tears of Themis — official listing — https://play.google.com/store/apps/details?id=com.miHoYo.tot.glb
-- Thailand/SEA / GMMTV YouTube — official-channel distribution, secondary evidence — https://bkknews24.com/en/entertainment/thai-bl-series-guide-2026/
+- [GMMTV YouTube](https://www.gmm-tv.com/contents/VEvq8/) — GMMTV는 《ENDLESS LOVE》 소개 페이지에서 공식 유튜브 채널을 연결한다. 구독자 수는 제외했다.
 - Thailand/SEA / iQIYI — distribution, secondary evidence — https://world-of-bl.com/index.php/Main/IQIYI
 - Thailand/SEA / WeTV — distribution, secondary evidence — https://blglhub.com/thai-bl/
 - Thailand/SEA / Viki — distribution, secondary evidence — https://world-of-bl.com/index.php/Main/Platform

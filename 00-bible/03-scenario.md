@@ -6,11 +6,9 @@
 
 [집필 순서](../AGENT-WORKFLOWS.md#writing) · [화법과 호칭](02-character.md#voice) · [매체별 표기](#medium-voice) · [검수표](#review) · [문장 교정](#polish5) · [발생과 회수](#event-types)
 
-[첫 팀 108주 제작 예정 바이블](../04-scenario/first-team-108.md) · [주차별 제작 DB](../04-scenario/first-team-108.json) · 1~12주 배포 기준, 13~108주 제작 예정 144건
+[첫 팀 108주 제작 예정 바이블](../04-scenario/first-team-108.md) · [주차별 제작 DB](../04-scenario/first-team-108.json) · 데뷔가 미뤄지면 13주차 시작도 미룬다
 
 [제작 기준](README.md) · [DB](../01-database/README.md) · [분야별 원문](../02-reference/README.md#03-scenario)
-
-[집필 절차](../AGENT-WORKFLOWS.md#writing) · [화법과 호칭](02-character.md#voice) · [원고와 준익 자료](../02-reference/README.md#03-scenario)
 
 ## 새 원고를 쓰기 전에
 
@@ -395,3 +393,11 @@ DAY 3~7의 기준은 게임 장면 원문이다. 별도 집필 초안은 사용�
 본편에서는 [WEEK 01~07](../05-validation/weekly-prologue.md) 편성이 과거 DAY 복원표보다 우선한다. 장면 ID에 남은 숫자는 저장 식별자다. 주간 메인 한 회에 연결된 답장·후속은 같은 회차로 묶고 실제 일정 날짜는 유지한다. 7회는 대관 거절을 먼저 겪고 준희가 먼저 다음 주 출근 여부를 묻는다. 정기권의 의미를 준희가 해설하지 않는다.
 
 LINK 선택·후속·멤버 선연락 집필 전 [준익 DB와 컨펌 원문 대조 기준](06-voices.md#link-writing)을 적용한다.
+
+### 비교 사례 · 첫 임무
+
+첫 장면에서 누가 무엇을 부탁했는지, 플레이어가 다음에 누구에게 말을 걸 수 있는지 짚는다. 하이엔터는 입사 첫날 대표의 비밀 지시로 이 두 질문을 만든다. [하이엔터 작품 소개](https://frontia.ai/episodes/6a6a17aae45515aa4bfc47eb)
+
+### 비교 사례 · 돌아갈 이유
+
+팬의 실망을 알리는 메시지가 탈퇴 직전의 선택과 맞물린다. 회상 장면을 검토할 때는 직전 사건에서 누구와의 약속이 걸려 있었고, 돌아온 뒤 어떤 행동을 바꿀 수 있는지 살핀다. [초심 잃은 아이돌을 위한 회귀 백서](https://page.kakao.com/content/61847828?tab_type=about)

@@ -1,5 +1,7 @@
 # RES-052 파트 A 메모: 베리드 스타즈 게임 설계·서사 (증거만)
 
+[당시 검증표](res-052-verification.md) · [RES-052 전체 관측 112행 · 연결 페이지 발췌 75행](../02-reference/observation-audit.csv)
+
 작성: 서브 조사(파트 A) · 기준일 2026-12-10 · 접속: 미국 쪽 환경, 공개 페이지만 · 상태: 탐색(원문 대조 전)
 
 결론·시사점은 쓰지 않음. 메인이 쓴다. CSV: [data/res-052-buried-stars-a.csv](data/res-052-buried-stars-a.csv) (47행, 모두 신규)

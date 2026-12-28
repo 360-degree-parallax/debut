@@ -1,6 +1,8 @@
 # RES-090 연말 시상식 · 명절 특집 일정 (res-090-annual-events)
 
-수집: 2026-12-11. 근거 CSV: `data/res-090-annual-events.csv` (42줄, B 39 · C 1 · U 2). 결론은 메인이 쓴다.
+[RES-090 전체 관측 42행 · 연결 페이지 발췌 36행](../02-reference/observation-audit.csv)
+
+수집: 2026-12-11. 근거 CSV: [res-090-annual-events.csv](data/res-090-annual-events.csv) (42줄, B 39 · C 1 · U 2). 결론은 메인이 쓴다.
 표기: 행 번호 R090-xxx. 위키 값은 요약 도구를 거쳤다(원문 대조 전). [해석]은 수집자의 추정.
 
 ## 착수 5줄

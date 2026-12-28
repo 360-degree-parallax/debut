@@ -1,5 +1,7 @@
 # DEBUT · 첫 주 튜토리얼 담당 코덱스 작업 지시서
 
+DAY 4의 실제 아침은 [튜토리얼 대본](../game/data/tutorial-scenes.json)의 `d4.morning`이다. DAY 5는 [금요일 대본](../game/data/day5.json)에서 이어진다.
+
 2026-12-14 · 대상 [PR #45](https://github.com/360-degree-parallax/debut/pull/45) · 기준 main edcbdb89
 
 ## 먼저 고칠 문제

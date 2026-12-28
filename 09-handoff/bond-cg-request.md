@@ -1,5 +1,7 @@
 # 관계 장면 원화 요청 · B09 1컷
 
+**현행 대조**　[관계 코드](../game/src/core/relations.ts)
+
 2026-12-18 · 사용자 지시 “기획과 이미지 맞추지 말고, 기획대로 가고 이미지를 요청해”. 관계 장면은 [편성표](../04-scenario/bond-plan.json) 원문대로 두고, 편성표와 다른 원화만 새로 요청한다. 연결 코드와 원고는 [bond-scenes.json](../game/data/bond-scenes.json) · [bond-scenes.ts](../game/src/core/bond-scenes.ts). 원화 대조표는 [bond-cg-23.md](bond-cg-23.md).
 
 ## 새로 그릴 컷

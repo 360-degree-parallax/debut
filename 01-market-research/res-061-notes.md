@@ -1,5 +1,7 @@
 # RES-061 게임 정식 제목 후보 겹침 확인 (관측 메모)
 
+[RES-061 전체 관측 93행 · 연결 페이지 발췌 19행](../02-reference/observation-audit.csv)
+
 작성: Claude 하위 조사, 2026-12-10. 상태: 탐색(부분 완료). 법률 판단 아님. 판단·결론·시사점은 쓰지 않음(메인이 씀).
 근거표: [data/res-061-title-check.csv](data/res-061-title-check.csv) (R061-001~093, 행마다 URL·등급).
 접속 지역: 이 실행 환경(한국어 판 `hl=ko&gl=KR`, iTunes는 kr·jp·us 각각 요청). 지역은 바꾸지 않음.

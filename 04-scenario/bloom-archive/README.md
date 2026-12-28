@@ -1,4 +1,5 @@
-# 옛 서바이벌판 보관 (PROJECT : BLOOM)
+# PROJECT : BLOOM 원안
 
-옛 서바이벌판(PROJECT : BLOOM). DEC-076으로 매니저판이 기준, 이 폴더는 서바이벌 이벤트용 보류 자료.
-기준 시나리오는 [scenario-baseline-v2-manager](../scenario-baseline-v2-manager.md). 지금 기준이 맞는지는 [결정 기록](../../06-decisions/decision-log.md)이 우선.
+[2026-12-16 결정과 본편 공유 범위](side-content.md)에 따라 블룸은 추후 출시할 서바이벌 사이드 기능이다. 이 폴더의 원안은 보존한다. 출시 시기·참가자·저장 연동·과금 방식은 미정이다.
+
+[매니저 본편](../../00-bible/01-game.md) 인물의 현재 소속은 [명단](../../game/data/first-cast.json)으로 확인한다. 과거 경연의 순위와 탈락은 블룸 시뮬레이션 안에서만 읽는다.

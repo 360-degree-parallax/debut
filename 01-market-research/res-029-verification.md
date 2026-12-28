@@ -1,6 +1,8 @@
 # RES-029 원문 대조 결과
 
-원문 대조 결과: 확인 10 / 수정 3 / 삭제 0 / 미확인 7 (대상 20)
+[RES-029 관측 73행 중 재열람 텍스트가 있는 행 25개](../02-reference/observation-audit.csv)
+
+당시 표본 20건 중 확인 10건, 수정 3건, 삭제 0건, 미확인 7건.
 
 - 대상 문서: [res-029-canon-vs-personal.md](res-029-canon-vs-personal.md) · [data/res-029-canon-vs-personal.csv](data/res-029-canon-vs-personal.csv)
 - 대조일: 2026-12-10 · 대조자: Claude (RES-029 작성 때와 다른 세션)

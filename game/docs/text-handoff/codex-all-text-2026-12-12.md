@@ -1,5 +1,7 @@
 # [Claude → Codex] 글 작업 전부 인계 (2026-12-12)
 
+**현행 대조**　[당시 인계와 현행 수정 절차](README.md)
+
 > 2026-12-17 · 아래의 Codex 전담·Claude 자리글 한정은 과거 분담이다. [현재 업무 범위](../../../AGENTS.md#새-세션의-첫-작업)를 적용한다.
 
 사용자 결정(2026-12-12): **화면에 보이는 글(텍스팅) 작업은 전부 Codex가 맡는다.** Claude는 글을 쓰지 않고, 코드 · 데이터 키 · 「(자리글)」 자리 만들기 · 검수만 한다. 첫 7일 대사도 Codex가 초안을 쓴다(사용자가 고침).
@@ -15,10 +17,10 @@
 ## 할 일 (우선순위 순)
 | # | 일 | 파일 | 메모 |
 |---|---|---|---|
-| 1 | **첫 7일 대사 다시 쓰기** | `game/data/firstweek.json` | 장면 카드 기준. 분기(when) · 버튼(go) · 키는 그대로. 매니저 속마음 서술 줄이 필요하면 화자 `narr`로 쓰고 PR에 「Claude 구현 요청: narr 모양」. 멤버 이름 · 옛 출신 여부가 필요하면 `{이름}` 같은 자리로 쓰고 구현 요청 |
-| 2 | 첫 주 보고 대표 반응 9줄 | `game/data/opening.json` `ceo` | 회사 사정에 맞게. 성향 이름은 화면에 안 나옴 |
+| 1 | **첫 7일 대사 다시 쓰기** | [`game/data/firstweek.json`](../../data/firstweek.json) | 장면 카드 기준. 분기(when) · 버튼(go) · 키는 그대로. 매니저 속마음 서술 줄이 필요하면 화자 `narr`로 쓰고 PR에 「Claude 구현 요청: narr 모양」. 멤버 이름 · 옛 출신 여부가 필요하면 `{이름}` 같은 자리로 쓰고 구현 요청 |
+| 2 | 첫 주 보고 대표 반응 9줄 | [`game/data/opening.json`](../../data/opening.json) `ceo` | 회사 사정에 맞게. 성향 이름은 화면에 안 나옴 |
 | 3 | 「(자리글)」 · `_todo: codex` 채우기 | `followups.json`(가장 많음) · `today.json` · `hand.json`(와이어프레임 v2의 `home` 표 포함) · `notebook-ui.json` · `offseason.json` · `opening.json` | 개수는 `grep -c "(자리글)" game/data/*.json`로 확인. 키 · 변수 `{…}` 모양은 바꾸지 않음 |
-| 4 | 컨셉 태그 다듬기 | `game/data/roster-profile.json` `concept` | [concept-tags.md](concept-tags.md). 회사 안 말처럼 읽히는 것(마지막 계약 · 무소속 · 저비용 성장 · 발굴 대상 등) 바꾸기. 출신 「이적 · 재도전」 = 예전 회사 출신이 되었으니 그에 맞게 |
+| 4 | 컨셉 태그 다듬기 | [`game/data/roster-profile.json`](../../data/roster-profile.json) `concept` | [concept-tags.md](concept-tags.md). 회사 안 말처럼 읽히는 것(마지막 계약 · 무소속 · 저비용 성장 · 발굴 대상 등) 바꾸기. 출신 「이적 · 재도전」 = 예전 회사 출신이 되었으니 그에 맞게 |
 | 5 | 회사 사정 반영 글 | 소식(BUZZ) 첫 글 · DAY 5 단톡 · DAY 7 보고 뒤 소식 | 장면 카드의 「재료」. 어디 넣을지 키가 없으면 PR에 구현 요청 |
 | 6 | 예전 회사 이름 후보 3개 | PR 설명에 | 실존 회사 · 그룹 이름 금지. 사용자가 고름 |
 
@@ -32,7 +34,7 @@
 
 2일차 영상 장면이 2주 화요일(`w02.lesson`)로 옮겨 가 「어제」가 지난주 일을 가리킨다. 문장은 확정 원고라 Claude가 고치지 않았다.
 
-| 장면 | 문장(`game/data/day2-practice.json`) | 까닭 |
+| 장면 | 문장([`game/data/day2-practice.json`](../../data/day2-practice.json)) | 까닭 |
 |---|---|---|
 | `w02.lesson` 영상 답 yes | 안준희 「매니저님 어제 보내 주신 거요. 저 그거 다 봤어요!」 | 영상을 보낸 것은 지난주 |
 | `w02.lesson` 영상 답 no | 안준희 「저 어제 집에서 오른발로도 해 봤거든요.」 | 집에서 해 본 날이 어제라고 하기 어려움 |

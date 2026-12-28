@@ -55,7 +55,7 @@
 ### 2-6. 프로필 사실 값 — 화면에 보이는 칸 (DEC-092, 2026-12-11)
 사용자: 「캐릭터에 이러한 정보값 우리도 스키마 반영해줘」(월간아이돌 연습생 표: 도트 · 이름 · 나이 · 팬 랭크 · 국적 · 고향 · 생일 · 취미 · 특기 · 등장). 구조만 참고. 값 · 이름은 옮기지 않는다.
 - §2-0의 「손으로 넣는 것은 이름 데이터만」을 넓힌다. **사실 값**(목소리가 아님)은 손으로 넣는다. 말투는 여전히 지표로 계산한다.
-- 저장: `game/data/roster-profile.json`(24인 가안) · 형 `game/src/core/profile.ts`. 이름 · 나이 · 포지션은 그대로 `roster-seeds.json`.
+- 저장: [`game/data/roster-profile.json`](../../game/data/roster-profile.json)(24인 가안) · 형 [`game/src/core/profile.ts`](../../game/src/core/profile.ts). 이름 · 나이 · 포지션은 그대로 `roster-seeds.json`.
 
 | 칸 | 키 | 보임 | 어디에 쓰나 [제안] |
 |---|---|---|---|

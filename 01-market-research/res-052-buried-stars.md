@@ -1,5 +1,7 @@
 # RES-052 베리드 스타즈(Buried Stars) — 핵심 벤치마킹
 
+[RES-052 전체 관측 112행 · 연결 페이지 발췌 75행](../02-reference/observation-audit.csv)
+
 작성: Claude(메인 결론) + 서브 조사 2개(근거), 기준일 2026-12-10. 상태: **원문 대조 끝(2026-12-10, 결론 영향 없음)**. 자기 검수만 함.
 근거: [파트 A 게임 구조](res-052-part-a-notes.md) · [data/res-052-buried-stars-a.csv](data/res-052-buried-stars-a.csv)(47행) · [파트 B 사업·반응](res-052-part-b-notes.md) · [data/res-052-buried-stars-b.csv](data/res-052-buried-stars-b.csv)(65행).
 라벨: [사실] 근거 있음 · [해석] Claude 판단 · [모름]. 엔딩 내용은 스포일러.

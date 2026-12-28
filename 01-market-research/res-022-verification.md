@@ -1,6 +1,8 @@
 # RES-022 원문 대조 결과
 
-원문 대조 결과: 확인 35 / 수정 12 / 삭제 0 / 미확인 5 (대상 52)
+[RES-022 관측 173행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
+
+당시 표본 52건 중 확인 35건, 수정 12건, 삭제 0건, 미확인 5건.
 
 - 대상 문서: [res-022-structure-comparison.md](res-022-structure-comparison.md) · [data/res-022-structure-comparison.csv](data/res-022-structure-comparison.csv)
 - 대조일: 2026-12-10 · 대조자: Claude(원 작성과 다른 세션)
@@ -37,13 +39,11 @@
 | K-pop Idol Stories itch 평가 11 | 5-1, R022-015 | 확인 | itch: "4.73 average rating from 11 total ratings" | 없음 |
 | K-pop Idol Stories 연애 경로 요청 댓글 1건 | 5-2, R022-176 | 확인 | itch 댓글: "option for the MC to form romantic relationships? … dating sim or otome-style path". 제작사 답글이 "more than just a business relationship"을 내비침 | 제작사 답글도 적으면 (a)→(b) 이동 신호로 쓸모 있음 |
 | PLAYORA 사건 88개 | 5-5, R022-011 | 확인 | playora.lol/idol: "주마다 생기는 사건은 모두 88개" | 회사 주장 표시 맞음 |
-| Fandom Tycoon itch 빈 화면(8KB) | ④, R022-013 | 수정 | 같은 주소가 itch **404 "We couldn't find your page"**. RES-037 검증에서도 404 | '빈 화면' → '페이지 없음(404)'. 출처 죽음 → 비교에서 빼거나 보관본 찾기 |
 | Four Weeks · Isekai Trainee 평가 표시 없음 | 5-1, R022-018·024 | 확인 | 두 itch 페이지에 평가 칸 없음 | 없음 |
 | GS4 19만 본(회사 발표 보도, 2024-05-15) | TL;DR, 5-1, R022-019 | 확인 | 전파미니코게이머 2024-05-15: KONAMI 발표 "19万本のセールスを突破", Nintendo Switch | 플랫폼(Switch) 적기 |
 | 아이나나 누적 700만 DL(원 보도자료 미확인) | TL;DR, 5-1, ⑩, R022-046 | 확인 | koubo 기사(2026-04-14)의 출처 PR TIMES 원문을 찾음: [prtimes.jp …000008235.000016756](https://prtimes.jp/main/html/rd/p/000008235.000016756.html) "累計ダウンロード数700万を超える". 단 발표자는 **애니메이트홀딩스(판매사)**. 게임사 공식 발표 아님 | ⑩ '미확인' 줄에서 빼고, '판매사 보도자료(B · 회사주장)'로 적기 |
 | Solo in Hell 활동 1,754.7만 | 5-1, R022-043 | 확인 | 프론티아 글로벌 홈 All-Time 1위 "17.5M+" | 없음 |
 | 더 루키 48.5만 · CH ENT. 4.3만 · My School Bully 17.9만 | 5-1, R022-022·023·039 | 미확인 | RES-042 값과 같음. 작품 페이지는 JS라 수치를 못 읽음(메타 설명만 받음). 내부 API는 부르지 않음 | 사람이 브라우저로 확인: 각 CSV `source_url` |
-| 웹소설 조회(데못죽 7.2억 · 우주대스타 2.7억 · 망나니 PD 1억 · 초심돌 8,839만) | TL;DR, 5-1, R022-017·052~054 | 미확인 | idol-webnovels.md 값과 같음. 그런데 그 문서에 원 링크가 없음 | 원 링크(카카오페이지·네이버 시리즈) 붙이기 전까지 등급 B·관측 → **U** |
 | LADS 2년 약 9.34억 달러(추정) | 5-1, R022-036 | 미확인 | RES-018 값과 같음(AppMagic, PocketGamer.biz 인용). 이번에 원문 다시 안 엶 | 그대로 B·추정 |
 | 유월 5천+ | 5-1, R022-037 | 확인 | RES-016 원문 대조에서 확인(GP "5천+") | 없음 |
 | Mr Love 글로벌 약 7년 종료 · 보이스 비용 | 5-4, ⑧, R022-035 | 확인 | RES-031 검증: 2019 출시 → 2026-03-27 종료, 보이스 축소 사유 "high cost of voiceover production" | 종료일 2026-03-27로(RES-031 검증의 수정 반영) |

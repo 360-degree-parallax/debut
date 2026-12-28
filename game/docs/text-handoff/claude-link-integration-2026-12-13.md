@@ -1,10 +1,12 @@
 # LINK 이벤트 연결 결과 (Claude, 2026-12-13)
 
+**현행 대조**　[당시 인계와 현행 수정 절차](README.md)
+
 Codex의 LINK 대본 6개(`codex-link-*-2026-12-12.md`)를 게임에 넣은 결과. 글은 Codex 것 그대로, 메시지로 나누기만 했다. 첫 주 LINK는 튜토리얼 몫이라 이벤트는 DAY 7 이후부터 시작한다.
 
 ## 들어간 것
 
-- 데이터 `data/link-events.json` — 이벤트 22개 · 장면 63개(전화 · 개인톡 · 단톡). 엔진 `src/core/link-events.ts`, 시험 `tests/link-events.test.ts`.
+- 데이터 [`data/link-events.json`](../../data/link-events.json) — 이벤트 22개 · 장면 63개(전화 · 개인톡 · 단톡). 엔진 [`src/core/link-events.ts`](../../src/core/link-events.ts), 시험 [`tests/link-events.test.ts`](../../tests/link-events.test.ts).
 - 이벤트: L01~L04, 첫 매니저 24개 중 A~G(G1~G6 포함) 묶음, EP01~EP06.
 - 템플릿 이름은 모두 `lk:` 로 시작(`lk:<이벤트>:<장면>`). 하루 몫(quota) 밖에서 따로 센다. `lk:` 글은 밤 정산(settleOverdue)에서 빠지고, 안 읽고 지난 것은 `unread` 판으로 바뀌거나 만료된다.
 - 시작 시점: `link.firstDay`(DAY 7) 이후. 글 장면은 하루 1개(`perDay`), 전화는 하루 1통(기존 `callDay` 규칙 그대로), 새 이벤트는 2일 간격(`startGap`) · 확률 0.75(`startP`). 이어지는 장면은 1~3일 뒤(`gap`).
@@ -13,8 +15,8 @@ Codex의 LINK 대본 6개(`codex-link-*-2026-12-12.md`)를 게임에 넣은 결�
 - 대화 얼굴 표정(mood)은 줄의 말투로만 정했다(숨은 값 아님). `ChatLine.mood`를 새로 달아 `Chat.tsx`가 `ChatFace`에 넘긴다.
 - 새 저장 칸(선택): `GameState.link?` — `ev`(이벤트별 진행 · 고른 답 · 사실), `lastStart`, `today`, `praise`. 옛 저장은 칸이 없어도 열린다(시험 있음). SAVE_VERSION 6 그대로.
 - 새 설정 `rules.json` → `link`: `firstDay` · `perDay` · `startGap` · `startP` · `gap` · `expire` · `callWait` · `reqGive` · `fx` · `hold.ceoPast`. 모두 status `가안`, source `Codex LINK 대본(...)`.
-- 새 방 이름 `data/chat.json`: visitor · planner · rivalmgr · applicant · crew (외부 사람 방).
-- 기존 코드 손댄 곳(작게): `chat.ts`(lk 위임 · `applyChatEffects` export · `callDefOf`), `chat-model.ts`, `model.ts`, `config.ts`, `hint.ts`, `Chat.tsx`, `tests/chat.test.ts`(하루 몫 세기에서 `lk:` 제외).
+- 새 방 이름 [`data/chat.json`](../../data/chat.json): visitor · planner · rivalmgr · applicant · crew (외부 사람 방).
+- 기존 코드 손댄 곳(작게): `chat.ts`(lk 위임 · `applyChatEffects` export · `callDefOf`), `chat-model.ts`, `model.ts`, `config.ts`, `hint.ts`, `Chat.tsx`, [`tests/chat.test.ts`](../../tests/chat.test.ts)(하루 몫 세기에서 `lk:` 제외).
 
 ## 미룬 것
 

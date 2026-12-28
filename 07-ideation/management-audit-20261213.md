@@ -1,5 +1,7 @@
 # DEBUT · 매니저의 결정이 다음 일정까지 이어지는가
 
+**현행 대조**　[자유 대화 보류 DEC-243](../06-decisions/decision-log.md) · [회사 운영 코드](../game/src/core/company.ts)
+
 2026.12.13 · [검토한 main b0647af](https://github.com/360-degree-parallax/debut/tree/b0647af8735a5e047c743a68f55bb0dbd77d7834) · [직접 눌러 보는 제안](social-flow-preview.html) · [재현 기록](social-observations.csv)
 
 **판단**　지금 가장 가치 있는 작업은 예약 시각을 지키고, 팬이 본 글에서 당사자에게 연락한 뒤, 기존 주간표에 그 답을 반영하는 것이다. 스케줄 편성과 개인 연습 후속은 이미 이 경험을 일부 제공한다. 같은 기능을 PULSE 안에 하나 더 만들 이유가 없다.
@@ -63,10 +65,10 @@ DAY 8 오전 8시에 태건 개인 사진을 19시로 예약했다. PULSE는 예
 | 음원 제작 | 데모·편곡·테이크·발매·크레딧 → PULSE → 결산과 다음 회의 | 유지. 실제 출연자만 후속 대화를 하는 구조를 영상에 적용한다 | [song](../game/src/core/song.ts) |
 | 회사·예산·장부 | 제작비, 고정비, 보고서·면담 기록, 대표 승인과 결산 | P2 행사 수입과 잃는 연습 시간을 같은 편성안에서 비교한다 | [budget](../game/src/core/budget.ts) |
 | 숙소·팬 행사 | 숙소 개선, 팬 행사 조건·비용·일정 차단 사유 | P2 반응이 좋아도 행사 불가 사유가 있으면 일정 후보에 먼저 보여 준다 | [dorm](../game/src/core/dorm.ts) |
-| 데뷔 이후·공백기 | 방송 일정과 활동 순위, 공백기 주간 루틴 및 중간 사건 | P2 스케줄 변경 시 확정 방송 보존. 주간 일괄 진행 중 검수 시한 통과를 추가 시험한다 | [activity](../game/src/core/activity.ts) · [week](../game/src/core/week.ts) |
+| 데뷔 이후·공백기 | 방송 일정과 활동 순위, 공백기 주간 루틴 및 중간 사건 | P2 스케줄 변경 시 확정 방송 보존. 주간 일괄 진행 중 검수 시한 통과를 추가 시험한다 | [activity](../game/src/core/activity.ts) · week(구 경로 `../game/src/core/week.ts`) |
 | 이탈·타사 소식 | 떠난 멤버의 이후 경로와 소식이 있다 | P2 옛 게시물은 남기고 현재 팀으로 편성하는 동작은 닫는다 | [alumni](../game/src/core/alumni.ts) |
 | 첫 주·유료 서랍 | 현행 안내 장면과 별개로 운영 무료·완독 전용 보상 결정 | P1 업무 정보·선택·약속은 본편에서 완결. 시점 확장과 전용 보상은 서랍. 같은 사건의 기본 보상 중복 방지 | [결정 기록](../06-decisions/decision-log.md) |
-| 출석·상점·사진첩 | 계정 지갑, 출석, 상점, PULSE 앨범이 별도 경로로 존재 | P2 보관 권리와 현재 플레이의 공개 자료 구별. 이전 판 구매 사진을 새 판의 촬영 실적으로 인정하지 않는다 | [Shop](../game/src/ui/Shop.tsx) · [앨범](../game/src/core/pulsePhotos.ts) |
+| 출석·상점·사진첩 | 계정 지갑, 출석, 상점, PULSE 앨범이 별도 경로로 존재 | P2 보관 권리와 현재 플레이의 공개 자료 구별. 이전 판 구매 사진을 새 판의 촬영 실적으로 인정하지 않는다 | Shop(구 경로 `../game/src/ui/Shop.tsx`) · [앨범](../game/src/core/pulsePhotos.ts) |
 
 ## 4. 첫 구현 후보 · 진태건의 무릎 아래
 

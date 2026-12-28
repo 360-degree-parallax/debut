@@ -1,5 +1,7 @@
 # 첫 팀 조건부 콘텐츠 276건 · 통독과 검수
 
+[장면 154편](../game/data/series-154.json)과 [공개 글 80건](../game/data/series-80.json)이 기존 234건이다. [조건부 276건](../game/data/conditional-276.json)을 포함한 검수 목록은 510건이다. 한 회차에 모두 열리지는 않는다.
+
 [시안](../07-ideation/series-276-preview.md) · [원고 데이터](../game/data/conditional-276.json) · [해금 규칙](../game/src/core/conditional.ts) · [24판과 대조 3판](conditional-276-runs.csv) · [#308](https://github.com/360-degree-parallax/debut/pull/308)
 
 기존 234건에 276건을 더해 검수창에서 510건을 조회한다. 아래 제목을 누르면 화자와 지문, 선택지, 후속을 함께 볼 수 있다. 해금일은 조건을 만족할 수 있는 첫날이다. 조회한 날짜에 모든 장면을 동시에 제공하지 않는다.

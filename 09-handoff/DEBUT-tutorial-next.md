@@ -1,5 +1,7 @@
 # DEBUT 첫 주 이후 개발 지시서
 
+첫 주의 마지막 선택이 다음 주 첫 편성까지 이어지는지 [첫 주말 검사](../game/tests/first-weekend-room.test.ts)와 [월요일 목표](../game/src/core/week-goal.ts)를 함께 본다.
+
 360-degree-parallax/debut · 2026-12-15 · Claude 또는 후속 개발 AI에게
 
 ## 지금 시작할 일

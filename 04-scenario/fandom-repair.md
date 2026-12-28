@@ -1,5 +1,7 @@
 # 못다 한 얘기 · 약속을 취소한 다음 날
 
+[경로별 검사](../game/tests/fandom-repair.test.ts)　수습 13편은 대화마다 화자가 맞는지 먼저 확인한다.
+
 [이전 약속](fandom-promise.md) · [후일담 답장](fandom-reply.md) · [다음 갈등](fandom-memory.md) · [게임 대사](../game/data/fandom-repair.json)
 
 약속을 취소할 때 매니저는 이미 미안하다고 했다. 다음 날에야 무슨 일이 있었는지 아는 경우가 있다. 태건이가 편집실 전화를 대신 받았다는 건 어제 알았다. 다음 파일도 태건이에게 보내겠다는 말까지 들은 건 오늘이다.

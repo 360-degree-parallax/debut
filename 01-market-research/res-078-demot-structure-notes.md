@@ -1,4 +1,7 @@
 # RES-078 수집 A — 데못죽 작중 서바이벌(아주사) 구조·평가 장치
+
+[관측표](data/res-078-demot-structure.csv) · [RES-078 전체 관측 267행 · 연결 페이지 발췌 144행](../02-reference/observation-audit.csv)
+
 2026-12-11 | 수집: Sonnet 하위 조사 | 근거표: data/res-078-demot-structure.csv (100줄, R078A-001~100) | 결론·시사점은 쓰지 않음(메인이 씀)
 
 ## 0. 범위와 한계

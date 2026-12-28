@@ -1,5 +1,8 @@
 # RES-073 웹게임 첫 결제 및 무료 체험 UX — 탐색 초안
-2026-12-11 | 수집 Sonnet | 상태: 탐색 초안 — 메인 검수·원문 대조 전 | 조사 시간 약 8분 | 실제 상품 체험 안 함
+
+[관측표](data/res-073-first-payment-trial-ux.csv) · [RES-073 전체 관측 30행 · 연결 페이지 발췌 28행](../02-reference/observation-audit.csv)
+
+2026-12-11 탐색 기록 · 원문 대조 전
 > **결론: [res-073-first-payment-trial-ux.md](res-073-first-payment-trial-ux.md)** · [원문 대조](res-073-verification.md) — 이 노트의 §6 초안은 결론 문서가 대체한다.
 
 ## 1. 핵심 질문과 가설
@@ -18,12 +21,12 @@
 
 ## 3. 관측과 출처
 전체 값은 CSV(27행). 2라운드(2026-12-11)에 일부 원문 확인: Baymard 18%(검색 요약 19%는 틀림), RevenueCat 39.6/45.9/46.6/43.7, Adapty 1.35 vs 0.89(요약 1.78%는 틀림), Steam 19.3%, Kakao 전환 25%. 나머지는 D.
-- [사실] Baymard 설문: 가입 싫어 최근 3개월 내 주문 포기 19%(미국 성인 1,026명, 자기보고). https://baymard.com/blog/checkout-flow-ux-optimization
-- [사실] Steam 데모 → 위시리스트 중앙값 19.3%, 전환율 높아도 노출이 작으면 절대량 작음. https://www.steampageanalyzer.com/blog/do-steam-demos-increase-sales
-- [사실] 체험 길이: 월 구독에서 4일 이하 40%, 5~9일 46%, 10~16일 47%, 17~32일 44%(벤더 집계). https://www.revenuecat.com/blog/growth/free-trial-length
-- [사실] 논문(Frontiers 2025): 체험 연장은 체험 시작과 지연 전환을 늘리나 즉시 전환엔 유의하지 않음(초록 수준). https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2025.1568868/full
-- [사실] 페이월 위치: 온보딩 1.78% vs 앱 안 0.89%(Adapty 벤더). https://adapty.io/blog/markdown/high-performing-paywall-2026.md
-- [사실] Kakao Page(카카오 공식): 2014.10.23 기다리면 무료 도입, 구매 전환 3~4%→25%(회사 서술, 측정법 미기재, A). DAU·거래액 증가는 이 페이지에 없고 2차 인용만(D). https://www.kakaocorp.com/page/detail/9441
+- [수집 기록] Baymard 설문: 가입 싫어 최근 3개월 내 주문 포기 19%(미국 성인 1,026명, 자기보고). https://baymard.com/blog/checkout-flow-ux-optimization
+- [수집 기록] Steam 데모 → 위시리스트 중앙값 19.3%, 전환율 높아도 노출이 작으면 절대량 작음. https://www.steampageanalyzer.com/blog/do-steam-demos-increase-sales
+- [수집 기록] 체험 길이: 월 구독에서 4일 이하 40%, 5~9일 46%, 10~16일 47%, 17~32일 44%(벤더 집계). https://www.revenuecat.com/blog/growth/free-trial-length
+- [수집 기록] 논문(Frontiers 2025): 체험 연장은 체험 시작과 지연 전환을 늘리나 즉시 전환엔 유의하지 않음(초록 수준). https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2025.1568868/full
+- [수집 기록] 페이월 위치: 온보딩 1.78% vs 앱 안 0.89%(Adapty 벤더). https://adapty.io/blog/markdown/high-performing-paywall-2026.md
+- [수집 기록] Kakao Page(카카오 공식): 2014.10.23 기다리면 무료 도입, 구매 전환 3~4%→25%(회사 서술, 측정법 미기재, A). DAU·거래액 증가는 이 페이지에 없고 2차 인용만(D). https://www.kakaocorp.com/page/detail/9441
 
 ## 4. 성공 사례 · 실패 사례 · 반례
 - 성공: Kakao Page 기다리면 무료(회사·2차 인용, 인과 확인 안 됨). 온보딩 페이월 이동 5배(RevenueCat 사례 하나).
@@ -45,6 +48,6 @@
 - [제안 초안] 권장안: 두 실험부터. 신뢰도 하(전부 D, 원문 대조 필요).
 
 ## 7. 3라운드 추가(2026-12-11, 원문 확인)
-- [사실] RevenueCat 체험 폐지 사례: 결제자당 LTV 약 35~40 → 60 초과 USD(차트는 50 초과). 앱 1개 전후 비교, 페이월을 같이 바꿔 원인 분리 안 됨, 결제자 수·총매출 없음(B).
-- [사실] Baymard: 비회원 결제를 가장 눈에 띄게 두지 않은 사이트 62%, 결제수단 없어 포기 9%(B).
+- [수집 기록] RevenueCat 체험 폐지 사례: 결제자당 LTV 약 35~40 → 60 초과 USD(차트는 50 초과). 앱 1개 전후 비교, 페이월을 같이 바꿔 원인 분리 안 됨, 결제자 수·총매출 없음(B).
+- [수집 기록] Baymard: 비회원 결제를 가장 눈에 띄게 두지 않은 사이트 62%, 결제수단 없어 포기 9%(B).
 - [모름] 첫 화 무료→유료 전환 공개값: 한국어 검색 1회에서도 못 찾음. 카카오 DAU 보도·반례 후보 2건 원문은 시간 부족으로 미확인(D 유지).

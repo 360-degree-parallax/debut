@@ -1,4 +1,7 @@
 # BLOOM 핵심 5인 관계성·캐릭터 스키마 V2
+
+[블룸 사이드 기능](side-content.md) · 인물과 팀은 [본편 명단](../../game/data/first-cast.json)과 구분한다.
+
 2026-12-11 | 창작 제안. V1 인물 ID/나이/기본 역할 유지. 최종 데뷔 인원 가변, 5인은 대표 조합. 24명 동일 스키마 적용. RES 신규 번호 없음.
 ## 참고
 codex/junik-reference-2026-12-11의 junik-ip-realism-draft.md 및 junik-webgame-playtest-draft.md; Claude 브랜치 RES-059-character-db-schema.md. 공개 자료와 초기 게임 1세션 관측의 한계가 있어 원작 관계의 구체적 재현이 아니라 생활 디테일/공개와 사적 관계/팬덤 해석/직업적 이해 구조를 독자 창작.

@@ -1,4 +1,7 @@
 # BLOOM 관계 중심 성장·데뷔 밸런스 v1
+
+[블룸 사이드 기능](side-content.md) · 인물과 팀은 [본편 명단](../../game/data/first-cast.json)과 구분한다.
+
 2026-12-11 | 사용자 요청 03 | 수치는 프로토타입 제안, 플레이테스트 미실시. V3 A–D 구조, V4 ID, 기존 BM/관계 스키마 유지. 서사 티어≠초기 순위≠실력.
 ## 상태
 캐릭터별 영속 skill: VOC(보컬), DAN(댄스), RAP(랩), STAR(표현력), COOP(협업) 각 0~100. 주간 prep(준비도) 0~100 기본 50, fatigue 0~100 기본 20, 팬 reach/loyalty/reputation 각 0~100. 평판 50 중립. NPC별 방향성 familiarity/trust/affection/rivalry/resentment/respect 0~100(기존 dependency는 서사 전용), 시작은 개별 시트 기반. 한 쌍의 감정은 비대칭. 공연 당 team_score. 공식 수치 변경은 무료 작가 선택/결정적 엔진만. LINK 유료 대화는 수치/사건 판정 불개입.

@@ -1,4 +1,7 @@
 # RES-060 반증: 관계 중심 남자 아이돌 육성극은 팔리나 — 결론
+
+[RES-060 전체 관측 124행 · 연결 페이지 발췌 107행](../02-reference/observation-audit.csv)
+
 2026-12-10 | Claude(메인 결론) · 수집·대조 Sonnet | 상태: **원문 대조 끝** — 확인 52·수정 22·미확인 1(75행 대조, [대조](res-060-verification.md))
 근거: [노트](res-060-notes.md)(노트 §2 일부 틀림, 아래 반영) · [CSV](data/res-060-relationship-idol-falsify.csv)(124행) | 연동: DEC-032 · RES-031(종료 16건 중 14건 겹침, 두 번 세지 않음) · RES-058 · RES-052
 

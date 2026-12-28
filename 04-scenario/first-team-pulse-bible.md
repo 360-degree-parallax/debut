@@ -1,4 +1,5 @@
-> **레퍼런스 전용** · 현행 기준은 [03-scenario](../00-bible/03-scenario.md)에서 관리한다. [자료별 사용 범위](../02-reference/README.md#03-scenario)를 확인한다. 아래 원문의 과거 지시·수치·검토안은 현행 규칙에 우선하지 않는다.
+> **비교 자료** · [현행 기준](../00-bible/03-scenario.md) · [근거 목록](../02-reference/README.md)
+> 공개 글은 게시물 ID와 작성자를 함께 확인한다. 개인톡에서만 아는 정보는 분리한다. [게시물 본문](../game/data/personal-pulse.json)
 
 # DEBUT · 첫 담당 4인 PULSE 바이블
 

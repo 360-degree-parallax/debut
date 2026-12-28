@@ -1,6 +1,8 @@
 # RES-031 원문 대조 결과
 
-원문 대조 결과: 확인 29 / 수정 6 / 삭제 0 / 미확인 12 (대상 47)
+[RES-031 관측 129행 중 재열람 텍스트가 있는 행 89개](../02-reference/observation-audit.csv)
+
+당시 표본 47건 중 확인 29건, 수정 6건, 삭제 0건, 미확인 12건.
 
 - 대상 문서: [res-031-failed-ip.md](res-031-failed-ip.md) · [data/res-031-failed-ip.csv](data/res-031-failed-ip.csv)
 - 대조일: 2026-12-10 · 대조: Claude(독립 검증, 조사자와 다른 세션)

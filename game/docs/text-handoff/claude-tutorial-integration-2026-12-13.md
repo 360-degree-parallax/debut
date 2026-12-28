@@ -1,16 +1,18 @@
 # 첫 7일 튜토리얼 대본 연결 기록 (Claude → Codex · 사용자) — 2026-12-13
 
+**현행 대조**　[당시 인계와 현행 수정 절차](README.md)
+
 Codex가 쓴 DAY 1~7 대본(`codex-day1-first-shift-review` · `codex-day2~7-tutorial-review` · `codex-copy-tutorial-review`)을 게임에 넣은 기록. 글은 Codex 것을 그대로 쓰고, Claude는 줄 나누기 · 키 · 조건 · 코드만 했다. 글을 고치지 않았다. 충돌 · 의심은 맨 아래 「글 충돌」에 적었다.
 
 ## 어디에 들어갔나
 | 무엇 | 파일 |
 |---|---|
-| T01~T18 · 1A · 1B 칸 글(이름 카드 · 팬덤 · 기록 · 보고 비교 · 코치) | `game/data/tutorial.json` |
-| DAY 1~7 장면 48개 · 소개 카드 첫인사 · DAY 2 저녁 LINK | `game/data/tutorial-scenes.json` (새 파일, 장면마다 날 · 시간대 · 조건 · 고르기 · 끝 버튼) |
-| 장면을 고르고 저장하는 엔진 | `game/src/core/tutscene.ts` |
-| 화면(비주얼 노벨) | `game/src/ui/TutScene.tsx` · `Opening.tsx`(`Prologue4` · `ScriptIntro`) · `App.tsx`(오늘 · 보고 앞) |
-| 그림 장면 키 | `game/data/vn-art.json` scenes `tut/office` · `tut/practice` |
-| 시험 | `game/tests/tutscene.test.ts` |
+| T01~T18 · 1A · 1B 칸 글(이름 카드 · 팬덤 · 기록 · 보고 비교 · 코치) | [`game/data/tutorial.json`](../../data/tutorial.json) |
+| DAY 1~7 장면 48개 · 소개 카드 첫인사 · DAY 2 저녁 LINK | [`game/data/tutorial-scenes.json`](../../data/tutorial-scenes.json) (새 파일, 장면마다 날 · 시간대 · 조건 · 고르기 · 끝 버튼) |
+| 장면을 고르고 저장하는 엔진 | [`game/src/core/tutscene.ts`](../../src/core/tutscene.ts) |
+| 화면(비주얼 노벨) | [`game/src/ui/TutScene.tsx`](../../src/ui/TutScene.tsx) · `Opening.tsx`(`Prologue4` · `ScriptIntro`) · `App.tsx`(오늘 · 보고 앞) |
+| 그림 장면 키 | [`game/data/vn-art.json`](../../data/vn-art.json) scenes `tut/office` · `tut/practice` |
+| 시험 | [`game/tests/tutscene.test.ts`](../../tests/tutscene.test.ts) |
 
 장면 파일의 시간대(`slot`): prologue(프롤로그) · intro(소개) · morning(아침, 일정 짜기 전) · night(밤, 하루 마친 뒤) · report(7일째 보고서 앞). 아침 · 밤 장면은 급한 사건 · 오는 전화 · 통화 중이 없을 때만 뜬다. 하루에 여러 장면이면 파일 순서대로 하나씩 본다. 장면이 있으면 튜토리얼 코치 말풍선은 그 장면이 끝난 뒤에 뜬다.
 
@@ -92,5 +94,5 @@ Codex가 쓴 DAY 1~7 대본(`codex-day1-first-shift-review` · `codex-day2~7-tut
 4. DAY 1 §6 기록 줄과 기존 「오늘 기록」 상자는 같은 글이라, 대본 장면이 보였으면 상자를 접는다(대본 저장만).
 
 ## 시험
-`game/tests/tutscene.test.ts`: 자리글 · 변수 이름 검사, DAY 1 SET 2 · 인사 A · B · 기록, DAY 1~7을 세 가지 길(시간 확인 · 앞부분 같이 · 연락 안 함)로 끝까지, 건너뛰기, 첫 주 건너뛰기, 새 칸 없는 옛 저장, 저장 왕복. 기존 `fixed4.test.ts`는 DAY 2 저녁 LINK 글이 대본으로 바뀐 줄만 고침.
+[`game/tests/tutscene.test.ts`](../../tests/tutscene.test.ts): 자리글 · 변수 이름 검사, DAY 1 SET 2 · 인사 A · B · 기록, DAY 1~7을 세 가지 길(시간 확인 · 앞부분 같이 · 연락 안 함)로 끝까지, 건너뛰기, 첫 주 건너뛰기, 새 칸 없는 옛 저장, 저장 왕복. 기존 `fixed4.test.ts`는 DAY 2 저녁 LINK 글이 대본으로 바뀐 줄만 고침.
 `tutscene.test.ts` 확장(50개): 9가지 각각 실제 조건에서만 뜨는지 · 옛 저장 · 건너뛰기 길, 자리글 4곳 목록 검사, 소개 장면 봤음 표시.

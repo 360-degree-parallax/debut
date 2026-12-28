@@ -1,5 +1,7 @@
 # DEBUT 주간 운영 · 2026-12-13
 
+아래 기록은 2026-12-13의 시작 경로다. 현재 평일에는 [하루 단위로 편성](../../src/core/week-blocks.ts)하고 [고정 일정 보존](../../tests/week-blocks.test.ts)을 확인한다.
+
 [밸런스 인계 원문](../text-handoff/claude-balance-changes-for-card-rework-2026-12-13.md) · 검토 기준 92bc06f
 
 ![네 명의 개별 연습과 합동 안무 예시](studio.gif)

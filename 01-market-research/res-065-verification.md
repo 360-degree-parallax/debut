@@ -1,9 +1,11 @@
 # RES-065 원문 대조 결과
 
-원문 대조 결과: 확인 13 / 수정 16 / 강등 1 / 미확인 0 (대상 30)
+[RES-065 관측 34행 중 재열람 텍스트가 있는 행 26개](../02-reference/observation-audit.csv)
+
+당시 대조 결과: 확인 13 / 수정 16 / 강등 1 / 미확인 0 (대상 30)
 
 - 대상 문서: [res-065-hybrid-pricing-notes.md](res-065-hybrid-pricing-notes.md) · [data/res-065-hybrid-pricing.csv](data/res-065-hybrid-pricing.csv)
-- 대조일: 2026-12-11 · 대조자: Sonnet(조사자와 다른 세션)
+- 대조일: 2026-12-11 · 별도 세션 검토
 - 방법: source_url을 curl로 하나씩 약 2초 간격으로 열어 본문을 읽음(`python3 -I`로 변환). 로그인·가입·결제 안 함. D줄 17개는 모두 원문을 열었음. 앱 내 구입 가격은 App Store·Google Play 공개 페이지에서 다시 읽음. '수정(등급)'은 값은 그대로이고 등급만 D→B로 올린 줄.
 - 추가한 줄: R065-031(Talkie Google Play US 가격대) · 032(제타패스 가격) · 033(피스 충전가) · 034(Janitor+ 공식 FAQ). 대상 수에는 넣지 않음.
 - 한계: 제3자 블로그 글(roborhythms·eesel·flowith·foxcg)은 갱신일이 조사일 가까이라 2026-12-10 조사 때와 문구가 다를 수 있음. 제3자 값은 B로 두되 가격은 공식 확인 전.

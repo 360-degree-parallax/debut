@@ -1,5 +1,8 @@
 # RES-071 탈락자 및 비주류 캐릭터의 팬덤 지속성 — 탐색 초안
-2026-12-11 | 수집 Sonnet | 상태: 탐색 초안 — 메인 검수·원문 대조 전 | 조사 시간 약 8분 | 실제 상품 체험 안 함
+
+[관측표](data/res-071-eliminated-fandom.csv) · [RES-071 전체 관측 17행 · 연결 페이지 발췌 13행](../02-reference/observation-audit.csv)
+
+2026-12-11 탐색 기록 · 원문 대조 전
 > **결론: [res-071-eliminated-fandom.md](res-071-eliminated-fandom.md)** · [원문 대조](res-071-verification.md) — 이 노트의 §6 초안은 결론 문서가 대체한다.
 
 ## 1. 핵심 질문과 가설

@@ -1,5 +1,7 @@
 # PULSE 01~04 · 첫 기사를 본 사람들
 
+[개정 대화](pulse-free-dialogue.md)와 대조할 때 첫 기사에 실제로 나온 사실과 팬이 댓글로 추측한 내용을 나눈다.
+
 [장면 원고](../game/src/core/early-pulse.ts) · [실제 발행](../game/src/core/feed.ts) · [보관 후 LINK](../game/src/core/story-channels.ts) · [분기 검사](../game/tests/early-pulse.test.ts)
 
 ## 먼저 있던 장면

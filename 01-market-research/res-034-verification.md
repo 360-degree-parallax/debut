@@ -1,6 +1,8 @@
 # RES-034 원문 대조 결과
 
-원문 대조 결과: 확인 24 / 수정 4 / 삭제 0 / 미확인 11 (대상 39)
+[RES-034 관측 29행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
+
+당시 표본 39건 중 확인 24건, 수정 4건, 삭제 0건, 미확인 11건.
 
 - 날짜: 2026-12-10
 - 대조: Claude
@@ -46,7 +48,6 @@
 | 32 | KawaAI OST $5 | CSV 034-19 | 미확인 | https://www.patreon.com/cw/kawaai — 403 | — |
 | 33 | sin.milk 무료 만화 + 멤버십/프린트 | CSV 034-20 | 확인 | https://linktr.ee/sin.milk — 공식 사이트·WEBTOON 무료 만화, Patreon, 커미션 신청 링크. "prints"는 안 보임 | "prints" 빼거나 미확인 |
 | 34 | Pusheen 공식 굿즈 샵 | CSV 034-26 | 확인 | https://pusheen.com/pages/about — "About – Pusheen Shop"(Shopify 샵) | — |
-| 35 | Ketnipz 컬러링북 £14.99 | CSV 034-27 | 확인 | https://ketnipz.shop/ — "Ketnipz Colouring Book Vol.1 £14.99" (디지털판 £3.99도 있음) | — |
 | 36 | Chibird 달력·책 | CSV 034-28 | 미확인 | https://igdatahub.com/profile/chibirdart/ — 403 | 제3자 프로필이라 원 계정 확인 필요 |
 | 37 | Liz Climo 홀리데이 프린트 | CSV 034-29 | 미확인 | https://imginn.com/p/DganezlmhQw/ — 403 | 미러 사이트. 원 게시물로 바꾸기 |
 | 38 | TikTok Story Selection은 있으나 참여용, 수익 증거 아님 | MD 한계 | 확인 | https://ads.tiktok.com/resources/help/article/about-interactive-add-on-story-selection — "lets audiences choose the next video". 성과 수치 없음 | — |

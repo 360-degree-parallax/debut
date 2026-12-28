@@ -1,9 +1,11 @@
 # P0-3 결과 후속 사건 — 글 인계(Codex)
 
-2026-12-12 · DEC-100(새 글은 Codex가 씀). 코드는 Claude가 자리(키)와 자리글만 만들었다. 파일: `game/data/followups.json`. 모든 값이 「(자리글) …」이고 `_todo: codex`가 붙어 있다. 키 이름 · 칸 이름은 바꾸지 말고 값만 채운다. 엔진: `src/core/followup.ts`, 기술 설명: `docs/tech-spec.md` §26.
+**현행 대조**　[당시 인계와 현행 수정 절차](README.md)
+
+2026-12-12 · DEC-100(새 글은 Codex가 씀). 코드는 Claude가 자리(키)와 자리글만 만들었다. 파일: [`game/data/followups.json`](../../data/followups.json). 모든 값이 「(자리글) …」이고 `_todo: codex`가 붙어 있다. 키 이름 · 칸 이름은 바꾸지 말고 값만 채운다. 엔진: [`src/core/followup.ts`](../../src/core/followup.ts), 기술 설명: `docs/tech-spec.md` §26.
 
 ## 공통 규칙
-- 쉬운 한국어, 짧은 문장. 숫자 · 숨김 값 이름(라포 · 가드 · 기질 · 화법 · 포텐 · 말수 · 격식 등) 금지 — `tests/chat.test.ts`가 막는다(숫자도 막힘).
+- 쉬운 한국어, 짧은 문장. 숫자 · 숨김 값 이름(라포 · 가드 · 기질 · 화법 · 포텐 · 말수 · 격식 등) 금지 — [`tests/chat.test.ts`](../../tests/chat.test.ts)가 막는다(숫자도 막힘).
 - 칸: `{이름}` 대상 멤버 · `{업무}` 업무 이름(예: 팬 소통 방송) · `{상대}` 합동 연습 상대 멤버(C 트랙만) · `{회사}` 회사 이름. 조사는 `{이름:이/가}`처럼 쓸 수 있다(`text/josa.ts`).
 - 말 변형(멤버 톡 · 답 받은 말): `f` 격식(합쇼체) · `d` 직설 · `e` 표현(감정 많이) · `p` 유희(장난). 엔진이 멤버 화법으로 하나를 고른다(`chat.ts styleOf`). 변형이 비면 다른 변형을 씀. 말투 짧게 · 웃음 빼기는 엔진이 상태대로 덧입힘.
 - 여러 말풍선은 `|`로 나눈다(2개까지 권장). 말수 낮은 멤버는 엔진이 첫 풍선만 남김.
@@ -79,6 +81,6 @@
 `reportFrom` 사내 기록 · `pendingDm` 「{이름} 톡 답하기」(밤 「하루 마치기」 위 링크) · `pendingCard` 「대응 카드: {업무}」 · `pendingHead` 챙길 일 · `must` 필수 · `option` 선택. 2~6낱말.
 
 ## 6. 쓰지 않는 것
-- 결과 카드 문장(`data/tasks.json` text)과 기존 칸 결과 톡(`data/chat.json` sl_*)은 이번 범위 밖 — 겹치지 않게만 참고.
-- 팬 글 · BUZZ는 기존 `data/feed.json` 그대로(SNS가 열린 뒤 기존 신호가 냄).
+- 결과 카드 문장([`data/tasks.json`](../../data/tasks.json) text)과 기존 칸 결과 톡([`data/chat.json`](../../data/chat.json) sl_*)은 이번 범위 밖 — 겹치지 않게만 참고.
+- 팬 글 · BUZZ는 기존 [`data/feed.json`](../../data/feed.json) 그대로(SNS가 열린 뒤 기존 신호가 냄).
 

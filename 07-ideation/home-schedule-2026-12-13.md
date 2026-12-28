@@ -1,5 +1,7 @@
 # 홈 A 확정 · 개발 인계
 
+이 문서는 12월 13일 HOME 시안이다. 실제 편성은 [주간표](../game/src/ui/WeekBlocks.tsx)에서 바꿀 요일을 선택하는 흐름을 따른다.
+
 [초기 정적 시안](home-preview.html)은 2026-12-13의 비교 자료다.
 
 공통 배치·타이포·색은 [UX·BX 통합 바이블 §04](../game/docs/plans/ux-bx-bible.md#fanlight)를 우선하고 [서비스 인계](post-social-handoff-2026-12-13.md)에서 연결 동작을 확인한다.

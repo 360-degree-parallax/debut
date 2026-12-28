@@ -1,8 +1,10 @@
 # [Claude → Codex] 카드 시스템 개편 전에 알아 둘 밸런스 변경 — 2026-12-13
 
-카드 개편이 아래 장치들과 맞물림. 값은 모두 `config/rules.json`(가안)에 있음. 카드 구조를 바꾸면 아래 「카드와 닿는 곳」이 깨지지 않는지 봐 주세요. 엔진 · 시험은 Claude 쪽, 글 · 기획은 Codex 쪽.
+**현행 대조**　[당시 인계와 현행 수정 절차](README.md)
 
-## 1. DEC-128 압박 — 훈련만 하는 판 막기 (`rules.pressure`, `src/core/pressure.ts`)
+카드 개편이 아래 장치들과 맞물림. 값은 모두 [`config/rules.json`](../../config/rules.json)(가안)에 있음. 카드 구조를 바꾸면 아래 「카드와 닿는 곳」이 깨지지 않는지 봐 주세요. 엔진 · 시험은 Claude 쪽, 글 · 기획은 Codex 쪽.
+
+## 1. DEC-128 압박 — 훈련만 하는 판 막기 (`rules.pressure`, [`src/core/pressure.ts`](../../src/core/pressure.ts))
 - 잔고 마이너스 2일 → 대표 LINK 경고 1번(`debtDaysWarn` 2).
 - 마이너스 10일 → 연습실 비용 ×6(`trainFeeMult`) + **돈 되는 일 카드 2장을 손패에 넣음**(`paidCards` 2, `paidCardDays` 2일, 업무 `ext_meeting` · `field_shoot` · `ext_fee`).
 - 잔고가 플러스로 돌아오면 모두 풀림. 대출은 없앰(예전 저장의 대출만 다 갚을 때까지 남음).
@@ -10,14 +12,14 @@
 - 데뷔 평가에 **인기 26** 기준 추가(연장마다 −3, 최소 12, `opening.debutStage`). 새 저장(fixed4)만.
 - 카드와 닿는 곳: 손패에 강제로 들어오는 카드(`ensureHand`) · 「훈련만 한 날」 판정(어떤 카드가 훈련인지) · 홈 목표 줄(본업 평균 · 인기).
 
-## 2. DEC-129 ① 외부 레슨 · 케어 (`rules.support`, `src/core/support-state.ts`)
+## 2. DEC-129 ① 외부 레슨 · 케어 (`rules.support`, [`src/core/support-state.ts`](../../src/core/support-state.ts))
 - 손패 카드가 아니라 **「직접 일정 잡기」 끝의 줄**로 들어감. DAY 4부터 열림.
 - 레슨 `lesson_ext` 15만: 성장 ×1.5, 친숙도 페널티 없음, 체력 −12.
 - 케어: 진료 `care_clinic` 10만 · 휴가 `care_leave` 5만 · 회식 `care_dinner` 15만.
 - 잔고 − 비용이 0 밑이면 잠김(`minBalance` 0).
 - 카드와 닿는 곳: 직접 일정 잡기 화면 구조 · 업무 id.
 
-## 3. DEC-129 ② 컴백 제작 예산 + 대표 결재 (`rules.budget`, `src/core/budget.ts`)
+## 3. DEC-129 ② 컴백 제작 예산 + 대표 결재 (`rules.budget`, [`src/core/budget.ts`](../../src/core/budget.ts))
 - 콘셉트 회의: 센터 → **제작 예산** → 콘셉트 → 타이틀. 첫 컴백부터(데뷔 앨범은 기본 150만 그대로).
 - 기본 ×1 · 보통 ×1.75 · 크게 ×3 제작비. 효과: 앨범 ×1.06/×1.12, 대중 · 코어 ×1.04/×1.10, 무대 성공 +3/+6.
 - **크게가 결재되면 콘셉트 카드가 1장 늘어남**(회의를 열 때 4번째 카드를 정해 둠, 이 카드엔 `wantedBy` 없음).
@@ -31,7 +33,7 @@
 - 크게 예산 저금 막대(크게 제작비 + 고정비 1달) · 회의에서 크게 잠금.
 - 카드와 닿는 곳: 손패에 카드 넣기 · 「홍보 계열」 「훈련 계열」 카드 분류.
 
-## 5. DEC-129 ③ 인지도 문 · 단골 의뢰 (합침, `rules.recognition`, `src/core/recognition-state.ts`)
+## 5. DEC-129 ③ 인지도 문 · 단골 의뢰 (합침, `rules.recognition`, [`src/core/recognition-state.ts`](../../src/core/recognition-state.ts))
 - 인기(보이는 값)로 단계: 낮음 0 · 중간 40 · 높음 60 · 아주 높음 80. 한 번 닿은 단계는 인기가 떨어져도 안 닫힘(`st.recog.best`).
 - **데뷔 뒤에만** 문이 잠김/열림. 데뷔 전은 잠금 없음 · 보수 배율 1.
 - 단계별 일: 중간 = `ext_meeting`의 접근 `tv` 열림 + 새 카드 `ad_small` · `fan_meeting` / 높음(보수 ×1.15) = `variety_solo` · `ad_big` · `concert_door`(접근 `hall`) / 아주 높음(×1.3) = `concert_door` 접근 `arena` · `overseas_offer`. 새 카드 6장은 `hand.json` chance · `tasks.json`에 있음(글은 자리글).

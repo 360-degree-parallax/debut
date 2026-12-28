@@ -1,5 +1,7 @@
 # LINK · 문해주 〈너 일욜에 뭐함〉
 
+**현행 대조**　[연락 이력 코드](../game/src/core/link-memory.ts)
+
 [제작 바이블 §13](../04-scenario/link-supporting-cast-bible.md) · [06 장기 서사](link-character-stories.md) · [프로필](link-character-profiles.md) · [주말 일정과 성장](link-growth.md)
 
 2026-12-15 · 리딩 원고. H01·H02·L01은 사용자가 고른 세 대화다. H01에서 내 대답 한 줄만 고쳤다. 나머지 장면과 직업·연애 이력은 가안. 공백으로 구분한 화자 한 줄이 말풍선 하나다. 지문과 조건은 전송하지 않는다.

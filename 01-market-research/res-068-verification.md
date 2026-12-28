@@ -1,9 +1,11 @@
 # RES-068 원문 대조 결과
 
-원문 대조 결과: 확인 9 / 수정 13 / 강등 0 / 미확인 4 (대상 26)
+[RES-068 관측 29행 중 재열람 텍스트가 있는 행 20개](../02-reference/observation-audit.csv)
+
+당시 대조 결과: 확인 9 / 수정 13 / 강등 0 / 미확인 4 (대상 26)
 
 - 대상 문서: [res-068-variable-cast-authored-notes.md](res-068-variable-cast-authored-notes.md) · [data/res-068-variable-cast-authored.csv](data/res-068-variable-cast-authored.csv) (R068-001~026). 재검색으로 3줄 추가(R068-027~029, 대상 수에는 안 넣음)
-- 대조일: 2026-12-11 · 대조자: Sonnet(조사자와 다른 세션)
+- 대조일: 2026-12-11 · 별도 세션 검토
 - 방법: 줄마다 source_url을 curl(`python3 -I`로 읽음)로 하나씩 약 2초 간격으로 열어 값·날짜·표현을 맞춤. Newsweek는 curl이 406이라 WebFetch로 확인. 로그인·가입·결제 안 함. 리뷰는 집계·요지만 적음.
 - 등급: 원문을 열어 맞은 D줄은 B로 올림(위키·집계 서비스·개인 의견글은 B 이하 규칙에 따라 B까지만).
 - 막힌 곳(4줄과 notes의 GamesBeat 1건, 모두 403):

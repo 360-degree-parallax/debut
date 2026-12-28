@@ -1,6 +1,6 @@
 # DAY 06 · 매니저님도 오세요?
 
-토요일 · 첫 휴무 · [집필 바이블](scenario-writing-bible.md) 기준 검토 원고
+토요일 · 첫 휴무 · 검토 원고 · [실행 대본](../game/data/day6.json) · [현행 집필 기준](../00-bible/03-scenario.md)
 
 ## 오전 10시 32분 · 매니저의 방
 

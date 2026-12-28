@@ -1,4 +1,7 @@
 # RES-078 수집 B: 데못죽 독자 여론 노트
+
+[관측표](data/res-078-demot-opinion.csv) · [RES-078 전체 관측 267행 · 연결 페이지 발췌 144행](../02-reference/observation-audit.csv)
+
 2026-12-11 | 수집: Sonnet 하위 조사 | 근거 CSV: data/res-078-demot-opinion.csv (R078B-001~052) | 결론·시사점은 쓰지 않음(메인이 씀)
 
 ## 1. 한눈에

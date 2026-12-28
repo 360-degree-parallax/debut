@@ -1,5 +1,7 @@
 # PULSE · 팬들이 서로를 알아보는 동안
 
+같은 팬이 이름을 바꿔도 [저장 ID](fan-archive.md)는 이어진다. 지난 글을 볼 수 있는 시점은 현재 닉네임과 별도로 확인한다.
+
 2026-12-15 · 검토안 · [팬덤 바이블](pulse-fandom-bible.md) · [첫 만남과 후속 대화](pulse-fan-stories.md#cross) · [프로필 비교 화면](pulse-art/index.html)
 
 [01 계정](#life) · [02 관계](#ties) · [03 성장](#growth) · [04–07 문화와 멤버](#culture) · [08–12 공연 이후](#after) · [플레이 예시](#routes)

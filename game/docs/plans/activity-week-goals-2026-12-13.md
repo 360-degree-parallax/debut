@@ -1,5 +1,7 @@
 # DEBUT · 활동기 네 주
 
+[활동기 진행](../../src/core/activity.ts)과 [주간 목표](../../src/core/week-goal.ts)의 기준일을 맞춘다. 실제 데뷔가 늦어졌다면 준비 기간을 활동 주차에 넣지 않는다.
+
 [주간표 설계](../../../07-ideation/weekly-everywhere-plan-2026-12-13.md) · [현행 일정과 순위](../../src/core/activity.ts) · [준익 장면 DB](https://github.com/360-degree-parallax/junik-ref/blob/main/db/scenes.csv)
 
 DEC-133에 따른 활동기 설계안. 엔진 반영 전. 주간 목표는 네 개로 제안한다. 순위는 네 목표 모두에 돌아오는 성적표로 둔다. 별도 「순위 올리기」를 고르면 나머지 목표를 포기해야 하는 문제를 피한다. 1위한 주에도 연습한 구간을 놓칠 수 있고, 최하위인 주에도 한 사람의 이름을 알릴 수 있다.

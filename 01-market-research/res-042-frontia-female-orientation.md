@@ -1,5 +1,9 @@
 # RES-042 | 프론티아 상위작의 여성향 여부 (2026-12-10)
 
+작품 소개로 확인한 기간은 14일이다. 추천 필터 이름과 실제 독자의 성별·이탈 시점은 구분한다. [가상 결혼 사례](https://frontia.ai/episodes/6b00162c1e444a2add998d13) · [추가 대조표](../02-reference/source-followup.md)
+
+[당시 검증표](res-042-verification.md) · [RES-042 전체 관측 364행 · 최초 발췌 0행](../02-reference/observation-audit.csv)
+
 작성: Claude. 원자료: [data/res-042-frontia-gender.csv](data/res-042-frontia-gender.csv) (364행).
 
 ## TL;DR

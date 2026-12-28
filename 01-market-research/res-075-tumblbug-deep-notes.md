@@ -1,5 +1,7 @@
 # RES-075 텀블벅 게임·VN 심층 레퍼런스 — 관측 메모
 
+[RES-075 전체 관측 780행 · 연결 페이지 발췌 146행](../02-reference/observation-audit.csv)
+
 관측일 2026-12-11. 관측과 근거표만 쓴다(판단·시사점은 메인). 근거 CSV: [data/res-075-tumblbug-deep.csv](data/res-075-tumblbug-deep.csv)(R075D-001~038). 텀블벅 /api/·헤드리스 브라우저는 쓰지 않았다. 텀블벅 페이지 값은 WebFetch 요약을 거친 값이라 메인의 서버 HTML 수집값과 대조가 필요하다.
 
 ## 한눈에 (텀블벅 페이지 표기)

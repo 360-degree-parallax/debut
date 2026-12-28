@@ -1,6 +1,8 @@
 # RES-059 베리드 스타즈(REF-0692) 인물 수집 노트
 
-기준일 2026-12-10. 라벨: [사실] 근거 있음 · [해석] 분류(등급 D) · [모름]. 엔딩·후반 내용은 [스포]로 표시. 판단·시사점은 쓰지 않음(메인이 씀).
+[당시 검증표](res-059-verification.md) · [RES-059 전체 관측 412행 · 연결 페이지 발췌 329행](../02-reference/observation-audit.csv)
+
+기준일 2026-12-10. 라벨: [사실] 근거 있음 · [해석] 분류(등급 D) · [모름]. 엔딩·후반 내용은 [스포]로 표시.
 
 ## 산출물
 - 카드 [research-db/chars/cards/buried.jsonl](../research-db/chars/cards/buried.jsonl) 10장 (CHR-0200~0209)

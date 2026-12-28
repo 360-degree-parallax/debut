@@ -1,6 +1,8 @@
 # RES-042 원문 대조 결과
 
-원문 대조 결과: 확인 18 / 수정 5 / 삭제 0 / 미확인 1 (대상 24)
+[RES-042 관측 364행 중 재열람 텍스트가 있는 행 0개](../02-reference/observation-audit.csv)
+
+당시 표본 24건 중 확인 18건, 수정 5건, 삭제 0건, 미확인 1건.
 
 - 대상 문서: [res-042-frontia-female-orientation.md](res-042-frontia-female-orientation.md) · [data/res-042-frontia-gender.csv](data/res-042-frontia-gender.csv) (364행, 고유 작품 127개)
 - 대조일: 2026-12-10(원 관측과 같은 날) · 대조자: Claude (원 조사와 다른 세션)

@@ -1,5 +1,7 @@
 # 주간 일정과 마감 · 2026-12-15
 
+**현행 대조**　[활력·패스 삭제 DEC-241](../../../06-decisions/decision-log.md) · [자유 대화 보류 DEC-243](../../../06-decisions/decision-log.md) · [가로 전용 DEC-193](../../../AGENTS.md#landscape) · [현행 화면](../../../00-bible/04-ux-bx.md)
+
 [이벤트 제작 기준](../../../04-scenario/event-production-bible.md) · [졸업과 레벨](../../../08-spec/systems/graduation-level.md) · [밸런스 조사 #100](https://github.com/360-degree-parallax/debut/pull/100) · [첫 주 #99](https://github.com/360-degree-parallax/debut/pull/99)
 
 ## 실제 동작

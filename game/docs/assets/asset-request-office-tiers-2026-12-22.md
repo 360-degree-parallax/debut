@@ -1,5 +1,7 @@
 # 커진 회사 사무실 그림 (DEC-201 TEAM 「나와 회사」)
 
+회사가 성장한 화면에서 배경만 바뀌는지 [회사 성장 판정](../../src/core/company-growth.ts)과 대조한다. 사무실 크기를 인물의 개인 성과로 표시하지 않는다.
+
 지금은 모든 체급에서 `scene/portrait/ilshin-office.webp` · `ilshin-office-night.webp`를 씀. 회사가 커졌을 때 쓸 그림이 없음.
 
 | 체급 | 낮 | 밤 |

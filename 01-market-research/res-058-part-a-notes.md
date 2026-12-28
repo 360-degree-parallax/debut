@@ -1,5 +1,7 @@
 # RES-058 JACK JEANNE P0-1 파트 A 노트: 전체 캐릭터·클래스·관계망
 
+[당시 검증표](res-058-verification.md) · [RES-058 전체 관측 616행 · 연결 페이지 발췌 410행](../02-reference/observation-audit.csv)
+
 - 상태: 부분 완료(조사 파트 A). 결론·DEBUT 시사점은 쓰지 않음(메인 담당). 번호 RES-058은 지시받은 번호를 그대로 씀.
 - 기준일: 2026-12-10. 접속 환경: 에이전트 프록시 경유(미국 스토어 표시가 나옴). 지역을 바꾸지 않음.
 - 짝 파일: `01-market-research/data/res-058-jack-jeanne-a.csv` (398행, 22열, 인물 32명, 인용 URL 23개)

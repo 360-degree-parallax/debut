@@ -1,5 +1,7 @@
 # 평가와 재도전 · 8편
 
+[E01~E08 원고](../../game/data/series-154.json) · [해금 판정](../../game/src/core/series.ts)
+
 [전체 목차](README.md)
 
 평가 결과·재평가 대기·통과 구분. 추가 능력치나 자동 일정 변경 없음.

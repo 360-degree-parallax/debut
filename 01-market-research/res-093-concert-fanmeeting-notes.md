@@ -1,5 +1,7 @@
 # RES-093 콘서트 · 팬미팅 규모 (res-093-concert-fanmeeting)
 
+[RES-093 전체 관측 76행 · 연결 페이지 발췌 70행](../02-reference/observation-audit.csv)
+
 수집: Claude 서브 조사, 2026-12-11. 접속 지역: 이 환경(미국 쪽 프록시), 한국어·영어 공개 페이지만, 로그인 없음. 결론 · 시사점은 메인이 쓴다.
 근거 CSV: [data/res-093-concert-fanmeeting.csv](data/res-093-concert-fanmeeting.csv) (76줄: A 19 · B 50 · C 2 · D 4 · U 1). 원문 대조 2026-12-14: 확인 73 · 수정 1 · 부분 다름 1 · 확인 불가 1(총 76줄, 상태 「원문 대조 완료」), 등급 변경 C→B 2 · D→B 4(현재 A 19 · B 56 · U 1). 수정 = 잠실실내체육관 콘서트 수용(6,000~8,000 → 기사 본문 약 1만 명). 부분 다름 = ATEEZ 첫 팬미팅(아래 한계). 확인 불가 = DART 공연 비용 구조(U).
 

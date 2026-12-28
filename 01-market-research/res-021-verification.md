@@ -1,12 +1,14 @@
 # RES-021 원문 대조 결과
 
-원문 대조 결과: 확인 29 / 수정 4 / 삭제 0 / 미확인 4 (대상 37)
+[관측표](data/res-021-2p5d-character-ip.csv) · [RES-021 관측 89행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
 
-- 대상 문서: [res-021-2p5d-character-ip.md](res-021-2p5d-character-ip.md) (CSV 없음)
+당시 표본 37건 중 확인 29건, 수정 4건, 삭제 0건, 미확인 4건.
+
+- 대상 문서: [res-021-2p5d-character-ip.md](res-021-2p5d-character-ip.md) (당시 CSV 없음)
 - 대조일: 2026-12-10 · 대조자: Claude
 - 방법: 인용된 공개 페이지를 하나씩 열어 봄(curl, CLIFF · Patreon · heyruby는 Playwright). 로그인·가입·결제 안 함. 403은 우회하지 않음.
 - 접속: 이 환경의 클라우드 접속 지역. CLIFF는 영어판(`/en`)과 한국어 크리에이터 페이지(`/ko/creators`)를 봄. 인스타그램 공개 페이지는 로그인 화면만 내줘 팔로워를 읽지 못함.
-- 범위: Codex 부분(밍아이코어 · CLIFF · 추가 후보 · muuo:23)과 Claude 부분(사실 10줄)의 숫자를 모두 봄. '추가 창작 프로젝트' 12개 중 숫자가 있는 WILD SCENE · Michi와 AI BL Originals만 봄. 나머지(KawaAI · Kiwi · Seon · PALtae · Alistlo · Dantemaro · Ashglade · AM Stories)는 대조 안 함(한 줄로 미확인 처리). '가져올 것 · 피할 것'은 해석이라 근거 사실만 봄.
+- 범위: Codex 부분(밍아이코어 · CLIFF · 추가 후보 · muuo:23)과 Claude 부분(사실 10줄)의 숫자를 모두 봄. '추가 창작 프로젝트' 12개 중 숫자가 있는 WILD SCENE · Michi와 AI BL Originals만 봄. 나머지(KawaAI · Kiwi · Seon · PALtae · Alistlo · Dantemaro · Ashglade)는 대조 안 함(한 줄로 미확인 처리). '가져올 것 · 피할 것'은 해석이라 근거 사실만 봄.
 - 숫자는 관측 시점마다 바뀜. 아래 '원문 근거'의 값은 2026-12-10 값.
 
 ## 대조표
@@ -20,15 +22,12 @@
 | 홍보 노출: Flova, Higgsfield, PixVerse, Melloy, 리디, 화장품 | 밍아이코어 | 수정 | Linktree: Dreamina · PixVerse. CLIFF 마지막 회: "다음 이야기는 RIDI 『Attention, Captain』". 나머지는 인스타 안이라 확인 못 함 | 확인된 것(PixVerse · Dreamina · 리디)과 미확인(Flova · Higgsfield · Melloy · 화장품)을 나누기 |
 | CLIFF 채널 약 4천 팔로워 | 밍아이코어 | 확인 | watchcliff.com/en/creator/minhaicore: 4,455 팔로워, 1시리즈 5회 | 관측일 붙이기 |
 | CLIFF 작품 5편, 11초~1:39, 모두 무료 | 밍아이코어 | 확인 | 0:11 · 1:06 · 0:35 · 0:12 · 1:39, 모두 Free, 12/2 공개, 15+, 태그 #BL | 장르 #BL 적기 |
-| CLIFF 공개 채널 79개 | CLIFF | 확인 | 2026-12-10에는 83개 | 시점 값. 늘고 있음 |
-| 상위 20 채널과 팔로워 | CLIFF | 확인 | 2026-12-10: RIMO 58,516 · CLIFF STUDIO 37,004 · Black Latte 15,751 … 밍아이코어 12위 4,455. 순서 조금 바뀜(WENSI가 뭇웃 앞, YKL 진입) | 스냅샷 시점을 적기. 소개글 다수가 'AI BL' |
 | RIMO 56,882 / 3작품 16화 | CLIFF | 확인 | 58,519 · 3 series · 16 episodes | 없음 |
 | Erosion: 첫 3화 무료, 4~7화 100/100/100/50코인 | CLIFF | 확인 | 회차 목록: EP1~3 Free, EP4~6 Own 100, EP7 Own 50. 태그 #BL #Guideverse | 구매 수는 공개 안 됨(문서와 같음) |
 | Black Latte: 관계 역전형 한 문장 훅 | CLIFF | 확인 | 『Adam x Eve』: 유혹하던 쪽이 상대 앞에서 뜻대로 안 됨, #BL | 없음 |
 | 뭇웃: FUSE/KEEPSAKE, 재회 중심 | CLIFF | 미확인 | 채널 페이지가 로딩 안 됨. 채널 목록 소개: "Original BL Series — Film × Novel" | 사람이 확인: https://watchcliff.com/en/creator/mutut_studio |
 | 회차 구매 · 후원 · 비독점 · 번역 | CLIFF | 확인 | /ko/creators: 회차별 구매, "땡스 응원금", 비독점, 21개 국어 자동 번역 | 같은 페이지 "CLIFF는 BL 드라마가 주인공인 곳이에요"를 적기 |
 | Michi Patreon 월 $3.50 | 추가 후보 | 미확인 | Patreon 403 | 사람이 확인: https://www.patreon.com/cw/Michiaiart/membership |
-| KawaAI · Kiwi · Seon · PALtae · Alistlo · Dantemaro · Ashglade · AM Stories | 추가 후보 | 미확인 | 대조 안 함(숫자 없음, 표본 밖) | '후보'로 둔 표기는 맞음 |
 | WILD SCENE 3.1만 구독 · 297.4만 조회 · 17개 | 추가 후보 | 확인 | tubemon 2026-12-10: 3.2만 · 300.2만 · 17. 개설 2026-09-03 | 제3자 집계(B·추정), 관측일 적기 |
 | AI BL Originals: 3명 반복 등장 · 연애 갈등 | 추가 후보 | 확인 | heyruby: 성인 남성 3명(Liam · Noah · Ethan), 영어 AI BL 세로 드라마 | 없음 |
 | muuo:23: 실제 가수 활동을 표방하는 AI 보이그룹 | muuo:23 | 확인 | 미주중앙 2026-11-23: 데뷔 앨범 'NEVERTHELESS', 음원 발매 | 없음 |
@@ -67,3 +66,5 @@
 - DEBUT에 옮길 때 핵심 단서: 확인된 여성 대상 AI 남성 숏폼 시장은 **BL 로맨스**임. 비연애 아이돌 육성 게임 수요의 근거로 바로 쓰지 않음. Gate A에서 '로맨스 없는 멤버 관계' 콘텐츠가 같은 반응을 얻는지 따로 재야 함.
 - muuo:23 보컬도 AI라는 보도 → '사람 손 밝히기'를 차별점으로 삼을 때 무엇을 사람이 하는지 정확히 적어야 함.
 - 수정 4건 반영과 미확인 4건 사람 확인 뒤 「원문 대조 완료」로 올릴 수 있음.
+
+[작품별 비교](res-021-2p5d-character-ip.md#cliff-작품-소개)에서 제작자와 작품을 연결했다. 채널의 과거 팔로워 순위는 제외했다.

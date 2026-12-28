@@ -1,6 +1,6 @@
 # DEBUT 데이터 찾기
 
-[첫 팀 108주 제작 예정 바이블](../04-scenario/first-team-108.md) · [주차별 제작 DB](../04-scenario/first-team-108.json) · 1~12주 배포 기준, 13~108주 제작 예정 144건
+[첫 팀 108주 제작 예정 바이블](../04-scenario/first-team-108.md) · [주차별 제작 DB](../04-scenario/first-team-108.json) · 13~108주 계획 144건은 실행 원고 510건과 별도 집계
 
 [바이블](../00-bible/README.md) · [자료 목록 JSON](catalog.json) · [화면 키](screens.md) · [화면 JSON](screens.json) · [실화면 지도](../game/docs/plans/user-flow.md) · [승인 원문과 사례](../02-reference/README.md)
 

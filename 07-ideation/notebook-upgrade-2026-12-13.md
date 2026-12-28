@@ -1,18 +1,20 @@
 # 매니저 수첩 고도화 제안 (2026-12-13)
 
+**현행 대조**　[회사 운영 코드](../game/src/core/company.ts)
+
 > 대상: Codex가 PR #25에서 만든 장면 속 「매니저 수첩」(대본 로그 화면 ☰ 수첩 · 아래 한 장 미리보기 · 업무/멤버/대본 탭).
 > 결정 전 제안이다. 고르면 DEC 번호를 단다(다음 DEC-153).
 
 ## 1. 지금 상태 (코드에서 확인한 사실)
 | 무엇 | 지금 | 파일 |
 |---|---|---|
-| 모양 | 대본 화면 아래에 수첩 한 장이 보이고, 대사에 따라 장이 바뀜. 누르면 서랍(업무 · 멤버 · 대본) | `src/ui/VnStage.tsx` |
-| 장 바꾸는 법 | 대사 줄의 `page` 표시(bought · receipt · schedule · link · memo) | `data/tutorial-scenes.json` |
+| 모양 | 대본 화면 아래에 수첩 한 장이 보이고, 대사에 따라 장이 바뀜. 누르면 서랍(업무 · 멤버 · 대본) | [`src/ui/VnStage.tsx`](../game/src/ui/VnStage.tsx) |
+| 장 바꾸는 법 | 대사 줄의 `page` 표시(bought · receipt · schedule · link · memo) | [`data/tutorial-scenes.json`](../game/data/tutorial-scenes.json) |
 | 쓰는 장면 | **DAY 2 사무실 하나뿐**(page 표시 24줄 모두 여기) | 〃 |
 | 수첩 내용 | 「화장실 휴지 구입」 · 「태건에게 영수증 받기」 · 안준희 메모 두 줄이 **코드에 직접** 쓰여 있음. 멤버 색도 코드에 박힘 | `src/ui/StoryBook.tsx` |
 | 멤버 장 | 이름 · 생일 · 취미 · 호감도/신뢰도/경계심(소수 한 자리) | 〃 |
 | 대본 탭 | 지금 장면에서 본 대사만. 장면을 닫으면 사라짐 | `VnStage.tsx` |
-| 다른 수첩 | 홈의 「수첩」(멤버 · 관계 · 기록)이 따로 있음. **이름은 같고 내용은 다름** | `src/ui/Notebook.tsx` |
+| 다른 수첩 | 홈의 「수첩」(멤버 · 관계 · 기록)이 따로 있음. **이름은 같고 내용은 다름** | [`src/ui/Notebook.tsx`](../game/src/ui/Notebook.tsx) |
 
 해석: 연출은 좋다(대사에 맞춰 수첩 장이 넘어감). 다만 **한 장면용 시안**이라 다른 장면에서 못 쓰고, 플레이에 영향이 없는 「보여 주기」에 머문다.
 
@@ -22,7 +24,7 @@
 ## 3. 제안
 ### 바탕 (먼저 해야 다른 것이 됨)
 **N1. 수첩 장을 데이터로.**
-- `data/notebook-pages.json`: 장마다 key · 탭 · 제목 · 줄 · 체크 조건(판의 공개 플래그). 글은 Codex(`_todo: codex`).
+- [`data/notebook-pages.json`](../game/data/notebook-pages.json): 장마다 key · 탭 · 제목 · 줄 · 체크 조건(판의 공개 플래그). 글은 Codex(`_todo: codex`).
 - 대본 줄은 `page: "receipt"`처럼 key만 가리킴. 코드에 글 · 멤버 색을 박지 않음(색은 `memberColor`).
 - 효과: **모든 장면**이 수첩을 쓸 수 있음. Codex가 코드 없이 장을 추가.
 

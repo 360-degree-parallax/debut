@@ -1,7 +1,9 @@
 # RES-088 근거표: 게임 안 SNS · 팬 반응 페이지
 
+[RES-088 전체 관측 38행 · 연결 페이지 발췌 18행](../02-reference/observation-audit.csv)
+
 - 상태: 수집 끝 · 원문 대조 전(2026-12-11). 결론·우리 게임 시사점은 쓰지 않음(메인이 읽고 작성).
-- CSV: `data/res-088-ingame-sns-fan.csv` (38행. 신규 관측 + 재사용 포인터 8행. 재사용은 신규 수에 안 더함).
+- CSV: [res-088-ingame-sns-fan.csv](data/res-088-ingame-sns-fan.csv) (38행. 신규 관측 + 재사용 포인터 8행. 재사용은 신규 수에 안 더함).
 - 접속: 웹 검색·가져오기(미국 접속). 로그인·가입 없음. 403은 우회 안 함.
 - 먼저 본 기존 DB: RES-051(월간 아이돌 · 이프 · 러브앤딥스페이스 폰) · RES-083 B(게임 속 SNS 몰아보기: Buried Stars · 준익 · Emily is Away <3 · Lifeline · Mystic) · RES-084(Football Manager 지지자 신뢰, Idol Manager 회사 수치) · RES-013(위버스 수치) · RES-059(직캠 규칙).
 

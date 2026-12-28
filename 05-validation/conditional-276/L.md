@@ -1,5 +1,7 @@
 # 개인 LINK · 48건
 
+[L2-01~L2-48 원고](../../game/data/conditional-276.json) · [해금 판정](../../game/src/core/conditional.ts)
+
 [검수표로 돌아가기](../conditional-276.md) · 날짜는 가장 이른 후보일이다. [실제 해금 조건](../../game/src/core/conditional.ts)과 플레이 이력에 따라 달라진다.
 
 ## L2-01 · 한 바퀴만 더 돌려 봐요

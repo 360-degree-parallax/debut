@@ -1,5 +1,7 @@
 # PULSE 사진첩
 
+사진이 존재하는 시점과 팬이 열 수 있는 시점을 나눈다. [게시물별 사진](../../data/pulse-photos.json) · [노출 처리](../../src/core/pulsePhotos.ts)
+
 DEC-370 ① PULSE 안의 사진첩 화면은 없앴다. 게시 사진과 소장용 컷은 LINK 사진첩의 「팀」 칸에서 본다. PULSE 글의 소장 컷을 누르면 그 칸에서 바로 열린다. 옛 /?pulseDemo 시험 화면도 지웠다.
 
 ## 발행

@@ -1,5 +1,7 @@
 # CON-05 공백기 카드 합치기 (DEC-106)
 
+공백기 카드를 합칠 때는 [배정 규칙](../../game/src/core/week-blocks.ts)에서 이미 고정된 시간과 남은 칸을 구분한다.
+
 > **2026-12-18 PR #237로 바뀜**: 공백기 주간 화면과 `game/data/offseason.json`(이 문서에서 옮긴 카드 26장)을 지웠다. 기록으로만 남긴다.
 
 작성 2026-12-12 / 상태: 가안. Codex 아이디어 38개(`codex/con05-offseason` 브랜치 `07-ideation/data/con05-offseason-actions.csv`)를 게임의 공백기 카드(`game/data/offseason.json`)에 조금씩, 안전하게 옮긴 기록.

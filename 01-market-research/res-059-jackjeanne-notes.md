@@ -1,11 +1,13 @@
 # RES-059 캐릭터 DB: JACK JEANNE 수집 노트
 
+[관측표](data/res-059-jackjeanne.csv) · [당시 검증표](res-059-verification.md) · [RES-059 전체 관측 412행 · 연결 페이지 발췌 329행](../02-reference/observation-audit.csv)
+
 작성: Claude(서브 수집) · 기준일 2026-12-10 · 판단·결론·DEBUT 시사점은 쓰지 않음(메인 담당).
 
 ## 1. 산출물
 - 인물 카드: `research-db/chars/cards/jackjeanne.jsonl` (CHR-0300~0331, 32명)
 - 관계: `research-db/chars/relations-jackjeanne.csv` (R-jackjeanne-001~024, 24건)
-- 사건: `research-db/chars/events-jackjeanne.csv` 
+- 사건: `research-db/chars/events-jackjeanne.csv`
 - 근거 관측값: `01-market-research/data/res-059-jackjeanne.csv` (R059-JACKJEANNE-001~005, 5행)
 - 카드·관계·사건의 근거는 거의 모두 RES-058의 record_id(R058A-…, R058B-…)를 그대로 가리킴.
 

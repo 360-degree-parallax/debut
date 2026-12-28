@@ -1,4 +1,7 @@
 # CON-05 화법 통합 Voice Card — 개발용 상세 가안
+
+화법 카드의 출력은 [승인 선톡](../../04-scenario/first-team-character-bible.md#voice-06)에서 같은 발신자·상대·상황의 대화와 비교한다.
+
 2026-12-11 | 화법 4종 사용자 승인, DEC 등록 대기. 상세 값 및 알고리즘 [제안]. 기존 voice-card-rules 및 voice-disposition-proposal을 확장. DEC-068 빙의 보류 적용.
 ## 1. 데이터
 member.speech_style = {formality, directness, expression, playfulness}, 각각 0~100 숨김. 캐스팅 시 공통 추첨 분포(미정)에서 1회 뽑고 저장/로드 일관성 유지. 24인 포텐 씨앗 불사용. 평소 고정; 큰 사건 변경 여부 미정. 초기 관계값은 전원 공통 별도 설정. 기존 기질 4개 유지. 누락 데이터의 시제품 fallback 50은 테스트 전용; 출시 migration 별도.

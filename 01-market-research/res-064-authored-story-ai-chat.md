@@ -1,4 +1,7 @@
 # RES-064 작가 본편 + AI 채팅 혼합 상품 — 결론
+
+[RES-064 전체 관측 24행 · 연결 페이지 발췌 16행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론) · 수집·대조 Sonnet(서로 다른 세션) | 상태: **원문 대조 끝** — 확인 19 · 수정 4 · 강등 0 · 미확인 0(23줄 + 추가 1줄, [대조](res-064-verification.md))
 근거: [노트](res-064-authored-story-ai-chat-notes.md)(§3의 "퀘스트 우회 보도"는 틀림, 아래 반영 · §6은 검수 전 초안, 이 문서가 대체) · [CSV](data/res-064-authored-story-ai-chat.csv)(24행) | 연동: RES-016(포니) · RES-023 · RES-029(크랙·제타) · RES-051 · DEC-032 · Codex 가안 §1·§5
 

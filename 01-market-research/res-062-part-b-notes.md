@@ -1,5 +1,7 @@
 # RES-062 파트 B 작업 노트: 총공 · 팬덤 조합 · 논란 후 회복 · 연구 자료
 
+[당시 검증표](res-062-verification.md) · [RES-062 전체 관측 117행 · 연결 페이지 발췌 87행](../02-reference/observation-audit.csv)
+
 작성: Sonnet(수집), 기준일 2026-12-10. 상태: 탐색(부분 완료). 결론·시사점은 쓰지 않음(메인이 씀). 관측과 근거표만.
 근거 CSV: [data/res-062-p1-b.csv](data/res-062-p1-b.csv) (R062B-001~075, 75행). 같은 폴더의 파트 A: [res-062-part-a-notes.md](res-062-part-a-notes.md).
 접속: 공개 페이지·검색 요약만. 이 환경은 미국 접속이라 한국 포털 일부가 막힐 수 있음.

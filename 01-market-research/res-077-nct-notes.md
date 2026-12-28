@@ -1,5 +1,7 @@
 # RES-077 NCT 127 · NCT DREAM · WayV 옷차림 · 취향 노트 (slug: nct)
 
+[관측표](data/res-077-nct.csv) · [RES-077 전체 관측 222행 · 연결 페이지 발췌 212행](../02-reference/observation-audit.csv)
+
 - 근거 CSV: `01-market-research/data/res-077-nct.csv` (record_id `R077A-001`~`054`, observed_at 2026-12-11)
 - 멤버 10명(NCT 127 4 · DREAM 3 · WayV 3). 마크는 NCT 127 쪽에 둠.
 - 표의 칸이 '모름'이면 원문에서 못 찾음. 협찬 구분은 CSV `limitations` 칸을 따름.

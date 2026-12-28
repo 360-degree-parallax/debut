@@ -1,4 +1,9 @@
 # RES-034 | 숏폼 → 유료 외부 서비스 전환
+
+노출 600만 회와 클릭 27만 5천 회는 유입 단계의 관측값이다. 결제 전환을 구하려면 같은 캠페인의 구매 데이터가 필요하다. [TikTok 캠페인 기록](https://ads.tiktok.com/business/en/inspiration/genify-studio-vietnam-229?redirected=1) · [추가 대조표](../02-reference/source-followup.md)
+
+[당시 검증표](res-034-verification.md) · [RES-034 관측 29행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
+
 2026-12-10 KST · 담당 Codex · 사용자/Claude 배정 번호. 관련: RES-021/027 및 013; RES-019=포니, RES-020=반실사 미형 인스타 IP(Claude 브랜치). 신규 번호 발급 없음.
 ## TL;DR
 30개 경로/28개 프로젝트·서비스 단위(밍아이코어, Lore Olympus 각 2경로). 6개 카테고리 각 5건. 단, 30건의 실측 전환 사례가 아니다. 공식 목적지/상품과 실제 전환 공개 여부를 구분. 가장 인접한 AI 드라마/챗·Patreon 사례 대부분에 클릭·구매 분모가 없다. 유료 광고 사례는 실제 설치·구매 비용 비교가 공개되지만 DEBUT의 자연 유입 전환에 일반화 금지.
@@ -13,7 +18,7 @@
 | 캐릭터→챗 | 밍아이코어/Melloy, muuo:23, Kuki, CarynAI, Meta AI Studio | 캐릭터 중심 접근, 챗 연결; Meta는 플랫폼 내부·결제 미확인 대조군 |
 | 크리에이터 멤버십 | Michi, Sarah Andersen, PALtae, KawaAI, sin.milk | 보너스 장면, 멤버십, 음원, 선공개 |
 | 게임 광고 | Snake.io, Genify, HOMA, Niantic, Dragon City | 실제 플레이를 보여주고 설치/행동/구매 최적화; 선택형 광고 효과 자체는 미검증 |
-| SNS IP→굿즈 | Pusheen, Ketnipz, Chibird, Liz Climo, Lore Olympus merch | 반복 상징/캐릭터→상품, 실제 SNS 귀속 매출 미확인 |
+| SNS IP→굿즈 | Pusheen, Chibird, Liz Climo, Lore Olympus merch | 반복 상징/캐릭터→상품, 실제 SNS 귀속 매출 미확인 |
 ### 수치가 공개된 대조군
 - Snake.io: 미국 2주 설치 +67%, 최고 click→install 52% (평균 아님).
 - Genify: 6M 노출/275K 클릭/61K 설치; 출처 CVR 30.85%의 분모는 불명확. 단순 클릭/노출 4.58%는 전체 수치가 동일 모집단일 때만 유효; 구매로 전환하지 않음.

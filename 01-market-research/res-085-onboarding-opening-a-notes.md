@@ -1,5 +1,7 @@
 # RES-085 수집 A 근거 노트 (사실만, 결론 없음)
 
+[관측표](data/res-085-onboarding-opening-a.csv) · [RES-085 전체 관측 126행 · 연결 페이지 발췌 107행](../02-reference/observation-audit.csv)
+
 작성 2026-12-11. CSV: `res-085-onboarding-opening-a.csv` (53줄: A 7 · B 30 · C 13 · D 3). 번호는 R085A-001~053.
 읽은 방법: 공개 페이지만(WebFetch 요약 + 검색 요약). 가입·결제·로그인 없음. 값은 요약기를 거친 것이라 원문 대조 전.
 

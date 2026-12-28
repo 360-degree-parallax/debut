@@ -1,5 +1,7 @@
 # 분량 논쟁이 지나간 뒤 · 개인 LINK
 
+[경로별 검사](../game/tests/fandom-followup.test.ts)　대응할 기회가 없던 사건과 직접 무대응을 선택한 사건을 나눈다.
+
 [같은 멤버와 약속을 두 번 이상 마쳤을 때의 선톡과 만남](fandom-attitude.md)
 
 [시나리오 집필 바이블](scenario-writing-bible.md) · [답장과 반응](fandom-reply.md) · [다음 갈등](fandom-memory.md) · [약속을 잡은 경우](fandom-promise.md)

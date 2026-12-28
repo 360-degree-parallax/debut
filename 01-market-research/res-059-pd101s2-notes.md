@@ -1,4 +1,7 @@
 # RES-059 pd101s2 — PRODUCE 101 시즌2 인물 수집 노트
+
+[관측표](data/res-059-pd101s2.csv) · [당시 검증표](res-059-verification.md) · [RES-059 전체 관측 412행 · 연결 페이지 발췌 329행](../02-reference/observation-audit.csv)
+
 2026-12-10 | 수집: Sonnet | 작품 REF-0058 | CHR-0400~0414 | 판단·시사점은 쓰지 않음(메인이 씀)
 
 ## 1. 본 범위

@@ -1,6 +1,6 @@
 # 튜토리얼(첫 7일) 그림 · 아이콘 필요 목록 (2026-12-13)
 
-대본 장면 48개(`data/tutorial-scenes.json`)와 Codex 대본(`docs/text-handoff/codex-day1~7-…`)을 맞춰 본 목록이다. 지금 장면 배경은 두 장뿐이다: 사무실(`scene/ceo-office.png`) 37장면 · 연습실(`scene/practice-room.png`) 11장면.
+대본 장면 48개([`data/tutorial-scenes.json`](../../data/tutorial-scenes.json))와 Codex 대본(`docs/text-handoff/codex-day1~7-…`)을 맞춰 본 목록이다. 지금 장면 배경은 두 장뿐이다: 사무실(`scene/ceo-office.png`) 37장면 · 연습실(`scene/practice-room.png`) 11장면.
 우선순위: **A** 없으면 대본과 어긋남 · **B** 있으면 몰입이 크게 오름 · **C** 있으면 좋음.
 
 ## 배경 규격 (2026-12-13 사용자: 일러스트풍)
@@ -62,6 +62,6 @@
 | C | 지난 대화 보기 「…」 말풍선 | 대화 상자 위 (레퍼런스) |
 
 ## 넣는 법
-- 배경: `public/scene/` 에 넣고 `data/vn-art.json` `scenes`의 `tut/office` · `tut/practice`처럼 키를 만들면 Claude가 장면에 연결함(새 키 이름만 알려 주면 됨).
-- 스탠딩: 기존과 같은 폴더 규칙(768×960, `idle-web` 20칸 · `cutout-web` 정지), `data/expression-alias.json` `people`에 표정 이름 추가.
+- 배경: `public/scene/` 에 넣고 [`data/vn-art.json`](../../data/vn-art.json) `scenes`의 `tut/office` · `tut/practice`처럼 키를 만들면 Claude가 장면에 연결함(새 키 이름만 알려 주면 됨).
+- 스탠딩: 기존과 같은 폴더 규칙(768×960, `idle-web` 20칸 · `cutout-web` 정지), [`data/expression-alias.json`](../../data/expression-alias.json) `people`에 표정 이름 추가.
 - 아이콘: SVG, 기존 `public/icons/` 크기 · 선 두께에 맞춤.

@@ -1,6 +1,8 @@
 # RES-033 원문 대조
 
-원문 대조 결과: 확인 6 / 수정 1 / 삭제 0 / 미확인 0 (대상 7) · 2026-12-10 · 대조 Claude
+[RES-033 관측 55행 중 재열람 텍스트가 있는 행 0개](../02-reference/observation-audit.csv)
+
+당시 표본 7건 중 확인 6건, 수정 1건, 삭제 0건, 미확인 0건. · 2026-12-10 · 대조 Claude
 대상: [res-033-audience-overlap.md](res-033-audience-overlap.md), [data/res-033-motive-overlap.csv](data/res-033-motive-overlap.csv). 원문은 고치지 않음.
 
 | 주장 | 위치 | 판정 | 원문 근거 | 고칠 내용 |

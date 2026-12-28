@@ -1,5 +1,7 @@
 # 시장조사 통합본 (RES-001~078)
 
+**현행 대조**　[자유 대화 보류 DEC-243](../06-decisions/decision-log.md)
+
 - 날짜: 2026-12-11 · 정리: Claude · 사용자 요청 「시장조사도 통합」. 전면 수정 전 스냅샷.
 - 이 문서가 RES 전체 분석(2026-12-10)을 대체한다(그 문서는 지움, git 기록에 있음). 기획 통합본은 [통합 기준본](current-baseline-2026-12-11.md).
 - **찾는 곳**: 숫자 · 관찰은 시장조사 DB(`python3 research-db/find.py 낱말`), 번호 · 상태는 [RES 장부](../05-validation/res-ledger.md), 표 원본은 [data/res-importance.csv](data/res-importance.csv)(DB가 이 파일을 읽음).

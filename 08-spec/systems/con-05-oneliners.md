@@ -1,4 +1,7 @@
 # CON-05 관계 한줄평 87개 데이터
+
+**현행 대조**　[관계 코드](../../game/src/core/relations.ts)
+
 2026-12-11 | 검토용 가안. DEC 신규 등록 없음. 개인화 없음.
 
 데이터: [con05-oneliners.json](../../07-ideation/data/con05-oneliners.json). 루트 배열, 87 레코드. 관계 유형/밴드는 기존 가안 유지. 회사 band는 중복된 의미를 갖더라도 명시적으로 로열_상태 형식 사용(구현 가안).

@@ -100,9 +100,9 @@
 
 | 파일 | 할 일 |
 |---|---|
-| `game/src/ui/StageDay.tsx` | `RankShow`의 1위 갈래와 앵콜. `draw`와 1위를 못 한 갈래는 그대로 |
-| `game/src/ui/activity.css` | `sd-win` 모양, 앵콜 모양. 다른 곳에서 안 쓰면 색종이 정리 |
-| `game/data/stage-day.json` | 「{그룹} · 앵콜」 한 줄 |
+| [`game/src/ui/StageDay.tsx`](../../game/src/ui/StageDay.tsx) | `RankShow`의 1위 갈래와 앵콜. `draw`와 1위를 못 한 갈래는 그대로 |
+| [`game/src/ui/activity.css`](../../game/src/ui/activity.css) | `sd-win` 모양, 앵콜 모양. 다른 곳에서 안 쓰면 색종이 정리 |
+| [`game/data/stage-day.json`](../../game/data/stage-day.json) | 「{그룹} · 앵콜」 한 줄 |
 | 새 데이터 | 멤버별 그림과 얼굴 위치 표 |
 
 순위 계산, 팬 증가, 트로피 기록, 저장 값은 바꾸지 않는다.

@@ -1,9 +1,11 @@
 # RES-067 원문 대조 결과
 
-원문 대조 결과: 확인 6 / 수정 10 / 강등 1 / 미확인 3 (대상 20)
+[RES-067 관측 43행 중 재열람 텍스트가 있는 행 32개](../02-reference/observation-audit.csv)
+
+당시 대조 결과: 확인 6 / 수정 10 / 강등 1 / 미확인 3 (대상 20)
 
 - 대상 문서: [res-067-memory-persona-eval-notes.md](res-067-memory-persona-eval-notes.md) 1~5절 · [data/res-067-memory-persona-eval.csv](data/res-067-memory-persona-eval.csv) 20줄
-- 대조일: 2026-12-11 · 대조자: Sonnet(조사자와 다른 세션)
+- 대조일: 2026-12-11 · 별도 세션 검토
 - 방법: 줄마다 source_url을 직접 열어 값·날짜·metric을 봄(curl, `python3 -I`로 읽음, 요청 하나씩 약 2초 간격). 논문은 arXiv·AAAI·ACL 초록과 PDF 본문에서 벤치마크 이름·수·평가 항목을 확인. 로그인·가입·결제 안 함. 수정 = 값·등급·날짜·URL 중 하나라도 고침, 확인 = 그대로.
 - 등급 기준: 블로그·논평 글은 원문을 열어도 B가 아니라 C로 둠(공식 글·논문만 A·B). 회사 문서는 A(회사 주장).
 - 막힌 곳 (3줄 + 1건 부분):

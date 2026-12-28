@@ -6,9 +6,9 @@ Codex ↔ Claude 인계 · 지시서 중 아직 열려 있는 것. 끝나면 지
 ## 시작 전에 확인할 것
 
 - **구현 기준:** 최신 `main`과 [협업 지침](../AGENTS.md), [작업 중 파일](../game/docs/claims.md)을 먼저 확인한다. 시안·인계·열린 PR은 main에 반영됐다는 뜻이 아니다.
-- **반영된 주간 운영(DEC-173):** 평일 3블록·개인 연습 설정·주말 2일·매니저 개인 기력 폐지는 [#230](https://github.com/360-degree-parallax/debut/pull/230), 주말 한 화면·평일 확정 안내·주말 VN은 [#242](https://github.com/360-degree-parallax/debut/pull/242)에서 병합됐다. [당시 지시서](weekly-ab.md)와 [조작 시안](weekly-ab.html)은 비교용이다.
+- **[현행 평일 편성](../game/src/core/week-blocks.ts)**은 월~금 하루씩이다(DEC-210). 초기 평일 3블록·개인 연습 설정·주말 2일·매니저 개인 기력 폐지는 [#230](https://github.com/360-degree-parallax/debut/pull/230), 주말 한 화면·평일 확정 안내·주말 VN은 [#242](https://github.com/360-degree-parallax/debut/pull/242)에서 병합됐다. [당시 지시서](weekly-ab.md)와 [조작 시안](weekly-ab.html)은 비교용이다.
 - **통합** [#289](https://github.com/360-degree-parallax/debut/pull/289)에서 #237 주간표와 #238 자작곡을 함께 반영했다. 이전 브랜치는 보존하며 중복 병합하지 않는다. 경제 검사 11건 통과. 공백기 저장 후 발매까지 화면 검수는 남아 있다. [인계 이슈 #256](https://github.com/360-degree-parallax/debut/issues/256)
-- **에셋 제작 인계 전:** [픽셀 에셋 바이블](../game/docs/assets/asset-plan-pixel-bible.md)과 [업무별 배경 연결](../game/data/scene-map.json)을 먼저 확인한다. 예를 들어 `scene/practice-room.webp`는 HOME과 연습 진행에서 공유한다. 후보는 게임 경로 밖에서 비교하고 채택 전에는 기존 파일을 덮어쓰지 않는다.
+- **에셋 제작 인계 전:** [현행 아트 기준](../00-bible/05-art.md)과 [업무별 배경 연결](../game/data/scene-map.json)을 먼저 확인한다. 예를 들어 `scene/practice-room.webp`는 HOME과 연습 진행에서 공유한다. 후보는 게임 경로 밖에서 비교하고 채택 전에는 기존 파일을 덮어쓰지 않는다.
 
 ## 그 밖의 인계
 

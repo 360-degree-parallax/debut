@@ -1,6 +1,8 @@
 # DEBUT 유저 플로우와 화면 지도
 
-**47개 분류 · 실화면 39장 · 대표 화면 연결 7개 · 미연결 1개**
+**현행 대조**　[활력·패스 삭제 DEC-241](../../../06-decisions/decision-log.md) · [현행 화면](../../../00-bible/04-ux-bx.md)
+
+**42개 분류 · 실화면 34장 · 대표 화면 연결 7개 · 미연결 1개**
 
 [화면 DB](../../../01-database/screens.md) · [JSON](../../../01-database/screens.json) · [현행 UX/BX](../../../00-bible/04-ux-bx.md) · [제보 키 점검](#issues) · [캡처 목록](#gallery)
 
@@ -13,7 +15,7 @@ main 5e01b1b · Chromium 1024×480 · 테스트 저장과 개발용 사건을 �
 - [첫 출근부터 데뷔까지](../../../07-ideation/flow-to-debut-2026-12-12.md)에서 초기 설계의 분기를 확인한다.
 - [주간 일정과 마감](weekly-flow.md)은 일정과 마감 규칙을 설명한다.
 - [UX·BX 바이블](../../../00-bible/04-ux-bx.md)은 각 서비스의 화면·조작 기준이다.
-- 이 지도는 [App](../../src/ui/App.tsx)의 화면 연결, [HOME](../../src/ui/PhotoHome.tsx), [오늘 마감](../../src/ui/WeeklyFlow.tsx)을 기준으로 일상 복귀 경로를 살핀다.
+- 이 지도는 [App](../../src/ui/App.tsx)의 화면 연결, HOME(구 경로 `../../src/ui/PhotoHome.tsx`), [오늘 마감](../../src/ui/WeeklyFlow.tsx)을 기준으로 일상 복귀 경로를 살핀다.
 
 ## 일상과 주간 운영
 
@@ -44,7 +46,7 @@ flowchart TD
   P --> J[주간 결과 카드]
   J -->|주말 · 데뷔 전 또는 공백기| S[주말 일정]
   J -->|주말 · 데뷔 뒤 활동기| D
-  J -->|평일에 멈춤 · 활력 부족 등| H
+  J -->|평일 진행 중단| H
   S --> T[주말 활동]
   T --> N
   H -->|확정 안 한 주 · 이번 주 시작| D[하루 일정 진행]
@@ -71,7 +73,7 @@ flowchart TD
 - 새 게임의 도입은 따로 떨어진 구간이 아니다. 프롤로그 장면이 0~48일, 7주에 걸쳐 주간 진행 사이에 끼어든다. 장면이 있는 날은 자동 진행이 장면에서 멈춘다.
 - 하루의 끝은 **정산 → 오늘 마감 → 하루 마치기** 순서다. 오늘 마감은 첫 주가 끝난 뒤(또는 자유 편성)이고 마감할 것이 있을 때만 뜬다.
 - 주말 일정 화면은 데뷔 전 운영 기간과 데뷔 뒤 공백기에만 뜬다. 데뷔 뒤 활동기 주말은 음악방송·현장 일정이 있어 팀 일정을 그대로 진행한다.
-- 주간 결과 카드는 선택·사건·한도로 멈출 때는 뜨지 않는다. 그 밖의 이유(주말, 활력 부족, 막힘, 빈 일정, 목표, 미확정)로 멈출 때 뜬다.
+- 주간 결과 카드는 선택·사건·한도로 멈출 때는 뜨지 않는다. 그 밖의 이유(주말, 막힘, 빈 일정, 목표, 미확정)로 멈출 때 뜬다.
 - 저장 복원은 진행 중인 장면과 선택이 있으면 해당 장면이 먼저다. 보류한 마감 항목은 남는다. 미사용 카드 만료와 미처리 게시물은 서로 다른 결과를 가진다.
 
 ### 지도 밖에서 들어오는 흐름
@@ -79,7 +81,7 @@ flowchart TD
 | 흐름 | 들어오는 곳 | 코드 |
 |---|---|---|
 | 월말·데뷔 평가 | 아침 창. 평가가 대기 중이면 자동 진행이 멈춘다 | [App](../../src/ui/App.tsx) · [week-auto](../../src/core/week-auto.ts) |
-| POST 섭외 | 주간표 카드의 「POST · …」. 확정한 섭외는 주간표에서 못 바꾸고 POST에서 조정·불참 처리 | [MemberWeek](../../src/ui/MemberWeek.tsx) · [Post](../../src/ui/Post.tsx) |
+| POST 섭외 | 주간표 카드의 「POST · …」. 확정한 섭외는 주간표에서 못 바꾸고 POST에서 조정·불참 처리 | MemberWeek(구 경로 `../../src/ui/MemberWeek.tsx`) · [Post](../../src/ui/Post.tsx) |
 | 이야기 읽기 | LINK 개인 대화 · PULSE 팬 이야기 · 수첩 활동과 일상 | [Series](../../src/ui/Series.tsx) |
 | 공백기 작업실 | 공백기도 같은 주간 블록으로 돈다. 작업실 블록에서 바로 들어감 | [Studio](../../src/ui/Studio.tsx) |
 | 졸업 · 한 곡만요 · 연말 정리 · 공연 정리 | 아침 창 또는 모달 | [App](../../src/ui/App.tsx) · [GroupLevel](../../src/ui/GroupLevel.tsx) |
@@ -90,14 +92,14 @@ flowchart TD
 
 | 화살표 | 코드 위치 (484470a) |
 |---|---|
-| 아침 창 우선순위 | `game/src/ui/App.tsx` 아침 모달 분기 · `game/src/core/morning.ts` |
-| 약속 제안 관문 | `game/src/core/week-auto.ts` `needsChoice` 'invite' |
-| 확정과 진행이 한 버튼 | `game/src/ui/WeekGrid.tsx` · `game/src/ui/week-run.ts` `runWeek` |
-| 멈춤 종류 | `game/src/ui/week-run.ts` `PAUSE` · `game/src/core/week-auto.ts` `AutoStop` |
-| 프롤로그 7주 | `game/src/core/weekly-prologue.ts` · `game/data/event-days.json` · `game/data/event-copy.json` |
-| 주말 일정 조건 | `game/src/core/week-plan.ts` `personalDay` |
-| 정산 → 오늘 마감 → 하루 마치기 | `game/src/ui/DayHand.tsx` `NightSummary finish` · `finishDay` · `game/src/ui/WeeklyFlow.tsx` |
-| 금요일 주간 성적표 · 정산 안 검수 링크 | `game/src/ui/WorkSummary.tsx` |
+| 아침 창 우선순위 | [`game/src/ui/App.tsx`](../../src/ui/App.tsx) 아침 모달 분기 · [`game/src/core/morning.ts`](../../src/core/morning.ts) |
+| 약속 제안 관문 | [`game/src/core/week-auto.ts`](../../src/core/week-auto.ts) `needsChoice` 'invite' |
+| 확정과 진행이 한 버튼 | [`game/src/ui/WeekGrid.tsx`](../../src/ui/WeekGrid.tsx) · [`game/src/ui/week-run.ts`](../../src/ui/week-run.ts) `runWeek` |
+| 멈춤 종류 | [`game/src/ui/week-run.ts`](../../src/ui/week-run.ts) `PAUSE` · [`game/src/core/week-auto.ts`](../../src/core/week-auto.ts) `AutoStop` |
+| 프롤로그 7주 | [`game/src/core/weekly-prologue.ts`](../../src/core/weekly-prologue.ts) · [`game/data/event-days.json`](../../data/event-days.json) · [`game/data/event-copy.json`](../../data/event-copy.json) |
+| 주말 일정 조건 | [`game/src/core/week-plan.ts`](../../src/core/week-plan.ts) `personalDay` |
+| 정산 → 오늘 마감 → 하루 마치기 | [`game/src/ui/DayHand.tsx`](../../src/ui/DayHand.tsx) `NightSummary finish` · `finishDay` · [`game/src/ui/WeeklyFlow.tsx`](../../src/ui/WeeklyFlow.tsx) |
+| 금요일 주간 성적표 · 정산 안 검수 링크 | [`game/src/ui/WorkSummary.tsx`](../../src/ui/WorkSummary.tsx) |
 
 ## 탭과 복귀
 
@@ -133,9 +135,9 @@ flowchart LR
 
 ## 제보 키 점검
 
-실화면 39개의 제보 키가 관리자 분류와 일치한다. 초기 캡처에서 달랐던 9개는 [회귀 검사](../../tests/feedback-routes.mjs)로 수정 후 1024×480과 844×390에서 재검증했다. 이미지는 초기 캡처를 유지한다.
+[화면 DB](../../../01-database/screens.json)에 저장된 34개 화면의 관측 키가 기대 키와 일치한다. 초기 캡처에서 달랐던 9개는 [회귀 검사](../../tests/feedback-routes.mjs)로 수정 후 1024×480과 844×390에서 재검증했다. 이미지는 초기 캡처를 유지한다.
 
-[STORE 뽑기](#view-store-gacha)는 관리자 지도에만 남아 있다. [상점](../../src/ui/Shop.tsx)과 [진입 요청](../../src/ui/me-nav.ts)에 뽑기 경로가 없어 이미지를 비워 뒀다.
+[STORE 뽑기](#view-store-gacha)는 관리자 지도에만 남아 있다. 상점(구 경로 `../../src/ui/Shop.tsx`)과 진입 요청(구 경로 `../../src/ui/me-nav.ts`)에 뽑기 경로가 없어 이미지를 비워 뒀다.
 
 ## 개선 순서와 통과 기준
 

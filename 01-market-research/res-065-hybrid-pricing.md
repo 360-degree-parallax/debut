@@ -1,4 +1,7 @@
 # RES-065 본편 + AI 채팅 복합 과금과 가격 민감도 — 결론
+
+[RES-065 전체 관측 34행 · 연결 페이지 발췌 26행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론) · 수집·대조 Sonnet(서로 다른 세션) | 상태: **원문 대조 끝** — 확인 13 · 수정 16 · 강등 1 · 미확인 0(30줄 + 추가 4줄, [대조](res-065-verification.md))
 근거: [노트](res-065-hybrid-pricing-notes.md)(§2 제타·Replika·Character.AI 일부 틀림, 아래 반영 · §6은 검수 전 초안, 이 문서가 대체) · [CSV](data/res-065-hybrid-pricing.csv)(34행, 대조 뒤 A 11 · B 20 · U 3) | 연동: RES-016(포니) · RES-027 · RES-029 · RES-032 · RES-045 · RES-051(버블) · RES-064 · RES-066 · DEC-009 · DEC-012 · Codex 가안 §7
 

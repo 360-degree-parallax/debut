@@ -1,4 +1,5 @@
-> **레퍼런스 전용** · 현행 기준은 [02-character](../00-bible/02-character.md)에서 관리한다. [자료별 사용 범위](../02-reference/README.md#02-character)를 확인한다. 아래 원문의 과거 지시·수치·검토안은 현행 규칙에 우선하지 않는다.
+> **비교 자료** · [현행 기준](../00-bible/02-character.md) · [근거 목록](../02-reference/README.md)
+> §06의 승인 선톡을 상대별로 읽는다. 자유 대화 제안은 인물 이력에서 제외한다. [인물과 관계](../04-scenario/first-team-character-bible.json)
 
 # 첫 담당 4인 캐릭터 바이블
 

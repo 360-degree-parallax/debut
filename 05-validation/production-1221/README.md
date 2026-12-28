@@ -78,7 +78,7 @@ Node 24.24.0에서 npm ci 후 npm run build-release 성공. 별도 로컬 HTTP �
 
 ## 30③ 본편·계정 소유권 대조표
 
-[상점](../../game/src/ui/Shop.tsx) · [지갑](../../game/src/core/wallet.ts) · [저장 분리](../../game/src/ui/wallet-store.ts) · [모바일 출시 기준](../../game/docs/mobile-release.md)
+상점(구 경로 `../../game/src/ui/Shop.tsx`) · [지갑](../../game/src/core/wallet.ts) · [저장 분리](../../game/src/ui/wallet-store.ts) · [모바일 출시 기준](../../game/docs/mobile-release.md)
 
 | 항목 | 현재 웹 시험판의 보관·판정 | 로그인 계정·재설치에서 필요한 근거 |
 |---|---|---|

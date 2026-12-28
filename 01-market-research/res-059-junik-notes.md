@@ -1,4 +1,7 @@
 # RES-059 가상아이돌 김준익 수집 노트
+
+[관측표](data/res-059-junik.csv) · [당시 검증표](res-059-verification.md) · [RES-059 전체 관측 412행 · 연결 페이지 발췌 329행](../02-reference/observation-audit.csv)
+
 2026-12-10 | 수집 Sonnet | 관측·근거표만. 결론과 DEBUT 시사점은 메인이 씀.
 
 ## 본 범위

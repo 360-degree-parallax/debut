@@ -1,5 +1,7 @@
 # P1 · 아이돌 매니지먼트 검토안
 
+운영 판단의 효과는 [이번 주 결과](../game/src/core/week-result.ts)와 다음 주에 남는 [기록](../game/src/core/weekly-record.ts)에서 각각 확인한다.
+
 [백로그 08–15](planning-backlog.md) · [결정 기록](../06-decisions/decision-log.md) · [주간 운영 로드맵](../06-decisions/roadmap.md)
 
 #157에서 제안하는 범위는 현장과 팬덤의 플레이 흐름, 그리고 나머지 여섯 과제와 주고받을 정보다. 아래 신규 조건은 검토안이다. 수치 조정과 구현은 별도 작업으로 둔다.

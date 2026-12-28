@@ -1,5 +1,8 @@
 # RES-068 가변적인 등장인물 구성과 작가 집필형 서사의 양립 — 탐색 초안
-2026-12-11 | 수집 Sonnet | 상태: 탐색 초안 — 메인 검수·원문 대조 전 | 조사 시간 약 8분 | 실제 상품 체험 안 함
+
+[RES-068 전체 관측 29행 · 연결 페이지 발췌 20행](../02-reference/observation-audit.csv)
+
+2026-12-11 탐색 기록 · 원문 대조 전
 > **메인 결론과 원문 대조가 나왔습니다(2026-12-11): [결론](res-068-variable-cast-authored.md) · [대조](res-068-verification.md).** 아래는 수집 당시 노트이며 일부 값은 대조에서 고쳐졌습니다(CSV가 기준).
 
 ## 1. 핵심 질문과 가설
@@ -20,7 +23,7 @@
 | Danganronpa | 고정 | 조사 못 함 | 모름 |
 
 ## 3. 관측과 출처(값 · 등급 · 링크)
-2라운드(2026-12-11) 원문 확인: R068-006·007(Detroit, Newsweek: 대본 약 4,000~5,000쪽·변수 약 65,000)·012(ME2 위키)·017(Wildermyth 인터뷰)은 B. 나머지는 D(TWD GDC는 제목만 확인, Until Dawn GamesBeat는 403). 자세한 줄과 링크는 `data/res-068-variable-cast-authored.csv`(24행, R068-001~024). 핵심:
+2라운드(2026-12-11) 원문 확인: R068-006·007(Detroit, Newsweek: 대본 약 4,000~5,000쪽·변수 약 65,000)·012(ME2 위키)·017(Wildermyth 인터뷰)은 B. 나머지는 D(TWD GDC는 제목만 확인, Until Dawn GamesBeat는 403). 자세한 줄과 링크는 [res-068-variable-cast-authored.csv](data/res-068-variable-cast-authored.csv)(24행, R068-001~024). 핵심:
 - Until Dawn 대본 1만 쪽 넘음 · D · https://gamesbeat.com/in-sonys-until-dawn-interactive-horror-game-the-players-become-part-of-the-narrative
 - Detroit 대본 2000~5000쪽(불일치), 변수 약 65,000 · D · https://newsweek.com/david-cage-detroit-become-human-interview-896608
 - TWD GDC 2013: 가지를 늘려도 도움 안 됨 · D · https://www.pcgamer.com/au/the-walking-dead-panel-gdc-2013-clementine

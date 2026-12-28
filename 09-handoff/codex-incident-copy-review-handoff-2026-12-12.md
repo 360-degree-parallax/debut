@@ -4,7 +4,7 @@
 
 ## 확인한 문제
 
-`game/data/incidents.json`의 판정형 선택지가 성공과 실패에 같은 `reply`를 사용한다. `game/src/core/incidents.ts`와 `game/src/core/week.ts` 모두 수동으로 처리한 연락에서 현재 선택지의 `reply`를 답장으로 보낸다. 따라서 답장이 성공을 단정하면 실패한 판정과 모순된다.
+[`game/data/incidents.json`](../game/data/incidents.json)의 판정형 선택지가 성공과 실패에 같은 `reply`를 사용한다. [`game/src/core/incidents.ts`](../game/src/core/incidents.ts)와 `game/src/core/week.ts` 모두 수동으로 처리한 연락에서 현재 선택지의 `reply`를 답장으로 보낸다. 따라서 답장이 성공을 단정하면 실패한 판정과 모순된다.
 
 | 사건 / 선택지 | 현재 답장 | 교체 제안 |
 |---|---|---|

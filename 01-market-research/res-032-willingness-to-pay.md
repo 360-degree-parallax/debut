@@ -1,5 +1,11 @@
 # RES-032 여성향 소비자의 실제 결제 동기
 
+피드 페이지는 새 글에 따라 밀린다. 현재 별점 분포를 기존 결제 표본의 구성이나 이용자 전체의 결제율로 쓰지 않는다. [한국 App Store 리뷰 피드](https://itunes.apple.com/kr/rss/customerreviews/page=9/id=6477270556/sortby=mostrecent/json) · [추가 대조표](../02-reference/source-followup.md)
+
+평점과 후기 주제는 수집 기간에 올라온 리뷰의 분포다. 지불 의향은 실제 구매와 환불 이력이 있는 표본에서 별도로 확인한다.
+
+[당시 검증표](res-032-verification.md) · [RES-032 전체 관측 500행 · 최초 발췌 0행](../02-reference/observation-audit.csv)
+
 2026-12-10 KST · 공개 리뷰 조사(App Store 한국 공개 리뷰 RSS) · 가입·로그인·결제 안 함 · 리뷰 작성자 이름·아이디 안 모음
 원자료: [data/res-032-willingness-to-pay.csv](data/res-032-willingness-to-pay.csv) (코딩한 리뷰 1건 = 1줄, 500줄)
 연결: [RES-016 유월](res-016-yuwol.md) · [RES-018 러브앤딥스페이스](res-018-love-and-deepspace.md) · [RES-019 포니](res-019-phonie.md) · [RES-027 CLIFF](res-027-cliff-paywall-benchmarks.md) · [매출 모델](../05-validation/revenue-model.md)

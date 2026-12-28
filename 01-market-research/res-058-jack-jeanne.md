@@ -1,4 +1,7 @@
 # RES-058 잭 잔느(JACK JEANNE) 핵심 벤치마크 — 결론
+
+[RES-058 전체 관측 616행 · 연결 페이지 발췌 410행](../02-reference/observation-audit.csv)
+
 2026-12-10 | Claude(메인 결론) · 수집·대조 Sonnet | 상태: **원문 대조 끝** — A 확인 93·수정 4·미확인 2 / B 확인 13 / C 148행 재계산 일치([대조](res-058-verification.md))
 근거: [파트 A 인물·관계망](res-058-part-a-notes.md)(398행) · [파트 B 프롤로그~첫 공연](res-058-part-b-notes.md)(70행) · [파트 C 리뷰](res-058-part-c-notes.md)(148행) · Codex 초기 조사 [res-058-jack-jeanne-codex](res-058-jack-jeanne-codex.md)
 연동: DEC-032(관계 중심) · RES-052(베리드 스타즈) · RES-032(결제 동기) · RES-059(인물 DB에 32명) · RES-063(제작 규모)

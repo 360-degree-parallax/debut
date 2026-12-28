@@ -1,4 +1,7 @@
 # DEBUT / PROJECT : BLOOM — 관계 중심 전환 확정 및 Claude 인계
+
+[블룸 사이드 기능](side-content.md) · 인물과 팀은 [본편 명단](../../game/data/first-cast.json)과 구분한다.
+
 2026-12-11 KST | 사용자 승인: "이대로 가자." / "이것 전부 깃헙에 백업해볼래? 클로드도 시키게"
 기존 저장소 규칙(AGENTS.md, research-quality-standard.md, res-ledger.md) 준수. 이 문서는 승인된 방향과 미확정 가안을 구분하는 인계 원본이다. DEC/RES 번호는 Claude가 충돌 확인 후 등록한다.
 

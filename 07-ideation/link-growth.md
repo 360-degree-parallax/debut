@@ -1,5 +1,7 @@
 # LINK 인맥과 성장 · 다음 수요일에 전화받는 사람
 
+**현행 대조**　[자유 대화 보류 DEC-243](../06-decisions/decision-log.md) · [연락 이력 코드](../game/src/core/link-memory.ts)
+
 2026-12-15 · P0 검토안 · [제작 바이블 §12](../04-scenario/link-supporting-cast-bible.md) · [첫 분기 A~C](link-supporting-cast.md) · [20명과 교차 사건 22건](link-character-stories.md) · [프사와 호칭](link-character-profiles.md)
 
 태건이가 연습실에 양쪽 이어폰을 다 끼고 온 날, 매니저의 조율 경험이 오른다. 다음 수요일에는 임선주가 내게 먼저 전화를 건다. 처음엔 작은 방을 취소하는 선택 같았는데, 그날부터 태건이가 더는 연습 중에 전화를 받으러 나가지 않는다.

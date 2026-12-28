@@ -1,5 +1,7 @@
 # CON-05 SNS · 팬 반응 — PULSE(공개) · BUZZ(팬 커뮤니티)
 
+**현행 대조**　[주간 반응 코드](../../game/src/core/weekly-audience.ts)
+
 작성: Claude, 2026-12-11. 상태: **매니저가 할 일 넷 확정(DEC-087), 화면 · 값 · 글은 가안.**
 근거: RES-088(게임 안 SNS · 팬 반응, 원문 대조 전) · RES-083 · RES-084 · RES-053 · RES-059(준익, 구조만) · [팬덤 생태계 v1](../../04-scenario/bloom-archive/bloom-fandom-ecosystem-v1.md)(서바이벌판, 역할 분리만 가져옴) · [채팅](con-05-chat.md) · [활동기](con-05-activity.md). 자리: '소식' 탭 안(DEC-080).
 
@@ -63,8 +65,8 @@
 - 검수 · 악플 대응은 LINK · 메일로 와서 선택지로.
 
 ## 7. 엔진 메모
-- `src/core/feed.ts`: 하루 끝 · 사건 뒤 글 만들기(틀 + 상태 계산), 숫자 곡선, 팬 계정 상태(숨김 마음값 · 보이는 건 글).
-- `data/feed.json`: 글 틀 · 댓글 틀 · 핫게 제목 틀 · 팬 계정 8 · status 가안.
+- [`src/core/feed.ts`](../../game/src/core/feed.ts): 하루 끝 · 사건 뒤 글 만들기(틀 + 상태 계산), 숫자 곡선, 팬 계정 상태(숨김 마음값 · 보이는 건 글).
+- [`data/feed.json`](../../game/data/feed.json): 글 틀 · 댓글 틀 · 핫게 제목 틀 · 팬 계정 8 · status 가안.
 - 기존 `otherCompany` 소식 · 기사와 같은 '소식' 목록에 들어감.
 
 ## 8. 하지 않을 것

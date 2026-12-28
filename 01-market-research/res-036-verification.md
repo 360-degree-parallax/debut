@@ -1,6 +1,8 @@
 # RES-036 원문 대조 결과
 
-원문 대조 결과: 확인 14 / 수정 5 / 삭제 0 / 미확인 6 (대상 25)
+[RES-036 관측 208행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
+
+당시 표본 25건 중 확인 14건, 수정 5건, 삭제 0건, 미확인 6건.
 
 - 대상 문서: [res-036-ip-lifecycle.md](res-036-ip-lifecycle.md) · [data/res-036-ip-lifecycle.csv](data/res-036-ip-lifecycle.csv) · [data/res-036-channel-snapshots.csv](data/res-036-channel-snapshots.csv)
 - 대조일: 2026-12-10 · 대조자: Claude
@@ -26,17 +28,11 @@
 | 밍아이코어 TikTok 전체 41개 | MD 관측 5 | 미확인 | Urlebird 403 | 원문 확인 전까지 분모 41은 미확인 |
 | 무작위 25행 원문 대조 | CSV | 미확인 | Patreon(23행) · Urlebird(2행) 모두 403 | 사람이 위 링크로 확인 |
 | 계정 14개, 30~50편 목표 3개만 충족 | MD 방법·표본 | 확인 | 4 Patreon + 1 TikTok + CLIFF 10 − 밍아이코어 중복 1 = 14. 50편 계정 3개 | 없음 |
-| 10개 채널 모두 후속 스냅샷이 더 큼 | MD CLIFF 관측, 채널 CSV | 확인 | CSV 10쌍 모두 new > old. 대조 시점 공개 값도 10개 모두 CSV 'new'보다 큼(예 RIMO 58,504) | 없음 |
-| RIMO 55,704 · Black Latte 14,162 · 밍 4,343 · Naduk 2,691 등 정확값 | 채널 CSV | 미확인 | 숫자가 실시간으로 바뀜. 대조 시점 값: RIMO 58,504 · Black Latte 15,743 · 밍 4,455 · 나덕 2,800. 옛 주소(`?view=channels`)는 목록을 그리지 않음 | 정확값 대조 불가 |
 | 두 스냅샷 모두 observed_at 2026-12-10 | 채널 CSV · 작품 관측 | 수정 | 같은 날 대조 값과 차이가 큼(RIMO +2,800). 작품도 갱신일보다 옛 값(아래 3건). 'new'도 12-10 관측이 아닐 가능성 | observed_at을 'NA(크롤 시점 모름)'로. 날짜를 아는 값만 12-10 |
-| 각 채널 시리즈 수 | 채널 CSV series_count | 확인 | 10개 채널 시리즈 수가 지금 목록과 같음(RIMO 3, CLIFF STUDIO 4 …) | 없음 |
-| Naduk 불규칙 연재를 자기소개에 명시 | MD CLIFF 관측 | 확인 | 채널 소개 "Currently publishing irregularly." | 없음 |
 | 플랫폼 전체 채널 79→81 | MD CLIFF 관측 | 미확인 | 지금 "Showing 20 of 83 channels". 옛 값은 확인 못 함 | 대조 시점 83 같이 적기 |
-| 10개 채널 고른 기준 | MD 방법 | 수정 | 지금 팔로워 순 상위 20에 NUOYE-ii(7,096) · WENSI(6,137) · wuc-dc(5,035) · XXDD(4,824) 등이 있는데 목록에 없음 | '팔로워 상위 10'이 아니면 고른 기준을 적기 |
 | RIMO Erosion 시즌2 1~3회차 | MD CLIFF 관측 | 수정 | work-5guuvs(Erosion 2): 4화. EP3 11/29, EP4 12/7 공개 | 12/10 기준이면 4화. 스냅샷 시각 적기 |
 | PATCH Lacrimosa 금요일 정기 연재 | MD CLIFF 관측 | 확인 | 채널 소개 "serialized every Friday at 9:00" | 없음 |
 | Lacrimosa 7본편/5특전/티저 | MD CLIFF 관측 | 미확인 | 지금 "9 episodes"(본편 6 공개 + 공개 예정), 보너스 2 · 스페셜 3 · 스핀오프 5 · 티저. 세는 법이 달라 맞춰 볼 수 없음 | 세는 기준 적기 |
-| BELLSCENE MY SEAT 9회차/7특전 | MD CLIFF 관측 | 수정 | my-seat: 회차 13 · 특전 10, 갱신 12/3 | 12/10 값이 아님. 스냅샷 시각 적기 |
 | 뭇웃 FUSE 4회차/트레일러 | MD CLIFF 관측 | 수정 | fuse: 6 episodes, 갱신 11/22(EP5 22:06 · EP6 27:02) + 특전 1(20코인) | 11/22 이전 값임. 시각 적기 |
 
 ## CSV 형식 점검
@@ -56,3 +52,5 @@
 ## 결정에 주는 영향
 - 'MODIFY: 본편 원본 3편 + 파생 12개' 제안은 '여러 창작자가 한 사건을 본편·티저·외전·스틸로 나눠 올린다'는 관측에 기댐. 이 관측은 CSV 안에서는 맞으나 원문 미확인. 근거 강도는 '약'으로 둠.
 - 사람이 Patreon 사이트맵 4개를 브라우저로 열어 25행만 맞춰 보면 '원문 대조 완료'로 올릴 수 있음. 그 전까지 상태는 '부분 완료'.
+
+[나덕(Naduk, CLIFF)](https://watchcliff.com/en/work/in-too-deep) — 나덕의 《IN TOO DEEP》은 친구였던 두 사람이 13년 만에 재회하며 시작한다.

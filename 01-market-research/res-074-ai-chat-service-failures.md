@@ -1,4 +1,7 @@
 # RES-074 AI 캐릭터 채팅 서비스의 운영 실패 · 가격 · 기억 이탈 — 결론
+
+[RES-074 전체 관측 16행 · 연결 페이지 발췌 10행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론) · 수집·대조 Sonnet(서로 다른 세션) | 상태: **원문 대조 끝** — 확인 7 · 수정 8 · 강등 0 · 미확인 0(15줄 + 추가 1줄, [대조](res-074-verification.md))
 근거: [노트](res-074-ai-chat-service-failures-notes.md)(§2 표 일부 틀림 · ByteDance 안내는 원문에서 못 찾음, §6은 이 문서가 대체) · [CSV](data/res-074-ai-chat-service-failures.csv)(대조 뒤 A 1 · B 14 · U 1) | 연동: RES-017 · RES-023 · RES-031 · RES-065(반발 사례) · RES-066 · RES-067 · BM V5
 실제 인물 규칙: 운영자 개인 사건 · 미성년 사건 세부는 적지 않음.

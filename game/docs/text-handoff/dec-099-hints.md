@@ -1,6 +1,8 @@
 # DEC-099 선택지 효과 한 줄 — 글 인계(Codex용)
 
-DEC-100: 플레이어에게 보이는 새 글은 Codex가 쓴다. 이 문서는 `data/hints.json`의 **자리글**을 Codex가 다시 쓸 때 필요한 것만 모았다. 엔진(`src/core/hint.ts`)과 시험(`tests/hint.test.ts`)은 그대로 둔다.
+**현행 대조**　[당시 인계와 현행 수정 절차](README.md)
+
+DEC-100: 플레이어에게 보이는 새 글은 Codex가 쓴다. 이 문서는 [`data/hints.json`](../../data/hints.json)의 **자리글**을 Codex가 다시 쓸 때 필요한 것만 모았다. 엔진([`src/core/hint.ts`](../../src/core/hint.ts))과 시험([`tests/hint.test.ts`](../../tests/hint.test.ts))은 그대로 둔다.
 
 ## 무엇인가
 - 모든 선택지(사건 · 채팅 답 · 먼저 보내기 · 업무 카드와 방식 · 콘셉트 회의 · 그룹명 투표 · 비밀 유지 · 컴백 날짜 제안) 이름 밑에 회색 작은 글씨 한 줄.
@@ -17,7 +19,7 @@ DEC-100: 플레이어에게 보이는 새 글은 Codex가 쓴다. 이 문서는 
 
 ## 문장을 잇는 규칙(엔진, 글로 바꾸지 않음)
 1. 효과 사전(effects)에서 기억 태그(`mem:` 등) · 모르는 키는 뺀다. 남은 키마다 조각 하나.
-2. 크기 띠: `config/rules.json` `hint.bands`(가안). |값| < small → `size.small`(「조금 」), |값| ≥ big → `size.big`(「꽤 」), 사이 → 말 없음. 크기 말은 조각의 `{adv}` 자리에 들어감.
+2. 크기 띠: [`config/rules.json`](../../config/rules.json) `hint.bands`(가안). |값| < small → `size.small`(「조금 」), |값| ≥ big → `size.big`(「꽤 」), 사이 → 말 없음. 크기 말은 조각의 `{adv}` 자리에 들어감.
 3. 앞 문장(멤버 · 쌍 · 팬 · 대표): 큰 것부터 `hint.maxClauses`(2)개. 주어 순서는 대상 멤버 → 멤버들 → (주어 없는 조각) → 대표. 첫 조각은 `c`(~고), 마지막은 `f`(끝맺음) + 「.」.
 4. 주어: `who` = m(대상 멤버, 첫 조각이면 생략 · 아니면 이름 / 「둘」 / 「멤버들」) · all(「멤버들」) · others(「다른 멤버들」) · ceo(「대표」) · me(「나」) · 빈 값(조각 안에 주어가 있음). 주어가 바뀌면 「, 주어는 」.
 5. 크기 말이 바로 앞 조각과 같고 주어도 같으면 한 번만 씀(「조금 가까워지고 기분이 나아질」).
@@ -26,7 +28,7 @@ DEC-100: 플레이어에게 보이는 새 글은 Codex가 쓴다. 이 문서는 
 8. 매니저 기술이 필요하면 끝에 「 · 」 + `need`(「필요: 」) + 기술 이름. 전화 걸기는 끝에 「 · 」 + `notes.callNight`(「밤에만」).
 9. 효과가 없으면 빈 글(줄을 안 그림).
 
-## 바꿀 수 있는 글(`data/hints.json`)
+## 바꿀 수 있는 글([`data/hints.json`](../../data/hints.json))
 - `size` · `judged` · `fadeLead` · `need` · `subject` · `notes`: 짧은 말.
 - `pieces`: 아래 표. `c` = 이어 쓰는 꼴(다음 조각 앞, 보통 「~고」), `f` = 끝맺는 꼴. 앞 문장 조각의 `f`는 짐작 말투(「~것 같다」 · 「~ㄹ 수 있다」), 뒤 문장(tail) 조각은 사실 꼴.
 - 키 · `band` · `who` · `tail`은 바꾸지 않는다(바꿔야 하면 메인 세션에 요청).
@@ -84,12 +86,12 @@ DEC-100: 플레이어에게 보이는 새 글은 Codex가 쓴다. 이 문서는 
 ## 쓰는 곳(코드)
 | 화면 | 엔진 함수 | 화면 파일 |
 |---|---|---|
-| 사건 카드 · 급한 사건 창 · 소식 메일 · 채팅 방 사건 | `optionHint` | `src/ui/App.tsx` · `Chat.tsx` |
+| 사건 카드 · 급한 사건 창 · 소식 메일 · 채팅 방 사건 | `optionHint` | [`src/ui/App.tsx`](../../src/ui/App.tsx) · `Chat.tsx` |
 | 공백기 급한 사건 | `optionHint` | `src/ui/Week.tsx` |
-| 채팅 답 · 단톡 끼어들기 · 통화 중 답 | `replyHint` · `callReplyHint` | `src/ui/Chat.tsx` |
-| 멤버 방 안 먼저 보내기 | `firstChoices` · `firstHint` | `src/ui/Chat.tsx` |
-| 오늘 손패 카드 · 방식 · 활동 고정 일정 방식 | `taskHint` | `src/ui/DayHand.tsx` |
-| 콘셉트 회의(밀기 · 멤버 뜻 · 대표에 맡기기) | `conceptHint` | `src/ui/Team.tsx` |
+| 채팅 답 · 단톡 끼어들기 · 통화 중 답 | `replyHint` · `callReplyHint` | [`src/ui/Chat.tsx`](../../src/ui/Chat.tsx) |
+| 멤버 방 안 먼저 보내기 | `firstChoices` · `firstHint` | [`src/ui/Chat.tsx`](../../src/ui/Chat.tsx) |
+| 오늘 손패 카드 · 방식 · 활동 고정 일정 방식 | `taskHint` | [`src/ui/DayHand.tsx`](../../src/ui/DayHand.tsx) |
+| 콘셉트 회의(밀기 · 멤버 뜻 · 대표에 맡기기) | `conceptHint` | [`src/ui/Team.tsx`](../../src/ui/Team.tsx) |
 | 그룹명 투표 후보 | `groupNameHint` | `src/ui/Naming.tsx` |
-| 복면 예능 비밀 유지 | `leakHint` | `src/ui/Life.tsx` |
-| 컴백 날짜 당기기 · 미루기 | `shiftHint` | `src/ui/Activity.tsx` |
+| 복면 예능 비밀 유지 | `leakHint` | [`src/ui/Life.tsx`](../../src/ui/Life.tsx) |
+| 컴백 날짜 당기기 · 미루기 | `shiftHint` | [`src/ui/Activity.tsx`](../../src/ui/Activity.tsx) |

@@ -1,5 +1,7 @@
 # 그룹 졸업과 그룹 레벨 — 기획안
 
+**현행 대조**　[매니저 기력 폐지](../../game/tests/no-manager-energy.test.ts) · [자유 대화 보류 DEC-243](../../06-decisions/decision-log.md) · [엔딩 코드](../../game/src/core/ending.ts)
+
 > **2026-12-24** 활력 · 출석 · 매니저 패스는 DEC-241로 삭제했다. 아래의 그 부분은 지난 기획이다.
 
 최종 갱신 2026-12-22 · 상태: **방향 확정(DEC-166 · DEC-167 · DEC-168 · DEC-169), 활력 3 · 6과 출석(DEC-187) 말고는 값 모두 가안** · 엔진 없음 · 연결: [실시간 재화 측정](../../07-ideation/vigor-playtime-measure-2026-12-13.md) · [BM 계산 §9](../../07-ideation/bm-management-chat-2026-12-13.md) · [세대교체](con-05-next-gen.md) · [후반 돈 쓸 곳](late-game-spending.md)

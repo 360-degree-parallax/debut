@@ -1,5 +1,7 @@
 # 유료판 출시 구조 — 설계서
 
+[구매 흐름](../../game/tests/purchase-flow.mjs)과 [보유권 복원](../../game/tests/wallet.test.ts)은 별도 검수다. 기기에 남은 구매 기록만으로 재설치 후 복원을 판정할 수 없다.
+
 최종 갱신 2026-12-25 · 상태: **방향 확정(DEC-189 ~ 192), 결제사 · 서버 · 로그인 방식은 제안** · 연결: [모바일 출시 기준](../../game/docs/mobile-release.md) · [결정 기록](../../06-decisions/decision-log.md)
 
 ## 1　정한 것

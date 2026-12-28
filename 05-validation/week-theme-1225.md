@@ -99,11 +99,11 @@
 - 이미 목표를 고른 옛 저장에는 카드를 다시 묻지 않고, 그 주는 예전 규칙으로 끝낸다. 옛 주의 「회복」은 지금처럼 숙소에서 쉰 이틀로 센다.
 - 밤 대화 직전과 직후에 저장하고 다시 열어도 답과 일정은 한 번만 반영된다.
 - 월요일에 고르던 카드 · 요일 · 멤버는 확정하기 전에 새로고침해도 남는다. 이 기기에만 남고 저장에는 들어가지 않는다.
-- 근거: `game/tests/week-theme.test.ts` · `morning-card.test.ts` · `week-theme-ui.mjs`.
+- 근거: [`game/tests/week-theme.test.ts`](../game/tests/week-theme.test.ts) · `morning-card.test.ts` · `week-theme-ui.mjs`.
 
 ## 직접 플레이에서 나온 화면 오류
 
-개발자 모드 없이 새 게임부터 이어 플레이해 찾았다. 26 · 27번은 밸런스 시험에서 찾았다. 모두 고쳤고, 다시 생기는지 `game/tests/play-errors-ui.mjs`로 본다(26번은 `member-left-week.test.ts`, 27번은 `week-theme.test.ts`).
+개발자 모드 없이 새 게임부터 이어 플레이해 찾았다. 26 · 27번은 밸런스 시험에서 찾았다. 모두 고쳤고, 다시 생기는지 [`game/tests/play-errors-ui.mjs`](../game/tests/play-errors-ui.mjs)로 본다(26번은 `member-left-week.test.ts`, 27번은 `week-theme.test.ts`).
 
 | 번호 | 심각도 | 나온 오류 | 고친 것 |
 |---|---|---|---|

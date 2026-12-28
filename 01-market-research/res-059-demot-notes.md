@@ -1,4 +1,7 @@
 # RES-059 데못죽 캐릭터 수집 노트
+
+[관측표](data/res-059-demot.csv) · [당시 검증표](res-059-verification.md) · [RES-059 전체 관측 412행 · 연결 페이지 발췌 329행](../02-reference/observation-audit.csv)
+
 2026-12-10 | 수집: Sonnet 하위 조사 | 작품 REF-0018 「데뷔 못 하면 죽는 병 걸림」 | 판단·결론·시사점은 쓰지 않음(메인이 씀)
 
 ## 1. 산출물

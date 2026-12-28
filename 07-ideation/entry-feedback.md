@@ -1,5 +1,7 @@
 # P0 · 통합 알림, 관계 변화, 게임 진입
 
+**현행 대조**　[관계 코드](../game/src/core/relations.ts)
+
 [백로그 03·05·07](planning-backlog.md) · [공식 FANLIGHT / CLEAR](../game/docs/plans/ux-bx-bible.md#fanlight) · [결정 기록 DEC-138·150·154](../06-decisions/decision-log.md)
 
 ## 세 화면이 만나는 순간

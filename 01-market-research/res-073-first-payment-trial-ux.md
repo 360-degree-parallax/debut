@@ -1,4 +1,7 @@
 # RES-073 웹게임 첫 결제 · 무료 체험 UX — 결론
+
+[RES-073 전체 관측 30행 · 연결 페이지 발췌 28행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론) · 수집·대조 Sonnet(서로 다른 세션) | 상태: **원문 대조 끝** — 확인 16 · 수정 9 · 강등 5 · 미확인 0(30줄, [대조](res-073-verification.md))
 근거: [노트](res-073-first-payment-trial-ux-notes.md)(§2 표의 19% · 1.78% · F2P 2~4%는 원문과 다름 → 18% · 1.35% · 삭제, §6은 이 문서가 대체) · [CSV](data/res-073-first-payment-trial-ux.csv)(대조 뒤 A 2 · B 21 · U 7) | 연동: RES-014 · RES-024(프롤로그) · RES-045 · RES-058 · RES-065 · RES-070 · BM V5
 

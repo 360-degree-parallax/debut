@@ -1,7 +1,10 @@
 # RES-036 후속 스토리 연재 주기와 장기 리텐션 — 탐색 초안
-2026-12-11 | 수집 Sonnet | 상태: 탐색 초안 — 메인 검수·원문 대조 전 | 조사 시간 약 8분 | 실제 상품 체험 안 함
 
-CSV: `data/res-036-ext-release-cadence.csv` (R036X-001~015). 2라운드(2026-12-11)에서 4줄은 원문 확인(R036X-003·007·009·010). 나머지는 검색 스니펫만 본 값이라 D.
+[당시 검증표](res-036-verification.md) · [RES-036 관측 208행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
+
+2026-12-11 탐색 기록 · 원문 대조 전
+
+CSV: [res-036-ext-release-cadence.csv](data/res-036-ext-release-cadence.csv) (R036X-001~015). 2라운드(2026-12-11)에서 4줄은 원문 확인(R036X-003·007·009·010). 나머지는 검색 스니펫만 본 값이라 D.
 
 ## 1. 핵심 질문과 가설
 - 질문: 스토리 작품은 새 이야기를 얼마나 자주 내는가. 공백이 길어지면 무슨 일이 있었나.
@@ -18,13 +21,13 @@ CSV: `data/res-036-ext-release-cadence.csv` (R036X-001~015). 2라운드(2026-12-
 | 포니 | 웹툰식 | 주 1화(RES-019) | 기존값 |
 
 ## 3. 관측과 출처
-- [사실] Choices 앱스토어 설명 'NEW CHAPTERS EACH WEEK' — D, https://apps.apple.com/iq/app/id1071310449
-- [사실] Episode 릴리스 노트 '매주 새 스토리' — D, https://apps.apple.com/kr/app/id656971078
-- [사실] Telltale TWD S1: Ep1 04-24, Ep2 06-27, Ep3 08-28, Ep4 10-09, Ep5 11-20(2012). 간격 64·62·42·42일(계산). 최종 시즌 Ep2 2018-09-25 → Ep3 2019-01-15(112일) → Ep4 03-26 — B(위키, 원문 확인), https://en.wikipedia.org/wiki/The_Walking_Dead_(video_game_series)
-- [사실] 러브앤딥스페이스 3.0(2025-01)에 메인 스토리 새 장 — D, https://www.famitsu.com/article/202501/31282
-- [사실] 러브앤딥스페이스 2025-12 이벤트 뒤 첫 2일 매출이 11월 전체 초과(보도) — D, Sensor Tower 블로그. 뽑기 이벤트 효과라 스토리와 분리 안 됨.
-- [사실] 하철승(2020) 문피아 연재작 연구: 무료연재 휴재 직후 대량 이탈, 유료연재 3일 이상 휴재에서 이탈, 주 7회 이상 유리 — B(초록 확인, 표본·방법 미확인), https://www.earticle.net/Article/A386206. 앞서 쓴 miso.kr 글에는 이 연구 내용이 없었음(출처 교체)
-- [사실] 러브앤딥스페이스 2026 월 매출 5월 약 4900만, 6월 약 3800만, 7월 약 1030만 달러(6월 대비 약 73%↓). 기사가 '메인 스토리가 수개월 갱신 없음, 예고 스토리 미출시'를 원인 중 하나로 서술 — C(원문 확인, 수치 출처 불명), https://allthings.how/why-love-and-deepspace-revenue-crashed-73-in/ . 원인 분리 불가
+- [수집 기록] Choices 앱스토어 설명 'NEW CHAPTERS EACH WEEK' — D, https://apps.apple.com/iq/app/id1071310449
+- [수집 기록] Episode 릴리스 노트 '매주 새 스토리' — D, https://apps.apple.com/kr/app/id656971078
+- [수집 기록] Telltale TWD S1: Ep1 04-24, Ep2 06-27, Ep3 08-28, Ep4 10-09, Ep5 11-20(2012). 간격 64·62·42·42일(계산). 최종 시즌 Ep2 2018-09-25 → Ep3 2019-01-15(112일) → Ep4 03-26 — B(위키, 원문 확인), https://en.wikipedia.org/wiki/The_Walking_Dead_(video_game_series)
+- [수집 기록] 러브앤딥스페이스 3.0(2025-01)에 메인 스토리 새 장 — D, https://www.famitsu.com/article/202501/31282
+- [수집 기록] 러브앤딥스페이스 2025-12 이벤트 뒤 첫 2일 매출이 11월 전체 초과(보도) — D, Sensor Tower 블로그. 뽑기 이벤트 효과라 스토리와 분리 안 됨.
+- [수집 기록] 하철승(2020) 문피아 연재작 연구: 무료연재 휴재 직후 대량 이탈, 유료연재 3일 이상 휴재에서 이탈, 주 7회 이상 유리 — B(초록 확인, 표본·방법 미확인), https://www.earticle.net/Article/A386206. 앞서 쓴 miso.kr 글에는 이 연구 내용이 없었음(출처 교체)
+- [수집 기록] 러브앤딥스페이스 2026 월 매출 5월 약 4900만, 6월 약 3800만, 7월 약 1030만 달러(6월 대비 약 73%↓). 기사가 '메인 스토리가 수개월 갱신 없음, 예고 스토리 미출시'를 원인 중 하나로 서술 — C(원문 확인, 수치 출처 불명), https://allthings.how/why-love-and-deepspace-revenue-crashed-73-in/ . 원인 분리 불가
 - [해석] 공백이 매출에 미친 몫은 지금 자료로는 모름.
 
 ## 4. 성공 사례 · 실패 사례 · 반례

@@ -1,5 +1,7 @@
 # RES-076 모바일·웹 업적형 장치 — 조사 메모 (근거표)
 
+[RES-076 전체 관측 225행 · 연결 페이지 발췌 161행](../02-reference/observation-audit.csv)
+
 작성: Sonnet(수집 담당) · 기준일: 2026-12-11 · 상태: 탐색(부분 완료, 원문 대조 전)
 CSV: [data/res-076-mobile-web-achievements.csv](data/res-076-mobile-web-achievements.csv) (R076B-001~046, 46행)
 접속 환경: 공개 페이지·검색만. 앱 설치·로그인·결제 없음. 결론·시사점은 쓰지 않음(메인 담당).

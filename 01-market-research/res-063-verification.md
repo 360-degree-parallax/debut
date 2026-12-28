@@ -1,6 +1,8 @@
 # RES-063 원문 대조 결과
 
-원문 대조 결과: 확인 30 / 수정 7 / 삭제 1 / 미확인 20 (대상 58, 전체 71행)
+[RES-063 관측 71행 중 재열람 텍스트가 있는 행 66개](../02-reference/observation-audit.csv)
+
+당시 대조 결과: 확인 30 / 수정 7 / 삭제 1 / 미확인 20 (대상 58, 전체 71행)
 
 - 대상 문서: [res-063-notes.md](res-063-notes.md) · CSV [res-063-cast-production-scale.csv](data/res-063-cast-production-scale.csv)(71행)
 - 대조일: 2026-12-10 · 대조자: Claude Sonnet(수집자와 다른 세션). 결론·시사점은 쓰지 않음.

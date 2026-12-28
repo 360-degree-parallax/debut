@@ -1,5 +1,7 @@
 # BLOOM 24인 연습복 스타일링 — 모노크롬 지급품 조합 (Claude 가안)
 
+[블룸 사이드 기능](side-content.md) · 이 자료의 경연 규칙과 수치는 서바이벌 원안에만 적용한다.
+
 - 날짜: 2026-12-11 · 상태: 가안(사용자 검토 전)
 - 기준: `bloom-class-uniform-system-v1.md`의 **모노크롬 컬렉션**(main d7d93c3, 사용자 재픽스). 인물 취향은 [패션 · 취향 스키마](bloom-cast-fashion-taste-schema-claude.md).
 - 한 줄: **옷은 모두 같고, 입는 법이 사람을 말한다.**

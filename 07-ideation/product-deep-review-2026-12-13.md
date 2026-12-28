@@ -1,5 +1,7 @@
 # 제품 전체 점검과 다음 기획 제안 (2026-12-13, Claude 가안 · 사용자 검토 전)
 
+**현행 대조**　[활력·패스 삭제 DEC-241](../06-decisions/decision-log.md) · [자유 대화 보류 DEC-243](../06-decisions/decision-log.md)
+
 > 근거: 프로젝트 정의(`00-overview/project-vision.md`), 결정 DEC-100~152, 방향 정리(`direction-and-next-2026-12-13.md`), 게임 코드 `game/src/core`(시스템 약 90개 파일), 시장조사 DB 발견 카드(FND). 숫자 근거는 등급과 같이 적고, C · U 등급은 방향 근거로만 씀.
 
 ## 0. 결론

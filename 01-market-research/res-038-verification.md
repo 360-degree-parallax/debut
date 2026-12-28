@@ -1,6 +1,8 @@
 # RES-038 원문 대조 (해외 여성향 시장)
 
-원문 대조 결과: 확인 24 / 수정 5 / 삭제 0 / 미확인 0 (대상 29)
+[RES-038 관측 20행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
+
+당시 표본 29건 중 확인 24건, 수정 5건, 삭제 0건, 미확인 0건.
 
 - 날짜: 2026-12-10
 - 대조자: Claude (조사자 Codex와 다른 조사자)
@@ -33,7 +35,6 @@
 | 17 | Break My Case 10위 | CSV r10 · MD 15 | 확인 | 같은 표 10위 (coly) | — |
 | 18 | Love and Deepspace 'market breakout' (China/global) | CSV r11 · MD 16 | 수정 | [Sensor Tower 블로그 2024 일본 리포트](https://sensortower.com/blog/2024-japan-mobile-gaming-market-insights): 2023년 일본이 오토메 글로벌 매출 70%. 2024 H1 LADS 출시로 중국 비중 45%. LADS 일본 2024 1~7월 2,100만 달러 넘음(일본 오토메 매출 3위). LADS 글로벌 2억 달러(2024-08-11까지) 중 중국 65%, 일본 11% 넘음 | 'market breakout'은 뜻이 흐림. 위 숫자와 기간을 적고 B · 추정. **주의**: 같은 Sensor Tower인데 2024 H1 중국 비중이 블로그 45% vs 2025 보고서 그림 41%로 다름(추정값 수정으로 보임). 두 값을 섞지 않기 |
 | 19 | Tears of Themis 'official listing' (China/global) | CSV r12 · MD 17 | 수정 | [Google Play `com.miHoYo.tot.glb`](https://play.google.com/store/apps/details?id=com.miHoYo.tot.glb): 공식 페이지 있음. 제공사 COGNOSPHERE PTE. LTD.(HoYoverse). 다운로드 100만+. 2026-09-02 업데이트. "법정 연애 추리 게임" | `glb`는 **중국 밖 글로벌판**이라 중국 시장 근거가 아님. 시장 칸을 'global(중국 개발사)'로. 등록 사실만 보여 주며 매출 근거 아님. 등급 A · 관측(스토어 표시값) |
-| 20 | GMMTV YouTube 공식 채널 유통 | CSV r13 · MD 18 | 확인 | [BKK News 24 태국 BL 가이드 2026](https://bkknews24.com/en/entertainment/thai-bl-series-guide-2026/): "GMMTV는 방송 뒤 공식 YouTube에 전편, 다수 영어 자막" | 보도 기사 = B. 시청 수·매출 근거는 아님 |
 | 21 | iQIYI 유통 | CSV r14 · MD 19 | 확인 | [World of BL / iQIYI](https://world-of-bl.com/index.php/Main/IQIYI): 태국 BL 작품 다수가 iQIYI 목록에 있음. 일부는 VIP 유료 | 팬 위키 = 비공식 목록 → D(후보 찾기용). 단독 결론 금지 |
 | 22 | WeTV 유통 | CSV r15 · MD 20 | 확인 | [BLGL Hub 태국 BL](https://blglhub.com/thai-bl/): 2026년 태국 BL 여러 편 방영처 WeTV(예: Police in Love) | 비공식 일정 사이트 = D |
 | 23 | Viki 유통 | CSV r16 · MD 21 | 확인 | [World of BL / Platform](https://world-of-bl.com/index.php/Main/Platform): 여러 작품 "Also on Viki". BLGL Hub에도 태국 작품 방영처 Rakuten Viki | 인용한 쪽은 플랫폼 전체 색인. 'Main/Viki' 쪽이 더 정확. D |
@@ -61,3 +62,5 @@
 - 중국 행의 근거(r11·r12)는 '중국 시장'이 아니라 '중국 회사의 글로벌 성과'다. '중국 출시 보류' 권고와는 별개로, 중국 시장 크기 근거로 쓰지 않는다.
 - 태국·영어권은 근거 등급이 대부분 D다. '반응 실험만'이라는 MD 권고가 맞다. 이 근거로 시장 순위를 정하지 않는다.
 - Codex에 넘길 일: CSV를 §6 공통 헤더로 바꾸고 등급·숫자 종류를 채우기, r12 시장 칸·r20 이름 고치기, MD 4줄에 범위(총액·2025-09-01 기준·웹 범위 밖)와 '비중 하락 = 희석' 문장 넣기.
+
+[GMMTV YouTube](https://www.gmm-tv.com/contents/VEvq8/) — GMMTV는 《ENDLESS LOVE》 소개 페이지에서 공식 유튜브 채널을 연결한다. 구독자 수는 제외했다.

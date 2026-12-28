@@ -1,4 +1,7 @@
 # BLOOM TRAINING WEAR — BOYS PLANET reference board
+
+[블룸 사이드 기능](side-content.md) · 인물과 팀은 [본편 명단](../../game/data/first-cast.json)과 구분한다.
+
 2026-12-11 KST | 패션 시트 참고 자료, 미확정 초안, 신규 RES 번호 없음. 기존 SDF 자료 및 bloom-class-uniform-system-v1.md와 함께 사용.
 
 ## 이미지 및 영상 출처

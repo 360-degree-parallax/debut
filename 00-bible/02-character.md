@@ -1,6 +1,6 @@
 # DEBUT · CHARACTER 인물과 관계
 
-[첫 팀 대화 바이블](06-voices.md) · 상대별 말높이, 인물별 반응과 채널 예시
+[프로필](../game/data/roster-profile.json)에서 인물을 찾고 [관계 원문](../04-scenario/first-team-character-bible.json)에서 상대를 확인한다. [호칭](#voice-07)과 [승인 선톡](../04-scenario/first-team-character-bible.md#voice-06)을 먼저 보고 [대화 예시](06-voices.md)는 변주할 때 쓴다.
 
 [제작 기준](README.md) · [DB](../01-database/README.md) · [분야별 원문](../02-reference/README.md#02-character)
 
@@ -846,3 +846,11 @@ T12에서 태건은 부탁할 때마다 미안해하는 게 걸렸다. 매니저
 ## 집필 전 대조
 
 [승인 선톡 40편](../04-scenario/first-team-character-bible.md#voice-06)에서 상대와 유사한 상황을 찾아 앞뒤 행동을 읽는다. 위 본문의 §05·06·07은 원본의 절 번호다. 비교 대사와 AI 자유 대화 가설은 발생 사실로 저장하지 않는다.
+
+### 비교 사례 · 관계의 시점
+
+같은 관계 장면을 매니저가 관찰할 때와 직접 대답할 때로 나눠 읽는다. 인물이 아는 사실과 매니저가 추측할 수 있는 사실을 구분한다. 다섯 명의 인터뷰에서도 관찰과 감정 이입이 모두 나타났다. [쓰쿠바대 독자 인터뷰](https://klis.tsukuba.ac.jp/current-students/pdf/thesis/2016/s1311544-20161226164036A.pdf)
+
+### 비교 사례 · 고정된 역할과 선택 가능한 설정
+
+치어리더의 첫 출근이라는 공통 출발점은 유지하면서 나이와 성격을 바꿀 수 있다. DEBUT에서 호칭을 검토할 때는 직책으로 정해지는 말과 친밀도에 따라 달라지는 말을 따로 읽는다. [BLAZE: 우리들의 시즌](https://frontia.ai/episodes/6a0bdf4bdf3352328b18d07a)

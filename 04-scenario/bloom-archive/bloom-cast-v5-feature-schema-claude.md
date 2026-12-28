@@ -1,4 +1,7 @@
 # BLOOM 24인 특징 스키마 · 고도화 (V5 · Claude)
+
+[블룸 사이드 기능](side-content.md) · 인물과 팀은 [본편 명단](../../game/data/first-cast.json)과 구분한다.
+
 2026-12-11 | **Claude 가안 — 사용자 검토 전.** 외형 본문: [외형 상세](bloom-cast-v5-appearance-detail-claude.md) · 요약: [V5](bloom-cast-v5-names-appearance-claude.md)
 
 ## 0. 자료와 막힌 곳

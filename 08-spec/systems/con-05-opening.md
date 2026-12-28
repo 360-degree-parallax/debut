@@ -1,5 +1,7 @@
 # CON-05 · 첫 팀 배정과 데뷔 평가
 
+**현행 대조**　[월말 평가 코드](../../game/src/core/month-eval.ts)
+
 > 바뀜(2026-12-14): 새 저장은 **고정 4인 · 데뷔조 4명**(DEC-114 · DEC-116)이다. 아래 5명 셀렉 · 면접 질문권 · 보충 캐스팅 5일차 해금은 새 저장에서 쓰지 않는다. 4인을 넘는 판은 새로 시작할 수 없다(DEC-133). 첫 주는 튜토리얼 B이고 §2-3, 데뷔 평가 숫자는 §2-4에 있다 — DEC-114 · 116 · 117 · 119 · 131 · 133 · 155 · 157.
 
 신규 저장은 §2-3과 §2-4를 따른다. §2-2는 기존 선발형 저장과 시험을 해석하기 위한 기록이다.
@@ -34,7 +36,7 @@
 기존 저장에 남아 있는 질문·선발 이력은 보존한다. 신규 저장에 선발 절차나 보충 캐스팅을 추가하지 않는다.
 
 ## 2-2. 구 저장과 시험 전용 · DEC-081 당시 동작
-코드: `game/src/core/opening.ts` · `data/opening.json` · `config/rules.json` opening. 값은 모두 **가안**(파일 status). 원문과 달라진 점은 [옛 안]이 아니라 아래 표를 따른다.
+코드: [`game/src/core/opening.ts`](../../game/src/core/opening.ts) · [`data/opening.json`](../../game/data/opening.json) · [`config/rules.json`](../../game/config/rules.json) opening. 값은 모두 **가안**(파일 status). 원문과 달라진 점은 [옛 안]이 아니라 아래 표를 따른다.
 
 ### 흐름 (구현됨)
 | 단계 | 내용 |
@@ -85,7 +87,7 @@
 - 대표 첫인상(성격 · 왜 회사를 차렸나)은 §5 2번 그대로 미정.
 
 ## 2-3. 새 저장의 첫 주 — 튜토리얼 B (2026-12-14 추가)
-코드: `game/src/core/tutorial-b.ts` · `first-week08.ts` · `weekend.ts`. 값은 `config/rules.json` opening · weekPlan(가안). 새 저장만 쓴다.
+코드: [`game/src/core/tutorial-b.ts`](../../game/src/core/tutorial-b.ts) · `first-week08.ts` · `weekend.ts`. 값은 [`config/rules.json`](../../game/config/rules.json) opening · weekPlan(가안). 새 저장만 쓴다.
 - DAY 1에 표승재 · 진태건 · 남도하 · 안준희가 바로 배정된다(셀렉 없음, DEC-114). 달력은 월요일(`day0Weekday` 0)부터 시작.
 - DAY 1은 두 칸 모두 고정이고 첫 합동 연습을 오전에 넣는다. DAY 2는 합동 연습을 넣어야 외부 제안을 받을 수 있고, 두 방식 중 하나를 고른다(`postLock`). DAY 3부터 자유 편성(주간표, DEC-133).
 - 튜토리얼 B는 짧은 도입(`shortIntro`)과 곁가지 장면 다섯 개(나이 · 인수인계 폴더 · 정기권 · 거울 너머 · 여덟 번째 레인)로 묶인다. 「안내 건너뛰기」를 누르면 짧은 도입을 건너뛴다.

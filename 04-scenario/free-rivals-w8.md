@@ -1,5 +1,7 @@
 # 8주 무료 구간 시안 〈앞 팀과 뒤 팀〉
 
+[등장 명단](../game/data/first-cast.json)의 팀 배치와 [라이벌 처리](../game/src/core/rival.ts)를 함께 본다. 블룸 원안의 순위는 첫 팀이 아는 정보에 포함하지 않는다.
+
 [20인 바이블](https://github.com/360-degree-parallax/debut/blob/f87fb75c43999eab83b3e156d7f74103947dd2ac/04-scenario/rival-cast-bible.md) · [게임 대본](../game/data/rival-week8.json) · [분기 검사](../game/tests/rival-week8.test.ts)
 
 2주차에 승재가 영상에서 잘 나온 시각을 적어 두던 습관을 매니저가 기억한다. 1주차는 일신기획 네 명만 만난다. 9주차 태건의 옛 팀과 사진 이야기는 열지 않는다. 아래는 새로 넣은 부분만 모은 통독용 원고다. 조건이 다른 대사도 검토할 수 있게 나란히 실었다.

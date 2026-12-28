@@ -2,14 +2,14 @@
 
 네 명의 첫 팀을 데뷔시키는 아이돌 매니지먼트 게임입니다. 한 주의 연습 일정을 짜고, 멤버에게 온 LINK에 답하고, PULSE에 올라온 반응을 살피며 다음 일정을 결정합니다.
 
-**[시험판 플레이](https://360-degree-parallax.github.io/debut/play/)** · [게임 개발 안내](game/README.md) · [작업별 바이블](AGENTS.md#작업별-바이블) · [결정 기록](06-decisions/decision-log.md)
+**[시험판 플레이](https://360-degree-parallax.github.io/debut/play/)** · [게임 개발 안내](game/README.md) · [분야별 바이블](00-bible/README.md) · [원문으로 확인한 사례](02-reference/source-review.md) · [결정 기록](06-decisions/decision-log.md)
 
 ## 어디서 시작할까요?
 
 | 하고 싶은 일 | 출발점 |
 |---|---|
 | 게임의 흐름 이해하기 | [첫 출근부터 데뷔까지](07-ideation/flow-to-debut-2026-12-12.md) · [주간 운영](game/docs/plans/studio.md) |
-| 장면 쓰기·캐릭터 그리기 | [작업별 바이블](AGENTS.md#작업별-바이블)에서 작업에 맞는 기준을 고른 뒤 [시나리오 지도](04-scenario/README.md)에서 장면을 찾습니다. |
+| 장면 쓰기·캐릭터 그리기 | [분야별 바이블](00-bible/README.md) · [원문으로 확인한 사례](02-reference/source-review.md)에서 작업에 맞는 기준을 고른 뒤 [시나리오 지도](04-scenario/README.md)에서 장면을 찾습니다. |
 | 기능 설계·구현하기 | [시스템 설계](08-spec/README.md) · [기술 사양](game/docs/tech-spec.md) · [작업 중인 파일](game/docs/claims.md) |
 | 제안과 확정 사항 구분하기 | [기획안](07-ideation/README.md)의 채택 여부를 [결정 기록](06-decisions/decision-log.md)에서 확인합니다. |
 

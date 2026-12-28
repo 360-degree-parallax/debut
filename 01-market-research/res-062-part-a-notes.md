@@ -1,5 +1,7 @@
 # RES-062 파트 A 노트: 직캠 확산 · 순위 역전 사례 (관측만)
 
+[당시 검증표](res-062-verification.md) · [RES-062 전체 관측 117행 · 연결 페이지 발췌 87행](../02-reference/observation-audit.csv)
+
 작성: 조사 보조, 2026-12-10. 근거 CSV: [data/res-062-p1-a.csv](data/res-062-p1-a.csv) (R062A-001~042). 결론·시사점은 쓰지 않음(메인이 씀).
 
 ## 1. 방법

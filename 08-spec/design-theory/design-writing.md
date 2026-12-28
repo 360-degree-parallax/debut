@@ -1,5 +1,7 @@
 # 05 · 기획서를 줄여도 무엇을 만들어야 하는지 알 수 있을까?
 
+공개 슬라이드의 원문과 번역·편집을 구분한다. DEBUT 문서에 적용한 축약 예시는 원저자의 발언으로 인용하지 않는다.
+
 2026-12-16 · 기획 참고 및 편집 검토안 · [목차](README.md)
 
 **출처**　Damion Schubert, BioWare Austin, GDC 2008. 김기웅 번역, 정진호 편집. [쩌는 게임 기획서 이렇게 쓴다](https://www.slideshare.net/slideshow/ss-30557563/30557563) · [공식 뷰어](https://www.slideshare.net/slideshow/embed_code/key/IpKXj3O3UX64Eh)에서 한국어판 1–81쪽을 확인했다. 쪽수는 뷰어 기준이다.

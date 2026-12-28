@@ -1,5 +1,7 @@
 # 약속이 쌓인 뒤 · 네 사람의 개인 LINK와 만남
 
+[경로별 검사](../game/tests/fandom-attitude.test.ts)　사과만 한 경우, 약속을 수습한 경우, 두 번 연속 지킨 경우를 멤버별로 비교한다.
+
 [게임 원고](../game/data/fandom-attitude.json) · [기본 선톡](fandom-followup.md) · [답장](fandom-reply.md) · [약속 결과와 연기](fandom-promise.md) · [사과 이후](fandom-repair.md)
 
 ## 적용 순서

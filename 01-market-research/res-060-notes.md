@@ -1,5 +1,7 @@
 # RES-060 가설 반증 조사: 남자 아이돌 관계·군상극 + 육성·경연 서브 게임이 "팔린다"는 가설
 
+[당시 검증표](res-060-verification.md) · [RES-060 전체 관측 124행 · 연결 페이지 발췌 107행](../02-reference/observation-audit.csv)
+
 작성: Sonnet 조사 보조, 2026-12-10. 상태: 근거표 단계(원문 대조 전). 결론·시사점은 쓰지 않음(메인이 씀).
 CSV: [data/res-060-relationship-idol-falsify.csv](data/res-060-relationship-idol-falsify.csv) (R060-001~124, 공통 헤더 + kind, doc_section)
 

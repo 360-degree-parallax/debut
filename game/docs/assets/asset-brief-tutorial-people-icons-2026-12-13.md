@@ -15,7 +15,7 @@
 | DAY 6 | 출근 → **선배 매니저 방문**(세 번째 의자) → 도하에게 이력 써도 되는지 묻기(동의) → 누구 이름으로 연락할지 고르기 → **행사 담당자 미팅**(카드를 실제로 했을 때만) → 도하의 질문 | 선배 매니저 · 도하 · 행사 담당자 · 대표 |
 | DAY 7 | 아침 팀 상황 보고(대표) → 대관 인계 → 저녁 **준희 전화**(그날 통화 가능하면 통화 화면, 아니면 LINK) → 현관(간판 다시 붙임) | 대표 · 준희 · 넷 |
 
-대사 수(대본 장면만): 준희 111 · 승재 68 · 도하 50 · 대표 41 · 태건 32 · 선배 매니저 12 · 트레이너 6 · 대관 담당자 5 · 행사 담당자 4. 대본 원문은 `docs/text-handoff/codex-day1~7-*.md`, 게임 데이터는 `data/tutorial-scenes.json`(장면 48개, `who` · `mood` 칸).
+대사 수(대본 장면만): 준희 111 · 승재 68 · 도하 50 · 대표 41 · 태건 32 · 선배 매니저 12 · 트레이너 6 · 대관 담당자 5 · 행사 담당자 4. 대본 원문은 `docs/text-handoff/codex-day1~7-*.md`, 게임 데이터는 [`data/tutorial-scenes.json`](../../data/tutorial-scenes.json)(장면 48개, `who` · `mood` 칸).
 
 ## 2. 인물 — 지금 상태와 규격
 ### 쓰이는 화면
@@ -27,7 +27,7 @@
 ### 파일 규격 (지금 있는 것과 같게)
 - `public/roster/illustration/standing/<id>/idle-web/<표정>.webp` — 768×960, 숨 쉬는 움직임 20칸, 600KB 안쪽.
 - `.../cutout-web/<표정>.webp` — 같은 구도 정지 그림(움직임 끄기 설정에서 씀).
-- 표정 이름은 자유. `data/expression-alias.json` `people.<id>`에 게임 공통 이름표 → 파일 이름을 적으면 연결됨.
+- 표정 이름은 자유. [`data/expression-alias.json`](../../data/expression-alias.json) `people.<id>`에 게임 공통 이름표 → 파일 이름을 적으면 연결됨.
 - 게임 공통 이름표: `neutral` · `smile` · `focus` · `stern` · `down` · `surprise` · `ok`. 장면 줄의 기분 값은 `moodMap`으로 여기에 모임(예: grin → smile, tired → down, surprised → surprise). **새 이름표가 필요하면 제안해 주면 Claude가 추가함**(예: 머쓱 · 웃음 참기).
 - 표정은 장면 글의 분위기로만 고름. 숨김 값(관계 숫자 · 기질 등)으로 고르지 않음.
 

@@ -1,5 +1,7 @@
 # 첫 팀 원고 234건 · 검수와 플레이
 
+[장면 154편](../game/data/series-154.json)과 [공개 글 80건](../game/data/series-80.json)이 기존 234건이다. [조건부 276건](../game/data/conditional-276.json)을 포함한 검수 목록은 510건이다. 한 회차에 모두 열리지는 않는다.
+
 2026-12-21 · [#305](https://github.com/360-degree-parallax/debut/pull/305) · main 95cb455c 기준 · [편성표](https://github.com/360-degree-parallax/debut/blob/95cb455c/04-scenario/event-map.html)
 
 ## 대조 기준

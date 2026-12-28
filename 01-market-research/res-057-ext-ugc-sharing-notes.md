@@ -1,5 +1,8 @@
 # RES-057 후속 유저 생성 콘텐츠·게임 결과 공유의 오가닉 유입 — 탐색 초안
-2026-12-11 | 수집 Sonnet | 상태: 탐색 초안 — 메인 검수·원문 대조 전 | 조사 시간 약 8분 | 실제 상품 체험 안 함
+
+[RES-057 전체 관측 24행 · 연결 페이지 발췌 12행](../02-reference/observation-audit.csv)
+
+2026-12-11 탐색 기록 · 원문 대조 전
 
 근거표: [data/res-057-ext-ugc-sharing.csv](data/res-057-ext-ugc-sharing.csv) (R057X-001~015). 기존 RES-057 본문은 가설 초안이라 수치를 다시 모으지 않고 이 파일에서 공유·2차 창작 사례만 덧붙임.
 
@@ -20,7 +23,7 @@
 
 ## 3. 관측과 출처
 - [사실, B] Wordle: 일 트래픽 11월 이후 90명→200만명, 언급 트윗 약 170만, 격자 이모지 트윗 1월 1~13일 약 120만. 격자는 이용자가 손으로 적다가 제작자가 공유 버튼에 넣음. [BuzzFeed News 2022-01-16](https://www.buzzfeednews.com/article/stefficao/how-wordle-went-viral-strategy) (WebFetch 요약으로 읽음, 원문 전문 대조 전)
-- [사실] '1월 초 30만명' 값은 열어본 원문(BuzzFeed·TechCrunch)에 없어 근거 없음으로 뺌. TechCrunch(2022-05)는 와들 인터뷰의 '2022-01 약 200만 명 플레이'만 확인. 200만은 일 이용자가 아니라 플레이한 사람 수 서술일 수 있음.
+- [수집 기록] '1월 초 30만명' 값은 열어본 원문(BuzzFeed·TechCrunch)에 없어 근거 없음으로 뺌. TechCrunch(2022-05)는 와들 인터뷰의 '2022-01 약 200만 명 플레이'만 확인. 200만은 일 이용자가 아니라 플레이한 사람 수 서술일 수 있음.
 - [사실, D] Wordle 공유 감소: 하루 트위터 공유가 2022-02 피크 약 35만에서 2022-09 약 3만 2천으로 91% 감소(스니펫). [WordFinder](https://wordfinder.yourdictionary.com/blog/is-wordle-dying-the-data-weighs-in)
 - [사실, D] Spotify Wrapped 2025: 공유 6억 3천만 건 이상·참여 3억 명 이상(Q4 실적 요약), 다른 글은 6억 2천만, 24시간 기준 5억은 IBTimes. 값이 출처마다 다름. [Spotify](https://newsroom.spotify.com/2026-02-10/spotify-q4-2025-earnings/)
 - [모름, U] 한국 MBTI형 '18.5%·52.9%' 값: 링크 페이지를 열었으나 문장이 없음(푸망 '콘텐츠 공유율 27.6%'만 있음, 기간 없음). 원 출처 못 찾아 근거 없음으로 낮춤. 아류 게임 '허공에 외치는 느낌' 평도 링크 404라 U.

@@ -1,9 +1,11 @@
 # RES-037 세션 경쟁
-2026-12-10 | Codex | 공개 문서 기반 15개 사례, 실측 미완
+
+[관측표](data/res-037-session-competitors.csv) · [당시 검증표](res-037-verification.md) · [RES-037 관측 14행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
+
+2026-12-10 | Codex | 공개 문서 기반 14개 사례, 실측 미완
 ## 경쟁 단위
 - CENTER (web): 15–30분/런, 육성·선택. https://afterwork-game.itch.io/center-kpop
 - PLAYORA (web): 104주 게임 내 월별 평가, 육성·평가. https://playora.lol/idol/
-- Fandom Tycoon (web): 미측정, 방치형 관리. https://metadream.itch.io/fandom-tycoon/devlog/1785332/fandom-tycoon-major-visual-overhaul-whats-new
 - Frontia (web): 미측정, 캐릭터 대화/에피소드. https://help.frontia.ai/en/help/soul/soul-basics
 - Melloy (web): 미측정, 채팅·소설. https://melloy.io/
 - Yuwol (web): 미측정, 캐릭터 서비스. https://www.pigmalion.studio/

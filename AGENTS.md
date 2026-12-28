@@ -2,6 +2,8 @@
 
 Codex와 Claude 공통. **요청한 결과와 유지할 부분을 먼저 구분하고, 해당 작업의 행만 따라간다.** 질문·검토만 요청받으면 답변으로 끝낸다. 시안 채택, 구현, 병합, 배포는 별개다.
 
+<a id="landscape"></a>
+
 ## 절대 규칙 — 가로 화면만 만든다 (DEC-193 · 2026-12-22 사용자 확정)
 
 **DEBUT은 폰·태블릿·PC 모두 가로 화면 전용이다. 세로 화면은 기획·시안·와이어·구현·검수·캡처 어디에서도 만들지 않는다.** Codex와 Claude, 맡긴 하위 작업 모두에 적용한다.
@@ -11,8 +13,6 @@ Codex와 Claude 공통. **요청한 결과와 유지할 부분을 먼저 구분�
 - 다른 문서의 320·375·390·430px 세로 폭 기준보다 이 규칙이 먼저다. 하위 작업 지시서에도 「가로 전용」을 적는다.
 
 ## 절대 규칙 — 이벤트는 이벤트 툴로만 고친다 (2026-12-27 사용자 요청)
-
-Codex와 Claude, 맡긴 하위 작업 모두에 적용한다.
 
 - 이벤트의 글 · 조건 · 지표 · 배치는 [이벤트 툴](https://360-degree-parallax.github.io/debut/play/events.html)로만 고친다([쓰는 법](AGENT-WORKFLOWS.md#이벤트맵-사용과-갱신)).
 - 이벤트 자료 파일(`game/data/event-*.json`과 이벤트 글이 든 자료)을 손이나 스크립트로 직접 고치지 않는다. 잠금 검사는 `game/tools/event-lock.mjs`다.
@@ -41,6 +41,7 @@ Codex와 Claude 모두 변경·제작·검수 작업 시작 시 [PROJECT.md](PRO
 | 기획·운영·밸런스 | [GAME](00-bible/01-game.md) | [기획과 실측](AGENT-WORKFLOWS.md#planning) |
 | 인물·관계·호칭 | [CHARACTER](00-bible/02-character.md) | [화법](00-bible/02-character.md#voice) |
 | 대사·SNS·사건·예시 한 줄 | [SCENARIO](00-bible/03-scenario.md) | [초고 전 필수 원문과 문체 검수](AGENT-WORKFLOWS.md#writing) |
+| 상대별 대화 예시 | [VOICES](00-bible/06-voices.md) | [승인 선톡](04-scenario/first-team-character-bible.md#voice-06) |
 | 화면·시안·모션 | [UX/BX · 어두운 톤(DEC-209) · 픽셀 재질(DEC-259)](00-bible/04-ux-bx.md#fanlight) | [화면 규격과 상태](AGENT-WORKFLOWS.md#ux-bx) |
 | 도트·CG·이미지 | [ART](00-bible/05-art.md) | [승인 원화와 연결](AGENT-WORKFLOWS.md#assets) |
 

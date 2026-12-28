@@ -1,6 +1,8 @@
 # RES-032 원문 대조 결과
 
-원문 대조 결과: 확인 25 / 수정 5 / 삭제 0 / 미확인 3 (대상 33)
+[RES-032 관측 500행 중 재열람 텍스트가 있는 행 0개](../02-reference/observation-audit.csv)
+
+당시 표본 33건 중 확인 25건, 수정 5건, 삭제 0건, 미확인 3건.
 
 - 대상 문서: [res-032-willingness-to-pay.md](res-032-willingness-to-pay.md) · [data/res-032-willingness-to-pay.csv](data/res-032-willingness-to-pay.csv)
 - 대조일: 2026-12-10 · 대조: Claude(독립 검증, 조사자와 다른 세션)

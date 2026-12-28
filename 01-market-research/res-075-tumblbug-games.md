@@ -1,4 +1,9 @@
 # RES-075 텀블벅 게임·비주얼노벨 펀딩 시장 — 결론과 프블 펀딩안
+
+목표액, 최종 후원액, 수수료와 제작비를 제외한 실수령액은 별도다. 프로젝트 수와 후원자 수의 분모도 다르다.
+
+[RES-075 전체 관측 780행 · 연결 페이지 발췌 146행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론·수집 스크립트) · 코딩·기사·정책·심층 수집 Sonnet | 상태: **부분 완료** — 텀블벅 숫자는 서버 원문을 직접 수집(A). 기사·정책·심층 줄은 수집자 자체 확인만 했고 독립 원문 대조 전
 근거: [프로젝트 표](data/res-075/projects.csv)(267개, 2022~2026 시작 197개) · [성인 인증 등 상세 없음](data/res-075/projects-no-detail.csv)(64개) · [집계 CSV](data/res-075-tumblbug-games.csv)(76행) · [리워드 CSV](data/res-075-tumblbug-vnnotice-rewards.csv)(77행) · [기사 근거](data/res-075-tumblbug-vnnotice.csv)(549행) · [정책](res-075-tumblbug-policy-notes.md) · [심층 6개](res-075-tumblbug-deep-notes.md) · [상세페이지 분석 대상 40개](data/res-075/page-analysis-targets.csv)
 연동: DEC-009(가격 미정) · DEC-012(앱은 나중) · DEC-022 · DEC-032 · RES-028(제작 경제성) · RES-045 · RES-048 · RES-065(과금) · RES-073(첫 결제 UX)

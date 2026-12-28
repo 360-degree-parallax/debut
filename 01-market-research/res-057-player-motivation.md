@@ -1,4 +1,7 @@
 # DEBUT 플레이 동기·오가닉 전환 보강
+
+[관측표](data/res-057-player-motivation.csv) · [RES-057 전체 관측 24행 · 연결 페이지 발췌 12행](../02-reference/observation-audit.csv)
+
 > **RES-057** — Codex 탐색 초안. 2026-12-10 Claude가 번호를 붙이고 파일 이름을 바꿈(옛 이름 `bloom-player-motivation-conversion-draft.md`). 원문 대조: [res-055-057-verification.md](res-055-057-verification.md)
 2026-12-11 KST | Codex | 번호 없는 탐색 초안, Claude 번호 배정 및 독립 검수 대기.
 ## 1. 결론

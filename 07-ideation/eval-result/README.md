@@ -48,7 +48,7 @@
 
 ## 4. 지금 쓸 그림과 대사
 
-대사는 `game/data/studio.json`의 `exam`에 있는 글 그대로다. 새로 쓴 대사는 없다. 그림도 모두 게임에 있는 새 얼굴 그림이며, 대사와 어울리는 것으로 골랐다.
+대사는 [`game/data/studio.json`](../../game/data/studio.json)의 `exam`에 있는 글 그대로다. 새로 쓴 대사는 없다. 그림도 모두 게임에 있는 새 얼굴 그림이며, 대사와 어울리는 것으로 골랐다.
 
 | 멤버 | 통과 | 그림 | 미달 | 그림 |
 |---|---|---|---|---|
@@ -101,10 +101,10 @@
 
 | 파일 | 할 일 |
 |---|---|
-| `game/src/ui/MonthEval.tsx` | `Result`를 새 배치로. `Grow`의 마지막 차례 팀 막대만 멈춤 |
-| `game/src/ui/month-px.css` | 결과 화면 모양 |
-| `game/data/studio.json` | `exam` 글은 그대로 읽음 |
-| `game/data/morning.json` | 「기준보다 +{n}점」 「이번 달 가장 많이 성장했어요」 두 줄 추가(`_todo`) |
+| [`game/src/ui/MonthEval.tsx`](../../game/src/ui/MonthEval.tsx) | `Result`를 새 배치로. `Grow`의 마지막 차례 팀 막대만 멈춤 |
+| [`game/src/ui/month-px.css`](../../game/src/ui/month-px.css) | 결과 화면 모양 |
+| [`game/data/studio.json`](../../game/data/studio.json) | `exam` 글은 그대로 읽음 |
+| [`game/data/morning.json`](../../game/data/morning.json) | 「기준보다 +{n}점」 「이번 달 가장 많이 성장했어요」 두 줄 추가(`_todo`) |
 | 새 데이터 | 멤버 × 결과의 그림 표. 코드에 파일 이름을 흩어 놓지 않음 |
 
 판정, 의욕 보상, 보충 연습, 저장 값은 바꾸지 않는다. 화면 진행 단계(`compare → order → grow → result`)도 그대로다.

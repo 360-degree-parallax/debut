@@ -1,5 +1,7 @@
 # BLOOM 24인 패션 · 취향 스키마 (Claude 가안)
 
+[블룸 사이드 기능](side-content.md) · 이 자료의 경연 규칙과 수치는 서바이벌 원안에만 적용한다.
+
 - 날짜: 2026-12-11 · 상태: 가안(사용자 검토 전) · 근거 조사: RES-077
 - 기준: V5 이름 · 외형(DEC-035 · DEC-036), [외형 상세](bloom-cast-v5-appearance-detail-claude.md), [19인 시트](bloom-cast-19-sheets-claude.md)
 - 목적: 일러스트가 밋밋하지 않게 인물마다 옷의 정체성을 세우고, 장면 · 대사에 바로 쓸 취향 데이터를 만든다.

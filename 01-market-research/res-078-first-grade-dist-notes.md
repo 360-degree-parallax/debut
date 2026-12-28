@@ -1,5 +1,7 @@
 # RES-078 수집 D: 서바이벌 첫 등급평가 분포 (근거표)
 
+[RES-078 전체 관측 267행 · 연결 페이지 발췌 144행](../02-reference/observation-audit.csv)
+
 수집일 2026-12-11. 근거 CSV: [data/res-078-first-grade-dist.csv](data/res-078-first-grade-dist.csv) (R078D-001~052, 52행).
 범위: 등급 집계 수준만. 개인 이름·나이·논란은 적지 않음. 결론·시사점은 쓰지 않음(메인이 씀).
 기사 원문을 연 것은 B, 검색 스니펫만 본 것은 D, 못 찾은 것은 U(모름).

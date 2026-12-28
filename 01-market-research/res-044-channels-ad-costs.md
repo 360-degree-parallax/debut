@@ -1,7 +1,11 @@
 # RES-044 4개 시장 채널·유료 광고 (한국 먼저)
 
+2026년 미국 성인 여성의 유튜브 이용률은 83%, 성인 전체는 84%다. 한국 숏폼 시청자 기준과 분모가 다르다. [Pew 원표](https://www.pewresearch.org/internet/fact-sheet/social-media/) · [추가 대조표](../02-reference/source-followup.md)
+
+[당시 검증표](res-044-verification.md) · [RES-044 전체 관측 83행 · 최초 발췌 42행](../02-reference/observation-audit.csv)
+
 - 주제: 한국·일본·대만·미국의 숏폼 채널 이용, 공개된 광고 단가(CPM·CPC·CPI), 숏드라마 앱의 광고 방식, AI 광고 규칙(메모만), 1인 시험 예산 계산
-- 작성: Claude(서브 조사) · 기준일 2026-12-10 · 상태: **탐색**(다른 조사자의 원문 대조 전)
+- 작성: Claude(서브 조사) · 기준일 2026-12-10 · 상태: **탐색**(후속 대조 범위는 상단 표 참조)
 - 데이터: [data/res-044-channels-ad-costs.csv](data/res-044-channels-ad-costs.csv) (83행, 출처 18개)
 - 원자료(HTML·PDF)는 세션 작업 폴더에만 둠. 접속 지역: 이 환경의 미국 쪽 프록시(지역을 바꾸지 않음). 언어판은 각 페이지 기본판.
 - 범위 밖: 시장 규모(RES-030), 소재 수용성(RES-043), 결제·법 깊이(RES-045)

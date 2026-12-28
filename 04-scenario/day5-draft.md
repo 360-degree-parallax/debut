@@ -1,6 +1,6 @@
 # DAY 05 · 태건아 너 벌써 팬 생겼다
 
-금요일 · 진태건 · [집필 바이블](scenario-writing-bible.md) 기준 검토 원고
+금요일 · 진태건 · 검토 원고 · [실행 대본](../game/data/day5.json) · [현행 집필 기준](../00-bible/03-scenario.md)
 
 ## 연습실
 

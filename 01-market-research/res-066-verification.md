@@ -1,9 +1,11 @@
 # RES-066 원문 대조 결과
 
-원문 대조 결과: 확인 35 / 수정 6 / 강등 2 / 미확인 0 (대상 43)
+[RES-066 관측 43행 중 재열람 텍스트가 있는 행 37개](../02-reference/observation-audit.csv)
+
+당시 대조 결과: 확인 35 / 수정 6 / 강등 2 / 미확인 0 (대상 43)
 
 - 대상 문서: [res-066-token-unit-economics-notes.md](res-066-token-unit-economics-notes.md) · [data/res-066-token-unit-economics.csv](data/res-066-token-unit-economics.csv)
-- 대조일: 2026-12-11 · 대조자: Sonnet(조사자와 다른 세션)
+- 대조일: 2026-12-11 · 별도 세션 검토
 - 방법: 가격표 3곳(Anthropic·OpenAI·Google)과 Character.AI 관련 보도 원문을 WebFetch로 하나씩 열어 값·날짜를 봄. 계산 줄(C)은 식을 다시 계산하고 가정 표기를 봄. 로그인·결제 없음.
 - 가격표 24줄(R066-001~024)은 모두 원문과 일치. Google 가격 페이지는 앞 10만 자만 읽음(보관료·날짜별 가격은 그 안에서 확인).
 - 계산 6줄(R066-034~036·042·043과 부속)은 모두 맞음. 가정값은 limitations에 가정이라고 적혀 있음. 고친 것은 R066-042 식 글의 오타 하나.

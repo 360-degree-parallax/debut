@@ -1,9 +1,11 @@
 # RES-072 원문 대조 결과
 
-원문 대조 결과: 확인 10 / 수정 6 / 강등 1 / 미확인 2 (대상 19)
+[RES-072 관측 19행 중 재열람 텍스트가 있는 행 15개](../02-reference/observation-audit.csv)
+
+당시 대조 결과: 확인 10 / 수정 6 / 강등 1 / 미확인 2 (대상 19)
 
 - 대상 문서: [res-072-replay-motivation-notes.md](res-072-replay-motivation-notes.md) · [data/res-072-replay-motivation.csv](data/res-072-replay-motivation.csv)
-- 대조일: 2026-12-11 · 대조자: Sonnet(조사자와 다른 세션)
+- 대조일: 2026-12-11 · 별도 세션 검토
 - 방법: Steam 업적 통계 6개 페이지는 페이지 안 달성률 데이터를 전부 읽어 줄과 맞춤. itch.io 코멘트 3개와 Broccoli 공지 PDF는 원문을 열어 읽음. 요청 사이 약 2초. 로그인·연령 확인 없음. 코멘트 작성자 이름은 적지 않음.
 - 막힌 곳 (우회 안 함)
   - Reddit 미러(`cal1.lr.ggtyler.dev`) 접속 실패, old.reddit 403 (2026-12-11): R072-008·009. 직접 확인: https://old.reddit.com/r/otomegames/comments/jl791z/ 의 Café Enchanté megathread 코멘트를 브라우저로 열기.

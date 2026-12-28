@@ -1,6 +1,6 @@
 # 첫 팀 8주 · 제안부터 월말 면담까지
 
-첫 팀 무료 구간에서 새로 열린 사건에 적용한다. 진행 중인 옛 사건에는 기존 선택과 답장을 유지한다. 주차별로 장면을 강제로 배정하지 않는다. 원고와 연결 조건은 [first-team-stories.ts](../game/src/core/first-team-stories.ts), 검수 경로는 [테스트](../game/tests/first-team-stories.test.ts)에 있다.
+첫 팀 무료 구간의 새 사건에만 적용한다. 저장을 불러왔을 때 이미 시작한 사건은 원래 선택과 답장을 유지한다. 주차별로 장면을 강제로 배정하지 않는다. 원고와 연결 조건은 [first-team-stories.ts](../game/src/core/first-team-stories.ts), 검수 경로는 [테스트](../game/tests/first-team-stories.test.ts)에 있다.
 
 ## 04 · 둘이 찍자고 한 사람
 

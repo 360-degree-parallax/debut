@@ -1,9 +1,11 @@
 # RES-074 원문 대조 결과
 
-원문 대조 결과: 확인 7 / 수정 8 / 강등 0 / 미확인 0 (대상 15, 새 줄 R074-016 1개 추가)
+[RES-074 관측 16행 중 재열람 텍스트가 있는 행 10개](../02-reference/observation-audit.csv)
+
+당시 대조 결과: 확인 7 / 수정 8 / 강등 0 / 미확인 0 (대상 15, 새 줄 R074-016 1개 추가)
 
 - 대상 문서: [res-074-ai-chat-service-failures-notes.md](res-074-ai-chat-service-failures-notes.md) · [data/res-074-ai-chat-service-failures.csv](data/res-074-ai-chat-service-failures.csv)
-- 대조일: 2026-12-11 · 대조자: Sonnet(조사자와 다른 세션)
+- 대조일: 2026-12-11 · 별도 세션 검토
 - 방법: source_url을 curl로 하나씩 열어(약 2초 간격) 대조. 로그인·가입·결제 안 함. 이름·아이디는 모으지 않음.
 - 막힌 곳 2곳:
   - https://www.businessinsider.in/tech/news/an-ai-company-restored-erotic-roleplay-to-its-chatbot-after-an-update-separated-users-from-their-partners-report-says/articleshow/99015230.cms : 프록시가 502(접속 불가). R074-003은 로이터 재게시(Globe and Mail)로 바꿔 확인. BI의 정정문은 직접 확인 못 함(직접 확인: 위 주소를 브라우저로 열기).

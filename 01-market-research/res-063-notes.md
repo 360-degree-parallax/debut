@@ -1,5 +1,7 @@
 # RES-063 등장인물 수와 제작 규모 비교 — 관측 메모
 
+[당시 검증표](res-063-verification.md) · [RES-063 전체 관측 71행 · 연결 페이지 발췌 66행](../02-reference/observation-audit.csv)
+
 작성: Claude(서브 조사), 2026-12-10. 상태: 원문 대조 전. 결론·시사점은 쓰지 않음(메인이 씀).
 CSV: [data/res-063-cast-production-scale.csv](data/res-063-cast-production-scale.csv) (R063-001~071)
 

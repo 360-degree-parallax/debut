@@ -1,4 +1,5 @@
-> **레퍼런스 전용** · 현행 기준은 [02-character](../00-bible/02-character.md)에서 관리한다. [자료별 사용 범위](../02-reference/README.md#02-character)를 확인한다. 아래 원문의 과거 지시·수치·검토안은 현행 규칙에 우선하지 않는다.
+> **비교 자료** · [현행 기준](../00-bible/02-character.md) · [근거 목록](../02-reference/README.md)
+> 옛 글은 당시 계정으로 읽고, 현재 계정은 저장 ID로 찾는다. [계정 명부](../game/data/fan-archive.json)
 
 # DEBUT · PULSE 팬덤 캐릭터 제작 바이블
 

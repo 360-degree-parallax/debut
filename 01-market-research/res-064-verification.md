@@ -1,9 +1,11 @@
 # RES-064 원문 대조 결과
 
-원문 대조 결과: 확인 19 / 수정 4 / 강등 0 / 미확인 0 (대상 23, 추가 1줄 R064-024)
+[RES-064 관측 24행 중 재열람 텍스트가 있는 행 16개](../02-reference/observation-audit.csv)
 
-- 대상 문서: [res-064-authored-story-ai-chat-notes.md](res-064-authored-story-ai-chat-notes.md) · CSV `data/res-064-authored-story-ai-chat.csv`
-- 대조일: 2026-12-11 · 대조자: Sonnet(조사자와 다른 세션)
+당시 대조 결과: 확인 19 / 수정 4 / 강등 0 / 미확인 0 (대상 23, 추가 1줄 R064-024)
+
+- 대상 문서: [res-064-authored-story-ai-chat-notes.md](res-064-authored-story-ai-chat-notes.md) · CSV [res-064-authored-story-ai-chat.csv](data/res-064-authored-story-ai-chat.csv)
+- 대조일: 2026-12-11 · 별도 세션 검토
 - 방법: source_url을 curl로 하나씩(약 2초 간격) 받아 `python3 -I`로 글만 뽑아 읽음. 로그인·결제 없음. U줄 4건은 짧게 다시 검색.
 - 막힌 곳: 없음(11개 주소 모두 열림). The Verge는 이번 대조 대상이 아님(CSV에서 이미 뺌).
 - 접속 확인한 숫자: 가격·출시일·서비스 구조 숫자는 모두 원문 대조함.

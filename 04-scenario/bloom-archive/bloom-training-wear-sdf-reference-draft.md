@@ -1,4 +1,7 @@
 # BLOOM TRAINING WEAR — SDF reference board
+
+[블룸 사이드 기능](side-content.md) · 이 자료의 경연 규칙과 수치는 서바이벌 원안에만 적용한다.
+
 2026-12-11 KST | 참고 및 후속 의상 아이데이션용 초안. 신규 RES 번호 없음. 확정 규칙은 bloom-class-uniform-system-v1.md 참조.
 ## 실제 방송 자료
 |ID|자료|URL|활용|

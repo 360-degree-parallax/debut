@@ -1,5 +1,11 @@
 # RES-024 | 프롤로그 성과 상·중·하 비교 — 첫 사건·역할·목표·관계 훅 (2026-12-10)
 
+작품 소개에서 입사 첫날의 지시는 확인된다. 프롤로그 전체 길이나 완독률은 확인되지 않았다. [하이엔터 첫 임무](https://frontia.ai/episodes/6a6a17aae45515aa4bfc47eb) · [추가 대조표](../02-reference/source-followup.md)
+
+공개 소개에서 알 수 있는 첫 사건과 플레이 중 최초로 고를 수 있는 행동을 구분한다. 프롤로그의 화면 수는 직접 확인한 경로에 한정한다.
+
+[당시 검증표](res-024-verification.md) · [RES-024 전체 관측 49행 · 최초 발췌 0행](../02-reference/observation-audit.csv)
+
 작성: Claude. 원자료: [data/res-024-prologue-benchmarks.csv](data/res-024-prologue-benchmarks.csv) (49행). 관측일 2026-12-10, 로그인 없음.
 표시: **FACT** 관측 · **INSIGHT** 해석 · **HYPOTHESIS** 가설 · **IDEA** 제안 · **LIMITATION** 한계. 상관은 원인이 아니다.
 

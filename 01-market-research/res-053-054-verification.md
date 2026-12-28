@@ -1,5 +1,7 @@
 # RES-053 · RES-054 원문 대조 결과
 
+[RES-053 관측 31행 중 재열람 텍스트가 있는 행 21개](../02-reference/observation-audit.csv)
+
 대조일: 2026-12-10 · 대조자: Claude (Codex 초안 조사자와 다른 세션)
 대상 초안: [res-053-junik-ip.md](res-053-junik-ip.md)(RES-053) · [res-054-junik-webgame.md](res-054-junik-webgame.md)(RES-054). 두 초안 파일은 고치지 않음.
 근거 CSV: [res-053-junik-ip.csv](data/res-053-junik-ip.csv)(31행) · [res-054-junik-webgame.csv](data/res-054-junik-webgame.csv)(20행)

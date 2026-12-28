@@ -1,5 +1,8 @@
 # RES-069 복수 엔딩 및 가변 세계관의 팬덤 형성 사례 — 탐색 초안
-2026-12-11 | 수집 Sonnet | 상태: 탐색 초안 — 메인 검수·원문 대조 전 | 조사 시간 약 8분 | 실제 상품 체험 안 함
+
+[관측표](data/res-069-multi-ending-fandom.csv) · [RES-069 전체 관측 18행 · 연결 페이지 발췌 14행](../02-reference/observation-audit.csv)
+
+2026-12-11 탐색 기록 · 원문 대조 전
 > **결론: [res-069-multi-ending-fandom.md](res-069-multi-ending-fandom.md)** · [원문 대조](res-069-verification.md) — 이 노트의 §6 초안은 결론 문서가 대체한다.
 
 ## 1. 핵심 질문과 가설

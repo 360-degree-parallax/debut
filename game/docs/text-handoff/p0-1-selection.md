@@ -1,13 +1,15 @@
 # 첫 팀 소개와 첫 주 보고 문구 · 구 저장 호환
 
+**현행 대조**　[가로 전용 DEC-193](../../../AGENTS.md#landscape)
+
 현재 첫 팀의 이름과 인장, 대사는 [첫 담당 팀](fixed-quartet.md)에 맞춘다. 아래는 기존 키와 호환 범위를 확인하는 자료다.
 배경: 플레이테스트 개선안 P0-1(지움 — git 기록) · 첫 7일 설계 §1 · §2 DAY1 · §3(지움 — git 기록).
 
 ## 공통 규칙
-- 파일은 모두 `game/data/opening.json`입니다.
+- 파일은 모두 [`game/data/opening.json`](../../data/opening.json)입니다.
 - 숨김 값 낱말(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐)과 실력 숫자를 쓰지 않습니다.
-- **새 사실을 만들지 않습니다.** 멤버의 과거 · 가족 · 고정 관계(누구와 원래 친함 등) · 새 설정을 지어내지 않습니다. 쓸 수 있는 사실은 `data/roster-profile.json`(고향 · 취미 · 특기 · 처음 만난 길)과 `data/roster-seeds.json`(이름 · 나이 · 포지션)뿐입니다.
-- 변수는 표에 적힌 것만 씁니다(`tests/text-sweep.test.ts`가 모르는 변수를 막음). 변수가 비면 그 자리만 빠지고 글은 그대로 나옵니다.
+- **새 사실을 만들지 않습니다.** 멤버의 과거 · 가족 · 고정 관계(누구와 원래 친함 등) · 새 설정을 지어내지 않습니다. 쓸 수 있는 사실은 [`data/roster-profile.json`](../../data/roster-profile.json)(고향 · 취미 · 특기 · 처음 만난 길)과 [`data/roster-seeds.json`](../../data/roster-seeds.json)(이름 · 나이 · 포지션)뿐입니다.
+- 변수는 표에 적힌 것만 씁니다([`tests/text-sweep.test.ts`](../../tests/text-sweep.test.ts)가 모르는 변수를 막음). 변수가 비면 그 자리만 빠지고 글은 그대로 나옵니다.
 - 쉬운 한국어, 짧은 문장. 「서울 2033식」 장면 글은 기존 `scenes` 글 말투를 따릅니다.
 
 ## 1. 첫날 팀 소개 카드 — `select.teamCard`

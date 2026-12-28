@@ -1,5 +1,7 @@
 # 다시 찾아온 날
 
+[경로별 검사](../game/tests/fandom-memory.test.ts)　한 멤버에게 한 답은 그 멤버의 후속에서만 쓰고, 새 선택을 하면 이전 기억을 갱신한다.
+
 약속을 취소한 다음 날 [못다 한 얘기](fandom-repair.md)에서 사과했다면 그 대화나 후속 행동에 맞는 첫마디가 취소 대사를 대신한다.
 
 [시나리오 집필 바이블](scenario-writing-bible.md) · [답장과 반응](fandom-reply.md) · [약속을 잡은 경우](fandom-promise.md)

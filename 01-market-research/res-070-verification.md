@@ -1,9 +1,11 @@
 # RES-070 원문 대조 결과
 
-원문 대조 결과: 확인 18 / 수정 5 / 강등 1 / 미확인 0 (대상 24)
+[RES-070 관측 24행 중 재열람 텍스트가 있는 행 18개](../02-reference/observation-audit.csv)
+
+당시 대조 결과: 확인 18 / 수정 5 / 강등 1 / 미확인 0 (대상 24)
 
 - 대상 문서: [res-070-paid-webgame-cases-notes.md](res-070-paid-webgame-cases-notes.md), [data/res-070-paid-webgame-cases.csv](data/res-070-paid-webgame-cases.csv)
-- 대조일: 2026-12-11 · 대조자: Sonnet(조사자와 다른 세션)
+- 대조일: 2026-12-11 · 별도 세션 검토
 - 방법: 줄마다 source_url을 curl로 하나씩 열음(약 2초 간격, 기본 설정 그대로). 로그인·가입 없음. 포럼 글은 집계 수치만 읽고 이름은 모으지 않음.
 - 막힌 곳: 0곳. 24개 주소 모두 열림.
 - U줄 R070-021 · 024는 다시 찾아보지 않음(시간). 그대로 둠.

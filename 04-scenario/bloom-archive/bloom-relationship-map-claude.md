@@ -1,4 +1,7 @@
 # BLOOM 24인 관계도 (Claude)
+
+[블룸 사이드 기능](side-content.md) · 인물과 팀은 [본편 명단](../../game/data/first-cast.json)과 구분한다.
+
 2026-12-11 | **Claude 가안 — 사용자 검토 전.** 시트: [19인](bloom-cast-19-sheets-claude.md) · 핵심 5인 관계 원안: [V2 10쌍](bloom-core-relationships-schema-v2.md)(Codex) · 수치 규칙: [밸런스 v1](bloom-growth-relationship-balance-v1.md)
 
 ## 0. 원칙 (V2 · 밸런스 v1을 따름)

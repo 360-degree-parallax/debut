@@ -1,4 +1,7 @@
 # RES-070 독립 유료 웹게임의 사업 성공·실패 — 결론
+
+[RES-070 전체 관측 24행 · 연결 페이지 발췌 18행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론) · 수집·대조 Sonnet(서로 다른 세션) | 상태: **원문 대조 끝** — 확인 18 · 수정 5 · 강등 1 · 미확인 0(24줄, [대조](res-070-verification.md))
 근거: [노트](res-070-paid-webgame-cases-notes.md)(§6은 검수 전 초안, 이 문서가 대체) · [CSV](data/res-070-paid-webgame-cases.csv)(대조 뒤 A 2 · B 15 · C 3 · D 1 · U 3) | 연동: RES-019(포니) · RES-045(웹 결제) · RES-054(준익 웹게임) · RES-075(텀블벅) · DEC-012
 

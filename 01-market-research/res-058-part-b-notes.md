@@ -1,5 +1,7 @@
 # RES-058 P0-2 잭 잔느 — 프롤로그부터 첫 공연까지 구조 (근거표)
 
+[당시 검증표](res-058-verification.md) · [RES-058 전체 관측 616행 · 연결 페이지 발췌 410행](../02-reference/observation-audit.csv)
+
 작성: Claude(수집 Sonnet) · 기준일 2026-12-10 · 상태: 부분 완료(공식 시스템 페이지 접근 불가, 직접 플레이 없음)
 근거 CSV: [data/res-058-jack-jeanne-b.csv](data/res-058-jack-jeanne-b.csv) (R058B-001~070, 70행, doc_section 'P0-2 초반 구조')
 참고 초안: [res-058-jack-jeanne-codex.md](res-058-jack-jeanne-codex.md) §5 (Codex, 대조 전)

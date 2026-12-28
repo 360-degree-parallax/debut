@@ -142,11 +142,11 @@ HOME 머리 위에는 마지막 문자만 뜬다. 지금 코드는 혼자 읽어
 
 | 파일 | 할 일 |
 |---|---|
-| `game/src/core/realtime-dm.ts` | `deliverDm()`에 갈래 하나. 나간 시각(`plan.leftAt`)부터 3일 이상이면 상황 문자를 만들어 넣음. 답장 글은 지금도 쓰는 `vars.answers` 자리에 담으면 `rtTpl()`이 그대로 읽음 |
-| `game/src/ui/rt-store.ts` | 지금 시각을 함께 넘김. 나간 시각은 이미 `debut-rt`에 따로 저장돼 있음 |
-| `game/config/rules.json` `returnLoop` | `longAwayDays` 3(가안) 추가 |
-| `game/data/return-loop.json` | 5절의 글. `_todo` 유지 |
-| `game/src/ui/home-view.ts` | 오늘 일정의 제목과 시각 계산이 이미 있음. 같은 값을 쓰되 엔진이 화면 파일을 부르지 않게 나눔 |
+| [`game/src/core/realtime-dm.ts`](../../game/src/core/realtime-dm.ts) | `deliverDm()`에 갈래 하나. 나간 시각(`plan.leftAt`)부터 3일 이상이면 상황 문자를 만들어 넣음. 답장 글은 지금도 쓰는 `vars.answers` 자리에 담으면 `rtTpl()`이 그대로 읽음 |
+| [`game/src/ui/rt-store.ts`](../../game/src/ui/rt-store.ts) | 지금 시각을 함께 넘김. 나간 시각은 이미 `debut-rt`에 따로 저장돼 있음 |
+| [`game/config/rules.json`](../../game/config/rules.json) `returnLoop` | `longAwayDays` 3(가안) 추가 |
+| [`game/data/return-loop.json`](../../game/data/return-loop.json) | 5절의 글. `_todo` 유지 |
+| [`game/src/ui/home-view.ts`](../../game/src/ui/home-view.ts) | 오늘 일정의 제목과 시각 계산이 이미 있음. 같은 값을 쓰되 엔진이 화면 파일을 부르지 않게 나눔 |
 
 화면 파일과 저장 형식은 바꾸지 않는다.
 

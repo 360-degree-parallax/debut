@@ -1,9 +1,11 @@
 # W04 소식 탭 — 글 인계(Codex)
 
+**현행 대조**　[당시 인계와 현행 수정 절차](README.md)
+
 2026-12-12 · DEC-100. 이번 작업은 **새 문장을 코드에 넣지 않았다.** 화면에 새로 생긴 글자는 짧은 이름표뿐이다. 자리글 키는 0개(`data/*.json`은 바뀌지 않음). 아래는 이름표 목록과, Codex가 쓰면 좋은 글(구조 요청)이다.
 
 ## 1. 지금 코드에 있는 이름표(문장 아님, 바꾸려면 Claude에게)
-`src/ui/Feed.tsx` · `src/ui/App.tsx`(업무폰 목록).
+[`src/ui/Feed.tsx`](../../src/ui/Feed.tsx) · [`src/ui/App.tsx`](../../src/ui/App.tsx)(업무폰 목록).
 
 | 이름표 | 보이는 곳 | 뜻 |
 |---|---|---|
@@ -11,7 +13,7 @@
 | 답 필요 / 답함 / 시한 지남 | 선택지가 달린 메일 · 기사 줄 아래 | 사건 상태(열림 / 답함 / 시한 지나 멤버가 정함) |
 | 기한 DAY n (요일) HH:MM | 〃 | 답 기한(실제 사건 기한) |
 | 업무 · {업무 이름} · DAY n | 메일 · PULSE 글 · BUZZ 핫게 아래 | 실제 업무 결과(점선 이름표) |
-| 사건 · {사건 제목} · DAY n | 〃 | 실제 사건(사건 제목은 `data/incidents.json` title) |
+| 사건 · {사건 제목} · DAY n | 〃 | 실제 사건(사건 제목은 [`data/incidents.json`](../../data/incidents.json) title) |
 | 멤버 이름표 | PULSE · BUZZ 글 아래, 실시간 키워드 옆 | 글이 가리키는 멤버(순위 아님) |
 | 실시간 · 핫게 · 말머리 · 추천 | BUZZ | 기존 |
 | 아직 글이 없다. | BUZZ 빈 칸 | 기존 문장 재사용(PULSE와 같음) |
@@ -22,4 +24,4 @@
 3. **글과 사건의 관계 한 줄** — 지금은 이름표(업무 · 사건)만 있다. 「이 반응은 어제 방송 때문」처럼 풀어 쓰려면 신호 종류(`rumor` · `sasaeng` · `botch` · `great` · `variety` · `overwork` · `pushOne` · `settle` · `crack` · `combi` · `stage` · `rest`)마다 한 줄이 필요하다. 변수 후보: `{이름}` `{업무}`. 숨김 값 이름 · 숫자 금지. 원인은 실제 신호가 있을 때만 말할 것(추정 금지).
 4. **BUZZ 팬 해석** — 핫게 제목은 기존 `data/feed.json buzz`. 같은 사건에 응원 · 분석 · 비판 해석이 나란히 놓이게 종류를 더 쓰면 좋다.
 
-변수를 새로 만들 일이 생기면 `tests/text-sweep.test.ts`의 `KNOWN`에 먼저 올린다. 이번 작업은 새 변수 없음.
+변수를 새로 만들 일이 생기면 [`tests/text-sweep.test.ts`](../../tests/text-sweep.test.ts)의 `KNOWN`에 먼저 올린다. 이번 작업은 새 변수 없음.

@@ -7,7 +7,7 @@
 2. `08-spec/systems/con-05-next-gen.md` — 특히 5절 「재계약 시즌 초기 기획」 · 6절
 3. `06-decisions/decision-log.md` DEC-048 · 057 · 089 · 093 · 097 · 098 · 104 · 105
 4. `game/docs/text-handoff/codex-brief.md` — 글 문법(`{이름:은/는}` · `|` 말풍선 나누기 · 화법 f/d/e/p), 숨김 값 규칙
-5. 라이벌 관련 지금 코드(읽기만): `game/data/feed.json`(rivalGroups · rivalCompany) · `game/data/activity.json`(rivals · nova) · `game/src/core/alumni-night.ts`(두 명단을 잇는 곳) · `game/docs/tech-spec.md` §24
+5. 라이벌 관련 지금 코드(읽기만): [`game/data/feed.json`](../game/data/feed.json)(rivalGroups · rivalCompany) · [`game/data/activity.json`](../game/data/activity.json)(rivals · nova) · [`game/src/core/alumni-night.ts`](../game/src/core/alumni-night.ts)(두 명단을 잇는 곳) · `game/docs/tech-spec.md` §24
 
 ## 1. 과제 A — 재계약 시즌 세부 (기획 + 글)
 결과 파일(Codex가 만들 파일 · 아직 없음): `08-spec/systems/con-05-renewal.md` + 글 초안 `07-ideation/data/con05-renewal-text.json`

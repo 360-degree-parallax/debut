@@ -1,5 +1,7 @@
 # P2 추억 앨범 — 기획 초안 (2026-12-13)
 
+**현행 대조**　[앨범 코드](../game/src/core/album.ts)
+
 > 출처: [제품 딥 리뷰](product-deep-review-2026-12-13.md) P2. 사용자 선택 「P2 추억 앨범, P3 기억하는 멤버」(2026-12-13).
 > 짝 문서: [기억하는 멤버](remembering-member-ai-2026-12-13.md). 결정 전 초안이다. 결정은 맨 아래 질문으로 받는다(받으면 DEC-153).
 
@@ -42,7 +44,7 @@ interface AlbumCard {
   choiceKey?: string;  // 내가 고른 답 키
 }
 ```
-- 엔진(`src/core/album.ts` (아직 없음 — 계획))은 화면 · 브라우저 API를 쓰지 않는다. 카드 목록(`data/album.json` (아직 없음 — 계획))의 글은 `_todo: codex`.
+- 엔진([`src/core/album.ts`](../game/src/core/album.ts) (아직 없음 — 계획))은 화면 · 브라우저 API를 쓰지 않는다. 카드 목록(`data/album.json` (아직 없음 — 계획))의 글은 `_todo: codex`.
 - 저장은 `GameState.album`. 저장 형식이 바뀌니 `SAVE_VERSION`을 올린다(배포 전이라 옛 저장 변환은 안 함).
 
 ## 5. 화면 (안)

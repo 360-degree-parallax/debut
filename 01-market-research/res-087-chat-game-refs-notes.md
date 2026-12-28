@@ -1,5 +1,7 @@
 # RES-087 채팅형·폰 화면 게임의 메시지 구조 — 근거표 (노트)
 
+[RES-087 전체 관측 48행 · 연결 페이지 발췌 15행](../02-reference/observation-audit.csv)
+
 작성: Claude(Sonnet) 수집 초안, 2026-12-11. 상태: 탐색 · **원문 대조 전**. 결론·시사점은 메인이 쓴다(여기엔 없음).
 CSV: [data/res-087-chat-game-refs.csv](data/res-087-chat-game-refs.csv) (36줄, 정량 8 · 정성 28). 접속 환경: 미국 쪽 프록시, 지역 속이지 않음. 중국·대만 스토어는 해당 지역 URL로 읽음.
 기준: [품질 기준](../05-validation/research-quality-standard.md). 이름·아이디 수집 없음. 대사 복사 없음.

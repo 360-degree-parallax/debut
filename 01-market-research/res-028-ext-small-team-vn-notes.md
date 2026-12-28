@@ -1,5 +1,8 @@
 # RES-028 후속 소규모 팀 여성향·VN 제작 경제성 — 탐색 초안
-2026-12-11 | 수집 Sonnet | 상태: 탐색 초안 — 메인 검수·원문 대조 전 | 조사 시간 약 8분 | 실제 상품 체험 안 함
+
+[RES-028 전체 관측 21행 · 연결 페이지 발췌 12행](../02-reference/observation-audit.csv)
+
+2026-12-11 탐색 기록 · 원문 대조 전
 
 ## 1. 핵심 질문과 가설
 - 질문: 1~5인 팀이 오토메·BL·여성향 VN을 만들 때 제작비·기간·판매 수·매출의 공개값이 있는가.
@@ -18,7 +21,7 @@
 | Arcade Spirits | 못 찾음 | 못 찾음 | 못 찾음 | 못 찾음 | - |
 
 ## 3. 관측과 출처
-값·등급·링크는 CSV(`data/res-028-ext-small-team-vn.csv`, 19행)에 있음. 전부 검색 결과 스니펫이라 D 등급. 원문은 직접 열지 않음.
+값·등급·링크는 CSV([res-028-ext-small-team-vn.csv](data/res-028-ext-small-team-vn.csv), 19행)에 있음. 전부 검색 결과 스니펫이라 D 등급. 원문은 직접 열지 않음.
 - [사실, D] Our Life 킥스타터는 약 10시간 만에 목표 달성: https://gbpatch.itch.io/our-life/devlog/104284/our-life-funded-stretch-goals
 - [사실, D] Cinderella Phenomenon 모금 4,147파운드·187명: https://blerdyotome.com/2016/09/03/lets-show-our-support-for-cinderella-phenomenon-an-english-otome/
 - [추정, D] Dream Daddy 매출 추정치: https://steamdata.ai/game/654880

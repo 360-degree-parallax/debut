@@ -1,5 +1,7 @@
 # RES-076 업적·배지 효과와 부작용: 근거 메모
 
+[RES-076 전체 관측 225행 · 연결 페이지 발췌 161행](../02-reference/observation-audit.csv)
+
 조사일 2026-12-11. 근거 CSV: [data/res-076-achievement-effects.csv](data/res-076-achievement-effects.csv) (41행). 결론·시사점은 쓰지 않음(메인이 씀). 등급은 [품질 기준](../05-validation/research-quality-standard.md)을 따름.
 
 ## 1. 효과 연구 표

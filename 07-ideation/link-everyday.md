@@ -1,5 +1,7 @@
 # LINK · 그 사람은 오늘 뭐 하나
 
+**현행 대조**　[자유 대화 보류 DEC-243](../06-decisions/decision-log.md) · [연락 이력 코드](../game/src/core/link-memory.ts)
+
 2026-12-15 · 생활 서사 19인 검토안 · [제작 바이블 §14](../04-scenario/link-supporting-cast-bible.md) · [인물별 본편](link-character-stories.md) · [연락처와 호칭](link-character-profiles.md) · [일정과 보상](link-growth.md) · [문해주 별도편](link-private-life.md)
 
 **19명, 18개 방.** 각 편은 첫 대화, 답에 따라 달라지는 A·B 중 하나, 다른 날 따로 열리는 짧은 연락으로 구성한다. 한 플레이에서 세 묶음을 연달아 보내지 않는다. A와 B의 첫 답이 실제 선택지다. 괄호 속 장면 지시와 사진·음성 설명은 발송문이 아니다. 생활 이력·동행인·가족·연애·구체적인 날짜는 채택 전 가안이다.

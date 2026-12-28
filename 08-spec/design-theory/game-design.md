@@ -1,5 +1,7 @@
 # 01 · 선택을 마친 플레이어는 무엇을 기대하는가?
 
+**현행 대조**　[활력·패스 삭제 DEC-241](../../06-decisions/decision-log.md)
+
 2026-12-16 · 기획 참고 / 적용 검토안 · [목차](README.md) · [다음 글](visual-narrative.md)
 
 **출처**　이상균, [게임 기획 튜토리얼 2025 최종 개정판](https://www.slideshare.net/slideshow/2025-cf66/279505154). 1–100쪽은 공개 본문, 101–158쪽은 [공식 임베드 뷰어](https://www.slideshare.net/slideshow/embed_code/key/BwBuI1D8aefEOI)에서 슬라이드로 확인했다. 아래 실무 양식과 DEBUT 분석은 별도로 구성했다.

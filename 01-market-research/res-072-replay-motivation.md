@@ -1,4 +1,7 @@
 # RES-072 여성향 게임의 다회차 플레이 동기 — 결론
+
+[RES-072 전체 관측 19행 · 연결 페이지 발췌 15행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론) · 수집·대조 Sonnet(서로 다른 세션) | 상태: **원문 대조 끝** — 확인 10 · 수정 6 · 강등 1 · 미확인 2(19줄, [대조](res-072-verification.md)) · Steam 공개 통계 줄은 메인이 A로 통일
 근거: [노트](res-072-replay-motivation-notes.md)(§6은 검수 전 초안, 이 문서가 대체) · [CSV](data/res-072-replay-motivation.csv)(대조 뒤 A 14 · C 2 · D 2 · U 1) | 연동: RES-057 · RES-058(잭 잔느) · RES-068 · BM V5(회차 반복 무료)
 

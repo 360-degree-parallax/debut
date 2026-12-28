@@ -1,4 +1,9 @@
 # RES-033 소비층 교집합
+
+서로 다른 설문의 주변 비율을 곱해 교집합을 계산할 수 없다. 같은 표본에서 두 활동을 모두 물은 결과가 필요하다.
+
+[관측표](data/res-033-motive-overlap.csv) · [당시 검증표](res-033-verification.md) · [RES-033 전체 관측 55행 · 연결 페이지 발췌 0행](../02-reference/observation-audit.csv)
+
 2026-12-10 | Codex | 2차 탐색 완료, 개인 단위 교집합 미검증
 ## 방법
 Claude RES-032 원자료 500행(각 100행)을 브랜치 커밋 4edf1d633d6dfe28183c8bcce36f1e61a5f35f0f의 01-market-research/data/res-032-willingness-to-pay.csv에서 재사용. 최종 보고서 미확인. 신규 리뷰 수집 0건. 다중 태그이며 독립 표본/동일 사용자 식별자가 없다. 웹소설·팬픽은 아이돌 웹소설 대리 지표. 원자료의 actual 태그는 자기보고/분류값이지 결제 거래나 CVR 아님. 최초 50건 수동 검토 일치율 82%라는 원자료 메타데이터도 참고.

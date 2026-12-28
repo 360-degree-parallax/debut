@@ -1,5 +1,7 @@
 # 첫 주와 LINK 원고 검수 · 2026-12-21
 
+첫 주 토요일에는 두 메뉴 경로에서 준희와 도하가 승재에게 쓰는 말높이를 각각 확인한다. [호칭 표](../00-bible/02-character.md#voice-07)
+
 [인물 기준](../00-bible/02-character.md) · [집필 기준](../00-bible/03-scenario.md) · [사건 색인](https://github.com/360-degree-parallax/debut/blob/7da622c6/04-scenario/event-map.json)
 
 첫 주 토요일 두 메뉴에서 준희와 도하가 승재에게 존대한다. 축약판은 tutorial-b.ts에서 d2.office의 첫 61줄을 b.handover로 분리한다. 태건의 개인톡만 읽어도 대관료 얘기를 따라갈 수 있게 고쳤다. 별도 에피소드 진입 여부는 기기에서 확인할 일로 남는다.

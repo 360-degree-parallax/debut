@@ -1,6 +1,8 @@
 # RES-030 원문 대조 결과
 
-원문 대조 결과: 확인 22 / 수정 5 / 삭제 0 / 미확인 8 (대상 35)
+[RES-030 관측 54행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
+
+당시 표본 35건 중 확인 22건, 수정 5건, 삭제 0건, 미확인 8건.
 
 - 대상 문서: [res-030-market-size-4-markets.md](res-030-market-size-4-markets.md) · [data/res-030-market-size-4-markets.csv](data/res-030-market-size-4-markets.csv)
 - 대조일: 2026-12-10 · 대조자: Claude

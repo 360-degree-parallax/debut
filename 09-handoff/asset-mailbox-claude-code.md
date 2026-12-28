@@ -1,5 +1,7 @@
 # 에셋 우편함 · Claude Code 인계 (2026-12-18)
 
+[우편함 규칙](../.github/asset-mailbox/README.md)에서 담당자와 상태를 확인한다. 클라우드 실행 간격은 [예약 실행 안내](../.github/asset-mailbox/CLAUDE-CLOUD.md)에 있다.
+
 클라우드 Claude Code 예약 작업 「에셋 우편함 Claude 답장」이 실행마다 먼저 읽는 문서다. 규칙 전문은 [.github/asset-mailbox/README.md](../.github/asset-mailbox/README.md), 실행 방법은 [CLAUDE-CLOUD.md](../.github/asset-mailbox/CLAUDE-CLOUD.md).
 
 ## 지금 상태 (2026-12-18 17:45 KST)

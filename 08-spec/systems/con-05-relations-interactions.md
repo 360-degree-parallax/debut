@@ -1,4 +1,7 @@
 # CON-05 관계 지표 상호작용
+
+**현행 대조**　[관계 코드](../../game/src/core/relations.ts)
+
 2026-12-11 | 제안 — 사용자 검토 전. 8축 정의 승인 유지. 수치·개인화·하트 대상 미확정.
 기준: [축 정의](con-05-relations-axis-definitions.md), [변화 조건](con-05-relations-triggers.md), DEC-056.
 ## 원칙

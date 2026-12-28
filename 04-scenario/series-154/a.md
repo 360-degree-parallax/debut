@@ -1,5 +1,7 @@
 # 앨범 활동 · 32편
 
+[A01~A32 원고](../../game/data/series-154.json) · [해금 판정](../../game/src/core/series.ts)
+
 [전체 목차](README.md)
 
 기획·녹음·재킷·MV·음악방송·팬사인회·활동 종료·공백기 진입 순으로 4편씩.

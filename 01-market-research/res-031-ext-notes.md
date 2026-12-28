@@ -1,5 +1,7 @@
 # RES-031 확장: AI 크리에이터·AI 캐릭터 계정의 성장 정체 (관측 노트)
 
+[당시 검증표](res-031-verification.md) · [RES-031 전체 관측 129행 · 연결 페이지 발췌 89행](../02-reference/observation-audit.csv)
+
 조사일 2026-12-10(KST). 기준 문서: [res-031-failed-ip.md](res-031-failed-ip.md) (여성향 IP·버추얼 아이돌 본조사, 이 확장은 거기서 '시간 부족으로 안 함'으로 남긴 묶음). 원자료: [data/res-031-ext-ai-creator.csv](data/res-031-ext-ai-creator.csv) (76행, 사례 ID `R031X-X01~X17`, 대조군 `C01~C05`, 막힘 `M01~M06`).
 이 문서는 **관측만** 적습니다. 결론·DEBUT 시사점은 쓰지 않았습니다.
 근거 등급: A = 공개 페이지·공식 표시를 직접 읽음 · B = 언론·기관 기사 원문을 직접 읽음 · C = 제3자 집계·백과를 읽음(미러·집계는 C) · D = 검색 요약만 봄 · U = 확인 못 함.

@@ -1,6 +1,8 @@
 # RES-035 원문 대조 결과
 
-원문 대조 결과: 확인 13 / 수정 5 / 삭제 0 / 미확인 4 (대상 22)
+[RES-035 관측 117행 중 재열람 텍스트가 있는 행 37개](../02-reference/observation-audit.csv)
+
+당시 표본 22건 중 확인 13건, 수정 5건, 삭제 0건, 미확인 4건.
 
 - 대상 문서: [res-035-character-hit-factors.md](res-035-character-hit-factors.md) · [data/res-035-character-roster.csv](data/res-035-character-roster.csv)
 - 대조일: 2026-12-10 · 대조자: Claude

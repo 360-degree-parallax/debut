@@ -1,6 +1,8 @@
 # RES-024 원문 대조 결과
 
-원문 대조 결과: 확인 17 / 수정 6 / 삭제 0 / 미확인 1 (대상 24)
+[RES-024 관측 49행 중 재열람 텍스트가 있는 행 0개](../02-reference/observation-audit.csv)
+
+당시 표본 24건 중 확인 17건, 수정 6건, 삭제 0건, 미확인 1건.
 
 - 대상 문서: [res-024-prologue-benchmarks.md](res-024-prologue-benchmarks.md) · [data/res-024-prologue-benchmarks.csv](data/res-024-prologue-benchmarks.csv) (49행)
 - 대조일: 2026-12-10 · 대조자: Claude (원 조사와 다른 세션)

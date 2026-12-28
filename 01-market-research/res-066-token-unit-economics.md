@@ -1,4 +1,9 @@
 # RES-066 AI 캐릭터 채팅의 토큰 원가와 단위 경제성 — 결론
+
+입력·캐시·출력 비용을 따로 계산한다. [공식 가격표와 연령 조건](../02-reference/source-review.md)을 검토한 뒤 실제 요청량으로 다시 계산한다.
+
+[RES-066 전체 관측 43행 · 연결 페이지 발췌 37행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론) · 수집·대조 Sonnet(서로 다른 세션) | 상태: **원문 대조 끝** — 확인 35 · 수정 6 · 강등 2 · 미확인 0(43줄, [대조](res-066-verification.md))
 근거: [노트](res-066-token-unit-economics-notes.md)(§6은 검수 전 초안, 이 문서가 대체) · [CSV](data/res-066-token-unit-economics.csv)(43행) | 연동: RES-028(제작 경제성) · RES-065(과금) · RES-067(품질) · RES-074(서비스 실패) · Codex 가안 §5·§6
 메인 추가 확인: Anthropic 가격 페이지를 메인이 직접 다시 열어 Opus·Sonnet·Haiku 5.5 단가가 CSV와 같음을 봄(2026-12-11).

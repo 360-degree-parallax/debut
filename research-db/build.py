@@ -107,13 +107,13 @@ def odd(rows, fn, res):
                              otype='공개페이지', limits=r.get('note', '')))
     elif 'session' in fn:  # RES-037
         for r in rows:
-            out.append(blank(fn, res, len(out) + 1, entity=r['product'], platform=r['platform'],
+            out.append(blank(fn, res, len(out) + 1, id=r.get('record_id') or f'{res.lower()}-{len(out)+1:04d}', entity=r['product'], platform=r['platform'],
                              category='세션·루프', metric='한 판 길이·주기', kind='정성',
                              value=f"{r['observed_time_or_cadence']} / 루프: {r['loop']}", url=r['source'],
                              grade='B', vtype='관측', otype='공개페이지'))
     elif 'overseas' in fn:  # RES-038
         for r in rows:
-            out.append(blank(fn, res, len(out) + 1, entity=r['case'], market=market(r['market']),
+            out.append(blank(fn, res, len(out) + 1, id=r.get('record_id') or f'{res.lower()}-{len(out)+1:04d}', entity=r['case'], market=market(r['market']),
                              category='해외 사례', metric='근거', kind='정성', value=r['evidence'],
                              url=r['source'], grade='B', vtype='보도', otype='문서'))
     return out
@@ -261,6 +261,12 @@ def ledger():
     return st
 
 
+def status_text(value):
+    """Keep the primary status and complete inline links in the Markdown index."""
+    first = re.split(r' — | · (?:담당|추가 조사)', value, maxsplit=1)[0]
+    return re.sub(r'`(01-market-research/[^`]+[.]md)`', r'[조사 메모](../\1)', first) or '—'
+
+
 def main():
     warn, err = [], []
     research = {}
@@ -395,9 +401,9 @@ def main():
          f"- 조사 {len(research)}개 · 관측값 {len(records)}줄(수치 {db['counts']['numbers']} · 정성 {db['counts']['notes']}) · 발견(FND) {len(findings)}장",
          '- 시장: ' + ' · '.join(f'{k} {v}' for k, v in mk.most_common()),
          '- 등급: ' + ' · '.join(f'{k} {v}' for k, v in sorted(gr.items())), '',
-         '## 조사별', '', '| RES | 주제 | 중요도 | 상태 | 관측값 | FND |', '|---|---|---|---|---|---|']
+         '## 조사별', '', '[원문 대조 범위](../02-reference/source-review.md) · [관측 ID별 기록](../02-reference/observation-audit.csv)', '', '| RES | 주제 | 중요도 | 상태 | 관측값 | FND |', '|---|---|---|---|---|---|']
     for d in research:
-        L.append(f"| {d['res']} | {d['topic'][:40]} | {d['importance'] or '—'} | {d['status'][:30] or '—'} | {d['records']} | {d['findings']} |")
+        L.append(f"| {d['res']} | {d['topic']} | {d['importance'] or '—'} | {status_text(d['status'])} | {d['records']} | {d['findings']} |")
     L += ['', '## 관측값 CSV가 없는 조사 (문서에만 있음)', '', (', '.join(no_data) or '없음'), '',
           f'## 검사: 오류 {len(err)} · 경고 {len(warn)}', '']
     L += [f'- 오류: {e}' for e in err]

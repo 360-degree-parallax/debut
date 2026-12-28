@@ -1,5 +1,7 @@
 # LINK · 스무 사람이 먼저 연락하는 법
 
+**현행 대조**　[자유 대화 보류 DEC-243](../06-decisions/decision-log.md) · [연락 이력 코드](../game/src/core/link-memory.ts)
+
 2026-12-15 · 프로필·호칭·선연락 검토안 · [제작 바이블](../04-scenario/link-supporting-cast-bible.md) · [장기 이야기](link-character-stories.md) · [첫 에피소드](link-supporting-cast.md)
 
 ## 읽는 법
@@ -63,7 +65,7 @@
 
 ### 02 유경록
 
-![인쇄소 외관](../game/public/art/link-cast/p02.webp)
+인쇄소 외관(구 경로 `../game/public/art/link-cast/p02.webp`)
 
 **일신기획 인쇄** · 인쇄소 외관 → 한솔의 작업 사진 · 인쇄소 헤더 · ④부터 공개 시 교체
 
@@ -469,7 +471,7 @@
 
 ### 17 김유리
 
-![극장 고양이](../game/public/art/link-cast/p17.webp) ![고양이와 객석에서](../game/public/art/link-cast/p17-later.webp)
+극장 고양이(구 경로 `../game/public/art/link-cast/p17.webp`) ![고양이와 객석에서](../game/public/art/link-cast/p17-later.webp)
 
 **매표소 김유리** · 극장 고양이 → 고양이와 객석에서 · 극장 헤더 · ④부터 공개 시 교체
 

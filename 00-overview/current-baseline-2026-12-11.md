@@ -1,5 +1,7 @@
 # DEBUT 통합 기준본 (전면 수정 전 스냅샷)
 
+[현행 본편](../00-bible/01-game.md)은 매니저가 첫 팀 네 명을 맡는다. 아래 24인 경연 설정은 [블룸 원안](../04-scenario/bloom-archive/side-content.md)의 계보를 확인할 때 쓴다.
+
 - 날짜: 2026-12-11 · 정리: Claude · 사용자 요청 「기획을 전면 수정할 예정이라 먼저 통합」
 - **쓰는 법**: 전면 수정 전에 흩어져 있던 확정 · 가안을 한 문서로 모았다. 결정 기록([decision-log](../06-decisions/decision-log.md))과 다르면 결정 기록이 우선이다.
 - 지운 파일: 24인 V1(`bloom-cast-season1-v1.md`, 이름 · 나이 · 시드 · 능력치만 여기 남김) · 핵심 5인 V3 · V4(`bloom-core-cast-redesign-v3/v4.md`) · 레퍼런스 이미지(`04-scenario/visual-references/`). 핵심 5인 성격 · 데뷔 난이도 · 12화 플롯은 전면 수정으로 버림(사용자 2026-12-11). 원문은 git 기록에 있다.

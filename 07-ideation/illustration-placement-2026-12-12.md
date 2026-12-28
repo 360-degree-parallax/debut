@@ -26,7 +26,7 @@
 카드 판(2×2) · 연습실 · 홈 행진 · 주간 요청 핀은 **픽셀 유지** (작고 여럿이라 일러스트가 오히려 안 읽힘).
 
 ## 표정 고르기 규칙
-- 파일 이름이 사람마다 달라서 **공통 표정 이름표**를 둠(`data/expression-alias.json`, 가안):
+- 파일 이름이 사람마다 달라서 **공통 표정 이름표**를 둠([`data/expression-alias.json`](../game/data/expression-alias.json), 가안):
   - `neutral` → 모두 neutral
   - `smile` → smile (T20은 confident)
   - `focus` → T01 focused · T02 direction · T20 competitive · T03 neutral

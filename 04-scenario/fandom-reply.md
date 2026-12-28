@@ -1,5 +1,7 @@
 # LINK · 분량 논쟁이 지나간 뒤의 답장
 
+[경로별 검사](../game/tests/fandom-reply.test.ts)　같은 방의 이전 대화, 닫힌 방, 발신 시점이 지난 연락을 분리한다.
+
 약속을 취소한 다음 날 [못다 한 얘기](fandom-repair.md)에서 사과했다면 그 대화나 후속 행동에 맞는 첫마디가 취소 대사를 대신한다.
 
 [시나리오 집필 바이블](scenario-writing-bible.md) · [다음 갈등](fandom-memory.md) · [약속을 잡은 경우](fandom-promise.md)

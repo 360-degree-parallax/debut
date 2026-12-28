@@ -1,5 +1,7 @@
 # 멤버 조합 · 18편
 
+[R01~R18 원고](../../game/data/series-154.json) · [해금 판정](../../game/src/core/series.ts)
+
 [전체 목차](README.md)
 
 여섯 조합 각 3편. 기존 B 시리즈의 컷과 해금 조건은 유지.

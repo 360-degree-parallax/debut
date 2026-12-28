@@ -1,4 +1,7 @@
 # 관계 한줄평 추가 후보 29종 — Claude 구조 요청
+
+**현행 대조**　[관계 코드](../game/src/core/relations.ts)
+
 기존 87개는 별도 codex/text-2026-12-12-oneliners에 반영. tests/text.test.ts가 정확히 87개를 요구하며 Codex는 테스트 변경 금지이므로 후보는 아직 game/data에 넣지 않음. Claude가 확장 승인 및 테스트 기대값 116개/기억형29/기본형87 조정 후 아래 배열을 기존 배열 끝에 추가. 기존 ID·조건 유지. 
 
 ```json

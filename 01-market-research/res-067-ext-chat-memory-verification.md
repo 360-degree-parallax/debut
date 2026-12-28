@@ -1,6 +1,8 @@
 # RES-067 후속(캐릭터챗 기억 초안) 원문 대조 결과
 
-원문 대조 결과: 확인 20 / 수정 1 / 강등 0 / 미확인 0 (대상 21)
+[당시 검증표](res-067-verification.md) · [RES-067 관측 43행 중 재열람 텍스트가 있는 행 32개](../02-reference/observation-audit.csv)
+
+당시 대조 결과: 확인 20 / 수정 1 / 강등 0 / 미확인 0 (대상 21)
 
 - 대상 문서: [character-chat-memory-draft.md](character-chat-memory-draft.md)의 「공개 레퍼런스」 표 6행과 논문 2개 설명. 근거 CSV: [data/res-067-ext-chat-memory.csv](data/res-067-ext-chat-memory.csv) (초안에 없던 추가 사실 2건 포함, 총 23행)
 - 대조일: 2026-12-11 · 대조자: Sonnet (초안 작성자와 다른 세션)

@@ -1,4 +1,7 @@
 # RES-071 탈락자·비주류 캐릭터의 팬덤 지속성 — 결론
+
+[RES-071 전체 관측 17행 · 연결 페이지 발췌 13행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론) · 수집·대조 Sonnet(서로 다른 세션) | 상태: **원문 대조 끝** — 확인 9 · 수정 6 · 강등 0 · 미확인 2(17줄, [대조](res-071-verification.md))
 근거: [노트](res-071-eliminated-fandom-notes.md)(§6은 검수 전 초안, 이 문서가 대체) · [CSV](data/res-071-eliminated-fandom.csv)(대조 뒤 B 15 · D 2) | 연동: RES-035(인기 편차) · RES-059 · RES-062 · RES-068 · RES-069 · DEC-032
 실제 인물 규칙: 그룹 · 프로그램 단위 공개 사실만. 개인 사정 · 사건은 적지 않음.

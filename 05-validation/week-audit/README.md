@@ -1,5 +1,7 @@
 # 첫 주 이후 · 배치와 성장 속도 검토
 
+[48개 시드의 단기 비교](balance.md)는 두 안의 차이를, [24개월 비교](balance-24m.md)는 후반 정체를 확인하는 자료다.
+
 [2026-12-21 후속 검증 · 24개월 편성 비교](balance-24m.md)
 
 2026-12-15 · main 31857b6 · [#99](https://github.com/360-degree-parallax/debut/pull/99) 546e760e 대조 · 조사 전용. [장면 65건 + B판 5건](events.md) · [48판 × 두 안](balance.md) · [시드별 정지 기록](seeds.json)

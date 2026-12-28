@@ -1,5 +1,7 @@
 # 첫 주 미채택 시나리오 검수 기록
 
+검토에서 빠진 소재는 [채택 이력](history.csv)으로 추적한다. [소재별 판정](scenes.csv)만으로 플레이어가 이미 본 사건으로 처리하지 않는다.
+
 [인물별 판정 49건](scenes.csv) · [변경 이력](history.csv) · [둘째 날 확정 원고](../day2-approved.md) · [첫 팀 캐릭터 바이블](../first-team-character-bible.md) · [선톡 검수](../../game/docs/text-handoff/link-voice-v5.1.md#review-1216)
 
 2026-12-16 · [#193 반영본](https://github.com/360-degree-parallax/debut/tree/47fdf16a/game/data) 기준. K는 소재 24건, V는 대안 25건이다. 상태는 원안의 채택 범위, 정리판정은 다음 집필 때의 처리 방법이다. 미사용만 보고 대사를 되살리지 않는다.

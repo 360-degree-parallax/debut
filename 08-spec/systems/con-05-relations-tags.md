@@ -1,4 +1,7 @@
 # CON-05 관계 꼬리표
+
+**현행 대조**　[관계 코드](../../game/src/core/relations.ts)
+
 2026-12-11 | 가안 [제안] — DEC-056 네 종류 유지. 모든 수치·효과 검토 대기. 개인화 없음.
 근거: con-05-relations-axis-definitions.md, con-05-relations-interactions.md, con-05-relations-bands.md, con-05-relations-decay.md.
 

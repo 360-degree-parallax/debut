@@ -3,7 +3,7 @@
 목표 범위와 시뮬 측정값을 한 장에 둔다. 새 기능이 들어올 때마다 이 표로 비교한다. 목표 칸의 「가안」은 사용자 확정 전.
 
 ## 어떻게 쟀나
-- 시뮬: `game/tests/grade-sim.ts` · `grade-sim.print.test.ts`. 고정 4인 새 판.
+- 시뮬: [`game/tests/grade-sim.ts`](../game/tests/grade-sim.ts) · `grade-sim.print.test.ts`. 고정 4인 새 판.
 - 1년: 방식 4개(연습만 · 섞기 · 현장만 · 방치) × 200판 × 360일.
 - 5년: 섞기 · 현장 × 60판 × 1,825일.
 - 이번부터 실제 게임에 가깝게 켠 것: 튜토리얼 B 첫 주(`SIM_TUTB=1`), LINK 보컬 요청 · PULSE 말 리뷰(`SIM_SOCIAL=1`), 주간 일정 바꾸기 비용(`SIM_EDIT=1`), 주간 계획 보상 근사(`SIM_PLAN=1`). 아래 「실제형」 = 넷 다 켬, 「기본」 = 넷 다 끔.

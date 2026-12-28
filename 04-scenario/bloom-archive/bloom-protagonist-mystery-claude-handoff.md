@@ -1,4 +1,7 @@
 # Claude 인계 요청 — 02 주인공 메인 서사 및 12화 미스터리
+
+[블룸 사이드 기능](side-content.md) · 인물과 팀은 [본편 명단](../../game/data/first-cast.json)과 구분한다.
+
 2026-12-11 | 사용자 배정: Claude는 24인 나머지 19인/관계도와 02 주인공 서사 담당. ChatGPT는 01 방송·03 성장·04 팬덤 담당. 사용자 검토용 요청서. 번호 신규 발급은 Claude만(AGENTS.md). 기존 번호 임의 변경 금지.
 ## 읽을 문서
 main: 04-scenario/bloom-cast-season1-v1.md, bloom-core-relationships-schema-v2.md, bloom-core-cast-redesign-v3.md, bloom-core-cast-redesign-v4.md, bloom-survival-production-rules-v1.md, bloom-growth-relationship-balance-v1.md, bloom-fandom-ecosystem-v1.md, 02-product/bloom-bm-pricing.md. Claude 브랜치의 scenario-baseline.md, world-baseline.md, season-continuity-baseline.md, bloom-survival-format-v02 및 기존 데못죽/베리드 스타즈/준익 연구도 참조. 충돌 시 사용자 확정 우선, 최신 세부 기획은 가안으로 구분. 3/6/9 탈락을 일단 기준, 다른 제안은 별도 표기.

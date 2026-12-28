@@ -1,5 +1,7 @@
 # RES-091 육성 · 매니저 게임 엔딩 구조 (res-091-sim-endings)
 
+[RES-091 전체 관측 50행 · 연결 페이지 발췌 33행](../02-reference/observation-audit.csv)
+
 수집: Claude 서브 조사, 2026-12-11. 구조만 본다. 이름 · 장면 · 대사는 옮기지 않음. 결론 · 시사점은 메인이 쓴다.
 근거 CSV: [data/res-091-sim-endings.csv](data/res-091-sim-endings.csv) (50줄: A 5 · B 27 · C 7 · D 3 · U 8).
 원문 대조 2026-12-14: 확인 39 · 수정 0 · 확인 불가 11(총 50줄, 상태 「원문 대조 완료」). 확인 불가 = 스팀 연령 확인 2(우회 안 함) · wiki.gg 403 3(Kairosoft 팬 위키) · tvtropes 403 · HowLongToBeat 직접 접속 차단 · 구글 플레이 소개문 · 시리즈 문서로 넘어가는 Starlit Season 주소 2 · 데쿠딜스 개발자 인용(페이지에 없음). 결론은 바뀌지 않음.

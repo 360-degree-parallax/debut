@@ -1,5 +1,7 @@
 # 2주차　/　이번 주 목표 고르기
 
+[목표 후보](../game/data/weekly-missions.json)와 [선택 처리](../game/src/core/week-goal.ts)를 먼저 확인한다. 아래 화면 수치는 둘째 주 설계 당시의 값이다.
+
 DAY 08–14 · 구현 기준 04 · [주간 미션 바이블](weekly-mission-bible.md) · 첫 팀 4인 기준
 
 ## 첫 화면

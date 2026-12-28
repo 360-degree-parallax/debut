@@ -1,5 +1,7 @@
 # Claude 개발 인계 · 오늘 일정 시작 전 확인 시트 확정
 
+실행 직전 확인 시트의 세 상태는 당시 시안이다. [하루 진행](../game/src/core/day-flow.ts)에서 이미 열린 확인 질문이 있는지도 함께 본다.
+
 2026-12-14 · main 5ac66090 기준. #35의 후속. #37에서 분리했던 실행 직전 확인 단계를 이번에 확정한다. 업무별 결과 화면은 별도 기획이다.
 
 [세 상태 비교](../07-ideation/ux-2026-12-14/DEBUT-preflight.png) · [정상](../07-ideation/ux-2026-12-14/DEBUT-before-normal.png) · [주의](../07-ideation/ux-2026-12-14/DEBUT-before-low.png) · [실행 불가](../07-ideation/ux-2026-12-14/DEBUT-before-blocked.png)

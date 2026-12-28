@@ -1,5 +1,8 @@
 # RES-070 독립 유료 웹게임 사업 사례 — 탐색 초안
-2026-12-11 | 수집 Sonnet | 상태: 탐색 초안 — 메인 검수·원문 대조 전 | 조사 시간 약 8분 | 실제 상품 체험 안 함
+
+[관측표](data/res-070-paid-webgame-cases.csv) · [RES-070 전체 관측 24행 · 연결 페이지 발췌 18행](../02-reference/observation-audit.csv)
+
+2026-12-11 탐색 기록 · 원문 대조 전
 > **결론: [res-070-paid-webgame-cases.md](res-070-paid-webgame-cases.md)** · [원문 대조](res-070-verification.md) — 이 노트의 §6 초안은 결론 문서가 대체한다.
 
 ## 1. 핵심 질문과 가설
@@ -18,10 +21,10 @@
 | 모바일 웹샵 일반 | 웹샵 링크 | 10달러 결제 시 순수입 iOS 약 9.5, Google Play 약 7.0 | C | R070-016 |
 
 ## 3. 관측과 출처
-- [사실] Failbetter는 "Fallen London만으로 운영비를 다 못 댄다"고 씀. 구독자는 "수천 명", 지출 플레이어는 마지막 확인 시 약 6%. 출처: https://www.failbettergames.com/news/state-of-the-studio-2024 (B, 회사주장)
-- [사실] A Dark Room 개발자 회고: iOS 2년 총매출 697,270달러, 순이익 191,810달러. 출처: https://gamedeveloper.com/business/a-two-year-look-at-the-sales-of-chart-topping-ios-title-i-a-dark-room-i- (B). 같은 글에서 유료 다운로드 수가 기간별로 엇갈려 보여 원문 대조 필요.
-- [사실] Wordle은 2022-01 NYT가 low seven figures에 인수, 계속 무료. 출처: https://techcrunch.com/2022/01/31/popular-puzzle-game-wordle-is-being-purchased-by-the-new-york-times (B)
-- [사실] Unity 블로그: 10달러 웹샵 결제의 개발자 순수입은 iOS 링크형 약 9.5~9.6, Google Play 약 7.0~7.1, 직접 유입 10달러. 모바일 기준. (C)
+- [수집 기록] Failbetter는 "Fallen London만으로 운영비를 다 못 댄다"고 씀. 구독자는 "수천 명", 지출 플레이어는 마지막 확인 시 약 6%. 출처: https://www.failbettergames.com/news/state-of-the-studio-2024 (B, 회사주장)
+- [수집 기록] A Dark Room 개발자 회고: iOS 2년 총매출 697,270달러, 순이익 191,810달러. 출처: https://gamedeveloper.com/business/a-two-year-look-at-the-sales-of-chart-topping-ios-title-i-a-dark-room-i- (B). 같은 글에서 유료 다운로드 수가 기간별로 엇갈려 보여 원문 대조 필요.
+- [수집 기록] Wordle은 2022-01 NYT가 low seven figures에 인수, 계속 무료. 출처: https://techcrunch.com/2022/01/31/popular-puzzle-game-wordle-is-being-purchased-by-the-new-york-times (B)
+- [수집 기록] Unity 블로그: 10달러 웹샵 결제의 개발자 순수입은 iOS 링크형 약 9.5~9.6, Google Play 약 7.0~7.1, 직접 유입 10달러. 모바일 기준. (C)
 - [모름] Fallen London의 웹 직접 결제 vs 앱·스토어 매출 비율, Kingdom of Loathing·Universal Paperclips 매출, 한국 웹게임 매출.
 - 등급이 D인 줄은 검색 스니펫만 본 것이라 단독 근거로 쓰지 않음. 전체 목록은 CSV 참고.
 

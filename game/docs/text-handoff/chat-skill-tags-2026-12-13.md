@@ -1,6 +1,6 @@
 # 톡 선택지 기술 태그 검토표 (DEC-138)
 
-엔진 규칙(`game/src/core/talk.ts`)이 기존 답의 톤 · 효과 · 주제 · 글 키워드로 자동으로 붙인 매니저 기술과 관계 점수입니다. **검토 대상은 「확인 필요」 표시 줄**입니다. 고칠 때는 `game/data/talk-rewards.json`의 `overrides`에 키로 한 줄 적습니다(답 데이터에 `skill` · `rel` · `try` 칸을 직접 써도 됨, 그쪽이 먼저 읽힘). 이 표는 `WRITE_TALK_DOC=1 npx vitest run tests/talk-doc.print.test.ts`로 다시 만듭니다.
+엔진 규칙([`game/src/core/talk.ts`](../../src/core/talk.ts))이 기존 답의 톤 · 효과 · 주제 · 글 키워드로 자동으로 붙인 매니저 기술과 관계 점수입니다. **검토 대상은 「확인 필요」 표시 줄**입니다. 변경은 [이벤트 도구](../../../AGENT-WORKFLOWS.md#이벤트맵-사용과-갱신)에서 처리한다. 이 표는 `WRITE_TALK_DOC=1 npx vitest run tests/talk-doc.print.test.ts`로 다시 만듭니다.
 
 - 전체 404개 · 확인 필요 166개 · 확인 불필요 238개
 - 관계 점수: 선택 한 묶음 호감 + 신뢰 합 2점(생활 조각 짧은 답 1점), 선 긋기는 없음, 상처 주는 답은 기존 음수 그대로, 경계심은 기존 데이터가 말한 것만. 단톡 · LINK 여럿 장면은 반응한 멤버에게 나눔.

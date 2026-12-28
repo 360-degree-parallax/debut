@@ -69,7 +69,7 @@
 4. 낮 · 밤 짝은 구도가 같은가(겹쳐 보면 일치)
 
 ## 넘긴 뒤 (Claude 몫)
-- `data/vn-art.json` `scenes`의 `tut/office` → `ilshin-office`, `tut/practice` → `practice-small`로 바꾸고, 밤 장면은 `-night`를 고르게 연결.
+- [`data/vn-art.json`](../../data/vn-art.json) `scenes`의 `tut/office` → `ilshin-office`, `tut/practice` → `practice-small`로 바꾸고, 밤 장면은 `-night`를 고르게 연결.
 - DAY 1 첫 장면 · DAY 7 마지막에 `ilshin-stairs` 연결.
 - PC 넓은 화면은 같은 그림 가운데 + 양옆 흐린 확장으로 처리.
 - PR 설명에 「맡은 범위: 튜토리얼 배경」 + 파일 목록을 적어 주면 바로 받음.

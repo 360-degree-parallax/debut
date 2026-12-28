@@ -1,9 +1,11 @@
 # RES-069 원문 대조 결과
 
-원문 대조 결과: 확인 6 / 수정 3 / 강등 1 / 미확인 8 (대상 18)
+[RES-069 관측 18행 중 재열람 텍스트가 있는 행 14개](../02-reference/observation-audit.csv)
+
+당시 대조 결과: 확인 6 / 수정 3 / 강등 1 / 미확인 8 (대상 18)
 
 - 대상 문서: [res-069-multi-ending-fandom-notes.md](res-069-multi-ending-fandom-notes.md), [data/res-069-multi-ending-fandom.csv](data/res-069-multi-ending-fandom.csv)
-- 대조일: 2026-12-11 · 대조자: Sonnet(조사자와 다른 세션)
+- 대조일: 2026-12-11 · 별도 세션 검토
 - 방법: 줄마다 source_url을 curl로 하나씩 열음(약 2초 간격, 기본 설정 그대로). 로그인·가입 없음. 포럼은 집계만 보고 이름은 모으지 않음. 위키 글은 본문 전체에서 찾음.
 - 막힌 곳 8곳(우회 안 함, limitations에 미확인으로 적음):
   - R069-001 AO3: secure.ao3.org는 홈으로 보내고 작품 건수가 없음. archiveofourown.org는 연결 실패. 직접 확인: archiveofourown.org/tags/(태그)/works 상단 건수

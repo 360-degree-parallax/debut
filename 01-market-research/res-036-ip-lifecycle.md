@@ -1,10 +1,17 @@
 # RES-036 | IP 콘텐츠 수명·장기 운영
+
+AI BL ART의 재열람 시점 유료 회원은 235명, 전체 회원은 546명이다. 기존 219명과 관측 시점이 달라 증감률을 산출하지 않는다. [Graphtreon 집계](https://graphtreon.com/creator/AIBLART) · [추가 대조표](../02-reference/source-followup.md)
+
+[문피아 연구 초록](https://www.earticle.net/Article/A386206)은 웹소설을 다룬다. 연재 간격을 게임 복귀 주기로 옮기는 것은 별도 가설이다.
+
+[당시 검증표](res-036-verification.md) · [RES-036 관측 208행 · 근거 위치와 대조 범위](../02-reference/observation-audit.csv)
+
 2026-12-10 KST · 담당 Codex. Claude RES-031의 가상 아이돌 활동 중단 사례는 제외. 관련 RES-021/025/028.
 ## TL;DR
 Michi·PALtae는 공개 Patreon 게시물의 중앙 발행 간격 2일, Dantemaro는 동일일 다중 게시(중앙 0일). 이는 동영상 제작 편수나 순 신규 콘텐츠 수가 아니며, 후원 게시글/티저/외전/스틸 포함. 밍아이코어 TikTok은 관측 18편 중 상위 2편에 조회 약 76.3% 집중, 전체 중간값 23,970회. 공개 게시 기간이 다르고 오래된 고정 영상 포함. 최고 조회수를 일상적 성과로 간주할 수 없다.
 ## 방법·표본
-공개 Canva가 아닌 Patreon 사이트맵/CLIFF 목록 및 TikTok 제3자 집계. 검색어 creator + sitemap/episode, CLIFF channel list, minh.ai.core Urlebird. 게시물 날짜/유형은 제목만 분류, 내용/유료 여부/재생 길이 불명은 결측. ASHGLADE는 초기에 공개된 9개(짧은 관측)라 장기 정체/실패 판단 금지. CLIFF 10개 계정 목록 두 스냅샷(다른 크롤 시차, 동일 실제 날짜 불명). 가상 아이돌 종료 사례 제외.
-표본: 게시물 177개(목표 300~500 미달), 5개 계정 게시물(4 Patreon, 1 TikTok), 10 CLIFF 채널 지표(밍아이코어 중복 제거 시 전체 14개 계정). 계정별 30~50편 목표는 3개만 충족. 채널 수준 표는 게시물로 카운트하지 않는다.
+공개 Canva가 아닌 Patreon 사이트맵/CLIFF 목록 및 TikTok 제3자 집계. 검색어 creator + sitemap/episode, CLIFF channel list, minh.ai.core Urlebird. 게시물 날짜/유형은 제목만 분류, 내용/유료 여부/재생 길이 불명은 결측. ASHGLADE는 초기에 공개된 9개(짧은 관측)라 장기 정체/실패 판단 금지. [CLIFF 관측표](data/res-036-channel-snapshots.csv)에 남은 8개 채널은 두 관측의 시간 간격이 일정하지 않다. 가상 아이돌 종료 사례 제외.
+표본은 5개 계정의 게시물 177개다. CLIFF의 채널 지표와 게시물 단위 수치는 구분한다.
 [data/res-036-ip-lifecycle.csv](data/res-036-ip-lifecycle.csv), [data/res-036-channel-snapshots.csv](data/res-036-channel-snapshots.csv)
 ## 관측
 | 계정 | n | 공개 날짜 범위 | 중앙/최대 게시 간격 | 관측 방식 |
@@ -20,13 +27,13 @@ Michi·PALtae는 공개 Patreon 게시물의 중앙 발행 간격 2일, Dantemar
 - Ashglade는 9개 모두 시리즈 번호가 표기; 묶음 공개. 적은 표본·짧은 기간으로 수명 판단 금지.
 - 밍아이코어 18편 관측 합 3,071,300 조회, 상위 2편 2,342,310=76.26%, 중앙 23,970. 상위 2 제외 평균 약 45,562. 전체 41개 중 공개 목록 표본만 계산. 최신 영상은 덜 누적; D7 고정 노출 창 비교 불가. 광고·협업 태그가 일반보다 높은지 단정 불가.
 ## CLIFF 관측
-기존 RES-021 목록과 최신 공개 목록 비교. 크롤 시점 다름, 같은 시각의 정규화된 데이터가 아니며 성장률·일 성장으로 해석하지 않음. 10개 채널 모두 숫자가 더 큰 후속 스냅샷. RIMO 47,991→55,704 / Black Latte 12,311→14,162 / 밍아이코어 4,004→4,343 / Naduk 2,212→2,691(불규칙 연재를 자기소개에 명시). 플랫폼 전체 채널 79→81. 이탈·정체·휴재 영향은 판정 불가. https://watchcliff.com/en/channels ; 이전 https://watchcliff.com/en?view=channels .
+채널 지표는 개별 회차의 시청 지속 시간을 보여 주지 않는다.
 - RIMO Erosion 시즌2: 서로 다른 스냅샷의 1~3회차 공개, 연속 시즌. https://watchcliff.com/en/work/work-5guuvs
 - PATCH Lacrimosa: 사이트 소개 금요일 정기 연재 공지; 7본편/5특전/티저 관측. https://watchcliff.com/en/work/work-a1c7fd
-- BELLSCENE MY SEAT: 9회차/7특전 목록. https://watchcliff.com/en/work/my-seat
+- [BELLSCENE(CLIFF)](https://watchcliff.com/en/work/work-18e4x6) — BELLSCENE의 《UNFIT TO PROTECT》에서는 보호하는 사람과 보호받는 사람의 역할이 바뀐다.
 - 뭇웃 FUSE: 스냅샷 4회차/트레일러. https://watchcliff.com/en/work/fuse
 ## 반례·3C/Fit
-불규칙 연재 Naduk도 팔로워가 늘어난 목록이 관찰되나 장기 유지·수익 증거는 아니다. 업로드 빈도와 성과 인과를 판단할 비교군/일별 시계열 부족. Customer: 공통 관계/서사를 이어서 소비. Competitor: 본편과 보너스의 분리, 주간 일정. Company: 영상/콘티/캐릭터 제작을 동시에 수행하므로 영상 매일 생산은 병목. Fit: 캐릭터 에셋 재활용 가능 여부, 실제 제작시간, 충분한 팬 애착은 미검증. Why not yet: 일정 유지에 필요한 일한 시간/품질, 콘텐츠 피로, 조회 변동, 무료→유료 전환.
+서로 다른 작품의 공개일과 팔로워 수만으로 연재 주기가 성과에 미치는 영향을 판단할 수 없다.
 ## So what
 ADOPT 후보: 1회 원본 서사 → 예고/짧은 컷/스틸/게임 이벤트 재사용. MODIFY: 15편 Gate A를 모두 독립 고퀄 영상으로 만들지 말고 본편 원본 3편+12개 파생물 탐색(실험 설계와 조율), 3주 일정. HOLD: 특정 주당 빈도가 정답이라는 결론, 장기 구독. REJECT: 평균 조회수 기반 트래픽 약속, 게시물 수=영상 제작수.
 ## 운영 실험

@@ -1,5 +1,7 @@
 # RES-059 I-LAND 인물 수집 노트
 
+[관측표](data/res-059-iland.csv) · [당시 검증표](res-059-verification.md) · [RES-059 전체 관측 412행 · 연결 페이지 발췌 329행](../02-reference/observation-audit.csv)
+
 작성: 2026-12-10 | 작품 REF-0052 (Mnet I-LAND, 2020) | 수집: Sonnet 서브 조사 | 상태: 대조 전(원문 대조 미실시)
 
 ## 1. 본 범위

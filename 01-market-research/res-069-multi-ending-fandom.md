@@ -1,4 +1,7 @@
 # RES-069 복수 엔딩·가변 세계관의 팬덤 형성 — 결론
+
+[RES-069 전체 관측 18행 · 연결 페이지 발췌 14행](../02-reference/observation-audit.csv)
+
 2026-12-11 | Claude(메인 결론) · 수집·대조 Sonnet(서로 다른 세션) | 상태: **원문 대조 끝** — 확인 6 · 수정 3 · 강등 1 · 미확인 8(18줄, [대조](res-069-verification.md))
 근거: [노트](res-069-multi-ending-fandom-notes.md)(§6은 검수 전 초안, 이 문서가 대체) · [CSV](data/res-069-multi-ending-fandom.csv)(대조 뒤 B 7 · C 2 · D 8 · U 1) | 연동: RES-029(공식 서사 vs 개인 분기) · RES-068(가변 등장인물) · Codex 가변 데뷔조 가안
 
