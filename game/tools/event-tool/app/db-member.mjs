@@ -17,7 +17,7 @@ import { weeksOf } from './stats.mjs';
 import { counts, jump, needText } from './db-stat.mjs';
 import { limit, openItem, putStart } from './database.mjs';
 import { paint } from './frame.mjs';
-import { CAST, castList, portrait, relScreen, typePick } from './db-rel.mjs';
+import { CAST, castList, portrait, relScreen, typePick, typesOn } from './db-rel.mjs';
 
 /** 필요한 값 · 바뀌는 양의 글(보기만) */
 function valueText(r, how) {
@@ -195,7 +195,7 @@ function relation(root, m) {
   const view = (k, t) => h('button' + ((rel ? 'rel' : 'set') === k ? '.on' : ''), { 'aria-pressed': String((rel ? 'rel' : 'set') === k), onclick: () => go({ mbView: k }) }, t);
   const scroll = h('div.mbscroll', { onscroll: () => { ui.scroll.mb = { ...ui.scroll.mb, [key]: scroll.scrollTop }; } }, rel ? relScreen(m) : brief(m)), list = castList(m);
   root.classList.remove('show');
-  root.replaceChildren(list, h('section.mbmain', {}, h('div.mbhead', {}, portrait(m.id), h('h2', {}, m.name), typePick(m), h('div.seg', { role: 'group', 'aria-label': '보기' }, view('set', '설정'), m.first && view('val', '이벤트와 이어진 값'), view('rel', '관계'))), scroll));
+  root.replaceChildren(list, h('section.mbmain', {}, h('div.mbhead', {}, portrait(m.id), h('h2', {}, m.name), typesOn() && typePick(m), h('div.seg', { role: 'group', 'aria-label': '보기' }, view('set', '설정'), m.first && view('val', '이벤트와 이어진 값'), view('rel', '관계'))), scroll));
   list.scrollTop = at; scroll.scrollTop = ui.scroll.mb?.[key] ?? 0;
 }
 

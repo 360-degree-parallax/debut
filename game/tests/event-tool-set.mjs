@@ -63,6 +63,11 @@ try {
   assert.equal(await p.locator('.ladder [data-stage="0"] .relev').count(), 0);
   // 있던 관계 이벤트의 단계, 성격, 두 단계의 앞뒤가 바뀌는 점수
   await show({ dbItem: 'T01' }); await p.getByLabel('그거 올리시게요? 열리는 단계', { exact: true }).selectOption('2');
+  // 성격이 「초안」이면 화면에 없고, 정해지면 나온다
+  assert.equal(await p.evaluate(() => TOOL.DATA.cast.types), json('data/member-types.json').status !== '초안');
+  await p.evaluate(() => { TOOL.DATA.cast.types = false; }); await show({ dbItem: 'T05', relView: 'team' });
+  assert.equal(await p.getByText('팀원과', { exact: true }).count() + await p.locator('.typepick').count(), 0); assert.equal(await p.locator('.ladder').count(), 1);
+  await p.evaluate(() => { TOOL.DATA.cast.types = true; });
   await show({ dbItem: 'T05', relView: 'team' }); await p.getByLabel('지강우 성격', { exact: true }).selectOption('dig'); await shot('team');
   await show({ relView: 'rule' }); const cut = p.getByLabel('매니저와 1단계가 되는 점수', { exact: true }); const cut0 = await cut.inputValue();
   await cut.fill('99'); await cut.press('Tab'); assert.ok((await p.evaluate(() => TOOL.problems())).some((x) => /2단계가 되는 점수/.test(x.text)), '단계 점수의 차례');
@@ -88,6 +93,7 @@ try {
   // 6. 가로 화면 크기마다: 넘치지 않고, 본문이 보이고, 누르는 곳이 44보다 작지 않다
   await Promise.all([[720, 406], [844, 390], [1024, 768], [1363, 800]].map(async ([w, height]) => {
     const s = await open(w, height);
+    await s.p.evaluate(() => { TOOL.DATA.cast.types = true; });
     for (const [n, view] of Object.entries({ 운영: { db: '운영' }, 곡: { db: '음악', setPage: { 음악: '곡' } }, 옷: { db: '의상' }, 매니저: { db: '멤버', dbItem: 'T01', mbView: 'rel', relView: 'mgr' }, 팀원: { relView: 'team' }, 호칭: { relView: 'call' }, 기준: { relView: 'rule' } })) {
       await s.show(view); await s.shot(n);
       const bad = await s.p.evaluate(() => { const box = [...document.querySelectorAll('.setbody,.mbscroll')].find((x) => x.offsetParent), out = [];

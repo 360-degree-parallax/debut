@@ -87,7 +87,7 @@ export function cast() {
   ids.forEach((id, i) => { say[id] = texts.slice(i * 3, i * 3 + 3).map((x) => x.i); });
   const profile = data('roster-profile').members, miss = people.filter((m) => !(m.id in first.members)).map((m) => m.name);
   if (miss.length) throw Error(`member-types.json에 성격이 없는 인물: ${miss.join(', ')}`);
-  return { home: HOME, say, all: people.map((m) => { const p = profile.find((x) => x.id === m.id) ?? {}; return { id: m.id, name: m.name, age: m.age, first: ids.includes(m.id), hometown: p.hometown, concept: p.concept, likes: p.likes, dislikes: p.dislikes, hobbies: p.hobbies, specialty: p.specialty }; }) };
+  return { home: HOME, say, types: first.status !== '초안', all: people.map((m) => { const p = profile.find((x) => x.id === m.id) ?? {}; return { id: m.id, name: m.name, age: m.age, first: ids.includes(m.id), hometown: p.hometown, concept: p.concept, likes: p.likes, dislikes: p.dislikes, hobbies: p.hobbies, specialty: p.specialty }; }) };
 }
 
 const RELS = ['골든 듀오', '소울메이트', '라이벌', '비즈니스'];

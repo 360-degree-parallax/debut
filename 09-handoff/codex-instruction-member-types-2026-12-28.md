@@ -158,7 +158,7 @@
 - [ ] `PROJECT.md` · `MILESTONES.md`를 같은 PR에서 갱신했다. 원고 수가 바뀌었으니 `CONTENT.md` 집계도 다시 냈다.
 - [ ] 글은 사용자 승인 전까지 `"status": "초안"`으로 둔다.
 
-작업 브랜치는 `codex/member-types`로 만들고 `claude/source-match`에서 시작한다(병합된 뒤에는 최신 main). 두 자료 파일은 초안과 빈 목록으로 이미 있으니 덮어쓴다. 데이터베이스의 「멤버 › 관계」가 이 파일들을 바로 읽는다. 모양이 틀리면 `node tools/event-tool/build.mjs --check`가 어느 글인지 알려 준다. 결과는 PR로 올린다.
+작업 브랜치는 `codex/member-types`로 만들고 `claude/source-match`에서 시작한다(병합된 뒤에는 최신 main). 두 자료 파일은 초안과 빈 목록으로 이미 있으니 덮어쓴다. 데이터베이스의 「멤버 › 관계」가 이 파일들을 바로 읽는다. `member-types.json`의 `status`가 「초안」인 동안에는 성격 고르기와 「팀원과」 화면이 숨겨지고, 사용자가 승인해 「초안」을 지우면 나온다. 모양이 틀리면 `node tools/event-tool/build.mjs --check`가 어느 글인지 알려 준다. 결과는 PR로 올린다.
 
 ## Claude가 맡는 쪽
 

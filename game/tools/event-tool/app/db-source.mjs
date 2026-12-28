@@ -1,6 +1,7 @@
 // 데이터베이스 「원본 자료」: 게임의 자료 파일 · 설정 · 코드에 적힌 글을 원본 자리 그대로 보여 주고, 어느 값이든 그 자리에서 고친다.
 import { isCode } from '../../source-edit.mjs';
 import { $, comma, h, icon, iconBtn } from './dom.mjs';
+import { DATA } from './data.mjs';
 import { ui } from './state.mjs';
 import { EV } from './model.mjs';
 import { numIn, seg, typed } from './form.mjs';
@@ -15,7 +16,7 @@ const GROUPS = [['data', '게임 자료'], ['config', '규칙과 설정'], ['src
 export const fileTitle = (f) => f.replace(/^(data|config|src)\//, '').replace(/\.json$/, '');
 const about = (f) => { const t = src().json[f]?._about; return typeof t === 'string' ? t.split(/[.\n]/)[0].slice(0, 80) : ''; };
 let files;
-const all = () => { if (!files) { files = new Map(); for (const x of leaves()) (files.get(x.file) ?? files.set(x.file, []).get(x.file)).push(x); } return files; };
+const all = () => { if (!files) { files = new Map(); for (const x of leaves()) if (DATA.cast.types || !/member-types|pair-common/.test(x.file)) (files.get(x.file) ?? files.set(x.file, []).get(x.file)).push(x); } return files; };
 /** 목록의 몇 번째 대신 그 줄의 제목 · 이름 · id */
 function step(o, k) {
   if (!Array.isArray(o)) return String(k);

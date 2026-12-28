@@ -15,6 +15,8 @@ export const CAST = DATA.cast.all;
 const nameOf = (id) => CAST.find((m) => m.id === id)?.name ?? id, short = (id) => nameOf(id).slice(1);
 export const portrait = (id) => h('img', { src: `roster/pixel/portrait/${id}.webp`, alt: '', loading: 'lazy' });
 const go = (more) => { Object.assign(ui, more); paint(); };
+/** 성격 종류가 정해지기 전(member-types.json이 「초안」)에는 성격 고르기와 「팀원과」를 보이지 않는다 */
+export const typesOn = () => DATA.cast.types;
 const TYPES = 'data/member-types.json', BOND = 'data/bond-scenes.json', DUO = 'data/duo.json', PAIR = 'data/pair-common.json', HOME = 'data/home-lines.json', RULES = 'config/rules.json';
 const typeField = (id) => fieldAt(TYPES, ['members', id]);
 export const typeOf = (id) => now(TYPES, ['members', id]);
@@ -24,7 +26,7 @@ const RELS = ['골든 듀오', '소울메이트', '라이벌', '비즈니스'];
 
 /** 왼쪽의 24명 */
 export function castList(m) {
-  const row = (x) => h('button' + (x.id === m.id ? '.on' : ''), { 'aria-current': x.id === m.id ? 'true' : null, onclick: () => go({ dbItem: x.id, relOpen: null, mbStat: null, mbDraft: null, mbEx: 0 }) }, portrait(x.id), h('b', {}, x.name), h('small', {}, typeName(typeOf(x.id))));
+  const row = (x) => h('button' + (x.id === m.id ? '.on' : ''), { 'aria-current': x.id === m.id ? 'true' : null, onclick: () => go({ dbItem: x.id, relOpen: null, mbStat: null, mbDraft: null, mbEx: 0 }) }, portrait(x.id), h('b', {}, x.name), typesOn() && h('small', {}, typeName(typeOf(x.id))));
   const first = CAST.filter((x) => x.first), rest = CAST.filter((x) => !x.first);
   const box = h('nav.cast', { 'aria-label': '플레이어블', onscroll: () => { ui.scroll.cast = box.scrollTop; } }, h('p', {}, '첫 팀'), first.map(row), h('p', {}, `그 밖의 플레이어블 ${rest.length}`), rest.map(row));
   return box;
@@ -82,7 +84,7 @@ const rule = () => { const l = FIELDS.filter((x) => x.page === '관계 기준');
 /** 관계 화면의 속. 머리의 성격 고르기는 typePick */
 export const typePick = (m) => h('label.typepick', {}, h('span', {}, '성격'), control(typeField(m.id)));
 export function relScreen(m) {
-  const views = [['mgr', '매니저와'], ['team', '팀원과'], ...(m.first ? [['call', '호칭과 그림']] : [])], v = ui.relView === 'rule' || views.some(([k]) => k === ui.relView) ? ui.relView : 'mgr';
+  const views = [['mgr', '매니저와'], ...(typesOn() ? [['team', '팀원과']] : []), ...(m.first ? [['call', '호칭과 그림']] : [])], v = ui.relView === 'rule' || views.some(([k]) => k === ui.relView) ? ui.relView : 'mgr';
   const l = FIELDS.filter((x) => x.page === '관계 기준'), body = h('div.relbody', {}, { mgr: () => manager(m), team: () => team(m), call: () => calls(m), rule }[v]());
   if (ui.setAt) setTimeout(() => { reveal(body, ui.setAt); ui.setAt = null; });
   return h('div.rel', {}, h('div.relbar', {}, seg(v, views, (k) => go({ relView: k, relOpen: null }), { 'aria-label': '관계' }), h('button.btn.line' + (v === 'rule' ? '.on' : ''), { 'aria-pressed': String(v === 'rule'), onclick: () => go({ relView: v === 'rule' ? 'mgr' : 'rule' }) }, '관계 기준 · 24명 공통', hotCount(l))), body);
