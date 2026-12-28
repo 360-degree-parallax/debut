@@ -86,7 +86,8 @@ export function enqueue(st: GameState, task: string, approach: string, members: 
   if (new Set(members).size !== members.length) return '중복 인원';
   const used = st.minute - R.dayStartMinute; // 창업 판: 오늘 캐스팅에 쓴 시간
   if (used + queueMinutes(st) + taskMinutes({ task, approach }) > R.workdayMinutes) return '시간';
-  const n = st.queue.length + st.processed.filter((p) => p.startsWith(`d${st.day}:`)).length;
+  let n = st.queue.length + st.processed.filter((p) => p.startsWith(`d${st.day}:`)).length;
+  while (st.queue.some(o => o.uid === `q${n}`)) n++;
   st.queue.push({ uid: `q${n}`, task, approach, members: [...members] });
   st.phase = 'queue';
   return null;

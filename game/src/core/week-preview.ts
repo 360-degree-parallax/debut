@@ -84,7 +84,8 @@ function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecover
   // 다른 주의 편집본(다음 주 미리 짜기)은 월요일부터
   const first=week.week*7===weekStart?today:0;
   // 오늘 일이 이미 돌았으면(밤) 오늘은 건너뜀
-  const todayDone=first===today&&s.phase==='night';
+  const todayDone=week.week*7===weekStart&&s.phase==='night';
+  st.day=week.week*7+first;
   for(let day=first;day<5;day++){
     if(day>first){nightRecovery(st,R,F);familiarNight(st,R);st.day++;}
     if(day>=until)break;

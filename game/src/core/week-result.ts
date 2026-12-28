@@ -2,7 +2,7 @@
 // 성공 판정 · 목표 보상은 바꾸지 않는다. 보고서도 이때 함께 낸다.
 import type {GameState} from './model';
 import {currentMission,missionEvidence} from './mission-flow';
-import {missions,reached} from './weekly-missions';
+import {missions,pairWork,reached} from './weekly-missions';
 import {currentCard,goalOf,themeTitle,THEME_TEXT,type GoalLog} from './week-theme';
 import type {StudioState} from './studio';
 import type {Rules} from './config';
@@ -14,8 +14,8 @@ function started(w:StudioState,id:string):boolean{
   if(id==='rest')return rows.some(r=>r.task==='rest_dorm'||r.task==='rest_out');
   if(id==='song')return rows.some(r=>r.task==='train_solo'&&r.approach==='vocal'||r.task==='practice_group'||r.task==='train_team4');
   if(id==='group-video')return rows.some(r=>r.task==='practice_group'||['준희가 잘린 영상','세 명 연습본'].includes(r.note));
-  if(id==='joint')return rows.some(r=>!!r.duo);
-  return !!m.task&&rows.some(r=>r.task===m.task);
+  if(id==='joint')return rows.some(pairWork);
+  return !!m.task&&rows.some(r=>r.task===m.task&&(!m.approach||r.approach===m.approach));
 }
 export interface WeekResult{id:string;title:string;state:GoalLog['state'];label:string;line:string}
 export function weekResult(s:GameState):WeekResult|null{
