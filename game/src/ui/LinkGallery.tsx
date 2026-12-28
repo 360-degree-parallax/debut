@@ -6,7 +6,6 @@ import { CHAT } from '../core/chat';
 import { toggleHeart } from '../core/gallery';
 import type { GameState } from '../core/model';
 import { cssUrl, portraitUrl } from './Face';
-import {requestShell} from './shell-nav';
 import { galleryItems, syncGallery, type GalleryItem } from './gallery-defs';
 import './link-gallery.css';
 import './link-pt.css';

@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, change, note, val, week, once, type Action } from './shared'
 export function split(ids:string[],leads:string[]){
  const weights=ids.map(id=>leads.includes(id)?2:1)
  const total=weights.reduce((a,b)=>a+b,0)

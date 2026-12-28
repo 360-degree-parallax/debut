@@ -29,7 +29,7 @@ const tool = (id = 'v.a') => {
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'lock-test-'));
   git('init', '-q', '-b', 'main');
-  for (const f of ['event-lock.mjs', 'event-apply.mjs', 'data-patch.mjs', 'event-tool/check-db.mjs', 'event-tool/app/time.mjs']) { mkdirSync(dirname(join(root, 'game/tools', f)), { recursive: true }); copyFileSync(join(GAME, 'tools', f), join(root, 'game/tools', f)); }
+  for (const f of ['event-lock.mjs', 'event-apply.mjs', 'data-patch.mjs', 'event-tool/check-db.mjs', 'event-tool/grades.mjs', 'event-tool/app/time.mjs']) { mkdirSync(dirname(join(root, 'game/tools', f)), { recursive: true }); copyFileSync(join(GAME, 'tools', f), join(root, 'game/tools', f)); }
   put(DB, format({ stats: {}, maps: {}, events: {}, start: {}, marks: {}, lines: {} }));
   put(DAYS, format({ scenes: {} }));
   put(TEXT, '{\n "a": "하나",\n "b": "둘",\n "c": "셋",\n "d": "넷",\n "e": "다섯"\n}\n');
@@ -198,10 +198,12 @@ describe('GitHub 검사(game-check.yml)', () => {
     expect(scope()).toBe('heavy=false pending=yes');
   });
   it('최종 판정: 실패 · 취소 · 뜻밖의 건너뜀은 통과가 아님', () => {
-    const verdict = (more: Record<string, string>) => sh('check', { SCOPE: 'success', LOCK: 'success', HEAVY: 'true', PENDING: '', UNIT: 'success', SCREENS: 'success', ...more }).status;
-    const skip = { HEAVY: 'false', UNIT: 'skipped', SCREENS: 'skipped' };
+    const verdict = (more: Record<string, string>) => sh('check', { SCOPE: 'success', LOCK: 'success', HEAVY: 'true', PENDING: '', UNIT: 'success', SCREENS: 'success', GRADES: 'success', GITHUB_EVENT_NAME: 'pull_request', ...more }).status;
+    const skip = { HEAVY: 'false', GRADES: 'skipped', UNIT: 'skipped', SCREENS: 'skipped' };
     expect(verdict({})).toBe(0);
     expect(verdict(skip)).toBe(0);
+    expect(verdict({ GITHUB_EVENT_NAME: 'push', GRADES: 'skipped' })).toBe(0);
+    for (const GRADES of ['failure', 'cancelled', 'skipped', '']) expect(verdict({ GRADES })).not.toBe(0);
     const wrong: Record<string, string>[] = [{ UNIT: 'failure' }, { SCREENS: 'cancelled' }, { UNIT: 'skipped' }, { LOCK: 'failure' }, { LOCK: 'cancelled' }, { SCOPE: 'failure', HEAVY: '' }, { ...skip, PENDING: 'yes' }, { ...skip, LOCK: 'failure' }, { ...skip, UNIT: 'cancelled' }];
     for (const bad of wrong)
       expect(verdict(bad), JSON.stringify(bad)).not.toBe(0);

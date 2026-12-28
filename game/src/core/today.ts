@@ -9,7 +9,7 @@ import { points } from './points';
 import { SKILL_LABEL, STATE_LABEL } from './labels';
 import { SLOT_NAME, urgentNeeds } from './hand';
 import { CORE_SKILLS, SKILLS, type Change, type GameState, type Grade, type ResultCard, type SkillId, type SlotId, type TaskOrder } from './model';
-import { debutTarget, stageNeed } from './opening';
+import { stageNeed } from './opening';
 import { band3, type Band3 } from './relations';
 import { hashStr } from './rng';
 import { taskDef } from './tasks';

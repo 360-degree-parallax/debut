@@ -1,3 +1,4 @@
+import { phaseGoal } from '../src/core/weekly-agenda';
 // 평가 준비도(시안 2안): openingNight 판정과 같은지, 내림 · 99 상한, 인원 · 인기 몫, 팀 실력 반 단계.
 import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
@@ -92,7 +93,9 @@ describe('데뷔 평가', () => {
   });
   it('인원 부족은 100이 되지 않음', () => {
     const st = at(DEBUT, debutBase + 5, 90);
+    expect(phaseGoal(st, R)?.detail).not.toContain('부족');
     st.members.pop();
+    expect(phaseGoal(st, R)).toMatchObject({pass:false,detail:expect.stringMatching(/데뷔조 1명 부족.*보충 캐스팅/)});
     const n = teamSize(st, R);
     expect(agree(st)).toMatchObject({ pass: false, short: 'members', percent: Math.floor((100 * (n - 1)) / n), skill: 100, pop: 100 });
   });

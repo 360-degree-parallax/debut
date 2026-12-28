@@ -1,3 +1,4 @@
+import { originalMin } from './original-min';
 import later from '../../data/link-daily-later.json';
 import bank from '../../data/link-daily.json';
 import type { GameState } from './model';
@@ -174,9 +175,14 @@ export function dailyChoices(s: GameState, to: string) {
     if (m.state.stamina<=30 && (!profile.tired || used(s,profile.tired))) add(19);
     if (m.state.mental<=40 && (!profile.quiet || used(s,profile.quiet))) add(20);
     const rel=s.rel.mgr[room];
-    if (rel && (rel.rapport>=48 || rel.chemi>=43)) {
+    if (rel) {
       const before=ids.size;
-      for(let i=0;i<5 && ids.size===before;i++) add(41+(s.day+i)%5);
+      for(let i=0;i<5 && ids.size===before;i++) {
+        const id=numbered(room,41+(s.day+i)%5);
+        if (!id) continue;
+        const ev='DAILY/'+id;
+        if (rel.rapport>=originalMin(s,ev,room,'rapport',48) || rel.chemi>=originalMin(s,ev,room,'chemi',43)) offer(id);
+      }
     }
     // 기존 일상 첫 후보의 5일 주기를 보존한다. 신규 일상은 하루 세 칸 이동한다.
     if(ids.size<5) offer(profile.everyday[s.day%5]!);
@@ -193,9 +199,9 @@ export function dailyChoices(s: GameState, to: string) {
   });
   if (first && ids.size<=3) { offer('E0'); offer('E1'); }
   const rel = s.rel.mgr[to];
-  if (rel && rel.rapport>=48 && s.day>=13) offer('last');
-  if (rel && rel.chemi>=43) offer('close');
-  if (rel && rel.rapport>=52) offer('secret');
+  if (rel && rel.rapport>=originalMin(s,'DAILY/last',to,'rapport',48) && s.day>=13) offer('last');
+  if (rel && rel.chemi>=originalMin(s,'DAILY/close',to,'chemi',43)) offer('close');
+  if (rel && rel.rapport>=originalMin(s,'DAILY/secret',to,'rapport',52)) offer('secret');
   for (const pool of [everyday, questions, spare]) {
     const rotated = pool.slice(s.day%pool.length).concat(pool.slice(0,s.day%pool.length));
     const id = rotated.find(x=>free(x)&&!ids.has(x));

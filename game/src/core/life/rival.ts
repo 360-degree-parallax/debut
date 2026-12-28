@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, change, note, type Action } from './shared'
 export const feature:Feature={title:'팬과 경쟁 팀',view(s,b,m,R){
  const post=s.feed?.posts.find(p=>p.author===m.id&&p.at<=(s.day*1440+s.minute)&&!p.personalId)
  const rank=s.activity?.ranks.at(-1)

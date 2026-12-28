@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, type State } from './shared'
 export function epilogue(s:State){
  const b=s.teamOps
  const group=s.company.debutDay==null?'데뷔 준비 중':(s.activity?.ranks??[]).some(r=>r.rank===1)?'첫 1위 달성':'데뷔 후 활동 중'

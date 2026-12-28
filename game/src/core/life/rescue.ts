@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, change, note, week, once, type Action } from './shared'
 export const feature:Feature={title:'위기 대응',view(s,b,m,R){
  const actions:Action[]=[]
  if(s.company.balance<180000&&once(s,b,'work'))actions.push({id:'work',label:'외부 진행 보조 · 8만 원',personal:true,run(){

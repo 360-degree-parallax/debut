@@ -1,5 +1,4 @@
 import {dayStop} from '../core/incidents'
-import {LifeBook} from './LifeBook'
 import './life-book.css'
 // DEC-197 「한 번 정하고 하루씩」 화면: 월요일 목표 네 장(시안 JC1) · 하루 한 장면(JC2) · 금요일은 퇴근길(DEC-226, FridayBye) · 연락 알림(K1~K4).
 // 값과 저장 상태는 core/day-flow.ts, 진행은 act.week.next. 화면은 고른 것을 보여 주고 부르기만 한다.
@@ -24,7 +23,6 @@ import {taskDef,taskMinutes} from '../core/tasks';
 import {practiceQuestion} from '../core/day1-practice';
 import {cameraChoices} from '../core/day3-practice';
 import script from '../../data/run-a2.json';
-import RUN from '../../data/day-running.json';
 import {linkPrompt} from '../core/fixed4';
 import {needsChoice} from '../core/week-auto';
 import {rememberShoot} from '../core/week-choice';
@@ -47,7 +45,7 @@ import {nightExtra} from '../core/night-rhythm';
 import {eveView} from '../core/evening';
 import {EveTrace,eveChip} from './EveTrace';
 import {openEvening,tonight} from '../core/studio-events';
-import {requestShell,useShellRequest} from './shell-nav';
+import { useShellRequest } from './shell-nav';
 import {gateDay} from './PurchaseGate';
 import {tryStartDay} from './edition-store';
 import {DuoFull,duoFullMark,duoFullToday} from './DuoFull';
@@ -56,7 +54,7 @@ import {TeaserSheet} from './AlbumScene';
 import {companyDay,rankToday,topLine,ARC_TEXT} from './day-arc-view';
 
 type Run=(f:(x:GameState)=>unknown)=>void;
-const EN=['MON','TUE','WED','THU','FRI','SAT','SUN'],KO='월화수목금토일';
+const KO='월화수목금토일';
 
 /** 확정표(읽기 전용) · 직접 바꾸기: DEC-196 활동 화면을 그대로 연다. 잠긴 주는 그 화면이 읽기 전용이 된다. */
 function WeekView({s,run,back}:{s:GameState;run:Run;back:()=>void}){
@@ -89,7 +87,6 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
   const chips=useHomeChips(s,openRoom,run),half=urgentLine(s);
   const say=urgentSay(s),asking=say?.ask?say:null; // DEC-274: 급한 톡은 말풍선으로
   const w=draft(s,R),day=s.day%7,friday=day===4;
-  const flow=s.dayFlow?.day===s.day?s.dayFlow:undefined;
   const reason=needsChoice(s,R),blocked=!!reason;
   const stop=openIncidents(s).find(i=>i.blocking)??dayStop(s);
   // 오늘 업무 결과는 이 화면에서 본 것으로 둠
@@ -115,7 +112,6 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
   const byeDay=byeFriday(s),sum=friday&&!byeDay;
   const due=dueReviews(s)[0],story1=storyWait(s);
   // DEC-197: 하루에 하나만 진행을 멈추고, 나머지 사건은 여기서 답함. 답하지 않고 넘기면 기본값으로 처리됨
-  const waiting=openIncidents(s).filter(i=>!i.blocking);
   const answering=answer?s.inbox.find(m=>m.incident===answer):undefined;
   // 퇴근 전 생활 장면(#349 · 2026-12-22): 고를 것이 있는 이야기가 먼저, 없으면 짧은 관찰. 옛 밤 화면과 같은 조건.
   // DEC-338 저녁 반응은 하룻밤에 하나: 내일이 바뀌는 반응이 이미 연 이야기 다음으로 먼저. 나머지 순서는 night-rhythm.ts

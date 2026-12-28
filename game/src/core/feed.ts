@@ -985,7 +985,7 @@ function fanPosts(st: GameState, R: Rules, n: number) {
 }
 
 function plainFanPost(st: GameState, R: Rules, a: FanAccount, at: number) {
-  const fs = ensureFeed(st, R);
+  ensureFeed(st, R);
   const def = fanDef(a.id)!;
   const who = st.members.length ? hpick(st.members, `${a.id}|${st.day}`).id : null;
   const v = vars(st, who);

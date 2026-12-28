@@ -22,7 +22,7 @@
 | 표승재 T01 | 진태건 T02 | 남도하 T03 | 안준희 T20 | 대표 ceo |
 |---|---|---|---|---|
 | ![승재 인장](../../public/roster/pixel/portrait/T01.webp) | ![태건 인장](../../public/roster/pixel/portrait/T02.webp) | ![도하 인장](../../public/roster/pixel/portrait/T03.webp) | ![준희 인장](../../public/roster/pixel/portrait/T20.webp) | 아래 기본 컷 유지 |
-| ![표승재](../../public/roster/pixel/member-bust/T01/neutral.webp) | ![진태건](../../public/roster/pixel/member-bust/T02/neutral.webp) | ![남도하](../../public/roster/pixel/member-bust/T03/neutral.webp) | ![안준희](../../public/roster/pixel/member-bust/T20/neutral.webp) | ![대표](../../public/roster/pixel/npc-bust/ceo/neutral.webp) |
+| ![표승재](../../public/roster/pixel/member/T01-base-A0.webp) | ![진태건](../../public/roster/pixel/member/T02-base-A0.webp) | ![남도하](../../public/roster/pixel/member/T03-base-A0.webp) | ![안준희](../../public/roster/pixel/member/T20-base-A0.webp) | ![대표](../../public/roster/pixel/npc/ceo-half.webp) |
 | (지움 — git 기록) | (지움 — git 기록) | (지움 — git 기록) | (지움 — git 기록) | 정지 컷만 |
 
 ### 제작자가 고정할 것
@@ -69,7 +69,7 @@
 
 ### 스탠딩 40종의 눈과 입
 
-- 승재·태건·도하·준희·대표 각 8종에 적용한다. [표정 좌표](../../src/ui/face-rigs.ts)는 별칭 처리 후 실제 WebP 경로로 선택한다. 전용 모양을 그린 예외는 [T20 neutral](../../public/roster/pixel/member-bust/T20/neutral.webp)과 [T20 surprised](../../public/roster/pixel/member-bust/T20/surprised.webp) 두 장이다. 놀람은 기본 컷의 갈색 홍채와 긴 눈매를 유지한다. 눈과 입을 동시에 동그랗게 벌리지 않는다. 각 표정에 맞춰 [눈꺼풀과 입 모양](../../src/ui/JunheeFace.tsx)을 128칸 좌표로 그려 같은 부모에 겹친다. 앞머리에 가린 오른눈은 따로 맞춘다. 원화가 로드되기 전에는 덧그림을 숨긴다.
+- 현재 [준희 기본 컷](../../public/roster/pixel/member/T20-base-A0.webp)과 [표정 좌표](../../src/ui/face-rigs.ts)를 대조한다. 이전 표정별 WebP 경로는 폐기됐다.
 - 눈은 3~6초 간격으로 반쯤 감기 48ms, 감기 85ms, 반쯤 뜨기 48ms를 거친다. 양쪽 눈이 감긴 표정은 깜빡이지 않는다. 도하 윙크는 한쪽만 움직인다. 이미 입이 열린 컷은 원화로 발화하고, 발화가 끝나면 입을 닫는다. 상대의 대사로 넘어가도 같은 컷에서는 닫은 입을 유지한다. [발화 규칙](../../src/ui/face-motion.ts)은 공백·문장부호 제외 1~9자에서 한 번, 10자 이상에서 최대 두 번이다. 첫 동작 185ms 후 345ms 쉬고 두 번째는 155ms만 작게 연다. 자동 넘김 180ms 전까지 마치고 말줄임표만 있을 때는 닫아 둔다. [검사](../../tests/face-motion.test.ts)에서 횟수·화자·시간 상한을 대조한다.
 - 실제 대본에서 빠르게 다음 줄을 누르고 이전으로 돌아가 본다. 정지 설정 두 종류와 수첩 재개를 확인한다. 다른 얼굴로 확대 적용할 때는 눈꼬리, 입꼬리, 앞머리 경계, 기본 표정의 복원을 원화마다 검수한다. 대표의 정지 CG와 전신 도트, 채팅 프로필은 제외한다.
 
@@ -299,7 +299,7 @@
 ### 2026-12-15 · VN 원화 검수 변경
 
 - 상황 CG의 분리 모션은 테이프 장면에서 깨짐이 보여 폐기했다. 390px 화면에서 [양말 장면](../../public/scene/ceo/ceo-04-tape.webp)의 손과 테이프 경계가 진입 직후와 2초 뒤에 같은지 본다.
-- 대표의 과도한 실사 비율을 줄인다. [태건 기본](../../public/roster/pixel/member-bust/T02/neutral.webp)의 정면 얼굴 비율과 도트 크기를 기준으로 [대표 기본](../../public/roster/pixel/npc-bust/ceo/neutral.webp) 및 7표정과 카페 컷을 검토한다. 구릿빛 피부, 굵은 눈썹과 짧은 수염은 유지한다.
+- 대표의 과도한 실사 비율을 줄인다. [태건 기본](../../public/roster/pixel/member/T02-base-A0.webp)의 정면 얼굴 비율과 도트 크기를 기준으로 [대표 기본](../../public/roster/pixel/npc/ceo-half.webp) 및 7표정과 카페 컷을 검토한다. 구릿빛 피부, 굵은 눈썹과 짧은 수염은 유지한다.
 - 태건은 원화를 유지한다. 발화 중 입꼬리를 남기고 중앙의 어두운 틈만 작게 연다. 밝은 혀가 따로 튀어나오지 않는지, 발화 후 원화와 일치하는지 비교한다.
 - 승재와 준희 기본 표정도 원화의 기울기에 맞춰 발화 때만 입을 연다. 승재는 짧고 수평인 입선, 준희는 오른쪽으로 내려가는 미소를 따른다.
 - d1.door의 “어, 태건아.”는 대표 스탠딩으로 교체했다. 계단에서 신원을 공개하는 01은 별개다. 첫 만남 마지막 지문은 준희의 smug 표정으로 돌린다.

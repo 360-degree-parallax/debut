@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, change, note, val, type Action } from './shared'
 const goals:Record<string,[string,string,string]>={
  T01:['후렴을 혼자 불러 보고 싶어요.','라이브 독창','화음 편곡'],
  T02:['제가 만든 동작을 무대에 올려 보고 싶어요.','안무 제작','댄스 브레이크'],

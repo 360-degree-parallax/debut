@@ -1,6 +1,6 @@
 // DEC-210 「네 명을 불빛으로 잇기」의 공용 조각: 네 명이 선 그림 · 얼굴 아래 이름표 · 불빛 선.
 // 좌표는 승인 그림(993×459) 기준. --u = 그 그림의 1px (week-duo.css).
-import { memberBg, standing } from './member-art';
+import { standing } from './member-art';
 import {dress} from './wear';
 import {PRACTICE_BG} from './new-art';
 import type {ComponentChildren} from 'preact';

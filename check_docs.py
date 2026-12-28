@@ -135,6 +135,61 @@ def check_current_sources():
 check_current_sources()
 
 
+def check_citations():
+    refs = {r["REF"]: r for r in read_table("02-reference/reference-audit.csv")}
+    for page in docs:
+        if page.parts[0] not in ("00-bible", "01-market-research", "02-reference"):
+            continue
+        for number, line in enumerate(page.read_text().splitlines(), 1):
+            for key in re.findall(r"REF-\d{4}\b", line):
+                if key not in refs:
+                    errors.append(f"{page}:{number} 삭제된 {key}의 인용을 지우거나 현재 근거로 바꾸세요.")
+    for key, row in refs.items():
+        if not row["채택한 설명"].strip() or not row["원문"].startswith("https://"):
+            errors.append(f"{key} 원문 주소와 확인한 설명이 모두 있어야 인용할 수 있습니다.")
+
+
+check_citations()
+
+
+def check_progress():
+    project = Path('PROJECT.md').read_text()
+    items = [line.split('|') for line in project.splitlines() if re.match(r'\| \d\d ', line)]
+    done = full = waiting = missing = 0
+    for row in items:
+        states = [cell.strip()[:1] for cell in row[2:5]]
+        count = states.count('✓')
+        done += count
+        full += count == 3
+        waiting += states.count('△')
+        missing += states.count('?')
+        if set(states) - {'✓', '△', '?'} or row[5].strip() != f'{count}/3':
+            errors.append(f'PROJECT.md {row[1]}의 세 칸과 확인 수를 대조하세요.')
+    total = len(items) * 3
+    if not total or f'| **전체** | {done}/{total} | {done/total:.1%} | {waiting} | {missing} | {full}/{len(items)} |' not in project:
+        errors.append('PROJECT.md 전체 행을 각 산출물의 확인·보류·미확인 수로 다시 계산하세요.')
+
+    milestones = Path('MILESTONES.md').read_text()
+    progress = re.findall(r'^\| \[(M\d+) .*?\| (\d+/\d+) \|', milestones, re.M)
+    keys = re.findall(r'^- \[[ x]\] (M\d+)\.', milestones, re.M)
+    if not progress or {key for key, _ in progress} != set(keys):
+        errors.append('MILESTONES.md 진행판과 세부 항목의 마일스톤 번호를 맞추세요.')
+    for key, count in progress:
+        marks = re.findall(rf'^- \[([ x])\] {key}\.\d+ ', milestones, re.M)
+        if count != f"{marks.count('x')}/{len(marks)}":
+            errors.append(f'MILESTONES.md {key}의 체크와 진행판 통과 수가 다릅니다.')
+
+    backlog = Path('BACKLOG.md').read_text()
+    for priority in ['P0', 'P1', 'P2']:
+        states = re.findall(rf'^\| {priority}-[^|]+\| ([^|]+)\|', backlog, re.M)
+        closed = sum(s.startswith('종료') for s in states)
+        if not states or f'{priority} {closed}/{len(states)}' not in backlog:
+            errors.append(f'BACKLOG.md {priority} 종료 수를 확인하세요. 현재 {closed}/{len(states)}')
+
+
+check_progress()
+
+
 for folder, filename in [
     ("04-scenario/series-154", "series-154"),
     ("05-validation/conditional-276", "conditional-276"),

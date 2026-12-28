@@ -12,7 +12,7 @@ import { firstWeekend } from '../core/first-week08';
 import { personalDay } from '../core/week-plan';
 import { followBadge } from './badges';
 import { BadgeMark } from './BadgeMark';
-import { portraitUrl,cssUrl} from './Face';
+import { cssUrl } from './Face';
 import { MemberScreen } from './member-art';
 import { TeamMember, TeamWear } from './TeamMembers';
 import { MemberLog } from './MemberLog';
@@ -38,7 +38,6 @@ export function MePane({openLog,openOfficeWeek,openBank,openPlan,s,run,load,dev,
   const [stack,setStack]=useState<TeamView[]>([root('members')]);
   const [settings,show]=useState(false);
   const [section,chooseSection]=useState<SettingsTab>('look');
-  const [focus,choose]=useState<string|null>(null);
   const [seen,look]=useState<string|null>(null); // 멤버 화면에서 마지막에 본 사람(DEC-248 · 373)
   const [history,setHistory]=useState<string|null>(null);
   const [compare,setCompare]=useState<CompareView>(COMPARE_START);

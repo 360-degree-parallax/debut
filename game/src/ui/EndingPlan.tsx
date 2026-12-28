@@ -2,7 +2,6 @@ import {useState,useLayoutEffect,useRef} from 'preact/hooks';
 import {R} from '../game';
 import {targets,sameAir,prepName,footage,type Prep} from '../core/ending';
 import {board,describe,prepOptions} from '../core/week-ac';
-import {taskDef} from '../core/tasks';
 import {buzzRecords} from '../core/buzzNotes';
 import type {StudioState} from '../core/studio';
 import type {GameState} from '../core/model';

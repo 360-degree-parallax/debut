@@ -1,6 +1,4 @@
 import type { GameState } from '../core/model';
-import { R } from '../game';
-import { linkOpen } from '../core/chat';
 import { linkLists } from './link-rooms';
 import './link.css';
 

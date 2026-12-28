@@ -86,3 +86,24 @@ describe('저장 내보내기', () => {
     }
   });
 });
+
+it('빈 인물 ID와 중복 멤버, 소수 날짜가 있는 저장은 가져오기를 거절한다', () => {
+  const st = game();
+  const invalid = [
+    { ...st, members: [{ ...st.members[0], id: ' ' }] },
+    { ...st, members: [...st.members, st.members[0]] },
+    { ...st, day: 2.5 },
+  ];
+  for (const value of invalid) expect(importSave(JSON.stringify(value)).ok).toBe(false);
+});
+
+it('직전 판의 저장을 가져와 재저장해도 인물과 잔액, 날짜가 유지된다', () => {
+  const st = game();
+  const previous = importSave(JSON.stringify({ ...st, version: SAVE_VERSION - 1 }));
+  expect(previous.ok).toBe(true);
+  if (!previous.ok) return;
+  expect(previous.from).toBe(SAVE_VERSION - 1);
+  expect(previous.state.version).toBe(SAVE_VERSION);
+  const again = importSave(exportSave(previous.state));
+  expect(again.ok && !again.edited && again.state).toEqual(st);
+});

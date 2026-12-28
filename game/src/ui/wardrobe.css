@@ -4,11 +4,16 @@
 .axs button.wr-back { border: 0; background: none; padding: 0 0 0 calc(var(--u) * 10); text-align: left; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; cursor: pointer; text-shadow: 0 2px 16px #120c24; min-height: 44px; }
 .axs button.wr-back i { font-style: normal; color: #bafffc; margin-right: calc(var(--u) * 14); }
 .axs .ax-stage .wr-panel { display: block; top: calc(var(--oy) * -1) !important; height: 100cqh !important; width: calc(var(--u) * 463 + var(--ox)) !important; background: linear-gradient(90deg, #1b1235f4, #120c24fa); border-left: 1px solid #ffffff2c; }
-.axs button.wr-face { border: 0; padding: 0; border-radius: 50%; min-width: 0; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 80%, transparent), #1b1235), #1b1235; box-shadow: 0 0 0 1.6px #ffffff60, 0 6px 16px #000a; cursor: pointer; }
+.axs button.wr-face {
+  --offset: min(0px, calc(var(--u) * 27 - 22px));
+  min-width: 44px;
+  min-height: 44px;
+  translate: var(--offset) var(--offset);
+  border: 0; padding: 0; border-radius: 50%; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 80%, transparent), #1b1235), #1b1235; box-shadow: 0 0 0 1.6px #ffffff60, 0 6px 16px #000a; cursor: pointer; }
 .axs button.wr-face i { position: absolute; inset: 0; border-radius: 50%; background-size: 128% auto; background-repeat: no-repeat; filter: brightness(.62); }
 .axs button.wr-face.on { box-shadow: 0 0 0 3px var(--c), 0 6px 16px #000a; }
 .axs button.wr-face.on i { filter: none; }
-.axs button.wr-face::after { content: ''; position: absolute; inset: calc(var(--u) * -9); }
+.axs button.wr-face::after { content: ''; position: absolute; inset: min(0px, calc(50% - var(--u) * 36)); }
 .axs button.wr-tile { border: 0; padding: 0; border-radius: calc(var(--u) * 16); overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 63%, transparent), #1b1235 90%); box-shadow: 0 0 0 1.3px #ffffff48, 0 12px 24px #0008; cursor: pointer; }
 .axs button.wr-tile.locked { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 19%, transparent), #1b1235 90%); }
 .axs button.wr-tile.on { box-shadow: 0 0 0 3px #bafffc, 0 0 34px #bafffc70, 0 12px 24px #0008; }

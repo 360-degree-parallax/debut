@@ -22,7 +22,7 @@ import type { GameState, TaskOrder, Grade } from './model';
 import type { Rules } from './config';
 import {bundle} from "./week-grid";
 import { approachOpen, approachOf, forcedApproach, taskDef, taskMinutes, type TaskResult } from './tasks';
-import { HAND_DATA, SUPPORT_TEXT, catOf, cardTitle, defaultApproach, handActive, lessonOver, previewOrder, programsFor, taskCost ,noteGrow} from './hand';
+import { HAND_DATA, SUPPORT_TEXT, catOf, cardTitle, defaultApproach, handActive, lessonOver, programsFor, taskCost, noteGrow } from './hand';
 import { enqueue } from './day';
 import { FAN_IDS, FAN_TASK, fanBlock, fanCost, type FanId } from './dorm';
 import { debtStage } from './pressure-state';
@@ -545,7 +545,7 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
   let note='';
   if(d===2&&c===0&&r.order.task==='field_escort'&&r.order.members.includes('T01'))note='승재 녹화 동행';
   if(d===2&&c===2&&r.order.task==='train_joint'&&r.order.members.join()==='T03,T20')note='세 명 연습본';
-  if(w.week>0&&r.order.task==='practice_group'&&s.members.length===4){
+  if((w.week>0||w.mission?.selected==='group-video')&&r.order.task==='practice_group'&&s.members.length===4){
     if(d===3&&c===0)note='준희가 잘린 영상';
     else if((d===2&&c===1)||d===5||(w.mission&&w.goal===0&&d===4&&r.order.slot==='pm'))note='넷이 끝까지 나온 영상';
     else if(w.goal===0&&d===2&&c<0)note='네 명 합동 촬영 완료';

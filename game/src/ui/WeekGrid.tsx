@@ -14,7 +14,7 @@ import {editCost,planScore} from '../core/week-plan';
 
 import {PlanTools} from './PlanTools';
 import {firstWeekend} from '../core/first-week08';
-import {useState,useRef,useLayoutEffect,useEffect} from 'preact/hooks';
+import { useState, useRef, useLayoutEffect } from 'preact/hooks';
 import {act,R} from '../game';
 import {WeekBlocks} from './WeekBlocks';
 
@@ -26,16 +26,14 @@ import {needsChoice} from '../core/week-auto';
 
 import {hasArt} from '../art';
 import {portraitUrl} from './Face';
-import {PxFace} from './pixel';
 import type {GameState} from '../core/model';
 import {jobName as title,dayJobs,timetable,replaceJob,type Half} from '../core/week-grid';
-import {studioDay,issue,participants,route,dilemma,firstJoint,ST,weeklyPrograms,type Job,type StudioState} from '../core/studio';
+import { studioDay, issue, route, dilemma, firstJoint, weeklyPrograms, type Job, type StudioState } from '../core/studio';
 import {taskDef,taskMinutes,approachOpen} from '../core/tasks';
 import {backdropOf,durationText,effectLines,settleView} from '../core/offer-card';
 import {FaceCrop} from './DayParts';
 import {Thumb,LossBox,artOf} from './StudioWeek';
 
-const halves=['am','pm'] as const;
 const labels={am:'오전',pm:'오후'};
 type Pick={day:number;half:Half;index:number};
 export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit,onPick,run}:{onPick?:(id:string)=>void;run:(f:(x:GameState)=>void)=>void;initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
@@ -78,11 +76,6 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
     if(dailyWeek(s))runWeek(run);else start(); // DEC-197: 확정한 주는 오늘 하루를 마치고 밤에서 멈춤
   };
   const weekLabel=w.plan?'오늘 일정 시작':'이번 주 일정 확정';
-  function edit(day:number,half:Half,index:number,j?:Job){
-    saved.current=ref.current?.closest('.hm-detail-body')?.scrollTop??0;
-    filter(guided&&day===today?category(guide):j?category(j):0);
-    setPick({day,half,index});
-  }
   if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
   // 다른 화면에 자리가 없는 것만 모은 한 장(☰ 「그 밖의 일정」)
   if(!pick&&tools)return <div class="wg wx" ref={ref}>

@@ -1,7 +1,7 @@
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {weeklyProgress,jobCost,participants,dilemma,route,type StudioState} from './studio';
-import {dayJobs,timetable} from './week-grid';
+import { dayJobs } from './week-grid';
 import {currentMission} from './mission-flow';
 import {preflight} from './preflight';
 

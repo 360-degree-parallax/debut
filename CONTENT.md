@@ -1,8 +1,16 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-28 · Claude · `card-art-12` · ([DEC-438](06-decisions/decision-log.md)) · 월~금 카드 그림 92 → 94장, 연습 그림 345 → 351장, 고른 그림 모음 892 → 900장. 새 원고 없음.
+2026-12-28 · Claude · `card-art-11` · ([DEC-437](06-decisions/decision-log.md)) · 연습 그림 268 → 345장(1장은 바꿈), 고른 그림 모음 815 → 892장. 새 원고 없음.
+2026-12-28 · Claude · `card-art-10` · ([DEC-436](06-decisions/decision-log.md)) · 월~금 카드 그림 81 → 92장, 연습 그림 256 → 268장(2장은 바꿈), 고른 그림 모음 792 → 815장. 새 원고 없음.
+2026-12-27 · Claude · `practice-pick` · ([DEC-435](06-decisions/decision-log.md)) · 연습 그림 256장 그대로, 이 가운데 74장을 고쳐 바꿈. 고른 그림 모음 837 → 792장. 새 원고 없음.
+2026-12-27 · Claude · `practice-one` · ([DEC-434](06-decisions/decision-log.md)) · 연습 그림 267 → 256장(시작 30장 빠짐, 실패 19장 더함), 고른 그림 모음 801 → 837장. 새 원고 없음.
+2026-12-27 · Claude · `card-art-9` · ([DEC-432](06-decisions/decision-log.md)) · 월~금 카드 그림 70 → 81장, 연습 그림 237 → 267장. 새 원고 없음.
+2026-12-27 · Claude · `mute-tone` · ([DEC-431](06-decisions/decision-log.md)) · 옛 집 옷 상반신 47장과 옛 도트 얼굴 40장을 지움. 나머지 그림은 수가 그대로이고 색만 바뀜. 새 원고 없음.
+
 [장면 154편](game/data/series-154.json)과 [공개 글 80건](game/data/series-80.json)이 기존 234건이다. [조건부 276건](game/data/conditional-276.json)을 포함한 검수 목록은 510건이다. 한 회차에 모두 열리지는 않는다.
 
-[이전 콘텐츠 집계 기록](WORK-HISTORY.md#content)
+[이전 콘텐츠 집계 기록](archive/WORK-HISTORY.md#content)
 
 2026-12-21 · main bda73e8e · [제작판](PROJECT.md) · [검수](QA.md) · [후속 작업](BACKLOG.md)
 

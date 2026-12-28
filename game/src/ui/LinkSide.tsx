@@ -13,7 +13,6 @@ import { cssUrl, portraitUrl } from './Face';
 import { OFFICE_BG } from './new-art';
 import { linkContact } from './link-contacts';
 import { linkBig, linkGroup } from './link-portraits';
-import { Pfp } from './Pfp';
 import { PxFace } from './pixel';
 import { memberColor } from './vn-logic';
 
@@ -90,7 +89,6 @@ export function RoomSide({ s, id, live, openCard, quad, calm }: { s: GameState; 
 /** 내 말풍선에 남는 반응: 얼굴 + 하트(내려가면 …) 옆으로 바뀐 값이 펼쳐졌다 접힘. 효과가 없으면 읽음. */
 export function ReplyMark({ s, room, fx, live, numbers }: { s: GameState; room: string; fx: LineFx; live: boolean; numbers: boolean }) {
   const bits = fx.bits.filter((b) => b.k !== 'm' && b.k !== 'n');
-  const who = room === 'group' ? bits[0]?.id ?? s.members[0]!.id : room;
   if (!fx.bits.length) return <p class={'lkx-mark seen' + (live ? ' live' : '')} data-lk-mark="seen">읽음</p>;
   const good = fx.bits.some(goodBit);
   const text = (b: LineFx['bits'][number]) => (room === 'group' && b.id !== 'team' ? roomName(s, b.id) + ' ' : '') + bitText(b);

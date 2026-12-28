@@ -64,18 +64,23 @@ function showPicks() {
 /** 채널마다 새 이벤트의 종류와 놓는 맵. 없는 채널(돌발 · 서브)은 본편 장면 */
 const NEW = { 본편: ['장면', '본편'], 활동: ['장면', '활동'], PULSE: ['PULSE', 'PULSE'], LINK: ['LINK', 'LINK'], POST: ['메일', '본편'] };
 /** 그 날 · 시간대 · 분에 새 이벤트를 만들고 오른쪽 칸을 연다. 되돌리기 한 번. 안 되면 까닭을 알리고 null */
-function newEventAt({ day, spot = 'night', minute, channel = '본편' }) {
-  const [kind, want] = NEW[channel] ?? NEW.본편, map = laneNames(want).length ? want : '본편';
+/** 채널이 놓일 맵 자리. 그 채널 맵이 없으면 본편 */
+function placeOfChannel(channel, day) {
+  const want = (NEW[channel] ?? NEW.본편)[1], map = laneNames(want).length ? want : '본편', seat = map === '본편' ? seatOf(day) : { lane: laneNames(map)[0] };
+  return { map, lane: seat.lane, sub: seat.sub };
+}
+/** quiet = 오른쪽 칸을 열지 않고 화면도 다시 그리지 않은 채 id만 받는다(집필 화면) */
+function newEventAt({ day, spot = 'night', minute, channel = '본편' }, { quiet } = {}) {
+  const [kind] = NEW[channel] ?? NEW.본편;
   const to = { day, spot, ...(minute === undefined || minute === null ? {} : { minute }) }, why = check(undefined, to);
   if (why) { toast(why); return null; }
   const id = 'e.' + uid(), row = move(undefined, to);
-  const seat = map === '본편' ? seatOf(row.day) : { lane: laneNames(map)[0] };
   edit(() => {
     mine.events[id] = { title: '새 이벤트', kind, who: [], ...(kind === 'LINK' ? { room: MEMBERS[0].id } : {}), ...(kind === '장면' && DATA.arts?.[0] ? { art: DATA.arts[0][0] } : {}), cmds: [] };
-    putRow(id, { ...row, map, lane: seat.lane, sub: seat.sub, order: orderIn(id, row.day, row.spot) });
-  });
-  openEvent(id);
+    putRow(id, { ...row, ...placeOfChannel(channel, row.day), order: orderIn(id, row.day, row.spot) });
+  }, quiet);
+  if (!quiet) openEvent(id);
   return id;
 }
 
-export { NEW, choose, clearPicks, newEventAt, openEvent, setPicks, showPicks };
+export { NEW, choose, clearPicks, newEventAt, openEvent, placeOfChannel, setPicks, showPicks };

@@ -1,12 +1,15 @@
 import firstCast from '../../data/first-cast.json';
 // 저장 · 불러오기. 버전 번호 + 변환 함수. 저장소(localStorage)는 화면 층이 맡는다.
-import { SAVE_VERSION, type GameState } from './model';
+import { SKILLS, SAVE_VERSION, type GameState } from './model';
 import roster from '../../data/roster-seeds.json';
 import { RULES } from './config';
 import { hashStr } from './rng';
 import { normalizeManagerAddress } from '../text/link-voice';
 import { grantPosters } from './team-record';
 import { cashRows, closeMonths } from './ledger';
+
+const ageById = new Map(roster.members.map(m => [m.id, m.age]));
+const rivalIds = new Set(firstCast.rivalPlan.groups.flatMap(group => group.members));
 
 const MIGRATIONS: Record<number, (s: any) => any> = {
   // 3 → 4: 창업 시작 흐름 칸을 붙임. 옛 판은 시험 멤버로 시작한 판 = 이미 데뷔한 팀(debutDay 0)으로 이어 씀
@@ -142,7 +145,10 @@ export function serialize(st: GameState): string {
 }
 
 export function deserialize(text: string): GameState {
-  let s = JSON.parse(text);
+  return restore(JSON.parse(text));
+}
+
+function restore(s: any): GameState {
   if (typeof s?.version !== 'number') throw new Error('저장 파일 형식이 아님');
   while (s.version < SAVE_VERSION) {
     const f = MIGRATIONS[s.version];
@@ -154,7 +160,7 @@ export function deserialize(text: string): GameState {
   if (isObj(s.manager)) s.manager.age ??= RULES.managerAge;
   const fillAge = (m: unknown) => {
     if (!isObj(m) || m.age != null) return;
-    const age = roster.members.find(x => x.id === m.id)?.age;
+    const age = ageById.get(m.id);
     if (age != null) m.age = age;
   };
   if (Array.isArray(s.members)) s.members.forEach(fillAge);
@@ -163,9 +169,8 @@ export function deserialize(text: string): GameState {
   }
   // 이미 합류했거나 제안한 사람은 유지하고, 앞으로 뽑을 후보에서만 경쟁 팀을 제외한다.
   if (s.opening?.flow === 'fixed4' && isObj(s.opening.pools)) {
-    const reserved = new Set(firstCast.rivalPlan.groups.flatMap(group => group.members));
     for (const [route, ids] of Object.entries(s.opening.pools)) {
-      if (Array.isArray(ids)) s.opening.pools[route] = ids.filter(id => !reserved.has(id));
+      if (Array.isArray(ids)) s.opening.pools[route] = ids.filter(id => !rivalIds.has(id));
     }
   }
   return s as GameState;
@@ -203,10 +208,14 @@ const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFin
 /** 변환 뒤 판이 엔진이 돌 수 있는 모양인지. 빠진 칸 이름(한국어)을 돌려줌. */
 function missingParts(s: Record<string, any>): string[] {
   const out: string[] = [];
-  if (!isNum(s.day) || s.day < 0) out.push('날짜');
+  if (!Number.isSafeInteger(s.day) || s.day < 0) out.push('날짜');
   if (!isNum(s.minute) || s.minute < 0 || s.minute > 1439) out.push('시각');
   if (!isNum(s.rng)) out.push('난수');
-  if (!Array.isArray(s.members) || s.members.some((m: unknown) => !isObj(m) || typeof m.id !== 'string')) out.push('멤버');
+  if (!Array.isArray(s.members) || s.members.some((m: unknown) => !isObj(m) || typeof m.id !== 'string' || !m.id.trim() ||
+      !SKILLS.every(k => isNum(m.skills?.[k]) && isNum(m.potential?.ceiling?.[k])) ||
+      !['stamina','mental','motivation'].every(k => isNum(m.state?.[k])))) out.push('멤버');
+  if (Array.isArray(s.members) && !out.includes('멤버') &&
+      new Set(s.members.map((m: { id: string }) => m.id)).size !== s.members.length) out.push('멤버 ID 중복');
   if (!isObj(s.company) || !isNum(s.company.balance) || !isNum(s.company.trust)) out.push('회사');
   if (!isObj(s.group) || !['popularity', 'fandom', 'opinion'].every((k) => isNum(s.group[k]))) out.push('그룹');
   if (!isObj(s.manager) || !isNum(s.manager.fame)) out.push('매니저');
@@ -242,7 +251,7 @@ export function importSave(text: string): ImportResult {
   if (from > SAVE_VERSION) return { ok: false, error: `더 새 버전의 저장(${from}판)입니다. 게임을 새로 고친 뒤 다시 불러 주세요.` };
   if (from < SAVE_VERSION && !MIGRATIONS[from]) return { ok: false, error: `너무 옛 버전의 저장(${from}판)이라 이어 할 수 없습니다.` };
   let st: GameState;
-  try { st = deserialize(JSON.stringify(state)); } catch (e) {
+  try { st = restore(state); } catch (e) {
     return { ok: false, error: `저장을 바꾸다 멈췄습니다: ${e instanceof Error ? e.message : String(e)}` };
   }
   const miss = missingParts(st as unknown as Record<string, any>);

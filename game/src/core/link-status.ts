@@ -3,6 +3,7 @@
 // ④ 연락 습관(시간대 · 형식) ⑤ 관계 단계 오름 선톡 · 준희 하트 이름 ⑥ 교차 언급.
 // 난수는 쓰지 않는다 — 고르기는 모두 이름 + 날짜 해시(같은 판 = 같은 결과, 저장해도 같음). 값은 config/rules.json linkStory(가안), 글은 data/chat.json(모두 자리글 → Codex).
 // 숨김 값(관계 숫자 · 기질 · 화법)은 글에도 화면에도 안 낸다. 경계심은 「막는 말」 조건에만 쓴다(묻기가 막힌다는 사실이 신호).
+import {notBefore} from './chat-model';
 import chatJson from '../../data/chat.json';
 import type { HabitRule, Rules } from './config';
 import type { ChatLine, ChatState, ChatThread, MemberArcState } from './chat-model';
@@ -110,7 +111,8 @@ function pushMsg(st: GameState, ch: ChatState, member: string, tpl: string, text
   const m = memberOf(st, member);
   if (!m || !text || ch.closed[member] !== undefined) return null;
   const id = `c${st.day}.${ch.seq++}:${tpl}:${member}`;
-  const at = habitAt(st, member, absNow(st), id, R);
+  let at = habitAt(st, member, absNow(st), id, R);
+  if (member === 'T03' && tpl === 'ma:push:1') at = notBefore(st.day, at, 18 * 60 + 40); // 「저녁은 드셨어요?」
   const lines = habitLines(st, member, voice(st, member, text, { 이름: m.name }, id, R), at, id, R);
   if (!lines.length) return null;
   if(member==='T01' && (tpl==='ma:push:1'||tpl==='ma:push:2')){

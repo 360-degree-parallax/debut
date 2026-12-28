@@ -13,7 +13,7 @@ import { galleryItems } from './gallery-defs';
 import { extraPhoto } from './link-extra';
 import {SeriesDoor} from './Series';
 import { ChipBtn } from './LinkReply';
-import { portraitUrl, cssUrl } from './Face';
+import { cssUrl } from './Face';
 import { withReplyFx } from '../core/link-fx';
 import { AnswerMark, answerLabel } from './incident-done';
 import { readResultLines } from './result-pref';
@@ -76,7 +76,6 @@ import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
 import { playAlert } from './channel-alerts';
 import { playSign } from './member-sign';
-import { paidMode } from './edition-store';
 import { rtReplied } from './rt-store';
 import { InviteTalk, INVITE_ROOM } from './InviteTalk';
 import { weekendInvite } from '../core/weekend';
@@ -326,7 +325,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
   const incs = s.incidents.filter((i) => i.status === 'open' && msgs.some((m) => m.incident === i.uid)).sort((a,b)=>Number(b.blocking)-Number(a.blocking)||a.deadline-b.deadline).slice(0,1);
   const name = roomName(s, room);
   const prof = isMember(s, room) ? profileOf(s, room) : undefined;
-  const workContact=!['group','oldgroup','junk','family','friend','alumni'].includes(room.split(':')[0]??'');
   const closed = isMember(s, room) && isClosed(s, room);
   const unread = unreadMine(out, closed ? (s.chat?.closed[room] ?? 0) * 1440 : undefined); // 내 말풍선 옆 「1」: 상대가 아직 답하지 않음(닫힌 LINK로 보낸 말은 계속 남음)
   // 방을 열어 둔 동안 도착한 것은 읽음(사건 연락은 답해야 읽음)

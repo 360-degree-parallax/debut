@@ -20,7 +20,7 @@ import { forceIncident, incidentDef } from '../core/incidents';
 import { beginDaily } from '../core/link-daily';
 import { allEvents, send } from '../core/link-events';
 import { CORE_SKILLS, type GameState } from '../core/model';
-import { choices, postChecks, releasePersonal, stories, waiting } from '../core/personal-pulse';
+import { choices, postChecks, stories, waiting } from '../core/personal-pulse';
 import { publishDue } from '../core/project-release';
 import { Rng } from '../core/rng';
 import { fillSeen, freshSeen, SEEN } from '../core/seen';

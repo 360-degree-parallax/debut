@@ -1,7 +1,7 @@
 // 데뷔 역할 회의 · 컴백 콘셉트 회의(DEC-095 · 218). 엔진(core/team.ts · core/concept.ts)의 화면용 값만 읽는다.
 // 화면은 meet/(노래 줄 · 콘셉트 · 예산 · 공개 일정). 숨김 값(맞음 점수 · 대표 성향 · 결재 확률)은 쓰지 않음. 답해야 닫힘.
 import { useState } from 'preact/hooks';
-import { conceptMeetingView, roleMeetingView } from '../core/concept';
+import { roleMeetingView } from '../core/concept';
 import { songView } from '../core/song';
 import type { GameState } from '../core/model';
 import { act, R } from '../game';

@@ -27,7 +27,7 @@ const bare = (v) => !v || (Array.isArray(v) ? !v.length : !Object.keys(v).length
 function tidy() {
   for (const m of Object.values(mine.marks)) if (m) {
     for (const k in m.fx) if (!m.fx[k]?.length) delete m.fx[k];
-    for (const k of ['if', 'fx']) if (bare(m[k])) delete m[k];
+    for (const k of ['if', 'fx', 'limits']) if (bare(m[k])) delete m[k];
   }
   for (const box of BOXES) for (const [id, v] of Object.entries(mine[box])) {
     const was = BASE[box][id], now = bare(v) ? null : v;
@@ -40,7 +40,7 @@ function tidy() {
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(mine)); localStorage.setItem(KEY + '.at', String(Date.now())); ui.full = false; }
-  catch { if (!ui.full) toast('이 브라우저의 저장 칸이 꽉 찼어요. 「내 변경」에서 파일로 받아 두세요.'); ui.full = true; }
+  catch { if (!ui.full) toast('이 브라우저의 저장 칸이 꽉 찼어요. 위의 「저장 못 함」을 눌러 파일로 받아 두세요.'); ui.full = true; }
 }
 const savedAt = () => +localStorage.getItem(KEY + '.at') || 0;
 /** 지금 내용 그대로 GitHub 제출 화면을 열었는가. PR · 병합 · 배포는 github.mjs가 확인해 .pr에 적는다 */
@@ -73,7 +73,7 @@ const undo = () => travel(past, next), redo = () => travel(next, past);
 function editAll(fn) {
   edit(fn);
   if (!ui.full) return true;
-  undo(); next.pop(); toast('저장하지 못해서 모두 원래대로 두었어요. 「내 변경」을 파일로 받아 두고 줄여 주세요.');
+  undo(); next.pop(); toast('저장하지 못해서 모두 원래대로 두었어요. 위의 저장 단추에서 파일로 받아 두고 줄여 주세요.');
   return false;
 }
 // ── 화면 상태. 보기를 바꾸거나 새로 고쳐도 남는다(sessionStorage)
@@ -88,7 +88,7 @@ function setDay(day) { ui.day = Math.min(755, Math.max(0, Math.round(day))); ui.
 /** 주를 바꿔도 요일은 그대로 */
 const setWeek = (week) => setDay((Math.min(108, Math.max(1, Math.round(week))) - 1) * 7 + (ui.day % 7));
 const UIKEY = 'debut.tool.ui';
-const KEPT = ['page', 'view', 'db', 'item', 'dbItem', 'sel', 'path', 'pick', 'map', 'chip', 'week', 'day', 'check', 'f', 'q', 'dbq', 'detail', 'multi', 'playAs', 'cam', 'camSet', 'paneId', 'peek', 'scroll', 'lw', 'rw', 'lc', 'rc', 'wrail', 'dbf', 'dbShow', 'dbFrom', 'dbForm', 'dbSel', 'mbView', 'mbStat', 'mbWear', 'mbEx', 'mbDay', 'lf', 'lsort', 'lcols'];
+const KEPT = ['page', 'view', 'db', 'item', 'dbItem', 'sel', 'path', 'pick', 'map', 'chip', 'week', 'day', 'check', 'f', 'q', 'dbq', 'detail', 'multi', 'playAs', 'cam', 'camSet', 'paneId', 'peek', 'scroll', 'lw', 'rw', 'lc', 'rc', 'wrail', 'dbf', 'dbShow', 'dbFrom', 'dbForm', 'dbSel', 'mbView', 'mbStat', 'mbWear', 'mbEx', 'mbDay', 'lf', 'lsort', 'lcols', 'writer'];
 const SETS = ['open', 'by', 'picks', 'acc'];
 function saveUi() {
   try { sessionStorage.setItem(UIKEY, JSON.stringify(Object.fromEntries([...KEPT.map((k) => [k, ui[k]]), ...SETS.map((k) => [k, [...ui[k]]])]))); } catch { /* 못 남기면 처음 화면으로 */ }

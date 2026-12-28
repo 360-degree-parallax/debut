@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, note } from './shared'
 import {photos,shotName} from '../album'
 import {gameYearDays} from '../calendar'
 export const feature:Feature={title:'기념일',night(s,b,R){

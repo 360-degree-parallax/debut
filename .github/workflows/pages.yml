@@ -15,7 +15,12 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  grades:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/grades.yml
   build:
+    needs: grades
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +34,10 @@ jobs:
       - name: 이벤트 자료 검사(깃허브에서 바로 고친 값이 틀리면 게임을 올리지 않음)
         run: node tools/event-apply.mjs --check
         working-directory: game
+      - uses: actions/download-artifact@v4
+        with:
+          name: weekly-grades
+          path: game/src/core
       - run: npm run build-play
         working-directory: game
         env:

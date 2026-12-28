@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, change, note, val, week, once, type Action } from './shared'
 export const feature:Feature={title:'매니저 생활',night(s,b){
  if(s.day%7!==6||b.numbers.pay===week(s))return
  b.numbers.pay=week(s);b.numbers.wallet=val(b,'wallet')+50000

@@ -5,7 +5,7 @@ import T from '../../data/edition-ui.json';
 import { calOf, weekday } from '../core/calendar';
 import { owned } from '../core/edition';
 import type { GameState } from '../core/model';
-import { F, R } from '../game';
+import { F } from '../game';
 import { paidMode } from './edition-store';
 import { PlaceShot } from './PlaceShot';
 import { memberColor } from './vn-logic';

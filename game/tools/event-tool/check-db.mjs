@@ -1,3 +1,4 @@
+import { grades, metrics, validLimits } from './grades.mjs';
 // 이벤트 툴의 자료 검사. 툴 · 저장소에 넣기(event-apply.mjs) · 시험이 같이 쓴다. import는 화면이 없는 순수 파일(app/time.mjs)만 쓴다.
 //   db = event-db.json, days = event-days.json의 scenes, ids = 게임에 있던 이벤트 { id: [답 id, …] }(없으면 있던 이벤트를 가리키는 것은 보지 않는다)
 //   → [{ where, text, soft? }]  where = 툴에서 찾아갈 id(이벤트 · 지표 · 맵 · 멤버), soft = 알리기만 하고 저장은 된다
@@ -206,6 +207,13 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
   }
   const cond = (where, c) => {
     if (!c) return;
+    if (Object.hasOwn(c, 'grade') || Object.hasOwn(c, 'fallback')) {
+      if (Object.keys(c).length !== 4 || !grades.includes(c.grade) || !metrics.includes(c.stat) ||
+          ![...TEAM,'me'].includes(c.who) || !Number.isInteger(c.fallback) || c.fallback < 0 || c.fallback > 100)
+        bad(where, '멤버 지표와 난이도, 기준이 없을 때 쓸 값(0~100)을 확인해 주세요.');
+      else pick(where, c);
+      return;
+    }
     if (Object.hasOwn(c, 'during')) {
       const { day, until } = c.during ?? {};
       if (Object.keys(c).length !== 1 || !Number.isInteger(day) || !Number.isInteger(until) || day < 0 || until < day || until > 755)
@@ -393,6 +401,7 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
       else if (range?.[ev] && !fits(range[ev], day, m.at.until)) bad(key, '설정된 기간 안에서만 옮길 수 있어요. ' + range[ev].why);
       else if (m.at.until - day + 1 < range?.[ev]?.min) bad(key, range[ev].minWhy);
     }
+    if (m.limits !== undefined && !validLimits(key,m.limits)) bad(key, "원래 지표 조건과 주차별 등급을 확인해 주세요.");
     cond(key, m.if);
     checkPeriod(key, m.if, m.at);
     if (m.if && LOCK[ev.slice(4)] && ev.startsWith('TUT/')) bad(key, '조건을 걸 수 없는 장면이에요. ' + LOCK[ev.slice(4)]);

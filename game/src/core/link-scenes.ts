@@ -1,3 +1,4 @@
+import {notBefore} from './chat-model';
 import {busyForExtras,hasDailyContact,talkDay} from './daily-rhythm';
 import type {GameState} from './model';
 import type {ChatState,ChatThread,ChatLine} from './chat-model';
@@ -136,6 +137,7 @@ function emitScene(s:GameState,ch:ChatState,row:Scene,src:ReturnType<typeof work
  const [id,,groupText,who,question]=row;
  const vars={source:src.id,업무:src.title,scene:id};
  const tpl=prefix+id;
+ if(id==='ricebox')now=notBefore(s.day,now,19*60+30); // 「저녁 못 먹었는데」
  ch.used[tpl]=ch.used['source:'+src.id]=ch.used['scene:day']=s.day;
  const out=[thread(ch,'group',tpl,groupText.split('|').map(str=>({at:now,from:role(str[0]!),text:str.slice(1)})),vars)];
  if(who&&question){

@@ -12,7 +12,6 @@ import { tutScene, tutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
 import { DuoScript } from './Duo';
 import { Sheet } from './kit';
-import { RelBox } from './Notebook';
 import { companyDetail, companyRows, managerDetail, memberRel, nbText, pairDetail, relMapView, RELMAP_TEXT, type CauseRow, type MapEdge } from './notebook-view';
 import { memberColor } from './vn-logic';
 import { portraitUrl } from './Face';

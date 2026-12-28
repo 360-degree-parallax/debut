@@ -41,7 +41,6 @@ import {ReturnBar} from './ReturnBar';
 import { pendingWork } from './work-summary';
 import { rewardHint } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
-import { vnClock } from './vn-logic';
 import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { queueMinutes } from '../core/day';
@@ -72,7 +71,6 @@ import { wearFrom } from './wear';
 import { OutfitNotice } from './OutfitNotice';
 import { fwPick, type FwTarget } from '../core/firstweek';
 import { ResultBody } from './ResultCard';
-import { Room } from './Chat';
 import type { VnLine } from './vn-logic';
 import { pendingActivity } from '../core/activity';
 import { pendingScene } from '../core/activity-scenes';
@@ -93,7 +91,7 @@ import { given } from '../core/talk';
 import { WeekendScene } from './PersonalWeekend';
 import { PurchaseGate, gateDay } from './PurchaseGate';
 import { canChooseSpeed } from '../core/edition';
-import { isBlocked, offerPurchase, openBlocked, ownsFull, paidMode, release } from './edition-store';
+import { isBlocked, offerPurchase, paidMode, release } from './edition-store';
 import { WR } from './wallet-store';
 import { INVITE_ROOM } from './InviteTalk';
 import { LINK_ROOM_EVENT, LINK_ALBUM_EVENT, PULSE_POST_EVENT, askWeekPick, menuItems, requestShell, type MenuId } from './shell-nav';
@@ -166,8 +164,7 @@ const PressNote = lazyComp(() => import('./Life').then((m) => m.PressNote));
 const ConceptMeeting = lazyComp(() => import('./Team').then((m) => m.ConceptMeeting));
 const RoleMeeting = lazyComp(() => import('./Team').then((m) => m.RoleMeeting));
 const SongWork = lazyComp(() => import('./SongWork').then((m) => m.SongWork));
-import { play, playIfQuiet } from './sfx';
-import { playJingle } from './jingle';
+import { playIfQuiet } from './sfx';
 import { useSfxWatch } from './sfx-watch';
 import { FxStage } from './fx-stage';
 import { PixelIcon, type PIXEL_ICONS } from './pixel';
@@ -892,9 +889,7 @@ function IncidentCard({ s, inc, choose }: { s: GameState; inc: Incident; choose:
   const msg = s.inbox.find((m) => m.incident === inc.uid);
   const dl = dueOf(s, inc) - s.day * 1440;
   // DEC-197 「일이 있는 날」: 하루 진행이 이 일에서 멈춤. 고르면 남은 시간을 이어 감
-  const stopped = dayStop(s)?.uid === inc.uid;
   const today = dayHeld(s) && !inc.blocking; // 그날 끝까지 기다리는 일
-  const hhmm = (m: number) => vnClock({ day: 0, minute: m }).split(' · ')[1];
   const head = (
     <>
       {inc.blocking && <p class="stop">급한 연락이 와서 시간이 멈췄어요. 답장하면 다시 흘러요.</p>}

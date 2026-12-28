@@ -125,3 +125,18 @@ it('미처리 보컬 요청은 금요일까지 유효하고 토요일에 한 번
  expect(t.chosen).toEqual([]);
  expect(vocalRequest(s,R)).toBeUndefined();
 });
+
+it('오전 한 칸만 바꾸고 복원하면 오후와 주말 일정은 원본과 독립적으로 유지된다',()=>{
+  const s=setup(), w=draft(s,R);
+  w.jobs=[structuredClone(practice),{...structuredClone(solo),half:'pm'}];
+  w.calendar[5]=structuredClone(solo);
+  w.calendar[6]=structuredClone(practice);
+  const before=structuredClone(w);
+  const next=replaceJob(w,0,'am',0,solo,R);
+  s.studio=next;
+  const back=deserialize(serialize(s)).studio!;
+  expect(back.jobs[1]).toEqual(before.jobs[1]);
+  expect(back.calendar).toEqual(before.calendar);
+  next.jobs[1]!.members.length=0;
+  expect(w).toEqual(before);
+});

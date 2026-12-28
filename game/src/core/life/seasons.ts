@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, change, note, val } from './shared'
 export const feature:Feature={title:'활동 목표',view(s,b,m,R){
  const a=s.activity
  if(!a||s.company.debutDay==null||a.cycle<1)return {detail:'데뷔하고 첫 활동을 시작하면 목표가 열립니다.',actions:[]}

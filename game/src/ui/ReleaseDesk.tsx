@@ -5,7 +5,6 @@ import {memberColor} from './vn-logic';
 import type {GameState} from '../core/model';
 import {checkProduction, setPartShares, type AlbumTrack} from '../core/album-producing';
 import {useSpots} from './TrackSpots';
-import type {CostumeProduct} from '../core/costumes';
 import {R} from '../game';
 
 type Run = (f:(s:GameState)=>unknown)=>void;

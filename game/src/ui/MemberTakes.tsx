@@ -1,6 +1,6 @@
 import {Grade} from './pixel';
 import { memberImg, useMemberScreen } from './member-art';
-import {careerCalendar,dayLabel as day} from '../core/calendar';
+import { dayLabel as day } from '../core/calendar';
 import { Film } from './AssetMotion';
 import { useEffect, useState } from 'preact/hooks';
 import stories from '../../data/first-takes.json';
@@ -17,10 +17,6 @@ import { bustArt, ROOM_ART } from './new-art';
 
 const floors=R.notebook.skillGrade;
 const grade=(v:number)=>gradeOfScore(v,floors);
-function recordDate(s:GameState,n:number){
-  const {label}=careerCalendar({day:n,company:s.company,opening:s.opening},R);
-  return label===day(n)?label:label+' · '+day(n);
-}
 const story=(id:string)=>stories[id as keyof typeof stories];
 const change=(p:Promotion)=><>{SKILL_LABEL[p.skill]+'　'}<Grade g={grade(p.before)}/> → <Grade g={grade(p.after)}/></>;
 function Bar({value}:{value:number}){

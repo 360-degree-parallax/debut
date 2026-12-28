@@ -3,7 +3,7 @@ import {SunHome} from './SunHome';
 import {weeklyProgress} from '../core/studio';
 import { useBack } from './navigation';
 import { takeReturn } from './return-nav';
-import { Sheet as ModalSheet, Notice } from './kit';
+import { Sheet as ModalSheet } from './kit';
 // 첫 팀의 주간표는 HOME 06, 다른 편성과 손패는 기존 홈 A를 쓴다.
 // 값 계산은 home-view.ts, 이 파일은 그리기와 화면 안 이동(상세 화면 · 바텀시트)만. 엔진 상태는 받은 것만 읽고, 일정을 바꾸는 일은 호출하는 쪽(DayHand)이 준 함수로만 한다.
 // 바텀시트는 둘뿐: 재화 · 능력치 보기, 일정 넣기 확인. 소식 상세는 전체 화면(뒤로 있음). 숨김 값은 받지도 내지도 않음.

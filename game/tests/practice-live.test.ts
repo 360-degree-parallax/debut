@@ -44,8 +44,8 @@ function finish(s:GameState,seenIds=new Set<string>()){
 describe('그림 고르기',()=>{
   const cue=(c:Partial<Cue>):Cue=>({act:'practice',...c});
   it('받은 그림은 모두 자리표에 있고 이름이 사람 · 묶음 · 단계로 풀린다',()=>{
-    expect(files).toHaveLength(237);
-    for(const p of files){expect(p).toMatch(/^art\/practice\/T(01|02|03|20)-[a-z]+(\d\d)?-(start|mid|good|bad)\.webp$/);expect(SCENE_FOCUS[p],p).toBeDefined()}
+    expect(files).toHaveLength(351);
+    for(const p of files){expect(p).toMatch(/^art\/practice\/T(01|02|03|20)-[a-z]+(\d\d)?-(mid|good|bad)\.webp$/);expect(SCENE_FOCUS[p],p).toBeDefined()}
   });
   it('고른 연습의 그림 → 그 종목 → 같은 종목의 다른 연습 차례이고, 다른 사람 그림은 쓰지 않는다',()=>{
     const only=(...sets:string[])=>(p:string)=>sets.some(x=>p===practicePath(x,'mid'));
@@ -64,9 +64,9 @@ describe('그림 고르기',()=>{
     expect(watched(four,()=>cue({focus:'dance'}),()=>false)).toEqual(['T01','T02']);
     expect(watched(['T20'],()=>cue({focus:'dance'}),()=>false)).toEqual(['T20']);
   });
-  it('시작 → 진행을 먼저 다 보여 주고, 결과 그림은 그 사람의 성공 · 실패에 맞는 것만',()=>{
+  it('한 사람의 연습은 그림 한 장(DEC-434)이고, 결과 그림은 연습이 다 끝난 뒤 그 사람의 성공 · 실패에 맞는 것만',()=>{
     const r=shotsOf(['T01','T02'],()=>cue({focus:'dance'}),id=>id==='T01',p=>/-dance-/.test(p));
-    expect(r.before.map(x=>x.who+x.stage)).toEqual(['T01start','T01mid','T02start','T02mid']);
+    expect(r.before.map(x=>x.who+x.stage)).toEqual(['T01mid','T02mid']);
     expect(r.after.map(x=>x.who+x.stage)).toEqual(['T01good','T02bad']);
     expect(shotsOf(['T01'],()=>cue({focus:'dance'}),()=>undefined,()=>true).after).toEqual([]);
   });

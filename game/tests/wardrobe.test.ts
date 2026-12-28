@@ -155,17 +155,17 @@ it('입힌 옷은 저장 왕복 뒤에도 남고, 안 가진 옷 · 떠난 멤�
   expect(putOn(s, 'T01', 'base')).toBe(false);
 });
 
-it('상반신을 고르는 곳에서 표정까지 같은 옷, 없는 표정은 A0, 옷이 정해진 장면은 그대로', () => {
+it('집 옷을 입혀도 옛 그림 대신 처음 옷의 새 그림, 옷이 정해진 장면은 그대로', () => {
   const s = dressed();
   wearFrom(s);
   const plain = lineBust('T01', 'smile')!.src;
   expect(plain).toBe('roster/pixel/member/T01-base-A0.webp');
   putOn(s, 'T01', 'home');
-  expect(lineBust('T01', 'smile')!.src).toBe('roster/pixel/vn-wear/T01-home-A1.webp');
-  expect(bustArt('T01')).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
-  expect(standArt('T01')).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
-  expect(vnBust('T01')!.src).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
-  expect(dress('roster/pixel/member/T01-base-C3.webp')).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
+  expect(lineBust('T01', 'smile')!.src).toBe(plain);
+  expect(bustArt('T01')).toBe('roster/pixel/vn-1221/T01.png');
+  expect(standArt('T01')).toBe('roster/pixel/vn-1221/T01.png');
+  expect(vnBust('T01')!.src).toBe('roster/pixel/vn-1221/T01.png');
+  expect(dress('roster/pixel/member/T01-base-C3.webp')).toBe('roster/pixel/member/T01-base-C3.webp');
   expect(outfitArt('T01', 'home', 'A0', () => false)).toBe('roster/pixel/member/T01-base-A0.webp');
   expect(bustArt('T02')).toBe('roster/pixel/vn-1221/T02.png');
   expect(dress('roster/pixel/npc/ceo-half.webp')).toBe('roster/pixel/npc/ceo-half.webp');
@@ -177,14 +177,9 @@ it('상반신을 고르는 곳에서 표정까지 같은 옷, 없는 표정은 A
   for (const scene of ['eval', 'stage-day', 'concert', 'award', 'fansign', 'shoot']) expect(wardrobe.fixed).toContain(scene);
 });
 
-it('옷 그림: 집 옷은 A0이 있고 그림 47장(옛 연습복 그림은 지움)', () => {
-  let n = 0;
-  for (const m of WARDROBE_MEMBERS) for (const o of OUTFITS.filter((x) => x === 'home')) for (const row of 'ABC') for (let i = 0; i < 4; i++) {
-    const p = `roster/pixel/vn-wear/${m}-${o}-${row}${i}.webp`;
-    if (hasArt(p)) n++;
-    else expect(`${m} ${row}${i}`).toBe('T01 C3');
-  }
-  expect(n).toBe(47);
+it('옷 그림: 옛 집 옷 · 연습복 그림은 모두 지움', () => {
+  for (const m of WARDROBE_MEMBERS) for (const o of OUTFITS) for (const row of 'ABC') for (let i = 0; i < 4; i++)
+    expect(hasArt(`roster/pixel/vn-wear/${m}-${o}-${row}${i}.webp`)).toBe(false);
 });
 
 it('보류 중: 새 옷 알림이 없고, 예전에 입힌 옷도 처음 옷으로(DEC-297)', () => {

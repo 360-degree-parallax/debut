@@ -16,7 +16,7 @@ import {actArt,BLOCKS,actOf,blockView,assignBlock,clearBlock,halfViews,type Bloc
 import {burstToday,duoSplits,syncOf,videoPairs} from '../core/duo-practice';
 import {recommendWeek} from '../core/week-recommend';
 import {previewBefore} from '../core/week-preview';
-import {Back,Stage,UI,given,say,type Tag} from './week-lights';
+import { Stage, UI, given, say, type Tag } from './week-lights';
 import {pairPic,weekPic} from './week-art';
 import type {Job} from '../core/studio';
 import {draft,dilemma,firstJoint} from '../core/studio';

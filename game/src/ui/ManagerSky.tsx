@@ -10,7 +10,7 @@ import { isDebuted } from '../core/notebook';
 import { levelsOf, type Levels } from './manager-unlock';
 import { ALL_STARS, SKIES, STEPS, firstReady, light, litLevels, missingFor, nearestStar, readyStars, skyOf, starFx, starXp, stateOf, xpSources, type Star, type StarAnswer } from './manager-stars';
 import { TEAM, fill, type TeamNav } from './team-view';
-import { cssUrl, portraitUrl } from './Face';
+import { portraitUrl } from './Face';
 import './manager-sky.css';
 
 const T = TEAM.sky;

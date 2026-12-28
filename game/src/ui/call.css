@@ -37,7 +37,7 @@ dialog.ph-phone[open]{
 .urgent .ph-ripple{box-shadow:inset 0 0 0 2px #ff6b7a}
 .urgent .ph-wave i{background:#ff8f9c}
 
-.ph-phone .ph-later{position:absolute;right:26px;top:16px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#1b1235e6;box-shadow:inset 0 0 0 1.5px #dbb6ff55;color:#dbb6ff;font-size:15px;font-weight:700;cursor:pointer;z-index:10}
+.ph-phone .ph-stage button.ph-later{position:absolute;right:26px;top:16px;min-height:52px;padding:0 20px;border-radius:999px;border:0;background:#1b1235e6;box-shadow:inset 0 0 0 1.5px #dbb6ff55;color:#dbb6ff;font-size:15px;font-weight:700;cursor:pointer;z-index:10}
 .ph-note{position:absolute;right:26px;top:70px;padding:10px 16px;border-radius:14px;background:#1b1235f5;box-shadow:inset 0 0 0 1.5px #dbb6ff77;font-size:17px;font-weight:700;z-index:11}
 
 /* 말: 앞말 19, 지금 말 32 */
@@ -115,7 +115,7 @@ dialog.ph-phone[open]{
 .ph-screen[data-narrow=yes][data-state=live] .ph-hand:not(.ready)>.ph-card{translate:0 14px}
 .ph-phone .ph-screen[data-narrow=yes] .ph-urgent button{font-size:35px;min-height:96px}
 .ph-screen[data-narrow=yes] .ph-after,.ph-screen[data-narrow=yes] .ph-sub{font-size:21px}
-.ph-phone .ph-screen[data-narrow=yes] .ph-hang,.ph-phone .ph-screen[data-narrow=yes] .ph-later,.ph-phone .ph-screen[data-narrow=yes] .ph-soft{height:64px;min-height:64px;font-size:21px}
+.ph-phone .ph-screen[data-narrow=yes] .ph-hang,.ph-phone .ph-screen[data-narrow=yes] .ph-later,.ph-phone .ph-screen[data-narrow=yes] .ph-soft{height:66px;min-height:66px;font-size:21px}
 .ph-screen[data-narrow=yes] .ph-note{top:90px;font-size:22px}
 
 /* SA1: 그날 활동 그림(어둡기 40%) 위로 카드가 6도 기울어 떠오르고 분홍 빛이 따라감 */

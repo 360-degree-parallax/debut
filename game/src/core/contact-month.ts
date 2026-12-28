@@ -2,7 +2,6 @@ import first from './contact-w09';
 import last from './contact-w11';
 import type {Episode,Part} from './contact-book';
 import type {GameState} from './model';
-import type {ChatThread} from './chat-model';
 import {movedAt} from './story-mark';
 
 const rows=new Map<number,string>();

@@ -32,13 +32,21 @@ export function rooms(s: GameState): RoomItem[] {
   };
   for (const m of s.members) touch(m.id, 'member', -1, '', false);
   for (const t of threads) {
-    const l = t.lines.filter((x) => x.kind !== 'result' && (x.at <= absNow(s) || arrived(s, x))).at(-1) ?? t.lines[0]; // 「먼저 말 걸기」 방은 고르기 전까지 줄이 없음
+    let l: ChatLine | undefined;
+    for (let i = t.lines.length - 1; i >= 0; i--) {
+      const line = t.lines[i]!;
+      if (line.kind !== 'result' && arrived(s, line)) {
+        l = line;
+        break;
+      }
+    }
+    if (!l && t.lines.length) continue;
     const kind = (t.room === 'group'||t.room==='oldgroup') ? 'group' : t.room === 'junk' ? 'junk' : isMember(s, t.room) ? 'member' : 'outsider';
-    if (kind === 'member' && !isMember(s, t.room)) continue;
     touch(t.room, kind, l?.at ?? t.at, l ? lineText(l) : '', !t.read);
   }
   for (const m of locked ? [] : s.inbox) {
     if (m.channel !== 'dm' && m.channel !== 'group') continue;
+    if (!arrived(s, {at: m.day * 1440 + m.minute})) continue;
     const room = m.channel === 'group' ? 'group' : m.from;
     if (room !== 'group' && !isMember(s, room)) continue;
     touch(room, room === 'group' ? 'group' : 'member', m.day * 1440 + m.minute, m.text, !m.read);
@@ -93,7 +101,7 @@ export function searchLinkRooms(s:GameState,lists:LinkLists,query:string):LinkLi
   const visible=new Set(linkOpen(s,R)?[...lists.chats,...lists.friends].map(r=>r.id):[]);
   const found=new Set<string>();
   for(const t of s.chat?.threads??[]){
-    if(!visible.has(t.room)||!arrived(s,t)||(t.kind==='call'&&t.status==='done')||
+    if(!visible.has(t.room)||!arrived(s,t)||linkLifeSection(t)==='archived'||(t.kind==='call'&&t.status==='done')||
       (t.status==='ignored'&&Math.floor(t.at/1440)<s.day))continue;
     if(t.lines.some(l=>arrived(s,l)&&matches(lineText(l))))found.add(t.room);
   }
@@ -101,8 +109,6 @@ export function searchLinkRooms(s:GameState,lists:LinkLists,query:string):LinkLi
     if(m.channel!=='dm'&&m.channel!=='group')continue;
     const id=m.channel==='group'?'group':m.from;
     if(visible.has(id)&&arrived(s,{at:m.day*1440+m.minute})&&matches(m.text))found.add(id);
-  }
-  for(const r of lists.friends){
   }
   const include=(r:RoomItem)=>matches(r.name)||found.has(r.id);
   return {
@@ -119,7 +125,7 @@ export function unreadLinkMessages(s:GameState):ReadonlyMap<string,number> {
   if(!linkOpen(s,R))return counts;
   const add=(id:string,n:number)=>{if(n)counts.set(id,(counts.get(id)??0)+n)};
   for(const t of s.chat?.threads??[]){
-    if(t.read||t.kind==='call'||!arrived(s,t))continue;
+    if(t.read||t.kind==='call'||linkLifeSection(t)==='archived'||!arrived(s,t))continue;
     const incoming=t.lines.filter(l=>l.from!=='manager'&&l.from!=='system'&&l.kind!=='note'&&l.kind!=='result'&&arrived(s,l));
     add(t.room,incoming.length);
   }

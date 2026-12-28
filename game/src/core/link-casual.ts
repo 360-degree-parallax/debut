@@ -1,3 +1,5 @@
+import {notBefore} from './chat-model';
+import { originalMin } from './original-min';
 import endings from '../../data/link-casual-end.json';
 import bank from '../../data/link-casual.json';
 import type {GameState} from './model';
@@ -14,6 +16,8 @@ type Row = {
   aside?:string; close?:boolean;
 };
 const rows:Row[]=bank;
+/** 글이 저녁 · 밤을 말하는 안부가 올 수 있는 가장 이른 분(양치 · 야식) */
+const from:Record<string,number>={g31:19*60+10};
 const lookup=new Map(rows.map(r=>[r.id,r]));
 const cast=['T01','T02','T03','T20'];
 const prefix='casual:';
@@ -80,14 +84,14 @@ export function casualForce(s:GameState,ev:string):Sent{
   if(!r||!ch)return false;
   if(ch.used[prefix+r.id]!==undefined)return 'sent';
   if(!s.firstWeek08?.free||!cast.every(id=>s.members.some(m=>m.id===id))||ch.closed[r.room]!==undefined||
-     r.lines.some(([who])=>ch.closed[who!]!==undefined)||!condOk(s,ev)||r.close&&(s.rel.mgr[r.room]?.rapport??0)<48||
+     r.lines.some(([who])=>ch.closed[who!]!==undefined)||!condOk(s,ev)||r.close&&(s.rel.mgr[r.room]?.rapport??0)<originalMin(s,ev,r.room,'rapport',48)||
      r.tasks&&!workToday(s).some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)))||
      r.aside&&!ch.threads.some(t=>t.vars.casual===r.aside&&t.at>=s.day*1440&&t.at+15<=minute(s))||
      r.after&&!ch.threads.some(t=>t.room===r.room&&
        (t.vars.daily===r.after?t.chosen.includes('daily-0'):t.vars.casual===r.after&&t.chosen.includes('0'))&&
        s.day-Math.floor(last(t)/1440)>=(r.days??2)))return false;
   if(s.pendingScene||ch.call?.status==='ring'||ch.call?.status==='live'||busy(s,r.room))return 'wait';
-  const at=Math.max(minute(s),...ch.threads.filter(t=>t.room===r.room).map(t=>last(t)+1));
+  const at=notBefore(s.day,Math.max(minute(s),...ch.threads.filter(t=>t.room===r.room).map(t=>last(t)+1)),from[r.id]??0);
   const lines=r.lines.map(([from,text])=>({from:from!,text:text!,at}));
   ch.threads.push({id:prefix+s.day+':moved:'+r.id,tpl:prefix+r.id,room:r.room,kind:r.room==='group'?'group':'member',
     members:[...new Set(lines.map(l=>l.from))],lines,at,turn:-1,status:'read',read:false,chosen:[],vars:{casual:r.id}});
@@ -117,7 +121,7 @@ export function pulseCasual(s:GameState){
     const candidates=rows.filter(r=>{
       if(ch.used[prefix+r.id]!==undefined||blocked.has(r.room)||
          r.lines.some(([who])=>ch.closed[who!]!==undefined)||!when(s,'CASUAL/'+r.id,inDays(s))||!open(s,'CASUAL/'+r.id))return false;
-      if(r.close&&(s.rel.mgr[r.room]?.rapport??0)<48)return false;
+      if(r.close&&(s.rel.mgr[r.room]?.rapport??0)<originalMin(s,'CASUAL/'+r.id,r.room,'rapport',48))return false;
       if(r.room!=='group'&&seen(r.room)>=2)return false;
       if(r.tasks)return slot==='activity'&&jobs.some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)));
       if(r.aside)return slot==='aside'&&today.some(t=>t.vars.casual===r.aside&&t.at+15<=now);
@@ -135,9 +139,10 @@ export function pulseCasual(s:GameState){
     const row=(slot==='personal'?yesterday(s,blocked):undefined)??candidates[0];
     if(!row)continue;
     const room=row.room;
-    const time=Math.max(Math.min(now,at),...today.map(t=>t.at+15),
+    let time=Math.max(Math.min(now,at),...today.filter(t=>t.at<=now).map(t=>t.at+15),
       ...ch.threads.filter(t=>t.room===room&&last(t)<=now).map(t=>last(t)+1));
     if(time>now)continue;
+    time=notBefore(day,time,from[row.id]??0);
     const lines=row.lines.map(([from,text])=>({from:from!,text:text!,at:time}));
     const t:ChatThread={id:key,tpl:prefix+row.id,room,kind:room==='group'?'group':'member',
       members:[...new Set(lines.map(l=>l.from))],lines,at:time,turn:-1,status:'read',read:false,

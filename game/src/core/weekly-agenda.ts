@@ -18,9 +18,13 @@ export function phaseGoal(s:GameState,R:Rules){
     const n=def.debut?teamSize(s,R):s.members.length;
     const {avg,target}=exam(s,R);
     const stage=stageNeed(s,R);
-    const pass=s.members.length>=n&&avg>=target&&(!def.debut||!stage||stage.pass);
+    const pass=avg>=target&&(!def.debut||!stage||stage.pass);
     const pop=stage?' · '+(def.debut?'':'데뷔 평가 ')+'인기 '+crowdPoints(stage.value,'popularity',R)+' / '+crowdPoints(stage.target,'popularity',R):'';
-    return {label:s.checkpoint.name+' D−'+Math.max(0,s.checkpoint.day-s.day),
+    const label=s.checkpoint.name+' D−'+Math.max(0,s.checkpoint.day-s.day);
+    if(s.members.length<n){
+      return {label,detail:`데뷔조 ${n-s.members.length}명 부족 · 보충 캐스팅에서 멤버를 영입하세요.`,pass:false};
+    }
+    return {label,
       detail:'본업 평균 '+points(avg,R)+' / '+points(target,R)+pop+' · '+(pass?'기준 충족':'준비 중'),pass};
   }
   const dates=(s.calendar?.comebacks??[]).filter(d=>d>=s.day).map(day=>({day,title:'컴백'}));

@@ -11,7 +11,6 @@ import './bank-flow.css';
 const M=T.money;
 const sign=(v:number)=>v<0?'−':v>0?'+':'';
 const signed=(v:number)=>sign(v)+man(Math.abs(v))+M.man;
-const BG='scene/portrait/ilshin-office-night.webp';
 /** 첫 팀 네 명의 새 화풍 큰 얼굴. 그 밖의 사람은 그림 없이 이름만 */
 const Face=({id,dim}:{id:string;dim?:boolean})=>['T01','T02','T03','T20'].includes(id)
   ?<img class={dim?'is-dim':''} src={portraitUrl(`art/link-team/${id}.webp`)} alt=""/>:null;

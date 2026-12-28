@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, note, type Action } from './shared'
 export const feature:Feature={title:'정보 수집',view(s,b,m){
  const k='tip'+m.id,rel=s.rel.mgr[m.id]
  const day=b.numbers[k]

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ensureChat } from '../src/core/chat';
 import { act, newTestGame } from '../src/game';
-import { linkLists, linkTabBadge, previewLines, unreadLinkMessages } from '../src/ui/link-rooms';
+import { rooms, searchLinkRooms, linkLists, linkTabBadge, previewLines, unreadLinkMessages } from '../src/ui/link-rooms';
 import { chatTabCount } from '../src/ui/LinkHome';
 import { clearDrafts, currentChoice, getDraft, isCommitEnter, sendDraft, setDraft, type Choice } from '../src/ui/link-drafts';
 import { GALLERY, galleryDef, galleryItems, photoId, syncGallery } from '../src/ui/gallery-defs';
@@ -220,4 +220,27 @@ describe('사진첩', () => {
       expect(galleryDef(id)?.image).toBe('art/link-live/' + attachment(tpl, from) + '.webp');
     }
   });
+});
+
+it('아직 안 온 첫 줄과 예약 DM은 목록·검색·미열람 수에 먼저 보이지 않는다', () => {
+  const s = world();
+  s.phase = 'morning';
+  const id = s.members[0]!.id;
+  const now = s.day * 1440 + s.minute;
+  const next = thread(id, 'member', false, '비공개첫줄');
+  next.at = now;
+  next.lines[0]!.at = now + 1;
+  ensureChat(s).threads = [next];
+  s.inbox = [{id:'later', day:s.day, minute:s.minute + 2, from:id, to:'manager',
+    text:'예약내용', read:false, channel:'dm'}];
+  const preview = () => rooms(s).find(r => r.id === id)!.preview;
+  expect(preview()).toBe('');
+  expect(searchLinkRooms(s, linkLists(s), '비공개첫줄').chats).toHaveLength(0);
+  expect(unreadLinkMessages(s).has(id)).toBe(false);
+  s.minute++;
+  expect(preview()).toBe('비공개첫줄');
+  expect(unreadLinkMessages(s).get(id)).toBe(1);
+  s.minute++;
+  expect(preview()).toBe('예약내용');
+  expect(unreadLinkMessages(s).get(id)).toBe(2);
 });

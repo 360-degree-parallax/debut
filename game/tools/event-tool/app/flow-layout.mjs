@@ -3,7 +3,8 @@
 // 그래서 선은 카드를 가로지르지 않고, 같은 틈에서는 자리(track)를 나눠 서로 겹치지 않는다.
 
 export const SIZE = { label: 60, now: 72, answer: 82, event: 104, gapX: 20, gapY: 28, track: 9, tag: 20, said: 20 };
-const PER = 12, COLS = 6, BACK = 8, MAX = 400;
+// 한 때(같은 날)의 묶음은 처음 CAP개만. 카드는 늘 한 칸(W)이라 옆으로 늘어선다
+const CAP = 6, COLS = 6, BACK = 8, MAX = 400;
 
 const bare = (id) => id.split('@')[0];
 const linkOf = (a) => a.from ?? (a.ev ? { ev: a.ev, ans: a.ans, beat: a.beat } : null);
@@ -82,13 +83,10 @@ export function pick(input) {
   const only = (key) => after.filter((id) => member.get(id).size < cols.length && member.get(id).has(key)).length;
   const keep = new Set((cols.length <= room ? cols : [...cols].sort((a, b) => !!only(b.key) - !!only(a.key)).slice(0, room)).map((c) => c.key));
   const shownCols = cols.filter((c) => keep.has(c.key)), hiddenCols = cols.length - shownCols.length;
-  // ── 답마다 보일 수
-  const count = new Map(), nodes = new Map(), hidden = new Map();
+  const nodes = new Map();
   for (const id of after) {
-    const m = [...member.get(id)].filter((k) => keep.has(k)); if (!m.length) continue;
-    const at = m.length === 1 ? m[0] : '*', n = count.get(at) ?? 0;
-    if (n >= (at === '*' ? PER : PER) + (more[at] ?? 0)) { hidden.set(at, (hidden.get(at) ?? 0) + 1); continue; }
-    count.set(at, n + 1); nodes.set(id, { id, cols: m, depth: depth.get(id) });
+    const m = [...member.get(id)].filter((k) => keep.has(k));
+    if (m.length) nodes.set(id, { id, cols: m, depth: depth.get(id) });
   }
   // ── 앞: 바로 앞부터 back단계
   const up = new Map(), upQueue = [center];
@@ -103,7 +101,7 @@ export function pick(input) {
       up.set(e.from, { id: e.from, level: level + 1 }); upQueue.push(e.from);
     }
   }
-  return { center, cols: shownCols, hiddenCols, nodes, up, old: [...olds], hidden, upHidden, cut };
+  return { center, cols: shownCols, hiddenCols, nodes, up, old: [...olds], upHidden, cut };
 }
 
 /** 선 하나가 왜 이어지는가: 고름 · 안 고름 · 봄 · 못 봄 · 조건 */
@@ -171,24 +169,36 @@ export function layout(input) {
   };
   const ordered = [...groups.values()].sort((a, b) => a.v - b.v);
   const colIndex = new Map(cols.map((c, i) => [c.key, i]));
-  // 답마다 칸 수: 한 때에 나란히 놓을 것이 많으면 3칸까지
+  // 묶음마다 처음 CAP개(고른 것, 답 하나에만 딸린 것부터). 나머지는 「+n」
+  const hidden = new Map();
+  for (const g of ordered) {
+    const first = (n) => (n.id === input.focus?.id ? 0 : n.cols.length === 1 ? 1 : 2);
+    const cap = CAP + (input.more?.[g.key] ?? 0), kept = new Set([...g.list].sort((a, b) => first(a) - first(b)).slice(0, cap));
+    if (kept.size === g.list.length) continue;
+    hidden.set(g.key, g.list.length - kept.size);
+    for (const n of g.list) if (!kept.has(n)) nodes.delete(n.id);
+    g.list = g.list.filter((n) => kept.has(n));
+  }
+  /** 「어느 답이든」: 답 · 갈래 모두에서 나오는 것은 한 띠로 묶는다 */
+  const common = (n) => cols.length > 1 && n.cols.length === cols.length;
+  // 답마다 칸 수: 한 때에 나란히 놓을 것이 많으면 3칸까지(답이 없으면 CAP칸까지)
   const width = cols.map(() => 1);
   for (const g of ordered) {
     g.rank = rankIn(g);
     const seen = new Map();
     for (const n of g.list) if (n.cols.length === 1) { const k = n.cols[0] + '|' + g.rank.get(n.id); seen.set(k, (seen.get(k) ?? 0) + 1); }
-    for (const [k, v] of seen) { const i = colIndex.get(k.split('|')[0]); width[i] = Math.max(width[i], Math.min(3, v)); }
+    for (const [k, v] of seen) { const i = colIndex.get(k.split('|')[0]); width[i] = Math.max(width[i], Math.min(cols.length === 1 ? CAP : 3, v)); }
   }
   const first = []; width.reduce((s, w, i) => ((first[i] = s), s + w), 0);
-  const slots = width.reduce((a, b) => a + b, 0);
-  const W = slots === 1 ? 420 : slots === 2 ? 300 : 216;
+  const slots = Math.max(3, width.reduce((a, b) => a + b, 0), ...ordered.map((g) => Math.min(CAP, g.list.filter(common).length)));
+  const W = 232;
 
   // ── 앞 이벤트 줄
   for (let level = Math.max(0, ...[...up.values()].map((x) => x.level)); level > 0; level--) {
     const list = [...up.values()].filter((x) => x.level === level);
     for (let i = 0; i < list.length; i += slots) {
-      const part = list.slice(i, i + slots), row = addRow(SIZE.event, '앞'), span = Math.floor(slots / part.length);
-      part.forEach((n, k) => box(n.id, 'event', row, k * span, k === part.length - 1 ? slots - 1 : (k + 1) * span - 1, { id: n.id, up: level }));
+      const row = addRow(SIZE.event, '앞');
+      list.slice(i, i + slots).forEach((n, k) => box(n.id, 'event', row, k, k, { id: n.id, up: level }));
     }
   }
   const nowRow = addRow(SIZE.now, '지금');
@@ -198,30 +208,51 @@ export function layout(input) {
     answerRow = addRow(SIZE.answer, '답');
     cols.forEach((c, i) => box('col:' + c.key, 'answer', answerRow, first[i], first[i] + width[i] - 1, { col: c }));
   }
-  // ── 뒤 이벤트 줄: 한 답짜리가 먼저, 여러 답에 걸친 것은 아래에 한 장으로
+  // ── 뒤 이벤트 줄: 한 답짜리가 먼저, 몇 답에 걸친 것은 그 가운데 칸에, 모든 답의 것은 아래 띠에
   for (const g of ordered) {
+    if (!g.list.length) continue;
     const top = Math.max(0, ...g.rank.values());
     for (let rank = 0; rank <= top; rank++) {
       const here = g.list.filter((n) => g.rank.get(n.id) === rank);
       const single = new Map(), wide = [];
-      for (const n of here) n.cols.length === 1 ? (single.get(n.cols[0]) ?? single.set(n.cols[0], []).get(n.cols[0])).push(n) : wide.push(n);
+      const all = here.filter(common);
+      for (const n of here) if (!common(n)) n.cols.length === 1 ? (single.get(n.cols[0]) ?? single.set(n.cols[0], []).get(n.cols[0])).push(n) : wide.push(n);
       const depthHere = Math.max(0, ...[...single].map(([k, l]) => Math.ceil(l.length / width[colIndex.get(k)])));
       for (let line = 0; line < depthHere; line++) {
         const row = addRow(SIZE.event, g);
         for (const [k, l] of single) {
           const i = colIndex.get(k), w = width[i], part = l.slice(line * w, line * w + w);
-          part.forEach((n, j) => box(n.id, 'event', row, first[i] + j, part.length === 1 && line === 0 ? first[i] + w - 1 : first[i] + j, { id: n.id, cols: n.cols }));
+          part.forEach((n, j) => box(n.id, 'event', row, first[i] + j, first[i] + j, { id: n.id, cols: n.cols }));
         }
       }
       let open = [];
       for (const n of wide) {
         const idx = n.cols.map((k) => colIndex.get(k)), a = first[Math.min(...idx)], last = Math.max(...idx), b = first[last] + width[last] - 1;
-        let lane = open.find((l) => l.used.every(([x, y]) => b < x || a > y));
-        if (!lane) open.push((lane = { row: addRow(SIZE.event, g), used: [] }));
-        lane.used.push([a, b]); box(n.id, 'event', lane.row, a, b, { id: n.id, cols: n.cols, meet: true });
+        const want = Math.floor((a + b) / 2), near = [...Array(b - a + 1).keys()].map((i) => a + i).sort((x, y) => Math.abs(x - want) - Math.abs(y - want));
+        let lane, at;
+        for (const l of open) if ((at = near.find((i) => !l.used.has(i))) !== undefined) { lane = l; break; }
+        if (!lane) { open.push((lane = { row: addRow(SIZE.event, g), used: new Set() })); at = want; }
+        lane.used.add(at); box(n.id, 'event', lane.row, at, at, { id: n.id, cols: n.cols, meet: true });
+      }
+      for (let i = 0; i < all.length; i += slots) {
+        const row = addRow(SIZE.event, g);
+        rows[row].band = true;
+        all.slice(i, i + slots).forEach((n, j) => box(n.id, 'event', row, j, j, { id: n.id, cols: n.cols, meet: true, band: true }));
       }
     }
+    // 「+n」은 마지막 카드 옆에. 줄이 꽉 찼으면 마지막 카드 하나를 접고 그 자리에 둔다
+    if (hidden.has(g.key)) {
+      const row = rows.length - 1;
+      let free = Math.max(...rows[row].boxes.map((x) => x.b)) + 1, n = hidden.get(g.key);
+      if (free >= slots) {
+        const last = rows[row].boxes.filter((x) => x.id !== input.focus?.id).sort((x, y) => y.a - x.a)[0];
+        if (last) { rows[row].boxes.splice(rows[row].boxes.indexOf(last), 1); boxes.delete(last.key); nodes.delete(last.id); g.list = g.list.filter((x) => x.id !== last.id); free = last.a; n++; }
+      }
+      box('more:' + g.key, 'more', row, free, free, { g: g.key, n });
+    }
   }
+  // 띠 = 이어진 띠 줄. 첫 줄 위에 이름 자리를 둔다
+  rows.forEach((r, i) => { if (r.band && !(rows[i - 1]?.band && rows[i - 1].group === r.group)) r.pad = 22; });
 
   // ── 선
   const link = (s, t, data) => edges.push({ s, t, cols: [], ...data });
@@ -258,12 +289,19 @@ export function layout(input) {
   for (let grew = !!hot; grew;) { grew = false; for (const e of edges) if (near.has(e.t.key) && !near.has(e.s.key)) { near.add(e.s.key); grew = true; } }
   const every = (t) => cols.length > 2 && t.cols?.length === cols.length;
   for (const e of edges) {
-    const plain = e.cls === 'in' || e.cls === 'lost' || e.t.row === e.s.row + 1 && !every(e.t);
-    if (!plain) (e.t.said ??= []).push({ col: e.s.col, from: e.s.col ? null : e.from, label: e.label });
+    // 띠에 든 카드는 지금 · 답에서 긋지 않는다(띠가 「어느 답이든」을 말한다)
+    const banded = e.t.band && (!!e.s.col || e.from === center);
+    const plain = e.cls === 'in' || e.cls === 'lost' || e.t.row === e.s.row + 1 && !banded;
+    if (!plain && !banded) (e.t.said ??= []).push({ col: e.s.col, from: e.s.col ? null : e.from, label: e.label });
     if (plain || (col && e.cols.includes(col)) || (hot && (near.has(e.t.key) || e.s.key === hot))) shown.push(e);
   }
   for (const r of rows) if (r.boxes.some((b) => b.said)) r.h += SIZE.said; // 고르기 전후의 높이는 같다
-  return { ...P, ...place(rows, shown, slots, W), rows, edges: shown, boxes, slots, every };
+  const placed = place(rows, shown, slots, W), bands = [];
+  for (const r of rows) {
+    if (!r.band) continue;
+    if (r.pad) bands.push({ y: r.y - r.pad, h: r.h + r.pad }); else if (bands.length) bands.at(-1).h = r.y + r.h - bands.at(-1).y;
+  }
+  return { ...P, ...placed, rows, edges: shown, boxes, slots, every, hidden, bands };
 }
 
 /** 칸 · 줄을 화면 좌표로, 선을 틈으로 */
@@ -348,7 +386,7 @@ export function place(rows, edges, slots, W) {
     gapY[r] = y;
     const g = gaps[r], need = hcount[r] * SIZE.track + g.levels * SIZE.tag + (hcount[r] || g.levels ? 14 : 0);
     y += r === 0 && !g.entries.length ? 0 : Math.max(r === rows.length ? 12 : SIZE.gapY, need);
-    if (r < rows.length) { top[r] = y; rows[r].y = y; for (const b of rows[r].boxes) { b.y = y; b.h = rows[r].h; } y += rows[r].h; }
+    if (r < rows.length) { y += rows[r].pad ?? 0; top[r] = y; rows[r].y = y; for (const b of rows[r].boxes) { b.y = y; b.h = rows[r].h; } y += rows[r].h; }
   }
   const height = y;
   for (const e of edges) {

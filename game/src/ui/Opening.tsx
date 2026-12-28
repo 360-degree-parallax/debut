@@ -2,7 +2,6 @@ import { memberImg } from './member-art';
 import { submitOnEnter } from './start-form';
 import {beginTutorialB,shortIntro} from '../core/tutorial-b';
 
-import { points } from '../core/points';
 import { promoPoint } from '../core/signpost';
 // 창업 시작 흐름 화면: 프롤로그 · 데뷔조 셀렉(DEC-081) · 보충 캐스팅(후보 카드) · 7일째 대표 첫 주 보고. 엔진 상태를 읽어 그리기만 한다.
 // 셀렉 후보는 selectView, 보충 후보는 candidateView로만 받는다 — 둘 다 도트 얼굴 · 첫인상 단어 · 면접 답뿐(DEC-081, 숫자 · 포텐 없음).
@@ -23,7 +22,7 @@ import { NamePhone } from './NamePhone';
 import { managerNamed, PRO_ANSWER, PRO_GENDER, tutFlags, tutScene, tutView, type TutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
 import { NAMING_TEXT, cleanName } from '../core/naming';
-import { Face, MemberFace, portraitUrl } from './Face';
+import { Face, portraitUrl } from './Face';
 import { hasArt } from '../art';
 import { FW } from '../core/firstweek';
 import { VnStage, type VnCast, type VnLine } from './VnStage';
@@ -32,7 +31,7 @@ import { ProfileCard } from './Profile';
 import './opening.css';
 import './report-a.css';
 import './company.css';
-import { Dur, Money, Num } from './num';
+import { Dur, Money } from './num';
 import { OFFICE_BG, standArt } from './new-art';
 
 type Run = (f: (s: GameState) => unknown) => void;

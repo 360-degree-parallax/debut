@@ -1,4 +1,4 @@
-// 「하루 시작」 뒤의 「연습실 라이브」(DEC-374): 끝난 하루의 실제 결과를, 아침에 고른 카드의 한두 사람만 시작 → 진행 → 성공 · 실패 그림으로 짧게 보여 준다.
+// 「하루 시작」 뒤의 「연습실 라이브」(DEC-374): 끝난 하루의 실제 결과를, 아침에 고른 카드의 한두 사람만 진행 → 성공 · 실패 그림으로 짧게 보여 준다.
 // 하루는 이미 엔진이 끝냈으므로 여기서는 읽기만 한다(값 · 난수 · 저장은 그대로). 화면 · DOM 없음.
 import type { GameState, ResultCard } from '../core/model';
 import { RULES } from '../core/config';
@@ -14,7 +14,8 @@ import { pairKey } from '../core/model';
 import { hasArt } from '../art';
 import NOTES from '../../data/practice-lines.json';
 
-export type Stage = 'start' | 'mid' | 'good' | 'bad';
+/** 연습하는 모습은 한 장(DEC-434). 시작과 진행을 나누지 않는다 */
+export type Stage = 'mid' | 'good' | 'bad';
 /** 그림 한 장이 나올 자리. src가 없으면 그 사람의 새 그림이 아직 없어 반신으로 세움 */
 export interface Shot { who: string; stage: Stage; src?: string }
 export interface LiveGain { id: string; label: string; from: number; by: number }
@@ -61,7 +62,7 @@ export function shotsOf(people: string[], cue: (id: string) => Cue, good: (id: s
   for (const id of people) {
     const set = cutSet(id, cue(id), has);
     if (!set) { before.push({ who: id, stage: 'mid' }); continue; }
-    for (const stage of ['start', 'mid'] as const) if (has(practicePath(set, stage))) before.push({ who: id, stage, src: practicePath(set, stage) });
+    before.push({ who: id, stage: 'mid', src: practicePath(set, 'mid') });
     const g = good(id), stage = g ? 'good' : 'bad';
     if (g !== undefined && has(practicePath(set, stage))) after.push({ who: id, stage, src: practicePath(set, stage) });
   }

@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { GameState, MonthReport, SettleSheet } from '../core/model';
 import { act, R } from '../game';
-import { REPORT_UI as U } from '../core/month-report';
 import { projectsFor } from '../core/personal-settlement';
 import { pendingSheets } from '../core/notebook';
 import scenes from '../../data/review.json';

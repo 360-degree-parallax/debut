@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, change, note, week, once, selected } from './shared'
 export function response(battle:number,crack:number){
  return crack>=50?'중재':battle>=60?'경쟁':'합동'
 }

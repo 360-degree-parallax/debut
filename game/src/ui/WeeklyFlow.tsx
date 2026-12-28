@@ -1,5 +1,4 @@
 import {postCounts} from '../core/post';
-import {participants} from '../core/studio';
 import {WeeklyRecord} from './WeeklyRecord';
 import {useLayoutEffect,useRef} from 'preact/hooks';
 import type {GameState} from '../core/model';

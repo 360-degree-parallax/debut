@@ -4,13 +4,11 @@
 import { ReadyBadge } from './ReadyRing';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import { jobName } from '../core/week-grid';
 import { participants, type Job } from '../core/studio';
 import type { GameState, SlotId } from '../core/model';
 import { wornOutfit } from '../core/wardrobe';
 import { ACT_DATA, activityView } from '../core/activity';
 import { calOf, weekday } from '../core/calendar';
-import { hasArt } from '../art';
 import { F, R } from '../game';
 import { PersonalSchedule, currentDays, personalRows } from './PersonalSchedule';
 import { WeekBoard, WeekBoardButton } from './StageDay';
@@ -27,7 +25,6 @@ import { bgOf, bustsOf } from './day-arc-art';
 import { outfitArt } from './wear';
 import { Sheet } from './kit';
 import { requestShell, useShellRequest } from './shell-nav';
-import { urgentLine } from './home-chips';
 import { halfAt, urgentSay, type UrgentSay } from './urgent-say';
 import { ceoImg } from './ceo-art';
 import { weekTitle } from './week-header';
@@ -40,7 +37,6 @@ type Run = (f: (x: GameState) => unknown) => void;
 const CUT = 560;
 const DAY = ['월', '화', '수', '목', '금', '토', '일'];
 
-const flat = (src: string, pos = '50% 60%'): Art => ({ img: cssUrl(src), pos, size: 'cover', card: { pos, size: 'cover' } });
 /** 칸 그림: 장소 + 그 일을 하는 멤버(새 그림). place = 장소만. 앞에 선 사람이 그 일에 있으면(같은 사람이 크게 두 번) 장소만. */
 function slotArt(s: GameState, job: Job | undefined, front: string, place = false): Art {
   if (!job) return roomArt();

@@ -156,3 +156,6 @@ export interface ChatState {
     invitation?: 'pending' | 'accepted' | 'declined';
   };
 }
+
+/** 글이 때를 말하는 톡: 그날 minute(분) 전에는 안 옴. 고르는 순서는 그대로, 도착 시각만 늦춤 */
+export const notBefore = (day: number, at: number, minute: number): number => Math.max(at, day * 1440 + minute);

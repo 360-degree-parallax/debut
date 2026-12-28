@@ -1,5 +1,5 @@
 // 오른쪽 칸: 읽기, 나오는 때와 자리, 맵 고치기.
-import { written } from './time.mjs';
+import { written, chName } from './time.mjs';
 import { $, app, h, icon, iconBtn, timeBox, toast, uid, uniq } from './dom.mjs';
 import { SPOTS, WEEK, sceneOf } from './data.mjs';
 import { DB, edit, group, mine, own, ui, undo } from './state.mjs';
@@ -20,6 +20,7 @@ import { eventPage } from './event-page.mjs';
 import { listOrder } from './list-screen.mjs';
 import { measure, reading, timeText } from './stats.mjs';
 import { openEvent } from './select.mjs';
+import { openWriter } from './writer.mjs';
 import { chevron } from './move.mjs';
 import { entries, entry, followersOf, passes, placeFor } from './entries.mjs';
 import { placeBadge } from './badge.mjs';
@@ -77,18 +78,21 @@ function post(v) {
   // 목록에서는 표에 보이는 차례대로
   const ids = writing ? listOrder() : entries().filter((x) => passes(x, ui.f, '')).map((x) => x.v.id), at = ids.indexOf(v.id);
   const side = (name, dir, label) => { const to = at < 0 ? null : ids[at + dir]; return h('button.ib', { 'aria-label': label, title: label, disabled: !to, onclick: () => openEvent(to) }, chevron(name)); };
+  // 시간 요약이 있으면 못 옮기는 까닭은 거기 한 번만
+  const head = hooks.head?.(v), put = placing(v), seat = head && put?.classList?.contains('lock') ? null : put;
   return [bar(spotLine(v), side('left', -1, '앞 이벤트'), side('right', 1, '뒤 이벤트')),
-    h('article.post', {}, h('h2', {}, v.title), h('div.by', {}, avatar(v), h('span', {}, h('b', {}, (v.who ?? []).map(nameOf).join(' · ') || v.kind), h('small', {}, `${v.when} · ${v.kind}`)), placeBadge(v, true)),
+    h('article.post', {}, h('h2', {}, v.title), head, h('div.by', {}, avatar(v), h('span', {}, h('b', {}, (v.who ?? []).map(nameOf).join(' · ') || v.kind), h('small', {}, `${v.when} · ${v.kind}`)), placeBadge(v, true)),
       e && h('p.none.readtime', {}, `읽기 예상 ${timeText(reading([e]))} · 대사 ${measure(v).max.l || written(v.pages)}개`),
+      v.own && h('button.btn.main.blue.write', { onclick: () => openWriter({ id: v.id }) }, icon('edit'), '글 쓰기'),
       spanLine(v),
-      onView('week') && hooks.weekDetail ? hooks.weekDetail(v, () => placing(v)) : placing(v),
+      onView('week') && hooks.weekDetail ? hooks.weekDetail(v, () => placing(v)) : seat,
       hooks.facts?.(v),
       // 이벤트 목록에서는 접지 않고 바로 쓴다
       writing ? [h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '크게 보기'), eventPage(v.id, true), next.length ? [h('h3', {}, '이 이벤트를 보면 이어지는 것'), next.map((x) => card(x))] : null, fold('why', '왜 이때 나오나요', explained(v))]
         : [fold('why', '왜 이때 나오나요', explained(v)),
           // 접혀 있어도 정해 둔 조건은 한 줄로 보인다
           fold('cond', cond.length ? h('span.foldsum', {}, '나오는 조건', h('small', {}, cond.map(textOf).join(' 그리고 '))) : '나오는 조건', cond.length ? h('div.why', {}, cond.map(why)) : h('p.none', {}, '따로 적힌 조건이 없어요.')),
-          fold('body', '내용 고치기', h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '고치기'), v.pages.map((p) => pageRead(v, p)),
+          fold('body', v.own ? '내용 보기' : '내용 고치기', !v.own && h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '고치기'), v.pages.map((p) => pageRead(v, p)),
             next.length ? [h('h3', {}, '이 이벤트를 보면 이어지는 것'), next.map((x) => card(x))] : null)],
       mineHere.length > 0 && fold('log', `이 이벤트에서 바꾼 것 ${mineHere.length}`, h('div.why.mine', {}, mineHere.map(changeRow)),
         h('button.btn.line', { onclick: () => { group(() => { for (const c of changes().filter((x) => x.id === v.id)) c.back(); }); toast('이 이벤트의 변경을 되돌렸어요.', '되돌리기', undo); } }, icon('undo'), '이 이벤트의 변경 모두 되돌리기')),
@@ -175,7 +179,7 @@ function seatForm(v) {
     v.own && branch !== 'main' && v.kind === '장면' && h('p.none', {}, '같은 멤버의 장면이 겹치면 다음 날 나와요.'),
     mapSeat(
   h('div.fields', {},
-      v.own && [field('맵', sel('맵', v.area, maps().map((m) => [m.id, m.name]), (m) => seat(v.id, m === '본편' && fixed ? seatOf(r.day) : { area: m, lane: laneNames(m)[0] ?? '첫째', sub: subNames(m, laneNames(m)[0])[0] }, undefined, keep))),
+      v.own && [field('맵', sel('맵', v.area, maps().map((m) => [m.id, chName(m.name)]), (m) => seat(v.id, m === '본편' && fixed ? seatOf(r.day) : { area: m, lane: laneNames(m)[0] ?? '첫째', sub: subNames(m, laneNames(m)[0])[0] }, undefined, keep))),
         field('가지', sel('가지', v.lane, laneNames(v.area), (l) => seat(v.id, { area: v.area, lane: l, sub: subNames(v.area, l)[0] }, undefined, keep))),
         subs.length > 1 && field(isWeekday(v.sub) ? '요일' : '작은 가지', sel('작은 가지', v.sub ?? '', subNames(v.area, v.lane).map((s) => [s, s || '그 밖']), (s) => seat(v.id, { ...at, sub: s }, undefined, keep)))],
       field('순서', iconBtn('up', '앞으로 옮기기', () => seat(v.id, at, list[i - 1].id, keep), 'x', { disabled: i < 1 }), iconBtn('dn', '뒤로 옮기기', () => seat(v.id, at, list[i + 2]?.id, keep), 'x', { disabled: i < 0 || i > list.length - 2 }),
@@ -223,5 +227,5 @@ function dropMap(id) {
 }
 
 /** move.mjs가 생기면 main.mjs가 채운다 */
-const hooks = { pickDay: null, facts: null };
+const hooks = { pickDay: null, facts: null, head: null };
 export { COL, hooks, bar, card, close, dropMap, mapForm, oddsBar, openPane, panel, place, post, seatForm, warnCond, why, whyOne };

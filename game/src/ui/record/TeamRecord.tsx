@@ -1,7 +1,6 @@
 // DEC-225 「팀 기록」: 업무 기록 · 최근 7일 · 이번 달 목표 · 재화와 능력치 · 회사 통장을 한 화면으로.
 import {useEffect,useRef,useState} from 'preact/hooks';
 import type {GameState} from '../../core/model';
-import {R} from '../../game';
 import {Posters} from './Posters';
 import {Member} from './Member';
 import {Day} from './Day';

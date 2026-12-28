@@ -1,0 +1,35 @@
+name: Production references and regressions
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 18 * * *'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: python3 check_bible.py && python3 check_docs.py
+      - run: python3 research-db/build.py && git diff --exit-code --stat -- research-db/
+      - run: npm ci && npm run lint:runtime
+        working-directory: game
+      - name: Play a year with and without replacement casting
+        if: github.event_name != 'pull_request'
+        working-directory: game
+        run: |
+          for mode in 0 1; do
+            YEAR_REFILL=$mode YEAR_BAL=2 YEAR_BAL_OUT=year-$mode.json npm test -- tests/year-balance.print.test.ts --silent=false
+          done
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name != 'pull_request'
+        with:
+          name: year-simulation
+          path: game/year-*.json
+          retention-days: 14

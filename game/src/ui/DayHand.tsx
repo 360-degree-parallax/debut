@@ -1,6 +1,5 @@
 import { FocusChoice, WeekSheet, WeekStrip } from './WeeklyFlow';
-import { focusPrompt, rememberShoot, scheduleFocus } from '../core/week-choice';
-import { weekReview } from '../core/week-review';
+import { focusPrompt, scheduleFocus } from '../core/week-choice';
 import { WordReview } from './pulse/WordReview';
 import {DuoResult} from './Duo';
 import { Still } from './StoryStill';
@@ -10,51 +9,46 @@ import {roomDay,busyNight} from '../core/weekend-room';
 import {DayScreen,CheckInCard,checkInReaction} from './DayFlow';
 import { RunHead } from './SunHome';
 import { ArcHome, ArcRunning } from './DayArc';
-import { companyDay } from './day-arc-view';
 import {dailyWeek} from '../core/day-flow';
 import { WorkResult } from './WorkSummary';
 import { WeekResult } from './WeekResult';
 import { weekCard } from './week-run';
 import {answerRetake,tutScene} from '../core/tutscene';
-import { completed, kindOf, pendingWork } from './work-summary';
+import { completed, pendingWork } from './work-summary';
 import { practiceRows } from './practice-result';
 import { PracticeMember } from './PracticeResult';
-import { displayChange, points } from '../core/points';
+import { displayChange } from '../core/points';
 import { StudioHome } from './HomeStudio';
 import { pendingCheckIn, available } from '../core/studio';
 // 오늘 장면(DEC-080 · DEC-078): 서울 2033식 글 + 선택지. 하루 선택(손패 · 오전/오후 · 고정 2)도 선택지 줄로.
 // 엔진은 core/hand.ts. 화면은 상태를 읽고 act.hand만 부른다. 숨김 값은 쓰지 않음(카드 이유 글은 엔진이 숫자 없이 만듦).
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { HAND_DATA, PRACTICE_TASK, taskCost, SLOT_NAME, SLOTS, cardOf, handActive, previewOrder, slotPlans, type SlotPlan } from '../core/hand';
+import { HAND_DATA, taskCost, SLOT_NAME, SLOTS, cardOf, handActive, previewOrder, slotPlans, type SlotPlan } from '../core/hand';
 import { GRADE_NAME } from '../core/judge';
 import { gutText } from './HomeBits';
 import { render } from '../text/josa';
-import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
+import { SKILL_LABEL } from '../core/labels';
 import { SKILL_NAME } from '../core/manager';
-import { STATE_KEYS, approachNote, gainDays, memberChips, memberSkills, nightView, runView, todayRisks } from '../core/today';
+import { approachNote, nightView } from '../core/today';
 import type { TaskPreview } from '../core/tasks';
 import type { Change, GameState, HandCard, Grade, Message, SlotId } from '../core/model';
 import { featureOpen, tipsLeft } from '../core/opening';
-import { fixedMorning, fixedRecord, linkPrompt, TUT } from '../core/fixed4';
-import { cleanName } from '../core/naming';
+import { fixedMorning, fixedRecord, linkPrompt } from '../core/fixed4';
 import { MORNING as MORNING_TEXT } from '../core/morning';
 import { approachLock, approachOpen, taskDef } from '../core/tasks';
 import { act, guideToday, R } from '../game';
 
 
 import {beforeReply} from '../core/link-follow';
-import { waitingCount as chatWaiting } from '../core/chat';
 import { followPending } from '../core/followup';
 import { ActivityHead } from './Activity';
 import { taskHint } from '../core/hint';
 import { Fx } from './Fx';
-import { MemberFace } from './Face';
 import { FaceCrop, FacePh, PickHead } from './DayParts';
 import './dayhand.css';
-import { Num, money } from './num';
+import { money } from './num';
 import { play } from './sfx';
-import { gateDay } from './PurchaseGate';
 
 type Run = (f: (s: GameState) => unknown) => void;
 /** 선택지 한 줄. 몸통 = 이름표 · 이름 · 이유(sub) · 미리 보기(prev) · 숨은 영향 한 줄(note). 아래에 힌트 줄을 더 붙일 수 있게 몸통 안에 차례로 둠. */
@@ -138,21 +132,6 @@ const fmt = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? 
 /** 홈 A가 App에 기대는 이동: 수첩 열기 · 홈에서 연 LINK 방(뒤로 = 홈) · 메일 한 건 그리기. */
 export interface HomeLinks { goMember: (id: string) => void; goNote: (month?:boolean) => void; goRoom: (room: string) => void; mailItem: (m: Message) => ComponentChildren }
 export interface TodoRow { key: string; text: string; on: () => void }
-function TodoRows({ rows }: { rows?: TodoRow[] }) {
-  if (!rows?.length) return null;
-  return (
-    <ul class="contacts todo-rows">
-      {rows.map((r) => (
-        <li key={r.key}>
-          <button type="button" class="contact" onClick={r.on}>
-            <i class="pxi" data-i="tab-notebook" aria-hidden="true" />
-            <span class="contact-text">{r.text}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 // ── ③ 진행 · 결과 ───────────────────────────────────────
 const MGR_LABEL = /^(.+ 경험|.+ 단계)$/;
@@ -270,12 +249,6 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   const [sheetDay,setSheetDay]=useState<number>();
   const [reviewId,setReviewId]=useState<string>();
   const weekly=!!s.firstWeek08 && (s.day>=7||s.firstWeek08?.free);
-  const finishDay=()=>{
-    setSheetDay(undefined);
-    play('tap');
-    gateDay(s,run,x=>{if(x.phase==='night'&&(!weekly||!weekReview(x).approvals.length)){rememberShoot(x);act.endDay(x);
-    }});
-  };
   // 오늘 처음 열면 손패를 받음(옛 저장 · 안내 건너뛰기 직후)
   const need = handActive(s, R) && (s.phase === 'morning' || s.phase === 'queue') && s.hand?.day !== s.day;
   useEffect(() => { if (need) run((x) => act.hand.ensure(x)); }, [need, s.day]);
@@ -285,7 +258,6 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   const h = s.hand;
   const planning = s.phase === 'morning' || s.phase === 'queue';
   const apprOpen = featureOpen(s, 'approach', R);
-  const openCount = s.incidents.filter((i) => i.status === 'open' && !i.blocking).length + chatWaiting(s); // 사건 연락 + 답 기다리는 톡(LINK)
   const tips = tipsLeft(s, R);
 
   useEffect(() => {

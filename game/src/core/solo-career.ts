@@ -114,9 +114,10 @@ export function chooseSolo(s: GameState, q: SoloRequest, R: Rules = RULES): Solo
   if (q.action === 'decline') return { ok: true, conflicts, client: { task: K[q.kind], by: C.declineClient.value } };
   if (q.action === 'take') return { ok: true, conflicts, teamLoss: { opinion: 0, motivation: 0, dropped: 0 } };
   if (q.action === 'swap') {
-    const loss = { opinion: 0, motivation: 0, dropped: 0 };
-    for (const c of conflicts) { loss.opinion += L.practice.opinion; loss.motivation += L.practice.motivation; loss.dropped++; }
-    return { ok: true, conflicts, teamLoss: loss };
+    const dropped = conflicts.length;
+    return { ok: true, conflicts, teamLoss: {
+      opinion: dropped * L.practice.opinion, motivation: dropped * L.practice.motivation, dropped,
+    } };
   }
   const shift = q.shift ?? 0;
   if (!Number.isInteger(shift) || shift < 1 || shift > R.post.maxMoveDays) return { ok: false, reason: 'shift_range', conflicts };

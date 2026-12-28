@@ -3,6 +3,8 @@
 
 export const LAST_DAY = 755; // 108주
 export const CHANNELS = ['본편', '활동', 'PULSE', 'LINK', 'POST', '돌발', '서브'];
+/** 화면에 적는 종류 이름. 저장 값 · 거르기 값 · 클래스는 CHANNELS 그대로다 */
+export const chName = (ch) => (ch === '본편' ? 'STORY' : ch === '활동' ? 'WORK' : ch);
 export const SPOTS = { morning: '아침', start: '연습 전', noon: '점심', end: '연습 끝', night: '밤', side: '외부 이야기' };
 /** 분을 안 적은 연락이 그 칸에서 가는 시각(분). src/core/event-run.ts의 AT와 같다 */
 export const AT = { morning: 480, start: 600, noon: 720, end: 1080, night: 1140, side: 1140 };
@@ -313,6 +315,9 @@ export function possible(cond, sit) {
   if (from) {
     const got = sit.ans?.[from.ev.split('@')[0]];
     if (got !== undefined) ok = from.ans === undefined ? got !== '' : got === from.ans;
+  } else if (cond.grade) {
+    const got = sit.stat?.[`${cond.who}.${cond.stat}`];
+    if (got !== undefined && sit.gradeMin) ok = got >= sit.gradeMin(cond);
   } else if (cond.stat && !cond.cmp) {
     const got = sit.stat?.[`${cond.who}.${cond.stat}`];
     if (got !== undefined) ok = (cond.min === undefined || got >= cond.min) && (cond.max === undefined || got <= cond.max);

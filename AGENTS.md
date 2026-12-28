@@ -26,13 +26,9 @@ Codex와 Claude 공통. **요청한 결과와 유지할 부분을 먼저 구분�
 1. 최신 사용자 지시 → [결정·정정 기록](06-decisions/decision-log.md) → [담당 바이블](00-bible/README.md) 순으로 판단한다. 실제 동작은 main에서 대조한다. 열린 PR이나 테스트만으로 채택을 추정하지 않는다.
 2. 수정 전 [작업 상태와 담당 범위](AGENT-WORKFLOWS.md#session-start)를 확인한다. 이미 읽은 자료는 변경분부터 본다. 필수 원문은 생략하지 않는다.
 
-## 작업마다 두 관리 문서 갱신
+## 작업 기록
 
-Codex와 Claude 모두 변경·제작·검수 작업 시작 시 [PROJECT.md](PROJECT.md)와 [MILESTONES.md](MILESTONES.md)를 읽고, 종료 전 같은 PR에서 두 문서를 갱신한다. 단순 질의와 읽기 전용 요청은 저장소를 수정하지 않는다.
-
-1. **PROJECT** — 관련 분야의 산출물, 담당·PR, 근거와 남은 일을 고친다. 제작 진행판의 완료 수·분모·합계를 다시 센다. 미병합 변경은 진행으로 표시하거나 해당 PR이 main에 병합될 때 적용되는 기준임을 명시한다. 산출물 변화가 없으면 작업과 영향 없음을 짧게 남긴다.
-2. **MILESTONES** — 최근 작업 영향에 날짜·PR·관련 구간·다음 검수를 기록한다. 영향이 없으면 사유와 판정 유지를 적는다. 실제 검수 증빙이 있을 때만 체크와 구간별 합계를 바꾼다. 회귀가 확인되면 해당 항목을 다시 연다.
-3. **마감** — 같은 PR은 기존 행을 갱신한다. 동시에 바뀐 다른 작업자의 기록은 보존하고 최신 main과 합계를 대조한다. 관리 문서 갱신 자체는 새 작업으로 세지 않는다. 결과 보고에 제작 진척과 플레이 판정 변화를 분리한다.
+제작·수정·검수 전 [PROJECT](PROJECT.md), [MILESTONES](MILESTONES.md), [BACKLOG](BACKLOG.md)를 확인한다. 종료 전 같은 PR에서 두 관리 문서를 갱신하고 [마감 절차](AGENT-WORKFLOWS.md#records)에 따라 합계·근거·담당과 다음 검수를 대조한다.
 
 ## 작업별 바이블
 
@@ -43,7 +39,7 @@ Codex와 Claude 모두 변경·제작·검수 작업 시작 시 [PROJECT.md](PRO
 | 대사·SNS·사건·예시 한 줄 | [SCENARIO](00-bible/03-scenario.md) | [초고 전 필수 원문과 문체 검수](AGENT-WORKFLOWS.md#writing) |
 | 상대별 대화 예시 | [VOICES](00-bible/06-voices.md) | [승인 선톡](04-scenario/first-team-character-bible.md#voice-06) |
 | 화면·시안·모션 | [UX/BX · 어두운 톤(DEC-209) · 픽셀 재질(DEC-259)](00-bible/04-ux-bx.md#fanlight) | [화면 규격과 상태](AGENT-WORKFLOWS.md#ux-bx) |
-| 도트·CG·이미지 | [ART](00-bible/05-art.md) | [승인 원화와 연결](AGENT-WORKFLOWS.md#assets) |
+| 도트·CG·이미지 | [ART](00-bible/05-art.md) · [고른 그림은 모두 색 검토와 톤 보정](00-bible/05-art-color.md) | [승인 원화와 연결](AGENT-WORKFLOWS.md#assets) |
 
 [DB·화면 키](01-database/README.md) · [승인 원문·사례](02-reference/README.md) · [사건 분기](AGENT-WORKFLOWS.md#이벤트맵-사용과-갱신) · [문서 갱신](AGENT-WORKFLOWS.md#bible-maintenance) · [시장조사](AGENT-WORKFLOWS.md#research)
 
@@ -63,11 +59,8 @@ Codex와 Claude 모두 변경·제작·검수 작업 시작 시 [PROJECT.md](PRO
 
 결과는 [작업별 완료 기준](AGENT-WORKFLOWS.md#finish)으로 확인하고 [검증 범위와 남은 일](AGENT-WORKFLOWS.md#reporting)을 보고한다.
 
-## 제작·운영 기록 연결
+## 작업별 검사
 
-매 작업에서 PROJECT와 MILESTONES를 함께 갱신하는 위 규칙을 유지한다. 시작 시 [백로그](BACKLOG.md)에서 기존 ID·선행 작업·담당을 확인한다. 종료 전 해당하는 문서만 추가로 갱신한다.
-
-- 범위·우선순위·담당·상태 변경은 BACKLOG에 근거 PR과 다음 재검을 남긴다. 완료·보류·범위 제외를 구분한다.
-- 원고·에셋 변경은 [콘텐츠 실측](CONTENT.md)의 집계를 다시 실행한다. 수량이 같아도 연결·승인·노출이 달라지면 기록한다.
-- 결함·회귀·실기기 검수는 [QA](QA.md)에 재현 절차와 버전별 결과를 적는다. 실패한 마일스톤을 다시 열고 병합본 재검 후 닫는다.
-- 마감 시 33개 산출물의 99칸, 기능별 확인 칸, 백로그 우선순위별 종료 수, M1~5 체크 합계를 각각 대조한다. 분모가 다른 비율을 합치지 않는다. 기준 SHA·링크·동시 PR 기록을 확인하고 운영 증빙과 개인정보는 분리한다.
+- 기준·설정 변경은 루트에서 `python3 check_bible.py`와 `python3 check_docs.py`로 대조한다.
+- 코드 정리는 `game/`에서 `npm run lint:runtime`, 화면은 `npm run check-layout`을 추가한다.
+- [선택형 스킬과 검사 순서](AGENT-WORKFLOWS.md#quality) · [현재 기준·명세·조사·보관 자료](00-bible/README.md#scope)

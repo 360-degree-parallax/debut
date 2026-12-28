@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, change, note, val, type Action } from './shared'
 export const feature:Feature={title:'개인 약속',night(s,b,R){
  for(const m of s.members){
  const id=m.id,k='due'+id

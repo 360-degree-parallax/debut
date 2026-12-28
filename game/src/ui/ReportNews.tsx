@@ -1,6 +1,5 @@
 // 「대표에게 보고」 정산 뒤의 두 화면(DEC-217): 정산 후 이야기(멤버 그림 위에 한 장씩) · 다음 달 개인 활동.
 // 이야기 글과 고르는 규칙은 core/review.ts · milestones.ts 그대로. 어두운 판.
-import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { GameState, MonthReport } from '../core/model';
 import { settleStories } from '../core/review';
@@ -15,7 +14,6 @@ import { memberColor } from './vn-logic';
 import { RT, Screen, at, fs, img } from './report-bits';
 import { play } from './sfx';
 
-type Run = (f: (s: GameState) => unknown) => void;
 
 /** 정산 후 이야기: 한 번에 하나씩. 마지막 장까지 넘겨야 다음 화면으로 감. */
 export function ReportNews({ s, rep, next, label }: { s: GameState; rep: MonthReport; next: () => void; label: string }) {

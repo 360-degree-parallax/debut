@@ -2,10 +2,8 @@
 // 요청은 받을 화면이 아직 없으면 잠깐 쥐고 있다가(마운트 때 꺼냄) 곧 버린다 — 나중에 엉뚱하게 열리지 않게.
 import { useEffect, useRef } from 'preact/hooks';
 import { pulseLock } from '../core/first-week08';
-import { inOpening } from '../core/opening';
 import { companyDay } from './day-arc-view';
 import type { GameState } from '../core/model';
-import { R } from '../game';
 import desk from '../../data/desk.json';
 
 export type ShellTarget = 'weekly' | 'pulse';

@@ -80,7 +80,7 @@ try {
   await center('TUT/d2.junhee');
   assert.equal(await p.locator('.fl-ans').count(), 3);
   assert.equal(await overlap(), false);
-  assert.match(await p.locator('.fl-box.now').textContent(), /본편/);
+  assert.match(await p.locator('.fl-box.now').textContent(), /STORY/);
   const n = await p.locator('.fl-card').count();
   await p.getByRole('button', { name: /옛 저장 전용 \d+개 보기/ }).click();
   assert.ok(await p.locator('.fl-card').count() > n, '옛 저장 전용 펼치기');
@@ -185,6 +185,29 @@ try {
   // 새로 고쳐도 보던 조건
   await p.reload(); await p.waitForFunction(() => window.TOOL);
   assert.equal(await p.locator('.fl-detail h2').textContent(), '「태건의 연락」 봄');
+
+  // ── 어느 답이든은 한 띠, 한 묶음은 처음 6개 + 「+n」, 카드는 한 칸 폭. 대사 0줄 · 수치 없음은 안 그린다
+  await p.getByRole('group', { name: '플로우 보기' }).getByRole('button', { name: '이어짐' }).click();
+  await center('EVAL/month1');
+  assert.ok(await p.locator('.fl-band').count() > 0);
+  assert.equal(await p.locator('.fl-band b').first().textContent(), '어느 답이든');
+  const widths = await p.locator('.fl-box:not(.now) .fl-card').evaluateAll((l) => [...new Set(l.map((e) => e.offsetWidth))]);
+  assert.deepEqual(widths, [232]);
+  assert.doesNotMatch(await p.locator('.fl-sheet').textContent(), /대사 0줄|수치 변화 없음/);
+  assert.equal(await overlap(), false);
+  // 「+n」은 따로 한 줄을 쓰지 않고 마지막 카드 옆에
+  assert.ok(await p.locator('.fl-box:has(.fl-more)').evaluateAll((l) => l.every((m) => [...document.querySelectorAll('.fl-box:has(.fl-card)')].some((c) => Math.abs(c.offsetTop - m.offsetTop) < 2))), '+n은 카드 옆');
+  const shown = await p.locator('.fl-card').count(), rest = p.locator('.fl-sheet .fl-more').first();
+  await rest.click();
+  assert.ok(await p.locator('.fl-card').count() > shown, '+n 펼치기');
+  // 범례는 「?」로 접는다
+  assert.equal(await p.locator('.fl-key').count(), 0);
+  await btn('범례').click(); assert.equal(await p.locator('.fl-key').count(), 1);
+  await btn('범례').click();
+  // 조건 추적은 처음에 고른 이벤트의 조건, 없으면 가장 많이 쓰는 지표를 골라 둔다
+  await p.evaluate(() => { Object.assign(FLOW.state(), { key: null, kind: 'stat', center: null }); TOOL.ui.sel = null; TOOL.setView('map'); });
+  await mode('조건 추적');
+  assert.equal(await p.locator('.fl-detail h2').textContent(), '신뢰도');
 
   // ── 크기: 넘침 없음, 누르는 자리 44px
   const sizes = [[568, 320], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800], [1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440]];

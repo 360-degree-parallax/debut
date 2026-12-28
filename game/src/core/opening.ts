@@ -7,7 +7,6 @@ import { points } from './points';
 // 프롤로그 → 데뷔조 셀렉(후보 8명 중 5명, DEC-081) → 첫 주(날마다 기능 하나) · 7일째 대표 보고 → 월말 두 번 → 데뷔 평가(통과 여부만).
 // 캐스팅 세 길은 보충용(빈자리 채우기). 숨김 값(포텐 · 실력 · 기질 · 화법)은 selectView · candidateView가 말로만 바꿔 내보낸다.
 import openingJson from '../../data/opening.json';
-import THEME from '../../data/week-themes.json';
 import firstCastJson from '../../data/first-cast.json';
 import tutorialJson from '../../data/tutorial.json';
 import { modeFor } from './calendar';

@@ -35,7 +35,6 @@ export const goalOf=(id?:string):Goal|undefined=>id?GOALS[id]:undefined;
 const FOLLOW=DATA.follow as Record<string,string>;
 const SKILL_GOALS=['vocal','dance','rap'] as const;
 
-const debuted=(s:GameState)=>s.company.debutDay!=null&&s.day>=s.company.debutDay;
 const given=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name.slice(1)??'';
 const weekOf=(day:number)=>Math.floor(day/7);
 /** 요일 카드의 장소와 사람 수(0 = 그림 한 장, 'job' = 그 일정의 멤버) */

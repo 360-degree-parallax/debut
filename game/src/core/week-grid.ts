@@ -40,11 +40,11 @@ export function replaceJob(w:StudioState,d:number,half:Half,index:number,job:Job
   if(w.day===w.week*7+d){
     const pos=index>=0?index:half==='pm'?w.jobs.length:0;
     // 오전 업무를 줄이거나 삭제해도 오후에 넣은 업무는 오후에 남긴다.
-    next.jobs=timetable(w.jobs,R).map(row=>({...row.job,half:row.half}));
-    next.jobs.splice(pos,index>=0?1:0,...(job?[{...job,half}]:[]));
+    next.jobs=timetable(next.jobs,R).map(row=>({...row.job,half:row.half}));
+    next.jobs.splice(pos,index>=0?1:0,...(job?[{...structuredClone(job),half}]:[]));
   }else{
     const target=half==='am'?next.calendar:(next.afternoons??={});
-    if(job)target[d]={...job,half};else delete target[d];
+    if(job)target[d]={...structuredClone(job),half};else delete target[d];
   }
   return next;
 }

@@ -1,3 +1,4 @@
+import { reach } from './reach';
 // 툴에서 만든 이벤트(e.…)가 왜 나왔고 왜 아직 안 나왔는가. 읽기만 한다. 만드는 사람용이라 src/dev에서만 불러온다.
 // 판정은 게임이 쓰는 함수를 그대로 부른다. 여기에 규칙을 다시 적지 않는다.
 import days from '../../data/event-days.json';
@@ -61,6 +62,7 @@ function unmet(s: GameState, c: Cond | undefined): string[] {
   const name = statText(s, c.who, c.stat), v = read(s, c.who, c.stat);
   if (v === undefined) return [`${name} 값이 없어요(팀에 없는 멤버예요)`];
   const now = ` (지금 ${num(c.stat, v)})`;
+  if ('grade' in c) return [`${name} ${c.grade}등급 · ${num(c.stat, reach(s.day, c))} 이상이어야 해요${now}`];
   if ('cmp' in c) {
     const w = read(s, c.to.who, c.to.stat);
     return [`${name} 값이 ${statText(s, c.to.who, c.to.stat)}${w === undefined ? '' : `(${num(c.to.stat, w)})`}${CMP[c.cmp]} 해요${now}`];

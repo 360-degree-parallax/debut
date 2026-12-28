@@ -15,8 +15,6 @@ import {promiseDay,SEEN} from '../core/seen';
 import {morningPromise} from '../core/seen-night';
 import {dayJobs,timetable,type Half} from '../core/week-grid';
 import {MemberScreen,standing,type Standing} from './member-art';
-import {PX_FACES,TILES} from './pixel';
-import {FaceCrop} from './DayParts';
 import {portraitUrl,cssUrl} from './Face';
 import {placeArt} from './DayArc';
 import {bustsOf} from './day-arc-art';

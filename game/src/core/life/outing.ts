@@ -1,4 +1,4 @@
-import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import { type Feature, type State, change, note, val, week, selected } from './shared'
 const places=['편의점','연습실','카페','옥상']
 export function location(s:State,id:string){
  const m=selected(s,id)

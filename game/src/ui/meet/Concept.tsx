@@ -82,7 +82,6 @@ function Cards({ s, v, call, err, clash, aim }: { s: GameState; v: ConceptMeetin
   const differs = id !== mt.ceoPick || id !== v.membersPickId || revised;
   const locked = card.extra && mt.budgetOn && !mt.budget && !!budgetLock(s);
   const go = () => (differs ? clash(id) : call((x) => act.team.concept(x, 'push', id)));
-  const i = shown.findIndex((c) => c.id === id);
   // 고른 것은 가운데 앞, 나머지는 자리(왼쪽부터). 순서(DOM)는 그대로 둠
   const others = shown.filter((c) => c.id !== id).map((c) => c.id);
   const slotOf = (cid: string) => (cid === id ? 'c' : String(others.indexOf(cid)));

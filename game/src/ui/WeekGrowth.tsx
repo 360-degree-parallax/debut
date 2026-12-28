@@ -96,7 +96,7 @@ export function GrowthSheet({s,w,final=false}:{s:GameState;w:StudioState;final?:
    <div class="grow-detail-head"><FaceCrop id={member.id} round size={30}/><b>{member.name}</b>{promoted&&<small>{tag}</small>}<span>{final?'참여 '+member.done+'건':member.slots.length+'회 연습'}</span></div>
    {member.estimated.map(v=>{
     const from=v.start??v.now,to=final?v.now:v.max;
-    const grade=rankBand(final?v.now:from,R),original=rankBand(from,R);
+    const grade=rankBand(final?v.now:from,R);
     return <div class="grow-line" key={v.axis}>
      <div><b>{SKILL_LABEL[v.axis]}　<Grade g={gradeLabel(from)}/>{final&&gradeLabel(from)!==gradeLabel(v.now)&&<> → <Grade g={gradeLabel(v.now)}/></>}</b>
       <span>{v.start??'—'} → <strong>{final?v.now:span(v.min,v.max)}</strong></span></div>

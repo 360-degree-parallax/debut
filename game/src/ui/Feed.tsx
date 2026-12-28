@@ -4,7 +4,7 @@ import { officialHandle } from './pulse/ids';
 import {OfficialPhoto} from './pulse/Stories';
 import { BuzzBoard } from './pulse/BuzzBoard';
 import { WordReview } from './pulse/WordReview';
-import { Snapshot, Verified } from './pulse/PostMedia';
+import { Verified } from './pulse/PostMedia';
 import { unreadMail } from './badges';
 import feedUi from '../../data/feed-ui.json';
 // 브리핑 탭(DEC-080 · DEC-087 · U11): 피드 하나 + 종류 칩(전체 · 메일 · 기사 · PULSE · BUZZ). 글은 data/feed-ui.json(자리글, Codex). 엔진은 core/feed.ts, 화면은 view 함수 결과만 그림.
@@ -14,16 +14,12 @@ import { TutorialLock } from './TutorialLock';
 import { featureOpen, unlockDay } from '../core/opening';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import {
-  TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, mailMeta, moments, officialLeft, officialPreview, pulseView, reviewMail, scheduledOfficial, tasksView, timeOpen,
-  type HotView, type PostView, type SrcView, type TaskView, type TimeId, type ToneId, type TrollChoice,
-} from '../core/feed';
+import { TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, mailMeta, moments, officialLeft, officialPreview, pulseView, reviewMail, scheduledOfficial, tasksView, timeOpen, type HotView, type TaskView, type TimeId, type ToneId, type TrollChoice } from '../core/feed';
 import type { GameState, Message } from '../core/model';
 import { act, R } from '../game';
 import { fixedOfT, tutPostThought } from '../core/tutscene';
 import './feed.css';
 import { Money, Num } from './num';
-import { cutById, type Cut } from '../core/pulsePhotos';
 import { render } from '../text/josa';
 import { PulseApp } from './pulse/Pulse';
 import { requestLinkAlbum } from './shell-nav';
