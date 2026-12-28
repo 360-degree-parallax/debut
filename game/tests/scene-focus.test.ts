@@ -15,8 +15,8 @@ function size(path: string): [number, number] {
 }
 
 describe('새 장면 그림', () => {
-  it('표의 460장이 모두 있고 1216×832', () => {
-    expect(Object.keys(SCENE_FOCUS)).toHaveLength(549);
+  it('표의 557장이 모두 있고 1216×832', () => {
+    expect(Object.keys(SCENE_FOCUS)).toHaveLength(557);
     for (const p of Object.keys(SCENE_FOCUS)) expect([p, ...size(p)]).toEqual([p, SCENE_W, SCENE_H]);
   });
   it('첫 장면 그림은 작은 판도 같은 비율', () => {
@@ -51,7 +51,10 @@ describe('월~금 카드의 그림(DEC-419)', () => {
     expect(dayPart('live', ['T20', 'T01', 'T02'])).toBe('art/day/live-T01-T20.webp');
     expect(dayPart('live', ['T20', 'T01', 'T02'], 1)).toBe('art/day/live-T01-T02.webp'); // 그림이 두 장이 됨(DEC-430)
     expect(dayPart('choreo', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/choreo-T01-T02.webp'); // 새 그림(DEC-436)
-    expect(dayPart('joint', ['T20', 'T01', 'T02', 'T03'])).toBeUndefined();
+    expect(dayPart('joint', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/joint-T03-T20.webp'); // 칸을 나눈 그림(DEC-438)
+    expect(dayPart('rehearsal', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/rehearsal-T01-T03-T20.webp');
+    expect(dayPart('rehearsal', ['T20', 'T01', 'T02'])).toBeUndefined(); // 그려진 사람이 팀에 다 있어야 함
+    expect(dayPart('open', ['T20', 'T01', 'T02', 'T03'])).toBeUndefined();
     const four = ['T01', 'T02', 'T03', 'T20'];
     expect(dayPart('live', four, 1)).toBe('art/day/live-T01-T03.webp'); // 두 장이면 돌아가며
     expect([4, 5].map((n) => dayPart('trip', four, n)).sort()).toEqual(['art/day/trip-T01-T03.webp', 'art/day/trip-T02-T20.webp']); // 그림이 두 장이 됨(DEC-432)
