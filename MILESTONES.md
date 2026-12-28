@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-28 · Codex · `codex/first-week-video` · M1 첫 주 합동 영상 결산은 수정본 8개 시드 통과. 운영 검수는 열어 둔다. 병합 뒤 첫 금요일 결과와 2주차 연속 진행 재확인. 합계 유지.
+
 2026-12-27 · Codex · [#478](https://github.com/360-degree-parallax/debut/pull/478) · 전 구간 회귀 12건 확인. 플레이 단계 합계 유지. 다음 검수는 기존 저장에서 주간 결과와 계약 월 합계 대조.
 
 2026-12-27 · Codex · [#477](https://github.com/360-degree-parallax/debut/pull/477) · 전 구간 검증 자동화. 플레이 판정·합계 유지. 다음 검수는 중단된 묶음의 재개와 96판 합산.
