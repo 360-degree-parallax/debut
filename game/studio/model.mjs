@@ -157,7 +157,9 @@ export function validate(field, value) {
       !Number.isFinite(value) ||
       value < field.min ||
       value > field.max ||
-      (!['volume', 'growth', 'motivation'].includes(field.path.at(-1)) && !Number.isInteger(value))
+      (field.integer !== false &&
+        !['volume', 'growth', 'motivation'].includes(field.path.at(-1)) &&
+        !Number.isInteger(value))
     )
       throw Error(field.label + ' · 범위와 정수 여부를 확인하세요')
   } else if (
@@ -173,6 +175,19 @@ export function validate(field, value) {
 }
 
 export function checkRelations(fields, changes) {
+  const index = new Map(fields.map((f) => [f.id, f]))
+  const current = (f) => changes.get(f.id)?.after ?? f.value
+  for (const f of fields)
+    for (const { op, other } of f.conditions ?? []) {
+      const ref = index.get(other)
+      if (!ref) throw Error('비교 대상 누락 ' + other)
+      const a = current(f),
+        b = current(ref)
+      if (!{ gt: a > b, gte: a >= b, lte: a <= b }[op])
+        throw Error(
+          f.label + ' ' + { gt: '>', gte: '≥', lte: '≤' }[op] + ' ' + ref.label + ' 조건을 확인하세요.',
+        )
+    }
   const totals = new Map()
   for (const f of fields.filter((f) => f.path[1] === 'addressWeights' && f.path.at(-1) === 'w')) {
     const id = f.path[3]

@@ -3,10 +3,12 @@ function el(tag, text, attrs = {}) {
   return Object.assign(document.createElement(tag), { textContent: text }, attrs)
 }
 const { fields, base } = source
-const storageKey = 'debut:studio:v1:' + base
+const storageKey = 'debut:studio:v1:' + (source.embedded ? 'map:' : '') + base
 const changes = new Map()
 const groups = [...new Set(fields.map((f) => f.group)), ...extraGroups]
 const hints = {
+  '수익과 투자':
+    '기본 제안은 적자 등에 따라 최대 5건까지 늘어납니다. 간격·한도를 바꾸면 본편의 고정 안내 문구도 확인하세요.',
   '호칭과 말투':
     '멤버별 비중의 합계는 100%입니다. 호칭 허용 조건은 유지합니다. 본편 확정 호칭·말높이 검사에 어긋나면 적용이 취소됩니다.',
   배경음: '기본 음량은 기존 사용자가 저장한 음량을 유지합니다. 시간은 밀리초 단위입니다.',
@@ -17,7 +19,11 @@ const hints = {
   곡명: '콘셉트별 기본 곡명을 편집합니다.',
   의상: '옷장에 표시할 이름을 바꿉니다. 구매 이력은 유지됩니다.',
 }
-let active = groups[0]
+let active = source.embedded ? '작업 현황' : groups[0]
+if (source.embedded)
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.defaultPrevented) parent.postMessage('studio:close', '*')
+  })
 const content = $('content')
 const reports = source.reports ?? [null, null]
 function status(text, error = false) {

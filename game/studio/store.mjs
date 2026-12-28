@@ -10,6 +10,7 @@ import {
 import { resolve } from 'node:path'
 import { planLibrary, images, installImages } from './library.mjs'
 import { parseExpression } from '@babel/parser'
+import { extend } from './registry.mjs'
 import { catalog, validate, checkRelations } from './model.mjs'
 import { isLocked } from '../tools/event-lock.mjs'
 
@@ -24,7 +25,9 @@ const files = [
   'studio-addresses',
 ]
 const pathFor = (root, key) =>
-  resolve(root, ['rules', 'studio-addresses'].includes(key) ? 'config' : 'data', key + '.json')
+  key.startsWith('config:')
+    ? resolve(root, 'config', key.slice(7) + '.json')
+    : resolve(root, ['rules', 'studio-addresses'].includes(key) ? 'config' : 'data', key + '.json')
 export function snapshot(root) {
   const raw = {},
     data = {}
@@ -40,6 +43,8 @@ export function snapshot(root) {
     .map((f) => 'activity-cards/' + f.name)
     .sort()
   const fields = catalog(data)
+  extend(root, data, raw, fields)
+  checkRelations(fields, new Map())
   for (const f of fields) {
     const key = f.file + '.json#' + f.path.join('|')
     if (Object.keys(patch).some((k) => k === key || key.startsWith(k + '|')))

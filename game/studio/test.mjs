@@ -1,3 +1,4 @@
+import { extend } from './registry.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -207,4 +208,76 @@ test('호칭 비중 합계와 지원하지 않는 말높이를 검사한다', (t
     () => plan(dir, bundle({ id: 'rules/linkVoice/toOlder/value/T01>T02', before: '해요', after: 'auto' })),
     /말높이/,
   )
+})
+
+test('확장이 기존 편집 경로를 다시 등록할 수 없다', () => {
+  const data = { rules: { a: [5] } }
+  const existing = [{ file: 'rules', path: ['a', 0], id: 'a' }]
+  assert.throws(
+    () =>
+      extend(game, data, {}, existing, [
+        {
+          key: 'dup',
+          register({ number }) {
+            number('rules', ['a', '0'], '중복', '동일 값', 0, 10)
+          },
+        },
+      ]),
+    /원본 중복/,
+  )
+})
+
+test('경제 원본이 있을 때만 편집하고 범위와 순서를 검사한 뒤 소수와 배열을 복구한다', (t) => {
+  const dir = fixture(t)
+  assert.ok(!snapshot(dir).fields.some((f) => f.extension === 'economy'))
+  const path = join(dir, 'config/rules.json')
+  const rules = JSON.parse(readFileSync(path, 'utf8'))
+  for (const [k, value] of Object.entries({
+    debtDaysWarn: 2,
+    debtDaysLimitTraining: 5,
+    extendedDebtDays: 14,
+    trainFeeMult: 1.5,
+    extendedFeeMult: 2,
+  }))
+    rules.pressure[k] = { value }
+  writeFileSync(path, JSON.stringify(rules))
+  const econ = {
+    rates: [1, 1, 1, 1],
+    reserves: [0, 0, 0, 0],
+    tiers: [0, 10],
+    offers: [1, 1, 1],
+    weekendChance: [1, 0.5, 0],
+    maxJobs: 1,
+    minutes: 150,
+    purchaseGap: 2,
+    reliefGap: 1,
+    trip: 1,
+    income: [['업무', 60, 1, 2]],
+    investments: [],
+    weekend: [],
+    relief: [],
+  }
+  writeFileSync(join(dir, 'config/economy.json'), JSON.stringify(econ))
+  const { fields, raw } = snapshot(dir)
+  const change = (path, after) => {
+    const f = fields.find((f) => f.extension === 'economy' && f.path.join('/') === path)
+    return { id: f.id, before: f.value, after }
+  }
+  for (const c of [
+    change('tiers/1', 0),
+    change('minutes', 30),
+    change('income/0/2', 3),
+    change('pressure/extendedDebtDays/value', 5),
+  ])
+    assert.throws(() => plan(dir, bundle(c)), /조건/)
+  const undo = commit(
+    dir,
+    bundle(change('rates/0', 0.55), change('income/0/3', 4), change('pressure/trainFeeMult/value', 1.2)),
+    noop,
+  )
+  const result = JSON.parse(snapshot(dir).raw['config:economy'])
+  assert.equal(result.rates[0], 0.55)
+  assert.equal(result.income[0][3], 4)
+  commit(dir, undo, noop)
+  assert.deepEqual(snapshot(dir).raw, raw)
 })

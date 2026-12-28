@@ -154,7 +154,7 @@ ${STYLES.map(own).join('\n')}</style></head>
 `;
 }
 
-function run(args) {
+async function run(args) {
   const arg = (k) => { const i = args.indexOf(k); return i < 0 ? undefined : args[i + 1]; };
   const write = (file, text) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); return file; };
   if (args.includes('--check')) {
@@ -167,8 +167,12 @@ function run(args) {
   }
   if (arg('--index')) return void write(resolve(arg('--index')), JSON.stringify(Object.fromEntries(events.map((e) => [e.id, e.title]))));
   DATA.branch = arg('--branch') ?? 'main';
-  const file = write(resolve(arg('--out') ?? join(GAME, '../play/events.html')), page());
+  const { studioPage } = await import('../../studio/page.mjs');
+  const editor = studioPage({ embedded: true, people: !!DATA.people, privateBuild: args.includes('--studio') });
+  const packed = JSON.stringify(editor).replaceAll('<', '\\u003c');
+  const html = page().replace('<body>', () => '<body><script type="application/json" id="studio-page">' + packed + '</script>');
+  const file = write(resolve(arg('--out') ?? join(GAME, '../play/events.html')), html);
   copyFileSync(join(GAME, 'node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2'), join(dirname(file), 'PretendardVariable.woff2'));
   console.log(`${file}　이벤트 ${events.length}개`);
 }
-if (import.meta.main ?? process.argv[1]?.endsWith('build.mjs')) run(process.argv.slice(2));
+if (import.meta.main ?? process.argv[1]?.endsWith('build.mjs')) await run(process.argv.slice(2));

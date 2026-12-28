@@ -268,6 +268,12 @@ function desk(group) {
     return
   }
   if (group === '채널 연결') {
+    if (source.embedded) {
+      $('hint').textContent = '제작 설정과 이벤트 맵의 변경 파일은 따로 저장합니다.'
+      content.append(action('이벤트 맵으로 돌아가기', () => parent.postMessage('studio:close', '*')))
+      if (source.people) content.append(action('인물 명부', () => parent.postMessage('studio:people', '*')))
+      return
+    }
     $('hint').textContent =
       '인물·채널은 #484에서 관리합니다. 이곳은 기존 원본을 바꾸지 않고 편집 도구로 연결합니다.'
     for (const [title, url] of [
@@ -282,6 +288,12 @@ function desk(group) {
   }
   $('hint').textContent = '분야별 항목과 변경 내역입니다. 승인 대기 등록은 본편에 자동으로 공개되지 않습니다.'
   for (const [name, tabs] of Object.entries({
+    ...Object.fromEntries(
+      [...new Set(fields.map((f) => f.extension).filter(Boolean))].map((key) => [
+        key.toUpperCase() + ' · 추가 설정',
+        [...new Set(fields.filter((f) => f.extension === key).map((f) => f.group))],
+      ]),
+    ),
     'CHARACTER · 인물 관계': ['관계도', '인물 관계', '호칭과 말투', '두 사람 그림'],
     'GAME · 운영과 검증': ['게임 규칙', '성장과 평가', '공연 운영', '자동 플레이 비교'],
     'MUSIC · 음원': ['곡 등록', '곡명', '배경음'],
