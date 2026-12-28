@@ -1,0 +1,76 @@
+name: Weekly grades
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: game
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - id: input
+        run: echo "key=$(node tools/event-tool/simulate-grades.mjs --key)" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        id: restore
+        with:
+          key: grades-v2-${{ steps.input.outputs.key }}-${{ matrix.part }}
+          path: game/node_modules/.grades/${{ matrix.part }}.json
+      - run: node tools/event-tool/simulate-grades.mjs --part ${{ matrix.part }}
+      - uses: actions/cache/save@v4
+        if: steps.restore.outputs.cache-hit != 'true'
+        with:
+          key: grades-v2-${{ steps.input.outputs.key }}-${{ matrix.part }}
+          path: game/node_modules/.grades/${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: games-${{ matrix.part }}
+          path: game/node_modules/.grades/${{ matrix.part }}.json
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+  aggregate:
+    needs: simulate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: game
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: games-*
+          merge-multiple: true
+          path: game/node_modules/.grades
+      - working-directory: game
+        run: |
+          node tools/event-tool/simulate-grades.mjs --merge
+          echo '96판 × 24주 검증 완료' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-grades
+          path: game/src/core/reach.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
