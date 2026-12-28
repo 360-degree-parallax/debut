@@ -15,8 +15,8 @@ function size(path: string): [number, number] {
 }
 
 describe('새 장면 그림', () => {
-  it('표의 580장이 모두 있고 1216×832', () => {
-    expect(Object.keys(SCENE_FOCUS)).toHaveLength(580);
+  it('표의 589장이 모두 있고 1216×832', () => {
+    expect(Object.keys(SCENE_FOCUS)).toHaveLength(589);
     for (const p of Object.keys(SCENE_FOCUS)) expect([p, ...size(p)]).toEqual([p, SCENE_W, SCENE_H]);
   });
   it('첫 장면 그림은 작은 판도 같은 비율', () => {
@@ -42,7 +42,8 @@ describe('월~금 카드의 그림(DEC-419)', () => {
     expect(dayArt('lesson', ['T02', 'T03'])).toBeUndefined();
     expect(dayArt('lesson', ['T20'])).toBe('art/day/lesson-T20.webp'); // 새 그림(DEC-432)
     expect(dayArt('specialty', ['T03'])).toBe('art/day/specialty-T03.webp'); // 새 그림(DEC-436)
-    expect(dayArt('specialty', ['T20'])).toBeUndefined();
+    expect(dayArt('specialty', ['T20'])).toBe('art/day/specialty-T20.webp'); // 새 그림(DEC-442)
+    expect(dayArt('dinner', ['T01'])).toBeUndefined();
     expect(dayArt('dinner', [])).toBeUndefined();
   });
   it('넷이 함께하는 날은 팀 안의 몇 사람 그림을 씀', () => {
