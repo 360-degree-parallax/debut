@@ -635,7 +635,7 @@ Codex · CONTENT-04-01 · 표승재 × 남도하 〈그거 몇 화예요?〉를 
 
 2026-12-21 · Codex #302 · [가상 OTT](00-bible/01-game.md#ott)와 [시안 10종](04-scenario/content-series-1221.md) 채택 기록. 원고 연결과 화면 검수 전으로 제작 진행판 수량·판정 유지.
 
-- 2026-12-28 · Codex · `codex/play-cg-picks` · [일반 플레이 1~2인 CG 후보](04-scenario/play-cg-picks.md) 검토안. 원화 및 본편 변경이 없어 87/99·27/33 유지.
+- 2026-12-28 · Codex · `codex/play-cg-picks` · [#488 이벤트별 CG 공백과 컷 수](04-scenario/play-cg-picks.md) 검토안. 원화 및 본편 변경이 없어 87/99·27/33 유지.
 
 ## 제작 진행판
 

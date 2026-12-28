@@ -1,6 +1,6 @@
 # 04-scenario 문서 지도
 
-[일반 플레이 1~2인 CG 후보](play-cg-picks.md) · 삽입 시점과 인물, 컷 제목 및 내용
+[이벤트별 CG 보강안](play-cg-picks.md) · [이벤트별 대조표](cg-event-audit.csv) · 첫인상 4컷, 그 외 NOVEL 1~2컷
 
 [첫 팀 108주 제작 예정 바이블](../04-scenario/first-team-108.md) · [주차별 제작 DB](../04-scenario/first-team-108.json) · 1~12주 배포 기준, 13~108주 제작 예정 144건
 
