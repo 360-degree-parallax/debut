@@ -39,3 +39,15 @@ export function put(raw, row, field, value) {
   const text = wide ? JSON.stringify(value, null, step).replaceAll('\n', '\n' + pad) : JSON.stringify(value);
   return raw.slice(0, at.start) + text + raw.slice(at.end);
 }
+/** 상자(배열)의 끝에 한 줄을 넣은 글. 앞줄들은 그대로 */
+export function add(raw, box, value) {
+  const list = parse(raw).keys.get(box), rows = list.items, line = raw.lastIndexOf('\n', list.start) + 1, base = /^[ \t]*/.exec(raw.slice(line))[0], step = base || ' ';
+  const text = base + step + JSON.stringify(value, null, step).replaceAll('\n', '\n' + base + step);
+  return rows.length ? raw.slice(0, rows.at(-1).end) + ',\n' + text + raw.slice(rows.at(-1).end) : `${raw.slice(0, list.start)}[\n${text}\n${base}]${raw.slice(list.end)}`;
+}
+/** 한 줄을 뺀 글. add로 넣은 것을 빼면 넣기 전 글과 같다 */
+export function cut(raw, box, id) {
+  const list = parse(raw).keys.get(box), i = list.items.findIndex((r) => JSON.parse(raw.slice(r.start, r.end)).id === id), at = list.items[i];
+  if (list.items.length === 1) return raw.slice(0, list.start) + '[]' + raw.slice(list.end);
+  return i ? raw.slice(0, list.items[i - 1].end) + raw.slice(at.end) : raw.slice(0, at.start) + raw.slice(list.items[1].start);
+}

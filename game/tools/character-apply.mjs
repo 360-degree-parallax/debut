@@ -1,30 +1,35 @@
-// 이벤트 맵의 인물 편집기에서 만든 변경 묶음을 게임 원본(data/roster-profile.json)에 넣고, 다시 빌드해 값이 같은지 읽어 본다.
+// 이벤트 맵의 인물 편집기에서 만든 변경 묶음을 게임 원본(data/roster-profile.json · roster-seeds.json · people.json과 초상화)에 넣고, 다시 빌드해 값이 같은지 읽어 본다.
 //   node tools/character-apply.mjs 파일.json            넣기 → 이벤트 맵 재빌드 → 이벤트 맵과 게임이 같은 값을 읽는지 확인
 //   node tools/character-apply.mjs --dry 파일.json      넣지 않고 검사만
 //   node tools/character-apply.mjs --undo 파일.json     전후를 뒤집어 되돌리기(같은 검사를 다시 거친다)
 //   … --root 저장소   --no-build(재빌드를 부르는 쪽이 따로 할 때)   파일이 없으면 04-scenario/character-inbox/*.json 전부
 // 묶음 하나는 모두 들어가거나 하나도 안 들어간다. 재빌드가 실패하면 이번 변경만 되돌린다. 같은 파일을 두 번 넣어도 결과가 같다.
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, lstatSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
+import { bytesOf } from './character/image.mjs';
 import { flip, plan } from './character/bundle.mjs';
+import { lockReader } from './character/locks.mjs';
 import { fieldOf, show } from './character/fields.mjs';
 
 export const INBOX = '04-scenario/character-inbox';
-const MAX_BYTES = 2e6;
+const MAX_BYTES = 2e7;
 /** 옆에 다 쓴 뒤 이름을 바꿔, 쓰다 멈춰도 원본이 반만 남지 않는다 */
 const write = (file, text) => { const tmp = `${file}.${process.pid}.tmp`; writeFileSync(tmp, text); renameSync(tmp, file); };
 
 /** 묶음 하나를 넣는다. rebuild(root, 묶음) = 문제 한 줄 또는 null → { ok, done, kept, bad, files } */
 export function apply(root, bundle, { dry = false, rebuild } = {}) {
   const path = (f) => join(root, 'game/data', f), was = new Map(), read = (f) => { if (!was.has(f)) was.set(f, readFileSync(path(f), 'utf8')); return was.get(f); };
-  const r = plan(bundle, read);
+  const pic = (p) => join(root, 'game/public', p), put = (l) => { for (const f of l) { mkdirSync(dirname(pic(f.path)), { recursive: true }); write(pic(f.path), bytesOf(f.data)); } }, drop = (l) => { for (const f of l) rmSync(pic(f.path), { force: true }); };
+  const r = plan(bundle, read, { locks: lockReader(root), has: (p) => existsSync(pic(p)) });
   if (r.bad.length || dry) return { ok: !r.bad.length, ...r };
+  put(r.art.write); drop(r.art.drop);
   for (const [f, text] of r.files) write(path(f), text);
   let why = null;
   try { why = rebuild ? rebuild(root, bundle) : null; } catch (e) { why = e.message; }
   if (!why) return { ok: true, ...r };
   // 재빌드 실패: 우리가 쓴 그대로면 원래 글로, 그사이 다른 사람이 고쳤으면 이번 변경만 뒤집어 뺀다
+  drop(r.art.write); put(r.art.drop);
   const mine = { ...bundle, changes: r.done };
   if ([...r.files].every(([f, text]) => readFileSync(path(f), 'utf8') === text)) for (const f of r.files.keys()) write(path(f), was.get(f));
   else {

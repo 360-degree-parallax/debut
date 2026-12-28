@@ -1,0 +1,126 @@
+{
+ "_about": "인물 명부의 역할과 배역(제작용). 게임은 이 파일을 읽지 않는다. 이름 · 프로필 · 능력은 roster-seeds.json과 roster-profile.json이 원본이라 여기 다시 적지 않는다. people = 멤버 외 인물(P 번호), members = 등록 멤버에게 더한 역할과 배역. 고치기: 이벤트 툴 「데이터베이스 → 인물 명부」. 쓰는 법: 04-scenario/character-inbox/README.md",
+ "people": [],
+ "members": [
+  {
+   "id": "T01",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T02",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T03",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T04",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T05",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T06",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T07",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T08",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T09",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T10",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T11",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T12",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T13",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T14",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T15",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T16",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T17",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T18",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T19",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T20",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T21",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T22",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T23",
+   "roles": [],
+   "casts": []
+  },
+  {
+   "id": "T24",
+   "roles": [],
+   "casts": []
+  }
+ ]
+}
