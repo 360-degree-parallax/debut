@@ -6,6 +6,8 @@
 
 2026-12-27 · Codex · codex/debut-training-goals · 팀 운영의 데뷔 평가 안내에 연습 일수와 차감 점수를 반영했다. 대화·이미지 수는 유지한다.
 
+2026-12-28 · Claude · `card-art-17` · ([DEC-443](06-decisions/decision-log.md)) · 월~금 카드 그림 96 → 100장, 연습 그림 381 → 382장, 고른 그림 모음 935 → 940장. 새 원고 없음.
+
 2026-12-28 · Claude · `card-art-16` · ([DEC-442](06-decisions/decision-log.md)) · 월~금 카드 그림 92 → 96장, 연습 그림 376 → 381장, 고른 그림 모음 926 → 935장. 새 원고 없음.
 
 2026-12-28 · Claude · `card-art-15` · ([DEC-441](06-decisions/decision-log.md)) · 월~금 카드 그림 95 → 92장. 고른 그림 모음 926장은 그대로 둠. 새 원고 없음.
