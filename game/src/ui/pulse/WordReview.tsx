@@ -12,7 +12,7 @@ import { cutById } from '../../core/pulsePhotos';
 import { F, R } from '../../game';
 import { weekendResearch } from '../../core/weekend-research';
 import { render } from '../../text/josa';
-import { PulseFace } from './PulseFace';
+import { SdFace } from '../pixel';
 import { memberHandle } from './ids';
 import { cssUrl, portraitUrl } from '../Face';
 import { commentFans } from './Desks';
@@ -27,6 +27,7 @@ import { wrongPhrases } from './phrase-marks';
 type Run = (f: (x: GameState) => unknown) => void;
 type Props = { pulseEditor?: boolean; s: GameState; run: Run; uid: string; back: () => void; origin?: string };
 const P = UI.review;
+const WRITERS = ['T01', 'T02', 'T03', 'T20'];
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function WordReview(props: Props) {
@@ -177,22 +178,25 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
     });
   }
 
+  // 글쓴이 전신(배경 없는 그림이 있는 네 멤버만)
+  const author = WRITERS.includes(plan.memberId) ? `roster/pixel/member/${plan.memberId}-base-A0.webp` : null;
   const revised = proof && cut ? approvedRevision(cut.id)?.preview : undefined;
   const deadline = plan.deadlineDay === s.day ? P.today : render(P.until, { n: String(plan.deadlineDay + 1) })!;
   // 고친 줄만 빛나게(원문에 없던 줄)
   const before = new Set(sentences(plan.original));
-  return <div class={'wr rc' + (proof ? ' rc-done' : '')} data-review={uid} style={{ '--pu-art': cssUrl('scene/portrait/practice-room.webp') }}>
+  return <div class={'wr rc' + (proof ? ' rc-done' : '') + (picked || drag ? ' rc-picking' : '') + (cut || secret ? ' has-photo' : '')} data-review={uid} style={{ '--pu-art': cssUrl('scene/portrait/practice-room.webp') }}>
     <div class="rc-top">
       <button class="rc-back" onClick={back}><svg class="pu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><b>{origin}</b></button>
-      <button class="rc-hold" onClick={hold}><span>{P.hold}</span></button>
+      <h2 class="rc-title">{P.title}</h2>
     </div>
+    {author && <img class="rc-writer" src={portraitUrl(author)} alt="" decoding="async" />}
     {(cut || secret) && <figure class={'rc-photo' + (proof && secret ? ' flip' : '') + (!proof && secret && !cut ? ' blur' : '')}>
       {cut ? <img src={portraitUrl(revised ?? cut.preview)} alt={cut.alt} />
         : proof ? <img src={portraitUrl(personalPath('J14', 2))} alt={P.publicPhoto} />
           : <><Mosaic src={portraitUrl(personalPath('J28', 0))} /><figcaption class="rc-private">{P.privatePhoto}</figcaption></>}
     </figure>}
-    <div class={'rc-text' + (cut || secret ? '' : ' wide')}>
-      <div class="rc-author"><PulseFace who={{ kind: 'member', id: plan.memberId }} /><b class="pu-name" data-m={plan.memberId}>{shortName(plan.member)}</b><small class="pu-at">@{memberHandle(plan.memberId)}</small><small class="rc-until">{deadline}</small></div>
+    <div class={'rc-text' + (plan.original.length > 60 ? ' long' : '')}>
+      <div class="rc-author"><SdFace id={plan.memberId} size={38} /><b class="pu-name" data-m={plan.memberId}>{shortName(plan.member)}</b><small class="pu-at">@{memberHandle(plan.memberId)}</small><small class="rc-until">{deadline}</small></div>
       {notice && <p role="status">{notice}</p>}
       {proof ? <div class="rc-fixed"><small class="rc-sr">{P.fixed}</small>{sentences(plan.publish.fix!).map((l, i) => <p key={i}><span class={before.has(l) ? '' : 'new'}>{l}</span></p>)}</div>
         : <div class="rc-lines">{lines.map((line) => <p key={line[0]!.index}>{bySentence(line).map((part, n) => <>{n > 0 && ' '}
@@ -200,7 +204,7 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
             <button key={p.index} data-phrase={p.index} data-end={p.end} data-word={p.index}
               onClick={() => { if (picked) drop(picked, p.index, p.end); }}>{p.text}</button></>)}</span></>)}</p>)}</div>}
     </div>
-    <p class={'rc-say' + (say || picked ? '' : ' rc-sr')} role="status">{say || (proof ? '' : picked ? P.picked : P.hint)}</p>
+    <p class={'rc-say' + (say ? '' : ' rc-sr')} role="status">{say || (proof ? '' : picked ? P.picked : P.hint)}</p>
     {!proof && <div class="rc-cards">{cards.map((c, i) => {
       const moving = drag?.id === c.id;
       return <button key={c.id} class={'rc-card n' + i + (moving ? ' moving' : '')} data-source={c.id} aria-pressed={picked === c.id}
@@ -212,10 +216,11 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
       </button>;
     })}</div>}
     <div class="rc-foot">
+      <button class="rc-hold" onClick={hold}>{P.hold}</button>
       <button class="rc-block" onClick={() => finish('block')}>{P.block}</button>
       <small class="rc-sr">{secret ? P.latePrivate : P.late}</small>
       {proof ? <button class="rc-cta" data-confirm onClick={() => finish('fix')}>{P.post}</button>
-        : !secret && <button class="rc-ok" onClick={() => finish('ok')}>{P.asIs}</button>}
+        : <button class="rc-ok" aria-disabled={secret || undefined} onClick={() => { if (secret) setSay(P.needFix); else finish('ok'); }}>{secret ? P.post : P.asIs}</button>}
     </div>
   </div>;
 }
