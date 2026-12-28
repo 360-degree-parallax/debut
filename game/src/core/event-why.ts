@@ -5,7 +5,7 @@ import days from '../../data/event-days.json';
 import { josa } from '../text/josa';
 import { ringing, liveCall } from './chat';
 import { RULES, type Rules } from './config';
-import { AT, close, delivering, deliverEvents, lastSend, placeOf, ready, roomOf, sendBlock, timeTo, type Place, type SendBlock, type Spot } from './event-run';
+import { AT, bondDay, close, delivering, deliverEvents, lastSend, placeOf, ready, roomOf, sendBlock, timeTo, type Place, type SendBlock, type Spot } from './event-run';
 import { NAMES } from './event-edits';
 import { baseId } from './event-expand';
 import { hasBlocking } from './incidents';
@@ -48,7 +48,10 @@ const num = (k: string, v: number) => DB.stats[k]?.type === 'flag' ? (Math.round
 const answerText = (ev: string, ans: string) => eventOf(ev)?.cmds.flatMap((c) => (c.c === 'ask' ? c.opts : [])).find((o) => o.id === ans)?.label ?? ans;
 const CMP = { '>': '보다 커야', '>=': ' 이상이어야', '=': '과 같아야', '!=': '과 달라야', '<=': ' 이하여야', '<': '보다 작아야' };
 /** 안 맞은 조건만. 맞으면 빈 목록 */
-const far = (s: GameState, d: EventDef): string[] => (close(s, d) ? [] : [`${whoText(s, d.bond!.who)}와의 관계가 ${d.bond!.stage}단계가 되어야 해요`]);
+const far = (s: GameState, d: EventDef): string[] => [
+  ...(close(s, d) ? [] : [`${whoText(s, d.bond!.who)}${josa(whoText(s, d.bond!.who), '과/와')}의 관계가 ${d.bond!.stage}단계가 되어야 해요`]),
+  ...(!d.bond ? [] : s.day < bondDay(s) ? [`관계 이야기는 ${dayText(bondDay(s))}부터 나와요`] : s.bondScenes?.pending ? ['다른 관계 장면을 먼저 봐야 해요'] : []),
+];
 function unmet(s: GameState, c: Cond | undefined): string[] {
   if (!c || check(s, c)) return [];
   if ('all' in c) return c.all.flatMap((x) => unmet(s, x));

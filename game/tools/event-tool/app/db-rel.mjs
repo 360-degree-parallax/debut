@@ -51,6 +51,7 @@ function manager(m) {
   };
   const event = (b) => { const title = EV.get(b.id)?.title ?? b.id; return h('div.relev', { 'data-event': b.id }, h('button', { onclick: () => (b.own ? openWriter({ id: b.id, back: `${m.name}의 관계` }) : openItem('이벤트', b.id)) }, h('small', {}, codeOf(b.id) || '저장하면 번호가 붙어요'), h('b', {}, title)), h('label', {}, '열리는 단계', sel(`${title} 열리는 단계`, String(b.stage), ['0', '1', '2', '3', '4'].map((x) => [x, `${x}단계`]), (v) => b.move(+v)))); };
   return [h('div.ladder', {}, [0, 1, 2, 3, 4].map((n) => { const l = scenes.filter((b) => b.stage === n); return h('section', { 'data-stage': String(n) }, h('header', {}, h('b', {}, `${n}단계`), h('span', {}, n ? `${c[n - 1]}점부터` : '처음')), h('h4', {}, '홈에서 하는 말'), say(n), h('h4', {}, `이벤트 ${l.length || ''}`), l.map(event), h('button.relnew', { 'aria-label': `${m.name} ${n}단계 이벤트 만들기`, onclick: () => addBond(m, n) }, icon('plus'), '이벤트 만들기')); })),
+    h('p.relnote', {}, '관계 이벤트는 2주차 화요일부터 나오고, 하나 나오면 닷새를 쉬어요.'),
     !m.first && h('p.relnote', {}, `여기서 만든 이벤트는 ${m.name}${josaI(m.name)} 팀에 있을 때 나와요.`)];
 }
 const josaI = (w) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '이' : '가');

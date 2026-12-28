@@ -12,6 +12,7 @@ import { acquire } from './gallery';
 import { test } from './link-events';
 import { debutedNow } from './life';
 import { stage } from './relations';
+import { lastBond } from './stat';
 import { movedAt, note, open, when } from './story-mark';
 
 // ── 데이터 ──────────────────────────────────────────
@@ -96,7 +97,7 @@ function whenOk(st: GameState, b: BondSceneState, member: string, w: When, R: Ru
   return didToday(st, member, w.tasks, w.with);
 }
 
-const cgReady = (st: GameState, b: BondSceneState) => st.day - b.lastCg >= B.cgGap;
+const cgReady = (st: GameState, b: BondSceneState) => st.day - Math.max(b.lastCg, lastBond(st)) >= B.cgGap;
 const seenCount = (b: BondSceneState, member: string) =>
   Object.keys(b.seen).filter((id) => BOND.scenes.find((s) => s.id === id)?.member === member || id.endsWith('-' + member) || ((id === 'B16' || id === 'B16-P') && member === 'T20')).length;
 

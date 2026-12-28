@@ -52,6 +52,8 @@ export const defOf = (k: string): StatDef | undefined => DB.stats[k];
 /** 이벤트 하나(e.x 또는 멤버의 것 e.x@T01) */
 export const eventOf = (id: string): EventDef | undefined => expandOne(DB.events, id);
 /** 씨앗은 s.rng를 읽기만 한다. 이벤트가 난수를 써도 뒤의 연습 · 손패는 달라지지 않는다 */
+/** 툴에서 만든 매니저와의 관계 이벤트를 마지막으로 본 날. 없으면 -99 */
+export const lastBond = (s: GameState): number => Math.max(-99, ...Object.entries(s.story?.seen ?? {}).filter(([id]) => DB.events[id]?.bond).map(([, day]) => day));
 export const storyOf = (s: GameState): StoryState => (s.story ??= { rng: hashStr(`story:${s.rng}:${s.day}`), vars: {}, seen: {}, runs: {}, due: [] });
 
 /** 있던 지표가 들어 있는 칸. 숨긴 값(신임 · 양심 …)과 떠난 멤버는 없는 것으로 본다 */

@@ -11,7 +11,7 @@ pinPlan();
 
 it('게임이 보여 주는 장면 글이 그대로다', async () => {
   const at: [string, number][] = ['d1.pro-a', 'd1.pro-b', 'd1.door', 'd1.call', 'd1.call-b', 'd1.meet'].map((id) => [id, 0]);
-  for (const [id, { day }] of Object.entries(days.scenes)) if (day < 56) at.push([id, day]);
+  for (const [id, { day }] of Object.entries(days.scenes as Record<string, { day?: number }>)) if (day !== undefined && day < 56) at.push([id, day]);
   const out: Record<string, string[]> = {}, ends: Record<string, number> = {}; // ends = 답에 딸린 마지막 줄 번호
   for (const [id, day] of at.sort((a, b) => a[1] - b[1])) {
     const sc = tutScene(id);

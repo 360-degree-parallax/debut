@@ -1,5 +1,6 @@
 // 이벤트 툴에서 만든 이벤트(e.…)를 돌린다. 화면은 본편 장면 · LINK · PULSE · 메일을 그대로 쓴다.
 import days from '../../data/event-days.json';
+import bondScenes from '../../data/bond-scenes.json';
 import { josa, render } from '../text/josa';
 import { NAMES } from './event-edits';
 import { baseId, copies } from './event-expand';
@@ -9,7 +10,7 @@ import { RULES, type Rules } from './config';
 import { feedOpen, postEvent } from './feed';
 import { savedName } from './link-status';
 import type { GameState } from './model';
-import { applySets, DB, eventOf, read, storyOf, type EventDef, type FxGauge, type Opt, type Say } from './stat';
+import { applySets, DB, eventOf, lastBond, read, storyOf, type EventDef, type FxGauge, type Opt, type Say } from './stat';
 import { mail } from './story-inbox';
 import { check, has, note } from './story-mark';
 import { given } from './talk';
@@ -57,12 +58,15 @@ export const byRank = (a: string, b: string): number => {
 
 /** 매니저와의 관계 이벤트가 열리는 단계인가 */
 export const close = (s: GameState, d: EventDef): boolean => !d.bond || !!member(s, d.bond.who) && stageOfMember(s, d.bond.who, RULES) >= d.bond.stage;
+/** 관계 이벤트가 나와도 되는 날: 관계 장면(bond-scenes.ts)과 같은 첫날부터, 관계 장면이든 관계 이벤트든 하나 나오면 그만큼 쉰다 */
+export const bondDay = (s: GameState): number => Math.max(bondScenes.rules.firstDay, Math.max(s.bondScenes?.lastCg ?? -99, lastBond(s)) + bondScenes.rules.cgGap);
+const free = (s: GameState, d: EventDef): boolean => !d.bond || s.day >= bondDay(s) && !s.bondScenes?.pending;
 /** 아직 안 봤고, 나오는 멤버가 모두 있고, 조건이 맞는가(겹쳐서 미룬 것은 맞았던 것으로). 읽던 것 · 이어서 나올 것(due)은 언제나 참 */
 export function ready(s: GameState, id: string): boolean {
   const d = eventOf(id);
   if (s.story?.runs[id]) return true;
   return !!d && (d.who ?? []).every((x) => !/^T\d/.test(x) || !!member(s, x))
-    && (!!s.story?.due.includes(id) || !has(s, { ev: id }) && (!!s.story?.held?.includes(id) || close(s, d) && check(s, d.cond)));
+    && (!!s.story?.due.includes(id) || !has(s, { ev: id }) && free(s, d) && (!!s.story?.held?.includes(id) || close(s, d) && check(s, d.cond)));
 }
 /** 날 · 조건과 상관없이 바로 다음 차례에 나올 장면: 읽다 만 것 → 다른 이벤트가 넘긴 것 */
 export const dueScenes = (s: GameState): string[] => [...Object.keys(s.story?.runs ?? {}), ...(s.story?.due ?? [])].filter((id) => kindOf(s, id) === '장면' && ready(s, id));
