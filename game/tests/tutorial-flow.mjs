@@ -97,7 +97,7 @@ try {
   const changed=await acts();
   assert.notEqual(changed[1],planned[1]);
   assert.deepEqual(changed.filter((_,i)=>i!==1),planned.filter((_,i)=>i!==1));
-  await tap('[data-day="1"] button.gw-day');
+  await tap('[data-day-done]');
   await guide('go');
   // 다른 탭에 다녀와도 짠 주가 그대로
   await game.locator('.mtabs button',{hasText:'TEAM'}).tap();
