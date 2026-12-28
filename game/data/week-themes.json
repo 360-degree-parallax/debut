@@ -88,7 +88,7 @@
     "later": "{날}요일 {활동:으로/로} 바꿨어요",
     "confirm": "이번 주 일정 확정",
     "leadOn": "{이름} 집중",
-    "swapDay": "{날}요일", "pickThis": "이 활동으로", "every": "전체", "kinds": "활동 종류", "raise": "올릴 것", "turn": "다음 활동 보기 ({m}쪽 중 {n}쪽)", "detail": "자세히 고르기", "detailNote": "멤버와 종목까지 정하기",
+    "swapDay": "{날}요일",
     "fixedDay": "고정",
     "spend": "지출",
     "income": "수입",

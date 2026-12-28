@@ -3,6 +3,7 @@
 import type {ComponentChildren} from 'preact';
 import {useEffect,useRef,useState} from 'preact/hooks';
 import {THEME_TEXT as T} from '../core/week-theme';
+import W from '../../data/week-swap-ui.json';
 import {BLOCKS,BLOCK_CATS} from '../core/week-blocks';
 import type {Fact} from './week-delta';
 import {say} from './week-lights';
@@ -40,16 +41,16 @@ export function WeekdaySwap({at,day,days,list,now,error,pick,cancel,done,all,bar
   return <>
     <ol class="gw-days dsw-week" aria-label={T.days} style={{left:at.x+'px',top:at.week+'px',width:at.w-40+'px'}}>{days.map((d,b)=><li key={b} data-day={b} data-act={d.act} data-peak={d.peak?'':undefined}>
       <button type="button" aria-pressed={b===day} disabled={!d.tap} class={d.name.length>5?'is-long':undefined} onClick={d.tap}><b>{BLOCKS[b]!.label}</b><span>{d.name}</span></button></li>)}</ol>
-    <div class={'dsw-cats'+(cats.length>5&&at.narrow?' is-tight':'')} role="group" aria-label={T.kinds} style={{left:at.x-8+'px',top:at.cats+'px',width:at.w+16+'px'}}>
-      {cats.map(({c,n})=><button key={c} type="button" data-cat={c} aria-pressed={c===cat} onClick={()=>filter(c,up&&upsOf(list,c).some(u=>u.key===up)?up:undefined)}>{c<0?T.every:BLOCK_CATS[c]}<i>{n}</i></button>)}
-      {pages>1&&<button type="button" class="dsw-turn" data-day-next aria-label={say(T.turn,{n:page+1,m:pages})} onClick={()=>turn(1)}>{Array.from({length:pages},(_,i)=><i key={i} class={i===page?'is-on':undefined}/>)}<svg aria-hidden="true" viewBox="0 0 14 24" width="9" height="16" fill="none"><path d="M2 2l9 10-9 10"/></svg></button>}</div>
+    <div class={'dsw-cats'+(cats.length>5&&at.narrow?' is-tight':'')} role="group" aria-label={W.kinds} style={{left:at.x-8+'px',top:at.cats+'px',width:at.w+16+'px'}}>
+      {cats.map(({c,n})=><button key={c} type="button" data-cat={c} aria-pressed={c===cat} onClick={()=>filter(c,up&&upsOf(list,c).some(u=>u.key===up)?up:undefined)}>{c<0?W.every:BLOCK_CATS[c]}<i>{n}</i></button>)}
+      {pages>1&&<button type="button" class="dsw-turn" data-day-next aria-label={say(W.turn,{n:page+1,m:pages})} onClick={()=>turn(1)}>{Array.from({length:pages},(_,i)=><i key={i} class={i===page?'is-on':undefined}/>)}<svg aria-hidden="true" viewBox="0 0 14 24" width="9" height="16" fill="none"><path d="M2 2l9 10-9 10"/></svg></button>}</div>
     <div ref={box} class="dsw-cards" role="group" aria-label={say(T.swapDay,{날:BLOCKS[day]!.label})+' '+T.swap} style={{left:at.x+'px',top:at.top+'px',width:at.w+'px',height:at.h+'px'}} {...swipe}>
       {view.map((c,i)=>{const style={left:i*(w+at.gap)+'px',width:w+'px'};
         return c?<Option key={c.id} c={c} w={w} h={at.h} up={up} on={c.id===now} style={style} tap={()=>pick(c.id)}/>
-          :<button key="all" type="button" class="dsw-card is-all" data-day-all style={style} onClick={all}><b>{T.detail}</b><span>{T.detailNote}</span></button>})}</div>
+          :<button key="all" type="button" class="dsw-card is-all" data-day-all style={style} onClick={all}><b>{W.detail}</b><span>{W.detailNote}</span></button>})}</div>
     <div class="gw-foot is-week" style={{left:at.x+'px'}}>{bar(upsOf(list,cat).map(u=>({id:u.key,name:u.label,on:u.key===up,tap:()=>filter(cat,u.key===up?undefined:u.key)})))}
       <div class="gw-end">{error&&<p role="alert">{error}</p>}<div class="dsw-end"><button type="button" class="gw-go is-back" data-day-cancel onClick={cancel}><svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11"><path d="M1 1l10 10M11 1 1 11"/></svg>{T.back}</button>
-        <button type="button" class="gw-go is-main" data-day-done onClick={done}>{T.pickThis}</button></div></div></div>
+        <button type="button" class="gw-go is-main" data-day-done onClick={done}>{W.pickThis}</button></div></div></div>
   </>;
 }
 /** 활동 한 장: 가장 많이 오르는 것(거르는 중이면 그것)을 크게, 드는 것은 선 아래 */

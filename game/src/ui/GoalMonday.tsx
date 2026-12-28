@@ -7,6 +7,7 @@ import {act,F,R} from '../game';
 import type {GameState} from '../core/model';
 import {draft,type Job,type StudioState} from '../core/studio';
 import {THEME_TEXT as T,dayOptions,editWeek,goTheme,goalOf,goalPlan,planDays,planPeak,sceneOf,startTheme,themeLine,themeTitle,tryDay,whyText,type DayEdit,type ThemeCard} from '../core/week-theme';
+import W from '../../data/week-swap-ui.json';
 import {soloHalf,withLead} from '../core/week-lead';
 import {previewDay,previewWeek} from '../core/week-preview';
 import {bundle,dayJobs} from '../core/week-grid';
@@ -262,7 +263,7 @@ function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setE
     <div class="gw-text is-week" style={{left:SIDE+'px',width:x-SIDE-18+'px'}}><small aria-live="polite">{fatigue(s,now.p)??missionById(card.id)?.category}</small><b>{themeTitle(card.id)}</b><span class={missed?'is-missed':undefined} data-missed={missed?'':undefined}>{missed?goal.done:themeLine(card.id)}</span><Facts list={skill} cls="is-sum"/><Facts list={state} cls="is-sum"/></div>
     {open?<WeekdaySwap key={open.b} at={pickOf(L)} day={open.b} list={list} now={days[open.b]!.act} error={why} pick={pick} cancel={cancel} done={close} all={()=>{setWhy('');setAll(true)}}
       days={days.map((d,b)=>({name:nameOf(b),act:d.act,peak:b===peak,tap:d.fixed||d.past||!d.name?undefined:()=>b===open.b?close():show(b)}))}
-      bar={items=>items.length?<Bar w={pickOf(L).bar} label={T.raise} items={items.map(i=>({...i,data:{'data-up':i.id}}))}/>:<span/>}/>:<>
+      bar={items=>items.length?<Bar w={pickOf(L).bar} label={W.raise} items={items.map(i=>({...i,data:{'data-up':i.id}}))}/>:<span/>}/>:<>
     <svg class="gw-line" aria-hidden="true" width={L.w} height={L.h}><defs><linearGradient id="gw-days" gradientUnits="userSpaceOnUse" x1={mid(0)} y1="0" x2={mid(4)} y2="0"><stop stop-color="#ffd9a8"/>{[1,2,3,4].map(i=><stop key={i} offset={i/4} stop-color={i===peak?'#FFC4F0':'#fff'} stop-opacity={i===peak?1:.5}/>)}</linearGradient></defs>
       <path d={`M${mid(0)} ${y-11}H${mid(4)}`} stroke="url(#gw-days)" stroke-width="3" stroke-linecap="round"/></svg>
     <ol class="gw-days" aria-label={T.days}>{days.map((d,b)=><Day key={b} s={s} next={next} d={d} b={b} r={L.week.day(b)} label={label} peak={b===peak} film={b===peak&&card.id==='group-video'} lead={who} cast={cast} facts={now.p.blocks[b]?dayFacts(now.p.blocks[b]!):[]} tap={d.fixed||d.past||!d.name?undefined:()=>show(b)}/>)}</ol>
