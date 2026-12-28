@@ -9,6 +9,7 @@ import { appendFileSync, existsSync, lstatSync, readdirSync, readFileSync, rmSyn
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { check } from './event-tool/check-db.mjs';
+import { CODES, numbered } from './event-tool/codes.mjs';
 
 const DB = 'event-db.json', DAYS = 'event-days.json';
 const BOXES = { stats: '지표', maps: '맵', events: '이벤트', start: '시작값', marks: '더한 조건 · 지표', lines: '본편 글', days: '자리', texts: '다른 글', patch: '고친 수치', src: '원본' };
@@ -121,6 +122,7 @@ function merge(part, data, get, put, old) {
     if (!/^[\w-]+\.json$/.test(file) || file === DB || !existsSync(join(data, file)) || !applyPatch(file, JSON.parse(get(file)), { [id]: row })) bad.push(...one(`고치려는 수치의 자리가 달라졌어요. 툴을 새로 열어 다시 고쳐 주세요: ${id}`));
   }
   if (JSON.stringify([db, days]) !== was) { put(DB, format(db)); put(DAYS, format(days)); }
+  if (part.events && existsSync(join(data, '..', CODES))) { const book = get(CODES), next = numbered(book, Object.keys(db.events)); if (next !== book) put(CODES, next); }
   bad.push(...look(db, days, old));
   for (const [file, pairs] of Object.entries(part.texts ?? {})) {
     if (!/^[\w-]+\.json$/.test(file) || file === DB || file === DAYS || !existsSync(join(data, file))) { bad.push(...one(`글을 고칠 수 없는 파일이에요: ${file}`)); continue; }

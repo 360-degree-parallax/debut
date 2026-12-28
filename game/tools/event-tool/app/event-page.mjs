@@ -5,7 +5,7 @@ import { originalFields } from './original.mjs';
 import { supportsGrade } from './reach.mjs';
 // 이벤트 하나 고치기.
 import { h, icon, iconBtn, toast, uid } from './dom.mjs';
-import { DATA, MEMBERS, NAME, SPOTS, deep, sceneOf } from './data.mjs';
+import { DATA, codeOf, MEMBERS, NAME, SPOTS, deep, sceneOf } from './data.mjs';
 import { DB, draft, edit, editEvent, mine, own, ui, undo } from './state.mjs';
 import { STAT, armText, atoms, isFlag, isMember, kindTag, memberOpts, nameOf, readable, rows, textOf, whoFor } from './text.mjs';
 import { EV, branchOf, branchTag, byAns, deafAns, deafEnd, editLine, editText, fed, gatePage, markKey, oddsOf, pct, picked, readRow, rowText } from './model.mjs';
@@ -191,7 +191,7 @@ function ownPage(v, inPane) {
   };
   const add = (c) => { ui.want = String(e.cmds.length); change(() => e.cmds.push(c)); };
   const lastStat = () => e.cmds.filter((c) => c.c === 'set').at(-1), stat = () => [...STAT.values()].findLast((s) => s.own)?.id ?? 'rapport';
-  return h('article.post.form.wide', {}, h('div.ehead', {}, !inPane && h('h2', {}, v.title),
+  return h('article.post.form.wide', {}, h('div.ehead', {}, !inPane && h('h2', {}, v.title), !inPane && h('span.tag.no', {}, codeOf(v.id) || '저장하면 번호가 붙어요'),
     h('button.btn.soft', { onclick: () => playReal(v.id), title: '조건과 앞의 답을 맞춰 주지 않고 게임에서 열어요' }, '발생 테스트'),
     placed(v) ? h('button.btn.soft', { onclick: () => go(v.id) }, icon('맵'), '플로우에서 보기') : h('button.btn.soft', { onclick: () => { toMap(OLDMAPS[0]); toast('놓을 가지에서 「이벤트 놓기」를 눌러 주세요.'); } }, icon('맵'), '맵에 놓기'),
     iconBtn('copy', '이벤트 복사', () => copyEvent(v.id), 'btn.soft.sq'), iconBtn('trash', '이벤트 지우기', () => dropEvent(v.id), 'btn.soft.sq')),
@@ -226,7 +226,7 @@ function oldPage(v, inPane) {
     else delete m.limits[stat];
   }));
   return h('article.post.form.wide', {}, h('div.ehead', {}, !inPane && h('h2', {}, v.title), v.old ? h('span.tag', {}, '옛 저장에서만 나와요') : h('button.btn.soft', { onclick: () => go(v.id) }, icon('맵'), '플로우에서 보기')),
-    !inPane && h('p.none', {}, h('code', { style: 'user-select:all;overflow-wrap:anywhere' }, v.id), ' · ', branchTag(v), ' ', [`${v.when} · ${v.kind}`, (v.who ?? []).map(nameOf).join(', ')].filter(Boolean).join(' · ')),
+    !inPane && h('p.none', {}, h('code', { style: 'user-select:all;overflow-wrap:anywhere', title: v.id }, codeOf(v.id) || v.id), ' · ', branchTag(v), ' ', [`${v.when} · ${v.kind}`, (v.who ?? []).map(nameOf).join(', ')].filter(Boolean).join(' · ')),
     !inPane && !v.old && sceneOf(v.id) && DB.days[sceneOf(v.id)] && [h('h3', {}, '나오는 때'), seatForm(v)],
     !inPane && atOf(v) !== undefined && [h('h3', {}, '나오는 때'), atForm(v)],
     h('h3', {}, '나오는 조건'), sentence(v), fields, fields.length ? h('p.none', {}, '위에서 저장한 기준을 원래 숫자 대신 써요. 다른 조건은 그대로예요.') : !editable(v).origCond && !v.old && h('p.none', {}, '원래 조건은 보기만 할 수 있어요.', canGate(v) && ' 기간과 조건 묶음은 기존 조건에 추가돼요. 날짜를 옮기려면 나오는 때를 바꾸세요.'), v.old || !canGate(v) ? [h('div.why', {}, fixed.map(why)), !v.old && h('p.none', {}, gateLock(v) || (sceneOf(v.id) ? '자리가 정해진 장면이라 조건을 더할 수 없어요.' : '게임이 정한 때에 나와서 조건을 더할 수 없어요.'))]

@@ -124,6 +124,7 @@ export function clearAll() { for (const x of active()) x.clear(); }
 // ── 정렬
 const NO = 1e9;
 export const SORTS = {
+  no: (a, b) => (DATA.codes[a.v.id] ?? 1e9) - (DATA.codes[b.v.id] ?? 1e9),
   when: (a, b) => (a.e.t.day ?? NO) - (b.e.t.day ?? NO) || (a.e.t.minute ?? NO) - (b.e.t.minute ?? NO),
   title: (a, b) => a.v.title.localeCompare(b.v.title, 'ko'),
   ch: (a, b) => a.e.ch.localeCompare(b.e.ch, 'ko'),

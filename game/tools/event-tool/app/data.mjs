@@ -1,4 +1,5 @@
 // build.mjs가 심어 둔 자료(DATA · BASE)와 거기서 한 번만 만드는 것(있던 이벤트의 꼴 VIEWS, 멤버, 요일 · 시간대).
+import { codeText } from '../codes.mjs';
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const BOXES = ['stats', 'maps', 'events', 'start', 'marks', 'lines', 'days', 'patch'];
 const BASE = Object.fromEntries(BOXES.map((b) => [b, (b === 'days' ? DATA.days : DATA.db?.[b]) ?? {}]));
@@ -25,9 +26,11 @@ for (const v of VIEWS) for (const p of v.pages) for (const c of [...deep(p.list)
   if (typeof c.at === 'number') textAt.set(DATA.files[c.at] + '\n' + (c.text ?? c.label), v.id);
   else if (c.at !== undefined) lineAt.add(v.id + '\n' + c.at);
 }
+/** 이벤트 번호. 새로 만든 것은 저장할 때 다음 번호가 붙는다 */
+const codeOf = (id) => codeText(DATA.codes[id]);
 // ── 이름과 글
 const MEMBERS = DATA.members, NAME = Object.fromEntries(MEMBERS.map((m) => [m.id, m.name]));
 const WEEK = '월화수목금토일', SPOTS = { morning: '아침', start: '연습 전', noon: '점심', end: '연습 끝', night: '밤' };
 const RANK = { ...Object.fromEntries(Object.keys(SPOTS).map((k, i) => [k, i])), side: 5 };
 
-export { BASE, BOXES, DATA, MEMBERS, NAME, RANK, SPOTS, VIEWS, WEEK, deep, lineAt, optsOf, sceneOf, textAt };
+export { BASE, BOXES, DATA, codeOf, MEMBERS, NAME, RANK, SPOTS, VIEWS, WEEK, deep, lineAt, optsOf, sceneOf, textAt };

@@ -1,6 +1,6 @@
 // 통합 검색: 멤버 · 등장 이벤트 · 본문 언급 · 발생 조건 · 지표 변화. 고르면 그 대사 · 조건 줄까지 간다.
 import { $, h } from './dom.mjs';
-import { MEMBERS } from './data.mjs';
+import { MEMBERS, codeOf } from './data.mjs';
 import { ui } from './state.mjs';
 import { REV } from './model.mjs';
 import { readable, rows, setText, textOf } from './text.mjs';
@@ -37,12 +37,13 @@ function find(query, max = 5) {
   const has = (t) => t?.toLowerCase().includes(q), members = MEMBERS.filter((m) => has(m.name));
   const words = [q, ...members.flatMap((m) => [m.name, m.name.slice(1)])].map((w) => w.toLowerCase()), says = (t) => words.some((w) => t?.toLowerCase().includes(w));
   const group = (name) => ({ name, total: 0, list: [] });
-  const who = group('멤버'), seen = group(members.length ? '등장 이벤트' : '이벤트 제목'), mention = group('본문 언급'), cond = group('발생 조건'), fx = group('지표 변화');
+  const who = group('멤버'), code = group('번호'), seen = group(members.length ? '등장 이벤트' : '이벤트 제목'), mention = group('본문 언급'), cond = group('발생 조건'), fx = group('지표 변화');
   const add = (g, item) => { g.total++; if (g.list.length < max) g.list.push(item); };
   const to = (e, key, hit) => () => goHit(e.v.id, key, hit);
   for (const m of members) add(who, { title: m.name, run: () => openItem('멤버', m.id) });
   for (const x of index()) {
     const { e } = x, { v } = e, named = members.some((m) => cast(v).named.includes(m.id));
+    if (codeOf(v.id).toLowerCase().includes(q) && /\d/.test(q)) add(code, { title: v.title, line: codeOf(v.id), run: to(e) });
     if (members.length ? named : has(v.title)) add(seen, { title: v.title, line: `${v.when} · ${v.kind}`, run: to(e) });
     const line = !named && x.say.find((s) => says(s.text));
     if (line) add(mention, { title: v.title, line: line.text, run: to(e, 'body', line) });
@@ -51,7 +52,7 @@ function find(query, max = 5) {
     const f = x.fx.find((s) => says(s.text));
     if (f) add(fx, { title: v.title, line: f.text, run: to(e, 'body', f) });
   }
-  return [who, seen, mention, cond, fx].filter((g) => g.total);
+  return [code, who, seen, mention, cond, fx].filter((g) => g.total);
 }
 /** 이벤트를 열고, 줄이 있으면 그 칸을 펴서 그 줄로 간다. 거르기에 안 걸리면 잠깐 보인다 */
 function goHit(id, key, hit) {
