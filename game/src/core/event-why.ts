@@ -5,7 +5,7 @@ import days from '../../data/event-days.json';
 import { josa } from '../text/josa';
 import { ringing, liveCall } from './chat';
 import { RULES, type Rules } from './config';
-import { AT, delivering, deliverEvents, lastSend, placeOf, ready, roomOf, sendBlock, timeTo, type Place, type SendBlock, type Spot } from './event-run';
+import { AT, close, delivering, deliverEvents, lastSend, placeOf, ready, roomOf, sendBlock, timeTo, type Place, type SendBlock, type Spot } from './event-run';
 import { NAMES } from './event-edits';
 import { baseId } from './event-expand';
 import { hasBlocking } from './incidents';
@@ -14,7 +14,7 @@ import { won } from './ledger';
 import { APT_NAME, SKILL_NAME } from './manager';
 import type { GameState } from './model';
 import { points } from './points';
-import { DB, eventOf, read, type Cond } from './stat';
+import { DB, eventOf, read, type Cond, type EventDef } from './stat';
 import { check, has } from './story-mark';
 import { tutPick } from './tutscene';
 import { aheadOf, heldAt, slotNow, weekly, weeklyScenes } from './weekly-prologue';
@@ -48,6 +48,7 @@ const num = (k: string, v: number) => DB.stats[k]?.type === 'flag' ? (Math.round
 const answerText = (ev: string, ans: string) => eventOf(ev)?.cmds.flatMap((c) => (c.c === 'ask' ? c.opts : [])).find((o) => o.id === ans)?.label ?? ans;
 const CMP = { '>': '보다 커야', '>=': ' 이상이어야', '=': '과 같아야', '!=': '과 달라야', '<=': ' 이하여야', '<': '보다 작아야' };
 /** 안 맞은 조건만. 맞으면 빈 목록 */
+const far = (s: GameState, d: EventDef): string[] => (close(s, d) ? [] : [`${whoText(s, d.bond!.who)}와의 관계가 ${d.bond!.stage}단계가 되어야 해요`]);
 function unmet(s: GameState, c: Cond | undefined): string[] {
   if (!c || check(s, c)) return [];
   if ('all' in c) return c.all.flatMap((x) => unmet(s, x));
@@ -134,11 +135,11 @@ function one(s: GameState, R: Rules, id: string, dry: () => GameState): Why {
       const block = isSend ? sendBlock(s, R, id, d) : '', how = d.kind === 'LINK' ? 'LINK가 안 열렸거나 방이 닫힌' : d.kind === 'PULSE' ? 'PULSE가 안 열린' : '';
       // 지난 일은 저장에 안 남는다. 지금도 막혀 있으면 그 까닭을, 아니면 그럴 수 있다고 말한다
       const lost = block && block !== 'asking' && block !== 'member' ? [`${BLOCK[block]}. 막힌 것은 보내지 않고 날이 지나가요`] : how ? [`${how} 동안에는 보내지 않고 날이 지나가요`] : [];
-      return { state: '만료', day: last, reasons: [`${dayText(last)}까지였는데 지났어요`, ...lost, ...unmet(s, d.cond)] };
+      return { state: '만료', day: last, reasons: [`${dayText(last)}까지였는데 지났어요`, ...lost, ...far(s, d), ...unmet(s, d.cond)] };
     }
   }
   if (!ready(s, id) || !p && !due) {
-    const reasons = [...(!p && !due ? ['앞 이벤트에서 이어져야 나와요'] : []), ...unmet(s, d.cond)];
+    const reasons = [...(!p && !due ? ['앞 이벤트에서 이어져야 나와요'] : []), ...far(s, d), ...unmet(s, d.cond)];
     if (p?.day !== undefined && s.day < p.day) reasons.push(`아직 그날이 아니에요(${dayText(p.day)})`);
     return { state: '조건 미충족', reasons, ...(p?.day === undefined ? {} : { day: p.day }) };
   }

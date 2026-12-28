@@ -66,10 +66,12 @@ function dress(v, touched, patched) {
   const condition = limits ? { originalCond:v.cond, cond:describeLimits(v.cond,limits,DATA.stats) } : {};
   return { ...v, ...condition, pages, add: gate?.if, ...(at ? { when: `${spanText(at)}${at.until === undefined ? '부터' : ''} 조건이 맞으면` } : {}), ...(moved ? { ...seatOf(moved.day), when: whenText(moved), day: [moved.day, moved.until ?? moved.day], moved: true } : {}) };
 }
+/** 관계 이벤트가 열리는 때 */
+const bondText = (b) => `매니저와 ${b.stage}단계${b.stage ? '가 되면' : '부터'}`;
 function ownView(id) {
   const e = DB.events[id], r = DB.days[id], kind = e.kind === 'LINK' && e.room === 'group' ? '단톡' : e.kind ?? '장면';
   const seat = r && (r.map ? { area: r.map, lane: r.lane, sub: r.sub } : seatOf(r.day));
-  return { id, own: true, title: e.title || '제목 없는 이벤트', kind, for: e.for, room: e.room, who: e.for ? uniq([...e.for, ...(e.who ?? []).filter((x) => x !== 'me')]) : e.who ?? [], cond: e.cond, order: r?.order ?? 0, ...seat, when: r ? whenText(r) : fed.has(id) ? '바로 이어서 나와요' : '아직 안 놓음', pages: [{ id: 'main', kind, first: true, list: e.cmds ?? [] }] };
+  return { id, own: true, title: e.title || '제목 없는 이벤트', kind, for: e.for, room: e.room, who: e.for ? uniq([...e.for, ...(e.who ?? []).filter((x) => x !== 'me')]) : e.who ?? [], cond: e.cond, order: r?.order ?? 0, ...seat, when: e.bond && r?.day === undefined ? bondText(e.bond) : r ? whenText(r) : fed.has(id) ? '바로 이어서 나와요' : '아직 안 놓음', pages: [{ id: 'main', kind, first: true, list: e.cmds ?? [] }] };
 }
 let fed = new Set(); // 다른 이벤트에서 바로 넘어오는 이벤트
 const weekOf = (d) => Math.floor(d / 7) + 1, dayText = (d) => `${weekOf(d)}주 ${WEEK[d % 7]}`;
@@ -184,5 +186,5 @@ function editText(c, text) {
   edit(() => { mine.texts[f] = [...(mine.texts[f] ?? []).filter(([a]) => a !== from), [from, text]]; }, true);
 }
 
-export { spanText, dayText, ANYTIME, BRANCH, EV, REV, answersOf, branchOf, branchTag, byAns, bySeen, deafAns, deafEnd, editLine, editText, faintLanes, faints, fed, gatePage,
+export { bondText, spanText, dayText, ANYTIME, BRANCH, EV, REV, answersOf, branchOf, branchTag, byAns, bySeen, deafAns, deafEnd, editLine, editText, faintLanes, faints, fed, gatePage,
   index, markKey, oddsOf, pct, picked, put, readRow, rowText, scanOld, statRefs, statUse, timed, weekOf, whenText };

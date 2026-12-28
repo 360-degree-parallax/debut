@@ -48,5 +48,3 @@ window.TOOL = { ui, DATA, outlook: (id, at) => outlook(EV.get(id), at), entries,
 checkSent(); // 올려 둔 것이 있으면 그 뒤 상태를 다시 본다
 import { openSource } from './db-source.mjs';
 import { setValue as setSource } from './source.mjs';
-import { mountStudio } from './studio.mjs';
-mountStudio(show, !!DATA.people);

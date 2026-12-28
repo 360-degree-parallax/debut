@@ -29,8 +29,10 @@ for (const v of VIEWS) for (const p of v.pages) for (const c of [...deep(p.list)
 /** 이벤트 번호. 새로 만든 것은 저장할 때 다음 번호가 붙는다 */
 const codeOf = (id) => codeText(DATA.codes[id]);
 // ── 이름과 글
-const MEMBERS = DATA.members, NAME = Object.fromEntries(MEMBERS.map((m) => [m.id, m.name]));
+const MEMBERS = DATA.members, NAME = Object.fromEntries(DATA.cast.all.map((m) => [m.id, m.name]));
+/** 이 이벤트에서 고를 멤버: 첫 팀과, 관계 이벤트라면 그 주인공 */
+const crew = (e) => { const x = e?.bond && DATA.cast.all.find((m) => m.id === e.bond.who && !m.first); return x ? [x, ...MEMBERS] : MEMBERS; };
 const WEEK = '월화수목금토일', SPOTS = { morning: '아침', start: '연습 전', noon: '점심', end: '연습 끝', night: '밤' };
 const RANK = { ...Object.fromEntries(Object.keys(SPOTS).map((k, i) => [k, i])), side: 5 };
 
-export { BASE, BOXES, DATA, codeOf, MEMBERS, NAME, RANK, SPOTS, VIEWS, WEEK, deep, lineAt, optsOf, sceneOf, textAt };
+export { BASE, BOXES, DATA, crew, codeOf, MEMBERS, NAME, RANK, SPOTS, VIEWS, WEEK, deep, lineAt, optsOf, sceneOf, textAt };

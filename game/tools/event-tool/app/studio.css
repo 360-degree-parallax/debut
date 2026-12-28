@@ -1,5 +1,0 @@
-dialog.studio-editor { width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:#141927;color:white }
-.studio-editor[open] { display:flex;flex-direction:column }
-.studio-editor > button { align-self:flex-end;padding:7px 16px;color:inherit;background:transparent;border:0;cursor:pointer }
-.studio-editor iframe { width:100%;flex:1;min-height:0;border:none }
-@media(max-width:900px){header.top nav.tabs button{padding-inline:5px;white-space:nowrap;font-size:12px}}

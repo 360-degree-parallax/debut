@@ -6,7 +6,7 @@ import { snapshot } from './store.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const read = (path) => readFileSync(path, 'utf8')
-export function studioPage({ output, embedded = false, people = false, privateBuild = false } = {}) {
+export function studioPage({ output, privateBuild = false } = {}) {
   const base = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
   const { fields } = snapshot(root)
   const { raw, ...book } = library(root)
@@ -35,7 +35,7 @@ export function studioPage({ output, embedded = false, people = false, privateBu
         rows: JSON.parse(read(join(output, name + '.json'))),
       }))
     : null
-  const payload = JSON.stringify({ embedded, people, base, fields, pictures, reports, book }).replaceAll(
+  const payload = JSON.stringify({ base, fields, pictures, reports, book }).replaceAll(
     '<',
     '\\u003c',
   )

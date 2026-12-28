@@ -1,13 +1,14 @@
 // 데이터베이스 「원본 자료」: 게임의 자료 파일 · 설정 · 코드에 적힌 글을 원본 자리 그대로 보여 주고, 어느 값이든 그 자리에서 고친다.
 import { isCode } from '../../source-edit.mjs';
-import { $, comma, h, icon, iconBtn, toast } from './dom.mjs';
+import { $, comma, h, icon, iconBtn } from './dom.mjs';
 import { ui } from './state.mjs';
 import { EV } from './model.mjs';
 import { numIn, seg, typed } from './form.mjs';
 import { openItem } from './database.mjs';
 import { openPane } from './panel.mjs';
 import { paint } from './frame.mjs';
-import { eventsAt, leaves, now, orig, setValue, src, twins } from './source.mjs';
+import { eventsAt, leaves, now, orig, src, twins } from './source.mjs';
+import { change } from './fields.mjs';
 
 const GROUPS = [['data', '게임 자료'], ['config', '규칙과 설정'], ['src', '코드에 적힌 글']], groupOf = (f) => f.split('/')[0], PAGE = 120;
 /** 파일을 알아볼 이름: 파일 이름과 그 파일이 스스로 적어 둔 설명 */
@@ -33,7 +34,7 @@ export function openSource(file, at) {
   $('.srrow.at')?.scrollIntoView({ block: 'center' });
 }
 function valueBox(x) {
-  const v = now(x.file, x.at), label = pathOf(x).filter(Boolean).join(' › '), set = (n, all) => { const r = setValue(x.file, x.at, n, { all }); if (r.bad) { toast(r.bad); return paint(); } if ((r.left || r.tag) && !all) toast(r.tag ? '이 말은 게임이 다른 자료를 찾는 이름표로도 써요. 따로 바꾸면 짝을 못 찾을 수 있어요.' : `똑같은 글이 원본에 ${r.left}곳 더 있어요.`, '모두 함께 고치기', () => set(n, true)); };
+  const v = now(x.file, x.at), label = pathOf(x).filter(Boolean).join(' › '), set = (n) => change(x.file, x.at, n);
   if (typeof v === 'number') return numIn(label, v, set, { step: 'any' });
   if (typeof v === 'boolean') return seg(v, [[true, '켬'], [false, '끔']], set, { 'aria-label': label });
   if (v === null) return h('span.srnull', {}, '비어 있음');

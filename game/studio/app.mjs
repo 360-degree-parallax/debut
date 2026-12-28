@@ -3,7 +3,7 @@ function el(tag, text, attrs = {}) {
   return Object.assign(document.createElement(tag), { textContent: text }, attrs)
 }
 const { fields, base } = source
-const storageKey = 'debut:studio:v1:' + (source.embedded ? 'map:' : '') + base
+const storageKey = 'debut:studio:v1:' + base
 const changes = new Map()
 const groups = [...new Set(fields.map((f) => f.group)), ...extraGroups]
 const hints = {
@@ -19,11 +19,7 @@ const hints = {
   곡명: '콘셉트별 기본 곡명을 편집합니다.',
   의상: '옷장에 표시할 이름을 바꿉니다. 구매 이력은 유지됩니다.',
 }
-let active = source.embedded ? '작업 현황' : groups[0]
-if (source.embedded)
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !e.defaultPrevented) parent.postMessage('studio:close', '*')
-  })
+let active = groups[0]
 const content = $('content')
 const reports = source.reports ?? [null, null]
 function status(text, error = false) {

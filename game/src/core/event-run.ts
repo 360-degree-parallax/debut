@@ -55,12 +55,14 @@ export const byRank = (a: string, b: string): number => {
   return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
 };
 
+/** 매니저와의 관계 이벤트가 열리는 단계인가 */
+export const close = (s: GameState, d: EventDef): boolean => !d.bond || !!member(s, d.bond.who) && stageOfMember(s, d.bond.who, RULES) >= d.bond.stage;
 /** 아직 안 봤고, 나오는 멤버가 모두 있고, 조건이 맞는가(겹쳐서 미룬 것은 맞았던 것으로). 읽던 것 · 이어서 나올 것(due)은 언제나 참 */
 export function ready(s: GameState, id: string): boolean {
   const d = eventOf(id);
   if (s.story?.runs[id]) return true;
   return !!d && (d.who ?? []).every((x) => !/^T\d/.test(x) || !!member(s, x))
-    && (!!s.story?.due.includes(id) || !has(s, { ev: id }) && (!!s.story?.held?.includes(id) || check(s, d.cond)));
+    && (!!s.story?.due.includes(id) || !has(s, { ev: id }) && (!!s.story?.held?.includes(id) || close(s, d) && check(s, d.cond)));
 }
 /** 날 · 조건과 상관없이 바로 다음 차례에 나올 장면: 읽다 만 것 → 다른 이벤트가 넘긴 것 */
 export const dueScenes = (s: GameState): string[] => [...Object.keys(s.story?.runs ?? {}), ...(s.story?.due ?? [])].filter((id) => kindOf(s, id) === '장면' && ready(s, id));

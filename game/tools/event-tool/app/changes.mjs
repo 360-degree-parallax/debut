@@ -15,6 +15,8 @@ import { playAs } from './event-page.mjs';
 import { blockProblems } from './blocks.mjs';
 import { dropRow, edited, eventsAt, setValue as setSource } from './source.mjs';
 import { fileTitle, openSource } from './db-source.mjs';
+import { fieldAt, fieldTroubles } from './fields.mjs';
+import { openField } from './db-set.mjs';
 import { checkSent, sendLine, sendState } from './github.mjs';
 
 // ── 내 변경 · 파일 · GitHub · 테스트 플레이
@@ -36,7 +38,7 @@ function changes() {
   for (const id in mine.days) { const r = DB.days[id], ev = isNew(id) ? id : 'TUT/' + id; if (!r && mine.events[id] === null) continue; out.push({ kind: '자리', name: title(ev), note: !r ? '맵에서 뺌' : r.map ? `${mapName(r.map)} ${r.lane} · ${whenText(r)}` : `${BASE.days[id] ? whenText(BASE.days[id]) + ' → ' : ''}${whenText(r)}`, id: ev, back: drop('days', id) }); }
   for (const id in mine.lines) out.push({ kind: '글', name: title('TUT/' + id), note: `${DB.lines[id]?.length ?? 0}줄 고침`, id: 'TUT/' + id, lost: mine.lines[id]?.some((x) => !lineAt.has('TUT/' + id + '\n' + x.at)), back: drop('lines', id) });
   for (const [f, list] of Object.entries(mine.texts)) for (const [a, b] of list) { const id = textAt.get(f + '\n' + a); out.push({ kind: '글', name: id ? title(id) : '못 찾은 글', note: b, id, lost: !id, back: () => edit(() => { mine.texts[f] = mine.texts[f].filter(([x]) => x !== a); }) }); }
-  for (const x of edited()) if (x.state !== 'done') { const id = x.state === 'ok' ? eventsAt(x.file, x.at)[0] : undefined, cut = (v) => String(v).replace(/\s+/g, ' ').slice(0, 40); out.push({ kind: '원본', name: id ? title(id) : fileTitle(x.file), note: `${cut(x.was)} → ${cut(x.now)}`, open: x.state === 'ok' ? () => openSource(x.file, x.at) : undefined, lost: x.state === 'lost', back: () => (x.state === 'ok' ? setSource(x.file, x.at, x.was) : dropRow(x.file, x.row)) }); }
+  for (const x of edited()) if (x.state !== 'done') { const field = x.state === 'ok' && !x.row.key ? fieldAt(x.file, x.at) : undefined, id = x.state === 'ok' ? eventsAt(x.file, x.at)[0] : undefined, cut = (v) => String(v).replace(/\s+/g, ' ').slice(0, 40); out.push({ kind: field?.tab ?? '원본', name: field?.label ?? (id ? title(id) : fileTitle(x.file)), note: `${cut(x.was)} → ${cut(x.now)}`, open: x.state === 'ok' ? () => (field ? openField(field) : openSource(x.file, x.at)) : undefined, lost: x.state === 'lost', back: () => (x.state === 'ok' ? setSource(x.file, x.at, x.was) : dropRow(x.file, x.row)) }); }
   for (const key in mine.marks) { const id = key.slice(0, key.lastIndexOf('#')), m = DB.marks[key]; out.push({ kind: m?.at ? '자리' : '지표', name: title(id), note: !m ? '더했던 것을 뺌' : [m.at && EV.get(id)?.when, m.limits && '원래 지표 기준', m.if && '나오는 조건', Object.keys(m.fx ?? {}).some(Boolean) && '답의 지표', m.fx?.[''] && '다 보면 바뀌는 지표'].filter(Boolean).join(' · '), id, back: drop('marks', key) }); }
   for (const id in mine.start) out.push({ kind: '시작값', name: NAME[id] ?? id, note: Object.entries(DB.start[id] ?? {}).map(([k, v]) => `${STAT.get(k)?.name ?? '지운 지표'} ${v}`).join(', ') || '처음 값으로', open: () => openItem('멤버', id), back: drop('start', id) });
   return out;
@@ -44,7 +46,7 @@ function changes() {
 /** 저장소가 받을 때 돌리는 것과 같은 검사(check-db.mjs). 원래 글이 사라진 고침도 여기서 알린다 */
 function problems() {
   const { days, ...db } = DB, list = checkDb(db, days, Object.fromEntries(VIEWS.map((v) => [v.id, optsOf(v).map((o) => o.id)])), DATA.move, DATA.range);
-  return [...list, ...blockProblems().filter((b) => !list.some((x) => x.where === b.where && x.text === b.text)), ...changes().filter((c) => c.lost).map((c) => ({ where: '', text: `게임의 원래 글이 달라져서 넣을 수 없어요. 저장 창의 「바뀐 것」에서 “${c.name === '못 찾은 글' ? c.note.slice(0, 24) : c.name}” 줄을 되돌려 주세요.` }))];
+  return [...list, ...fieldTroubles(), ...blockProblems().filter((b) => !list.some((x) => x.where === b.where && x.text === b.text)), ...changes().filter((c) => c.lost).map((c) => ({ where: '', text: `게임의 원래 글이 달라져서 넣을 수 없어요. 저장 창의 「바뀐 것」에서 “${c.name === '못 찾은 글' ? c.note.slice(0, 24) : c.name}” 줄을 되돌려 주세요.` }))];
 }
 const whereId = (w) => [w, 'TUT/' + w, String(w).split('#')[0]].find((x) => EV.has(x));
 /** done = 열러 가기 전에 할 일(창 닫기) */

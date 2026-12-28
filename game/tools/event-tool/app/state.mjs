@@ -88,7 +88,7 @@ function setDay(day) { ui.day = Math.min(755, Math.max(0, Math.round(day))); ui.
 /** 주를 바꿔도 요일은 그대로 */
 const setWeek = (week) => setDay((Math.min(108, Math.max(1, Math.round(week))) - 1) * 7 + (ui.day % 7));
 const UIKEY = 'debut.tool.ui';
-const KEPT = ['page', 'view', 'db', 'item', 'dbItem', 'sel', 'path', 'pick', 'map', 'chip', 'week', 'day', 'check', 'f', 'q', 'dbq', 'detail', 'multi', 'playAs', 'cam', 'camSet', 'paneId', 'peek', 'scroll', 'lw', 'rw', 'lc', 'rc', 'wrail', 'dbf', 'dbShow', 'dbFrom', 'dbForm', 'dbSel', 'mbView', 'mbStat', 'mbWear', 'mbEx', 'mbDay', 'lf', 'lsort', 'lcols', 'writer'];
+const KEPT = ['page', 'view', 'db', 'item', 'dbItem', 'sel', 'path', 'pick', 'map', 'chip', 'week', 'day', 'check', 'f', 'q', 'dbq', 'detail', 'multi', 'playAs', 'cam', 'camSet', 'paneId', 'peek', 'scroll', 'lw', 'rw', 'lc', 'rc', 'wrail', 'dbf', 'dbShow', 'dbFrom', 'dbForm', 'dbSel', 'mbView', 'relView', 'relOpen', 'setPage', 'mbStat', 'mbWear', 'mbEx', 'mbDay', 'lf', 'lsort', 'lcols', 'writer'];
 const SETS = ['open', 'by', 'picks', 'acc'];
 function saveUi() {
   try { sessionStorage.setItem(UIKEY, JSON.stringify(Object.fromEntries([...KEPT.map((k) => [k, ui[k]]), ...SETS.map((k) => [k, [...ui[k]]])]))); } catch { /* 못 남기면 처음 화면으로 */ }

@@ -1,16 +1,14 @@
-# DEBUT STUDIO · 이벤트 맵 제작 설정
+# DEBUT STUDIO · 내부용 자료 묶음 편집기
 
-이벤트 맵 상단의 **제작 설정**에서 작업 현황을 열고 값을 바꾼다. 변경 검토에서 파일을 내려받은 뒤 아래 절차로 게임 원본에 적용한다. Esc로 닫아도 같은 화면에서는 입력이 유지된다. 새로고침 전에는 초안을 저장한다. 인물 명부와 이벤트 편집 내역은 각각 해당 화면에서 따로 저장한다.
+**값을 고치는 곳은 이벤트 맵의 「데이터베이스」다.** 이 편집기의 기본 설정 185항목은 음악 · 의상 · 운영 · 멤버(관계)로 옮겼고, 저장 · 되돌리기 · GitHub 반영도 이벤트 맵의 것 하나를 쓴다. 이벤트 맵 안에 따로 띄우던 화면은 없앴다.
 
-- 기본 빌드는 `node tools/event-tool/build.mjs`로 만든다. 미승인 등록 목록은 넣지 않는다. 그림은 배포된 게임 경로를 사용한다.
-- 내부 검수용은 `node tools/event-tool/build.mjs --studio --out /tmp/map/events.html`로 만든다. 그림 미리보기와 등록 초안을 포함하므로 공개 배포하지 않는다. 독립 편집기도 내부용이다.
-- #486이 들어오면 채널 연결에서 데이터베이스의 인물 명부로 이동한다. #487의 경제 원본이 있으면 수익과 투자, 평일 업무가 나타난다. 금액은 만 원 단위다. 간격 및 주간 한도를 바꾸면 게임의 고정 안내 문구도 검토한다. 시설과 홍보 계약은 기획 단계다.
+이 편집기에는 아직 옮기지 않은 **곡 · 상품 등록과 그림 추가**, 자동 플레이 실행 파일 만들기가 남아 있다. 미승인 초안을 담으므로 공개 배포하지 않는다. 범위와 조건(`model.mjs` · `extensions/`)은 데이터베이스도 같이 읽으니 한 곳만 고치면 된다. 칸이 놓이는 탭과 이름은 [fields.mjs](../tools/event-tool/fields.mjs)에서 정한다.
 
 ## 후속 PR에서 숫자 설정 추가하기
 
 `studio/extensions/economy.mjs`처럼 기능별 파일 하나에 `register({config, number})`를 내보낸다. `config('이름')`이 null이면 등록하지 않는다. number에 파일명, 경로 배열, 그룹, 표시명, 하한과 상한을 준다. 소수는 integer를 false로, 순서가 바뀔 수 있는 행은 identity를 고유 이름으로 지정한다. conditions에는 비교할 필드 ID와 gt, gte 또는 lte를 넣는다. 같은 원본 경로를 중복 등록하면 빌드가 중단된다. 원본이 없는 버전에 가져온 변경은 적용 단계에서 거부된다.
 
-`node studio/test.mjs`와 `node studio/map-browser-test.mjs /tmp/map/events.html /tmp/edit.json`으로 확인한다. 포함된 기능에 따라 --people, --economy를 붙인다. 브라우저 경로는 CHROMIUM_PATH로 지정한다.
+`node studio/test.mjs`와 `node tests/event-tool-set.mjs`(데이터베이스에서 고치기 → 원본에 넣기 → 되돌리기)로 확인한다. 등록한 숫자는 데이터베이스 「운영」에 묶음 이름으로 나타난다. 브라우저 경로는 CHROMIUM_PATH로 지정한다.
 
 Node 24에서 의존성을 설치한 game 폴더 기준이다.
 

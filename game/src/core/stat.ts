@@ -28,7 +28,7 @@ export interface Opt { id: string; label: string; by?: Record<string, string>; f
 /** if가 있으면 그 조건, 없으면 min. 둘 다 없는 마지막 갈래 = 그 밖 */
 export interface Arm { id: string; min?: number; if?: Cond; go?: string }
 export type Cmd = Say | { c: 'ask'; opts: Opt[] } | ({ c: 'set' } & StatSet) | { c: 'if'; stat?: string; who?: string; arms: Arm[] };
-export interface EventDef { title: string; kind: '장면' | 'LINK' | 'PULSE' | '메일'; who?: string[]; /** 있으면 이 멤버마다 하나씩. 자료 안의 'me' = 그 멤버 */ for?: string[]; art?: string; room?: string; cond?: Cond; cmds: Cmd[] }
+export interface EventDef { title: string; kind: '장면' | 'LINK' | 'PULSE' | '메일'; who?: string[]; /** 있으면 이 멤버마다 하나씩. 자료 안의 'me' = 그 멤버 */ for?: string[]; art?: string; room?: string; cond?: Cond; /** 매니저와의 관계 이벤트: 이 멤버와 stage단계(0~4)부터 나온다 */ bond?: { who: string; stage: number }; cmds: Cmd[] }
 export interface EventDb {
   stats: Record<string, StatDef>;
   maps: Record<string, { name: string; lanes: string[] }>;

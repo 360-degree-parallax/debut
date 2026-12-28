@@ -9,6 +9,7 @@ import type { GameState } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
 import { DB, read, write, type Cmd, type EventDef, type Say, type StatSet } from '../src/core/stat';
 import { has } from '../src/core/story-mark';
+import { placed } from '../src/core/weekly-prologue';
 import { monday } from './week1';
 
 const table = days.scenes as Record<string, Place>, was = structuredClone(DB), wasTable = structuredClone(table);
@@ -340,4 +341,16 @@ it('넘겨받았거나 미뤄 둔 장면도 멤버가 떠나면 안 나온다. �
   s.story.due = [];
   expect(ready(s, 'e.a')).toBe(false);
   expect([ready(reading, 'e.a'), dueScenes(reading)]).toEqual([true, ['e.a']]);
+});
+
+it('매니저와의 관계 이벤트는 그 멤버와 그 단계가 되어야 한 번 나오고, 팀에 없는 인물의 것은 나오지 않는다', () => {
+  const s = game(); s.day = 60; s.phase = 'night'; s.incidents = []; s.queue = [];
+  const level = (n: number) => { for (const [k, v] of [['chemi', n], ['rapport', n], ['guard', 100 - n]] as const) write(s, R, A, k, v); };
+  DB.events['e.near'] = ev([say('이거 들어 보실래요?')], { who: [A], bond: { who: A, stage: 2 } });
+  DB.events['e.away'] = ev([say('저도요.', 'T04')], { who: ['T04'], bond: { who: 'T04', stage: 0 } });
+  table['e.near'] = { spot: 'night' } as Place; table['e.away'] = { spot: 'night' } as Place;
+  level(10); level(50); expect(ready(s, 'e.near')).toBe(false); // 45점부터 1단계
+  level(55); expect(ready(s, 'e.near')).toBe(true); expect(ready(s, 'e.away')).toBe(false);
+  expect(placed(s, 'night')).toEqual(['e.near']);
+  eventStart(s, R, 'e.near'); eventDone(s, R, 'e.near'); expect(ready(s, 'e.near')).toBe(false);
 });

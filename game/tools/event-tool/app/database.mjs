@@ -6,6 +6,7 @@ import { DB, draft, drafts, edit, mine, own, ui, undo } from './state.mjs';
 import { statScreen } from './db-stat.mjs';
 import { memberScreen } from './db-member.mjs';
 import { sourceScreen } from './db-source.mjs';
+import { SETS, setScreen } from './db-set.mjs';
 import { newForm } from './db-new.mjs';
 import { STAT, atoms, link, quote } from './text.mjs';
 import { EV, fed, statUse } from './model.mjs';
@@ -31,9 +32,9 @@ function openItem(db, id) {
   ui.picks.clear(); ui.reveal = true; ui.lo = false; openPane(null); paint(); $('.detail')?.focus({ preventScroll: true });
 }
 // ── 데이터베이스
-const DBS = ['멤버', '지표', '원본 자료'];
+const DBS = ['멤버', '지표', '음악', '의상', '운영', '원본 자료'];
 const isNew = (id) => id.startsWith('e.');
-function newEvent(more = {}) { const id = 'e.' + uid(); edit(() => { mine.events[id] = { title: '새 이벤트', kind: '장면', who: [], ...(DATA.arts?.[0] ? { art: DATA.arts[0][0] } : {}), cmds: [], ...more }; }); return id; }
+function newEvent(more = {}, also) { const id = 'e.' + uid(); edit(() => { mine.events[id] = { title: '새 이벤트', kind: '장면', who: [], ...(DATA.arts?.[0] ? { art: DATA.arts[0][0] } : {}), cmds: [], ...more }; also?.(id); }); return id; }
 function dbItems() {
   return [...entries()].sort((a, b) => !!b.v.own - !!a.v.own).map((e) => ({ id: e.v.id, e, mark: e.v.old ? '옛 저장' : !placed(e.v) && !fed.has(e.v.id) && '안 놓음' }));
 }
@@ -58,10 +59,11 @@ function database(box) {
   let root = $('.db', box);
   if (root?.classList.contains('ev') !== events) root = null;
   if (!root) { root = h('div.db' + (events ? '.ev' : '')); box.replaceChildren(root); }
-  if (!events) { const tabs = dbTabs(), was = $(':scope > .dbtabs', box); if (was) was.replaceWith(tabs); else box.prepend(tabs); root.classList.toggle('dbx', kind === '지표'); root.classList.toggle('mbx', kind === '멤버'); root.classList.toggle('srx', kind === '원본 자료'); }
+  if (!events) { const tabs = dbTabs(), was = $(':scope > .dbtabs', box); if (was) was.replaceWith(tabs); else box.prepend(tabs); root.classList.toggle('dbx', kind === '지표'); root.classList.toggle('mbx', kind === '멤버'); root.classList.toggle('srx', kind === '원본 자료'); root.classList.toggle('stx', SETS.includes(kind)); }
   if (kind === '지표') return statScreen(root);
   if (kind === '멤버') return memberScreen(root);
   if (kind === '원본 자료') return sourceScreen(root);
+  if (SETS.includes(kind)) return setScreen(root, kind);
   root.classList.remove('show');
   const items = dbItems();
   if (!items.some((x) => x.id === ui[idKey])) ui[idKey] = items[0]?.id;

@@ -21,9 +21,9 @@ const money = (stat) => (stat === 'balance' ? { className: 'money' } : {});
 const seg = (v, opts, on, p = {}) => h('div.seg', { role: 'group', ...p }, opts.map((o) => { const [k, t] = optRow(o); return h('button' + (k === v ? '.on' : ''), { 'aria-pressed': String(k === v), onclick: () => k !== v && on(k) }, t); }));
 const plus = (text, onclick, cls = 'plus') => h('button.' + cls, { onclick }, '＋ ' + text);
 /** 그 자리에서 고치는 글. enter = 다음 줄로, erase = 빈 줄에서 지우기 */
-function typed(tag, v, hint, on, { enter, erase, must } = {}) {
+function typed(tag, v, hint, on, { enter, erase, must, name = hint } = {}) {
   const read = (el) => el.innerText.replace(/\n+$/, '').trim();
-  const e = h(tag, { contentEditable: 'plaintext-only', spellcheck: false, 'data-hint': hint, role: 'textbox', 'aria-label': hint,
+  const e = h(tag, { contentEditable: 'plaintext-only', spellcheck: false, 'data-hint': hint, role: 'textbox', 'aria-label': name,
     onblur: () => { const x = read(e); if (x === v) return; if (!x && must) { e.textContent = v; return; } v = x; on(x); },
     onkeydown: (ev) => {
       if (ev.isComposing) return;

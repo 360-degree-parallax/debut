@@ -268,12 +268,6 @@ function desk(group) {
     return
   }
   if (group === '채널 연결') {
-    if (source.embedded) {
-      $('hint').textContent = '제작 설정과 이벤트 맵의 변경 파일은 따로 저장합니다.'
-      content.append(action('이벤트 맵으로 돌아가기', () => parent.postMessage('studio:close', '*')))
-      if (source.people) content.append(action('인물 명부', () => parent.postMessage('studio:people', '*')))
-      return
-    }
     $('hint').textContent =
       '인물·채널은 #484에서 관리합니다. 이곳은 기존 원본을 바꾸지 않고 편집 도구로 연결합니다.'
     for (const [title, url] of [
