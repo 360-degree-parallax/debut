@@ -299,7 +299,10 @@ function checkPromises(st: GameState, life: LifeState, R: Rules): void {
 function chargeContracts(st: GameState, life: LifeState, R: Rules): void {
   for (const c of life.contracts) {
     if (st.day < c.from || st.day >= c.until || !st.members.some((m) => m.id === c.member)) continue;
-    const by = -Math.round(c.perMonth / R.idol.monthDays);
+    // 일별 반올림 오차가 쌓이지 않도록 누적액의 차이만 차감한다.
+    const elapsed = st.day - c.from;
+    const due = (days: number) => Math.round(days * c.perMonth / R.idol.monthDays);
+    const by = due(elapsed) - due(elapsed + 1);
     apply(st, R, `life:contract:${c.member}:${c.from}:${st.day}`, 'exit_contract', [{ kind: 'company', key: 'balance', by, cat: '계약 조건' }]);
     if (st.day === c.until - 1) brief(st, say(st, T().contractEnd, c.member));
   }

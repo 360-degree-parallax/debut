@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-27 · Codex · [#478](https://github.com/360-degree-parallax/debut/pull/478) · 병합 시 업무 취소·저장 검사·주간 예상과 판정·계약 차감 수정. 기존 기능 회귀 수정으로 제작 합계 유지.
+
 - 2026-12-27 · Codex · [#477](https://github.com/360-degree-parallax/debut/pull/477) · 병합 시 [Actions 시뮬레이션 재개](game/docs/event-tool/REACH.md) 적용. 검사 방식만 변경해 제작 합계 유지.
 
 - 2026-12-27 · Claude · `claude/event-check-jump` · 이 PR이 병합될 때 적용. 이벤트 툴 검수에서 글 문제(제목 · 빈 글 · 답)를 누르면 집필 화면의 그 칸으로 간다. 조건과 날짜 문제는 전처럼 이벤트로 간다. 저장 형식 · 게임 자료 · 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 조건 줄과 답글 안의 빈 글까지 바로 가기.
