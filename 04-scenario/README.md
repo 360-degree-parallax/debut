@@ -1,5 +1,7 @@
 # 04-scenario 문서 지도
 
+[일반 플레이 1~2인 CG 후보](play-cg-picks.md) · 삽입 시점과 인물, 컷 제목 및 내용
+
 [첫 팀 108주 제작 예정 바이블](../04-scenario/first-team-108.md) · [주차별 제작 DB](../04-scenario/first-team-108.json) · 1~12주 배포 기준, 13~108주 제작 예정 144건
 
 [시나리오 집필 바이블 · 4일차 B안 〈남도하 목격담〉](scenario-writing-bible.md) — 새 장면을 쓸 때 1~2화 원고와 준익 DB를 함께 참고한다.
