@@ -1,0 +1,14 @@
+// 반영한 뒤 다시 읽기: 만들어진 이벤트 맵(play/events.html)과 게임 코드의 profileOf()가 묶음의 새 값과 같은지 본다. 표준 입력 = 변경 묶음
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { core, GAME } from '../event-tool/load.mjs';
+import { same, show } from './fields.mjs';
+
+const { changes } = JSON.parse(readFileSync(0, 'utf8'));
+const page = readFileSync(join(GAME, '../play/events.html'), 'utf8'), data = JSON.parse(/<script type="application\/json" id="data">(.*?)<\/script>/s.exec(page)[1]);
+const people = new Map(data.people.rows.map((p) => [p.id, p])), bad = [];
+for (const c of changes) {
+  const map = people.get(c.id)?.values[c.field], game = core.profile.profileOf(c.id)?.[c.field];
+  if (!same(map, c.after) || !same(game, c.after)) bad.push(`${c.id} ${c.field} 넣은 값 「${show(c.after)}」 · 이벤트 맵 「${show(map)}」 · 게임 「${show(game)}」`);
+}
+if (bad.length) { console.error(bad.join('\n')); process.exitCode = 1; } else console.log(`다시 읽은 값 ${changes.length}개가 같아요.`);

@@ -7,6 +7,7 @@ import { hitList } from './search.mjs';
 import { home, render } from './map.mjs';
 import { close, openPane, panel } from './panel.mjs';
 import { database } from './database.mjs';
+import { undoKey } from './people.mjs';
 import { drawSave, play, toggleSave } from './changes.mjs';
 import { checkPage } from './check-page.mjs';
 import { dayStepper, filterButton, weekNav, weekStepper } from './weekbar.mjs';
@@ -96,7 +97,7 @@ function show(page) {
 }
 addEventListener('keydown', (ev) => {
   const write = ev.target.closest?.('input:not([type=button]),textarea,[contenteditable]');
-  if ((ev.ctrlKey || ev.metaKey) && !write && !ev.altKey && 'zy'.includes(ev.key.toLowerCase())) { ev.preventDefault(); (ev.shiftKey || ev.key.toLowerCase() === 'y' ? redo : undo)(); }
+  if ((ev.ctrlKey || ev.metaKey) && !write && !ev.altKey && 'zy'.includes(ev.key.toLowerCase())) { ev.preventDefault(); const redoing = ev.shiftKey || ev.key.toLowerCase() === 'y'; if (!undoKey(!redoing)) (redoing ? redo : undo)(); }
   if (ev.key !== 'Escape') return;
   if (ui.filters) { ui.filters = false; paint(); } else if (narrow() && ui.lo) { ui.lo = false; paint(); } else if (ui.panel) close();
 });

@@ -5,6 +5,7 @@ import { DATA, MEMBERS, deep } from './data.mjs';
 import { DB, draft, drafts, edit, mine, own, ui, undo } from './state.mjs';
 import { statScreen } from './db-stat.mjs';
 import { memberScreen } from './db-member.mjs';
+import { peopleScreen } from './people.mjs';
 import { newForm } from './db-new.mjs';
 import { STAT, atoms, link, quote } from './text.mjs';
 import { EV, fed, statUse } from './model.mjs';
@@ -30,7 +31,7 @@ function openItem(db, id) {
   ui.picks.clear(); ui.reveal = true; ui.lo = false; openPane(null); paint(); $('.detail')?.focus({ preventScroll: true });
 }
 // ── 데이터베이스
-const DBS = ['멤버', '지표'];
+const DBS = ['멤버', '인물 명부', '지표'];
 const isNew = (id) => id.startsWith('e.');
 function newEvent(more = {}) { const id = 'e.' + uid(); edit(() => { mine.events[id] = { title: '새 이벤트', kind: '장면', who: [], ...(DATA.arts?.[0] ? { art: DATA.arts[0][0] } : {}), cmds: [], ...more }; }); return id; }
 function dbItems() {
@@ -57,9 +58,10 @@ function database(box) {
   let root = $('.db', box);
   if (root?.classList.contains('ev') !== events) root = null;
   if (!root) { root = h('div.db' + (events ? '.ev' : '')); box.replaceChildren(root); }
-  if (!events) { const tabs = dbTabs(), was = $(':scope > .dbtabs', box); if (was) was.replaceWith(tabs); else box.prepend(tabs); root.classList.toggle('dbx', kind === '지표'); root.classList.toggle('mbx', kind === '멤버'); }
+  if (!events) { const tabs = dbTabs(), was = $(':scope > .dbtabs', box); if (was) was.replaceWith(tabs); else box.prepend(tabs); root.classList.toggle('dbx', kind === '지표'); root.classList.toggle('mbx', kind === '멤버'); root.classList.toggle('ppx', kind === '인물 명부'); }
   if (kind === '지표') return statScreen(root);
   if (kind === '멤버') return memberScreen(root);
+  if (kind === '인물 명부') return peopleScreen(root);
   root.classList.remove('show');
   const items = dbItems();
   if (!items.some((x) => x.id === ui[idKey])) ui[idKey] = items[0]?.id;

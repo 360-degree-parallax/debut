@@ -1,0 +1,114 @@
+/* 데이터베이스 「인물 명부」: 명부 300 · 편집 · 변경 전후 320 + 아래 줄. 가로 화면만 */
+.db.ppx{flex-direction:column}
+.ppcols{flex:1;min-height:0;display:flex;overflow:clip}
+.ppcols>.list{flex:none;width:300px;display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.ppcols .shead{padding:8px 10px;display:grid;gap:6px}
+.ppcols .find{margin:0;flex:none}
+.ppgroups{display:flex;flex-wrap:wrap;gap:4px}
+.ppgroups button{min-height:44px;padding:0 10px;border:1px solid var(--line2);border-radius:999px;background:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ppgroups button small{margin-left:4px;font-size:12px;color:var(--mute)}
+.ppgroups button.on{background:var(--dark);border-color:var(--dark);color:#fff}
+.ppgroups button.on small{color:#fff}
+.ppcols .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ppcols>.list .items{flex:1;min-height:0;overflow:auto;padding:0 8px 12px}
+.ppcols>.list .items button{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;height:auto;padding:4px 8px;border:0;border-radius:10px;background:none;font:inherit;text-align:left;cursor:pointer}
+.ppcols>.list .items button.on{background:#edf3ff}
+.ppcols>.list .items button>span:nth-child(2){flex:1;min-width:0}
+.ppcols>.list .items b{display:block;font-size:15px}
+.ppcols>.list .items small{display:block;font-size:12px;color:var(--mute)}
+.ppcols>.list .items em{font-style:normal;font-size:12px;font-weight:700;color:var(--blue)}
+.ppface{flex:none;width:44px;height:44px;border-radius:10px;overflow:hidden;background:#eef0f3;display:grid;place-items:center}
+.ppface img{width:100%;height:100%;object-fit:cover;object-position:top}
+.ppface i{font-style:normal;font-weight:700;color:var(--mute)}
+.ppcols>.list .items button>.ppface{flex:none;width:44px;height:44px}
+.ppface.big{width:56px;height:56px}
+.pptip{margin:4px 0 8px;padding:10px;border-radius:10px;background:var(--soft);font-size:13px;line-height:19px}
+.ppmain{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;outline:0}
+.pphead{flex:none;display:flex;align-items:center;gap:12px;padding:10px 24px;border-bottom:1px solid var(--line)}
+.pphead h2{margin:0;font-size:22px;line-height:28px}
+.pphead small{font-size:13px;color:var(--mute)}
+.pphead>.btn.line{margin-left:auto;min-height:44px}
+.pphead .btn .i{width:16px;height:16px}
+.ppback{display:none}
+.ppscroll{flex:1;min-height:0;overflow:auto;padding:4px 24px 24px}
+.ppscroll h3{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin:14px 0 4px;font-size:15px}
+.ppscroll h3 small{font-size:12px;font-weight:500;color:var(--mute)}
+.ppfield{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.ppfield>label{padding-top:12px;font-size:14px;font-weight:700}
+.ppfield>label small{display:block;font-size:12px;color:var(--blue)}
+.ppfield input,.ppfield select{width:100%;max-width:420px;height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:#fff;font:inherit;font-size:16px}
+.ppfield.chg input[aria-label]:not([placeholder="더할 말"]){border-color:var(--blue)}
+.ppfield input[aria-invalid]{border-color:#b3261e}
+.ppfield .btn{min-height:44px}
+.ppfield p{margin:4px 0 0;font-size:13px;line-height:19px}
+.ppfield p button{min-height:44px;padding:0 10px;border:0;background:none;font:inherit;font-weight:700;color:var(--blue);cursor:pointer}
+.ppuse,.ppfield .muted,.muted{color:var(--mute)}
+.ppuse{font-size:12px!important}
+.pperr{color:#b3261e;font-weight:600}
+.ppbible{color:#8a5300}
+.ppwas{color:var(--sub)}
+.ppname{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px}
+.ppname input{flex:1 1 180px}
+.pplist ol{list-style:none;margin:0;padding:0;max-width:420px}
+.pplist li{display:flex;align-items:center;min-height:44px;padding-left:12px;border-radius:10px;background:var(--soft);margin-bottom:4px}
+.pplist li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pplist .ib{border:0;background:none;cursor:pointer}
+.pplist .ib .i{width:18px;height:18px}
+.ppadd{display:flex;gap:6px;max-width:420px}
+.ppfixed{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px}
+.ppfixed dt{color:var(--mute);font-weight:600}
+.ppfixed dd{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.ppfixed small{font-size:12px;color:var(--mute)}
+.ppside{flex:none;width:320px;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:#fff}
+.ppsh{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 8px 0 16px}
+.ppsh h3{margin:0;font-size:16px}
+.ppside .ppscroll{padding:0 16px 16px}
+.ppclose{display:none}
+.ppchange{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.ppchange p{margin:2px 0;overflow-wrap:anywhere}
+.ppchange s{color:var(--mute)}
+.ppto{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;width:100%;min-height:44px;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
+.ppto small{font-size:12px;color:var(--mute)}
+.ppchange dl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 8px;margin:0}
+.ppchange dt{color:var(--mute)}
+.ppchange dd{margin:0;overflow-wrap:anywhere}
+.ppchange .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ppchange .btn{min-height:44px;padding:0 12px;font-size:13px}
+.ppchange.done>b{color:var(--green)}
+.ppfoot{flex:none;display:flex;align-items:center;gap:8px;min-height:60px;padding:4px 16px;box-sizing:border-box;border-top:1px solid var(--line2);background:#fff}
+.ppfoot .btn{min-height:44px;padding:0 12px;font-size:14px}
+.ppsaved{flex:1;min-width:0;font-size:12px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media (min-width:1200px){.ppreview{display:none}}
+@media (max-width:1199px){
+  .ppcols{position:relative}
+  .ppcols>.list{width:260px}
+  .ppside{display:none;position:absolute;right:0;top:0;bottom:0;width:min(340px,60%);z-index:3;box-shadow:-8px 0 28px rgba(17,31,49,.18)}
+  .ppcols.pp-side .ppside{display:flex}
+  .ppclose{display:inline-grid;border:0;background:none;cursor:pointer}
+}
+@media (max-width:999px){
+  .ppcols>.list{width:220px}
+  .ppgroups{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ppgroups button{flex:none;padding:0 8px;font-size:12px}
+  .pphead{padding:4px 12px;gap:8px}
+  .ppcols>.list .items button>.ppface{flex:none;width:44px;height:44px}
+.ppface.big{width:44px;height:44px}
+  .pphead h2{font-size:18px;line-height:22px}
+  .ppscroll{padding:0 12px 16px}
+  .ppfield{grid-template-columns:60px minmax(0,1fr);gap:4px 8px;padding:6px 0}
+  .ppfoot{min-height:52px;padding:2px 8px;gap:4px}
+  .ppfoot .btn{padding:0 8px;font-size:13px}
+  .ppfoot .btn .i{display:none}
+  .ppsaved{font-size:0}
+}
+@media (max-width:760px){
+  .ppcols>.list{width:100%;border:0}
+  .ppmain{display:none}
+  .ppcols.pp-open>.list{display:none}
+  .ppcols.pp-open>.ppmain{display:flex}
+  .ppback{display:inline-flex;min-height:44px}
+  .ppgroups{flex-wrap:wrap}
+}
+@media (max-height:480px){.pphead{padding-block:2px}.pphead small{font-size:12px}}
+/* 위 줄의 저장 · 되돌리기는 이벤트 변경만 다룬다. 이 화면에는 아래 줄에 따로 있어 숨긴다 */
+body:has(.db.ppx) .top :is(.savebtn,[aria-label=되돌리기],[aria-label="다시 하기"]){display:none}

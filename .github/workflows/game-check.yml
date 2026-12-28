@@ -35,10 +35,10 @@ jobs:
           changed() { git -c core.quotePath=false diff --name-only --no-renames "$@"; }
           if [ "$EVENT" = pull_request ]; then
             files=$(changed HEAD^1 HEAD)
-            pending=$(changed --diff-filter=AM HEAD^1 HEAD -- '04-scenario/event-inbox/*.json')
+            pending=$(changed --diff-filter=AM HEAD^1 HEAD -- '04-scenario/event-inbox/*.json' '04-scenario/character-inbox/*.json')
             printf '%s\n' "$files" | grep -qE '^(game|04-scenario|01-database)/|^\.github/workflows/(game-check|grades|pages)\.yml$' || heavy=false
           elif [ "$EVENT" = workflow_dispatch ] && [ "$REF" != main ]; then
-            pending=$(changed --diff-filter=AM origin/main...HEAD -- '04-scenario/event-inbox/*.json')
+            pending=$(changed --diff-filter=AM origin/main...HEAD -- '04-scenario/event-inbox/*.json' '04-scenario/character-inbox/*.json')
           fi
           # 넣기 전 내용은 검사해도 소용없다. 「이벤트 반영」이 커밋한 뒤 다시 돈다
           if [ -n "$pending" ]; then heavy=false pending=yes; fi

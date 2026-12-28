@@ -1,0 +1,53 @@
+// 인물 변경 묶음(character-edits/v1)의 검사와 계산. 파일을 읽고 쓰지 않는다(그건 character-apply.mjs).
+import { ENTITY, fieldOf, pairRule, same, show } from './fields.mjs';
+import { put, rowOf } from './json-edit.mjs';
+
+export const FORMAT = 'character-edits/v1', MAX = 2000;
+const isBox = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const only = (x, keys) => { const got = Object.keys(x); return got.length === keys.length && keys.every((k) => Object.hasOwn(x, k)); };
+
+/** 묶음의 모양. 문제가 있으면 [{ text }] */
+export function shape(b) {
+  if (!isBox(b) || !only(b, ['format', 'base', 'changes']) || b.format !== FORMAT) return [{ text: `인물 편집기에서 만든 파일이 아니에요(${FORMAT}).` }];
+  if (typeof b.base !== 'string' || !/^[0-9a-f]{40}$/.test(b.base)) return [{ text: '기준 버전이 없어요. 인물 편집기에서 다시 만들어 주세요.' }];
+  if (!Array.isArray(b.changes) || !b.changes.length || b.changes.length > MAX) return [{ text: '변경이 없거나 너무 많아요.' }];
+  const out = [], seen = new Set();
+  b.changes.forEach((c, i) => {
+    const bad = (text) => out.push({ i, text: `${i + 1}번째 변경: ${text}` });
+    if (!isBox(c) || !only(c, ['entity', 'id', 'field', 'before', 'after'])) return bad('모양이 맞지 않아요.');
+    if (typeof c.entity !== 'string' || !Object.hasOwn(ENTITY, c.entity)) return bad('고칠 수 없는 대상이에요.');
+    if (typeof c.id !== 'string' || !/^[A-Z]\d{2,4}$/.test(c.id)) return bad('ID가 맞지 않아요.');
+    if (typeof c.field !== 'string' || !fieldOf(c.entity, c.field)) return bad(`고칠 수 없는 칸이에요: ${String(c.field).slice(0, 40)}`);
+    const key = `${c.entity}|${c.id}|${c.field}`;
+    if (seen.has(key)) return bad(`같은 칸이 두 번 있어요: ${c.id} ${c.field}`);
+    seen.add(key);
+  });
+  return out;
+}
+
+/** 원본에 넣어 본다. read(파일 이름) = 지금 글 → { files: Map(이름 → 고친 글), done, kept, bad }
+ *  전 건을 다 본 뒤 bad가 하나라도 있으면 files는 빈다. */
+export function plan(bundle, read) {
+  const bad = shape(bundle), done = [], kept = [], files = new Map(), touched = new Map();
+  if (bad.length) return { files, done, kept, bad };
+  const now = (f) => files.get(f) ?? read(f);
+  for (const c of bundle.changes) {
+    const f = fieldOf(c.entity, c.field), raw = now(f.file), row = rowOf(raw, c.id), at = row?.keys.get(c.field), name = `${c.id} ${f.label}`;
+    if (!row) { bad.push({ change: c, text: `${c.id}: 원본에 없는 ID예요.` }); continue; }
+    if (!at) { bad.push({ change: c, text: `${name}: 원본에 이 칸이 없어요.` }); continue; }
+    const src = JSON.parse(raw), value = JSON.parse(raw.slice(at.start, at.end)), why = f.rule(c.after, src);
+    if (why) { bad.push({ change: c, text: `${name}: ${why}` }); continue; }
+    if (same(value, c.after)) { kept.push(c); continue; }
+    if (!same(value, c.before)) { bad.push({ change: c, now: value, conflict: true, text: `${name}: 그사이 원본이 바뀌었어요. 원래 값 「${show(c.before)}」 · 지금 값 「${show(value)}」 · 내 값 「${show(c.after)}」` }); continue; }
+    files.set(f.file, put(raw, row, c.field, c.after));
+    done.push(c);
+    touched.set(`${c.entity}|${f.file}|${c.id}`, c);
+  }
+  for (const [key, c] of touched) {
+    const [entity, file, id] = key.split('|'), rows = JSON.parse(now(file)).members;
+    for (const p of pairRule(entity, rows.find((m) => m.id === id), rows)) bad.push({ change: c, text: `${id}: ${p.text}` });
+  }
+  return bad.length ? { files: new Map(), done: [], kept: [], bad } : { files, done, kept, bad };
+}
+/** 전후를 뒤집은 묶음(반영한 것을 되돌릴 때) */
+export const flip = (b) => ({ ...b, changes: b.changes.map((c) => ({ ...c, before: c.after, after: c.before })).reverse() });

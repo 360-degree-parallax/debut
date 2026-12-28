@@ -15,7 +15,7 @@
 
 - [인물·관계](../04-scenario/first-team-character-bible.json)
 - [캐스트 배정](../game/data/first-cast.json)
-- [프로필·인장](../game/data/roster-profile.json)
+- [프로필·인장](../game/data/roster-profile.json) · 이벤트 툴의 「인물 명부」에서 고치고 [반영기](../game/tools/character-apply.mjs)로 넣음([쓰는 법](../04-scenario/character-inbox/README.md))
 
 ## 03-scenario
 

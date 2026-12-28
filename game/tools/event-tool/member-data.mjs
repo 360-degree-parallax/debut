@@ -6,16 +6,16 @@ import { data, GAME, read } from './load.mjs';
 import { IDS, NAME } from './names.mjs';
 
 const CH = '00-bible/02-character.md', VO = '00-bible/06-voices.md', PF = 'data/roster-profile.json';
-const clean = (s) => s.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
+export const clean = (s) => s.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
 /** 제목 아래, 같거나 높은 다음 제목까지 */
-function section(src, head) {
+export function section(src, head) {
   const lines = src.split('\n'), at = lines.findIndex((l) => l === head || l.startsWith(head + ' '));
   if (at < 0) throw new Error(`제목 「${head}」이 없음`);
   const level = head.indexOf(' '), end = lines.findIndex((l, i) => i > at && /^#+ /.test(l) && l.indexOf(' ') <= level);
   return lines.slice(at, end < 0 ? undefined : end).join('\n');
 }
 /** 머리 칸 이름이 모두 있는 첫 표 → [{ 머리: 값 }] */
-function table(text, ...heads) {
+export function table(text, ...heads) {
   const blocks = [[]];
   for (const l of text.split('\n')) if (l.startsWith('|')) blocks.at(-1).push(l.slice(1, -1).split('|').map(clean)); else if (blocks.at(-1).length) blocks.push([]);
   const t = blocks.find((b) => b.length > 2 && heads.every((h) => b[0].includes(h)));
