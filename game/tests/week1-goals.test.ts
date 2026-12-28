@@ -18,6 +18,7 @@ import { dailyWeek } from '../src/core/day-flow';
 import { dismissLightsCoach, lightsCoach, syncLights } from '../src/core/first-week-lights';
 import { deserialize, serialize } from '../src/core/save';
 import { byeDue } from '../src/core/friday-bye';
+import { weekResult } from '../src/core/week-result';
 pinPlan();
 
 const open = (seed?: number) => { const s = monday(seed); prepareMissions(s, R); prepareThemes(s, R, F); syncLights(s, R); return s; };
@@ -132,6 +133,7 @@ it.each(['group-video', 'rest', 'song'].flatMap((id) => [12345, 7, 99].map((seed
   expect(Math.min(...low)).toBeGreaterThanOrEqual(R.studio.lowStamina);
   expect(s.lights!.lit).toContain('T20');
   answerStops(s);
+  if (id === 'group-video') expect(weekResult(s)).toMatchObject({ id, state: 'done', line: '금요일 · 넷이 끝까지 나온 영상' });
   expect(byeDue(s)).toBe(true);
 });
 
