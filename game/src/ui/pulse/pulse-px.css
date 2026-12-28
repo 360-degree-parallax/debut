@@ -138,22 +138,19 @@
 /* ── 카드 검수 ── */
 .wrap.app .wr.wr.rc{
   & .rc-top button{font-family:var(--px-ui-font)}
-  & .rc-top .rc-hold span{border-radius:0;box-shadow:none;background:var(--px-btn-art);font-weight:var(--px-w-strong)}
   & .rc-photo{height:calc(var(--k) * 195);border:var(--panel-line) solid #fff;border-radius:0;clip-path:none;box-shadow:none;transform:none;animation:none;background:#160e2e}
   & .rc-photo.blur img{filter:none;transform:none}
   & .rc-mosaic{display:block;width:100%;height:100%;image-rendering:pixelated}
   & .rc-author{flex-wrap:wrap}
-  & .rc-author>:is(.px-face,.pf){--px-face:max(30px,calc(var(--c) * 20))}
   & .rc-author .pu-name{font-weight:var(--px-w-strong);font-size:max(14px,calc(var(--c) * 8))}
   & .rc-until{font-size:12px;color:#b9aad8}
   & .rc-lines button,& .rc-lines .sent{border-radius:0}
   & .rc-lines .sent.over{background:#3b2878;outline:2px dashed var(--fl-mint);box-shadow:none}
   & .rc-fixed span.new{border-radius:0;box-shadow:none}
-  & .rc-card{border:var(--panel-line) solid transparent;border-radius:0;clip-path:none;box-shadow:none;background:var(--px-opt-bg),#160e2ef2;background-origin:border-box}
-  & .rc-card[aria-pressed=true],& .rc-card.moving{background:var(--px-opt-on),#241548;background-origin:border-box;box-shadow:none}
-  & .rc-card[aria-pressed=true]::after,& .rc-card.moving::after{content:'';position:absolute;right:8px;top:8px;width:18px;height:20px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%209%2010%27%20width%3D%2718%27%20height%3D%2720%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M3%200h1v1h-1zM4%200h1v1h-1zM2%201h1v1h-1zM5%201h1v1h-1zM2%202h1v1h-1zM5%202h1v1h-1zM2%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM2%204h1v1h-1zM5%204h1v1h-1zM8%204h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM8%205h1v1h-1zM0%206h1v1h-1zM2%206h1v1h-1zM8%206h1v1h-1zM1%207h1v1h-1zM8%207h1v1h-1zM2%208h1v1h-1zM7%208h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1z%27/%3E%3C/svg%3E") center/contain no-repeat;image-rendering:pixelated}
+  & .rc-card{border-radius:0;clip-path:none}
   & .rc-foot button{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-art);font-weight:var(--px-w-strong)}
-  & .rc-foot .rc-cta{background:var(--px-btn-main)}
+  & .rc-foot :is(.rc-cta,.rc-ok:not([aria-disabled])){background:var(--px-btn-main)}
+  & .rc-foot .rc-ok[aria-disabled]{background:#1b1235e6;box-shadow:inset 0 0 0 1px var(--fl-glass-edge)}
 }
 
 /* ── 올린 뒤 ── */

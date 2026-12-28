@@ -121,7 +121,7 @@ try {
       if(!await p.locator('section.df:visible').count()&&!await fb.count()){await p.locator('.mtabs button',{hasText:'HOME'}).first().click({timeout:3000}).catch(()=>{});await p.waitForTimeout(700);if(await p.locator('section.df:visible').count())continue}
       // 저녁 전화가 와 있으면 뒤 화면이 가려지므로 먼저 넘김
       if(await click('[data-phone=decline]')){await p.waitForTimeout(700);continue}
-      if(await click('.rc-ok:not([disabled])')){await p.waitForTimeout(900);continue} // PULSE 검수
+      if(await click('.rc-ok:not([aria-disabled])')){await p.waitForTimeout(900);continue} // PULSE 검수
       if(await p.getByText('화면을 누르면 넘어가요').first().isVisible().catch(()=>false)){await p.mouse.click(500,230);await p.waitForTimeout(700);continue} // 게시 뒤 팬 반응
       // 금요일 아침 주말 약속(LINK 대화, DEC-238) · 멈춘 주 이어 가기
       if(await p.locator('.ivt-replies').count()&&await click('.ivt-back')){await p.waitForTimeout(900);continue}

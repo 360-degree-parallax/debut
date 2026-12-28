@@ -293,7 +293,7 @@ try {
         // 원고마다 처음부터 짝을 찾고, 다 대 봐도 맞는 메모가 없으면 고칠 곳이 없는 글이므로 그대로 올린다
         const draft = await p.locator('[data-review]:visible').first().getAttribute('data-review');
         if (state.draft !== draft) { state.draft = draft; state.pair = -1; }
-        if (state.pair + 1 >= pairs && await click(visible('.rc-ok'), '그대로 올리기', { max: 999 })) return true;
+        if (state.pair + 1 >= pairs && await click(visible('.rc-ok:not([aria-disabled])'), '그대로 올리기', { max: 999 })) return true;
         const n = (state.pair = (state.pair ?? -1) + 1) % pairs, per = await phrases.count();
         await cards.nth(Math.floor(n / per)).click();
         if (await click(phrases, '메모를 구절에 놓기', { nth: n % per, max: 999 })) return true;
