@@ -631,7 +631,7 @@ Codex · CONTENT-04-01 · 표승재 × 남도하 〈그거 몇 화예요?〉를 
 2026-12-21 · Codex #302 · [가상 OTT](00-bible/01-game.md#ott)와 [시안 10종](04-scenario/content-series-1221.md) 채택 기록. 원고 연결과 화면 검수 전으로 제작 진행판 수량·판정 유지.
 
 ## 제작 진행판
-- 2026-12-28 · Codex · `codex/studio-editing-plan` · [제작 도구 확장안](01-database/studio-plan.md) · 원본 편집과 결과 비교 설계. 구현 전으로 87/99, 27/33 유지.
+- 2026-12-28 · Codex · `codex/studio-editing-plan` · [제작 도구 확장안](01-database/studio-plan.md) · [#485 독립 편집기](game/studio/README.md) 7분야 116항목과 자동 플레이 비교 구현. 본편 판정 87/99, 27/33 유지. 채널별 연결은 후속.
 
 
 #305 · 첫 팀 원고 80건과 대본 154편을 연결했다. [234건 검수표](05-validation/series-234.md)에서 제보 동선과 재현 조건을 확인한다. [재편성 실측](05-validation/series-234.md)에서 전후 각 48판을 비교했다. [#308 조건부 276건](05-validation/conditional-276.md)은 게임 연결 후 24판을 검증했다. 검수 모수 510건, 기존 제작판 87/99·27/33 유지. 첫 이용자 관찰 판정은 유지한다.
