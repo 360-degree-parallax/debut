@@ -106,7 +106,7 @@ export default function feed(c) {
   const cmg = cm('good'), gain = [['', `그룹 팬덤 ${num(O.good.fandom * F.article.mult)} · 그룹 인기 ${num(O.good.popularity * F.article.mult)}`]];
   put({ id: 'OFFICIAL/article', area: 'PULSE', lane: OFF, sub: AUTO, title: '첫 기사 사진', kind: 'PULSE', when: '첫 기사에 쓸 사진을 고른 바로 뒤', who: IDS, cond: T('첫 앨범 쇼케이스를 마치고 기사 사진을 고름', at('TASK/act_showcase')),
     beats: [['bright', '쇼케이스 무대가 잘됨 이상'], ['update', '쇼케이스 무대가 아쉬움 이하']].map(([k, t]) => ({ id: k, cond: { t }, lines: [...J.official[k].map((x) => [G, x, J.official[k].length > 1 ? `${J.official[k].length}가지 가운데 하나` : undefined].filter((y) => y !== undefined)), ...cmg], after: gain })), src: 'game/src/core/feed.ts' });
-  const [ENDP] = pull(/endingPhoto='([^']+)'/), [ENDT] = pull(/photo:endingPhoto,\s*text:'([^']+)'/), [ENDB, ENDX] = pull(/'밈','(태건이 엔딩[^']+DAY )'[\s\S]*?b\.excerpt=(\[[^\]]+\])/);
+  const [ENDP] = pull(/endingPhoto='([^']+)'/), [ENDT] = pull(/photo:endingPhoto,\s*text:'([^']+)'/), [ENDB, ENDX] = pull(/'밈','(태건이 엔딩[^']+)'[\s\S]*?b\.excerpt=(\[[^\]]+\])/);
   put({ id: 'OFFICIAL/ending', area: 'PULSE', lane: OFF, sub: AUTO, title: '태건 엔딩 연습 영상', kind: 'PULSE', when: '음악방송 활동 중 · 직접 올리는 날', who: ['T02'], cond: all(T('「방송 엔딩 준비」에서 태건 개인 영상 촬영을 마침', at('SHOW/ending', null, 'solo-ok')), N('그날 공식 글을 아직 안 올림')), beats: [{ id: 'main', lines: [[G, ENDT], ['', ENDP], ['BUZZ', ENDB + '{날짜}'], ...listOf(ENDX).map((x) => ['BUZZ', x])] }], src: 'game/src/core/feed.ts' });
   // 태도 논란 기사에 입장을 밝힘(첫 두 달): 기사 내용에 맞춘 글이 공식 계정에 올라감
   const ST = [...ST0.matchAll(/title:'([^']+)',\s*body:'[^']*',\s*check:'[^']*',\s*statement:'([^']+)'/g)].map((m) => [m[1], m[2]]);

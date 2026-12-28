@@ -4,13 +4,14 @@
 //   node tools/event-apply.mjs --check     넣지 않고 지금 자료만 검사한다
 // 문제가 있는 파일은 그대로 두고 나머지를 넣는다. 같은 파일을 두 번 넣어도 결과가 같다.
 import { applyPatch, parts } from './data-patch.mjs';
+import { canEdit, cook, isCode, moved, putSource } from './source-edit.mjs';
 import { appendFileSync, existsSync, lstatSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { check } from './event-tool/check-db.mjs';
 
 const DB = 'event-db.json', DAYS = 'event-days.json';
-const BOXES = { stats: '지표', maps: '맵', events: '이벤트', start: '시작값', marks: '더한 조건 · 지표', lines: '본편 글', days: '자리', texts: '다른 글', patch: '고친 수치' };
+const BOXES = { stats: '지표', maps: '맵', events: '이벤트', start: '시작값', marks: '더한 조건 · 지표', lines: '본편 글', days: '자리', texts: '다른 글', patch: '고친 수치', src: '원본' };
 const isBox = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const one = (text) => [{ where: '', text }];
 /** 게임에 있던 이벤트 → 답 id. 넘기면 없는 이벤트 · 답을 가리키는 내용을 막는다.
@@ -54,6 +55,41 @@ export function swap(raw, from, to) {
   return raw.slice(0, start) + JSON.stringify(to).slice(1, -1) + raw.slice(end);
 }
 
+/** 문자열 · 틀 문자열 · 정규식 어디에 넣어도 같은 글이 되게 적는다: 기호마다 앞에 \를 붙인다 */
+const quoted = (t) => t.replace(/[!-/:-@[-`{-~]/g, '\\$&').replaceAll('\n', '\\n');
+/**
+ * 이벤트를 뽑는 코드(tools/event-tool)가 옮겨 적었거나 찾는 데 쓰는 글도 같이 고친다. 안 그러면 게임은 새 글, 이벤트 맵은 옛 글이 되거나 글을 못 찾아 멈춘다.
+ * 코드에 적힌 글이 원본의 일부여도 그 일부가 바뀐 만큼 따라간다. 옛 글이 게임 어디에도 남아 있지 않을 때만 고치고, 한글이 두 글자도 안 되는 말은 건드리지 않는다
+ */
+function follow(root, src, get, put) {
+  const turned = Object.entries(src).flatMap(([f, rows]) => rows.filter((r) => typeof r.v === 'string').flatMap((r) => (isCode(f) ? [[cook(r.was), cook(r.v), true], [r.was, r.v, true]] : [[r.was, r.v]]))).filter(([a, b]) => a !== b && /[가-힣]/.test(a));
+  const dir = 'tools/event-tool', home = (d) => join(root, 'game', d), files = existsSync(home(dir)) ? readdirSync(home(dir)).filter((f) => f.endsWith('.mjs')).map((f) => `${dir}/${f}`) : [];
+  if (!turned.length || !files.length) return;
+  const all = ['data', 'config', 'src'].flatMap((d) => (existsSync(home(d)) ? readdirSync(home(d), { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => /\.(json|tsx?)$/.test(f)).map((f) => (d === 'data' ? f : `${d}/${f}`)) : [])).filter((f) => f !== DB && f !== DAYS);
+  const kept = new Map(), left = (t) => { if (!kept.has(t)) { const j = JSON.stringify(t).slice(1, -1); kept.set(t, all.some((f) => { const x = get(f); return x.includes(t) || x.includes(j); })); } return kept.get(t); };
+  for (const file of files) {
+    let text = get(file);
+    const swaps = [], free = (a, b) => swaps.every((x) => b <= x.a || a >= x.b);
+    const find = (a, b, t, whole) => {
+      if ((t.match(/[가-힣]/g) ?? []).length < 2 || !free(a, b)) return;
+      for (const [was, v, inCode] of turned) {
+        const i = was.indexOf(t);
+        // 자료의 글은 칸으로 읽으므로, 긴 글 속의 짧은 말이 추출 코드에도 있는 것은 우연이다
+        if (i < 0 || (!inCode && t !== was && t.length < 12) || (t !== was && v.includes(t))) continue;
+        if (left(t)) return;
+        // 정규식은 이 글 뒤의 나머지를 이어 읽으므로 한 글자는 남겨 둔다
+        const to = moved(was, v, i, i + t.length, !whole);
+        if (to.trim() && to !== t) swaps.push({ a, b, to: quoted(to) });
+        return;
+      }
+    };
+    // 따옴표로 묶인 글 통째, 그다음 정규식과 틀 문자열 속의 토막
+    for (const m of text.matchAll(/(?=(['"])((?:(?!\1)[^\\\n]|\\.)*)\1)/g)) if (/[가-힣]/.test(m[2])) find(m.index + 1, m.index + 1 + m[2].length, cook(m[1] + m[2] + m[1]), true);
+    for (const m of text.matchAll(/[^/()'"`<>${}\\[\]^|.*+?\n]*[가-힣][^/()'"`<>${}\\[\]^|.*+?\n]*/g)) find(m.index, m.index + m[0].length, m[0], false);
+    for (const x of swaps.sort((x, y) => y.a - x.a)) text = text.slice(0, x.a) + x.to + text.slice(x.b);
+    if (swaps.length) put(file, text);
+  }
+}
 /** 파일 하나를 넣는다. get(자료 이름) = 지금 글, put = 고친 글. 문제가 있으면 목록을 돌려준다(부른 쪽이 고친 글을 버린다) */
 function merge(part, data, get, put, old) {
   if (!isBox(part)) return one('이벤트 툴에서 저장한 파일이 아니에요.');
@@ -63,12 +99,22 @@ function merge(part, data, get, put, old) {
     if (odd !== undefined) return one(`쓸 수 없는 이름이 있어요: ${odd}`);
   }
   const db = JSON.parse(get(DB)), days = JSON.parse(get(DAYS)), was = JSON.stringify([db, days]);
-  for (const [name, rows] of Object.entries(part)) if (name !== 'texts') {
+  const bad = [];
+  // 원본의 값: 적힌 자리에 고치기 전 값이 그대로 있을 때만, 그 값만 바꾼다
+  for (const [file, rows] of Object.entries(part.src ?? {})) {
+    const name = file.replace(/^data\//, '');
+    if (!canEdit(file) || !existsSync(join(data, '..', file)) || !lstatSync(join(data, '..', file)).isFile()) { bad.push(...one(`고칠 수 없는 원본 파일이에요: ${file}`)); continue; }
+    if (!Array.isArray(rows)) { bad.push(...one(`${file}에 고친 값의 모양이 맞지 않아요. 툴에서 다시 저장해 주세요.`)); continue; }
+    const next = putSource(get(name), file, rows);
+    for (const row of next.bad) bad.push(...one(`원본이 그사이 달라졌거나 넣을 수 없는 값이에요. 툴을 새로 열어 다시 고쳐 주세요: ${file} ${isCode(file) ? '' : (row?.at ?? []).join(' › ')} “${String(row?.was).slice(0, 60)}”`));
+    if (!next.bad.length) put(name, next.text);
+  }
+  if (part.src && !bad.length) follow(join(data, '../..'), part.src, get, put);
+  for (const [name, rows] of Object.entries(part)) if (name !== 'texts' && name !== 'src') {
     const to = name === 'days' ? days.scenes : (db[name] ??= {});
     for (const [id, v] of Object.entries(rows)) if (v === null) delete to[id]; else to[id] = v;
   }
   if (db.patch && !Object.keys(db.patch).length) delete db.patch;
-  const bad = [];
   // 고친 수치는 적힌 자리에 고치기 전 값이 그대로 있어야 덮인다
   for (const [id, row] of Object.entries(db.patch ?? {})) {
     const file = parts(id).file;
@@ -90,14 +136,15 @@ function merge(part, data, get, put, old) {
 
 /** 무엇을 넣었는지 한 칸에 한 줄 */
 const tell = (part) => Object.entries(part).filter(([, box]) => Object.keys(box).length)
-  .map(([name, box]) => `${BOXES[name]}: ${Object.entries(box).map(([id, v]) => (v === null ? `${id} 지움` : v.title ?? v.name ?? part.events?.[id]?.title ?? id)).join(', ')}`);
+  .map(([name, box]) => `${BOXES[name]}: ${Object.entries(box).map(([id, v]) => (name === 'src' ? `${id} ${v.length}곳` : v === null ? `${id} 지움` : v.title ?? v.name ?? part.events?.[id]?.title ?? id)).join(', ')}`);
 
 /** 파일을 차례로 넣는다. root = 저장소 폴더, old = oldIds() → { done: [{file, rows, soft}], failed: [{file, bad}] } */
 export function apply(root, files, old) {
   const data = join(root, 'game/data'), inbox = join(root, '04-scenario/event-inbox'), done = [], failed = [];
+  const at = (name) => (name.includes('/') ? join(root, 'game', name) : join(data, name)); // data 밖의 원본은 폴더까지 적힌다
   let now = new Map();
   for (const file of files) {
-    const next = new Map(now), get = (name) => next.get(name) ?? readFileSync(join(data, name), 'utf8');
+    const next = new Map(now), get = (name) => next.get(name) ?? readFileSync(at(name), 'utf8');
     let part, bad;
     try {
       if (!lstatSync(file).isFile()) throw 0; // 다른 곳을 가리키는 링크는 읽지 않는다
@@ -107,7 +154,7 @@ export function apply(root, files, old) {
     if (bad.some((x) => !x.soft)) failed.push({ file, bad });
     else { now = next; done.push({ file, rows: tell(part), soft: bad }); }
   }
-  for (const [name, text] of now) if (text !== readFileSync(join(data, name), 'utf8')) writeFileSync(join(data, name), text);
+  for (const [name, text] of now) if (text !== readFileSync(at(name), 'utf8')) writeFileSync(at(name), text);
   for (const { file } of done) if (dirname(resolve(file)) === resolve(inbox)) rmSync(file);
   return { done, failed };
 }

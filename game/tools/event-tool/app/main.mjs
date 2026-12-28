@@ -44,7 +44,9 @@ resumeWriter(); // 새로 고치기 전에 쓰던 집필 화면
 addEventListener('pagehide', saveUi);
 addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveUi());
 document.fonts?.ready.then(() => { if (ui.page === '이벤트' && ui.view === 'map' && !ui.sel) { render(); if (ui.map === '전체' && !kept) home(); } });
-window.TOOL = { ui, DATA, outlook: (id, at) => outlook(EV.get(id), at), entries, moveEvents, go, toMap, show, setView, openEvent, openItem, fit, EV, lockText, sendLink, problems, findings, undo, redo, saveUi, get mine() { return mine; }, get DB() { return DB; }, get nodes() { return nodes; } }; // 화면 시험용
+window.TOOL = { ui, DATA, outlook: (id, at) => outlook(EV.get(id), at), entries, moveEvents, go, toMap, show, setView, openEvent, openItem, openSource, setSource, fit, EV, lockText, sendLink, problems, findings, undo, redo, saveUi, get mine() { return mine; }, get DB() { return DB; }, get nodes() { return nodes; } }; // 화면 시험용
 checkSent(); // 올려 둔 것이 있으면 그 뒤 상태를 다시 본다
+import { openSource } from './db-source.mjs';
+import { setValue as setSource } from './source.mjs';
 import { mountStudio } from './studio.mjs';
 mountStudio(show, !!DATA.people);

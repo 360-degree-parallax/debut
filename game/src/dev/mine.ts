@@ -4,6 +4,8 @@ export interface Mine {
   stats?: Rows; maps?: Rows; events?: Rows; start?: Rows; marks?: Rows; lines?: Rows; days?: Rows;
   patch?: Record<string, { v: unknown; was: unknown } | null>;
   texts?: Record<string, [from: string, to: string][]>;
+  /** 원본의 값: 파일 → 자리 · 고치기 전 · 새 값. 코드에 적힌 글은 테스트 플레이에 못 덮는다 */
+  src?: Record<string, { at: (string | number)[]; was: unknown; v: unknown; key?: boolean }[]>;
 }
 /** 툴이 localStorage의 debut-test에 넣는 것 */
 export interface TestPlay {
@@ -29,6 +31,19 @@ export function fix(mine: Mine, file: string, key: string, value: unknown): unkn
     for (const k of all) at = at && (at[k] ?? (make ? (at[k] = {}) : undefined));
     if (all.length && at && (at[last] === undefined ? make : JSON.stringify(at[last]) === JSON.stringify(row.was))) at[last] = row.v;
     else if (!all.length && box[''] === row.was) box[''] = row.v;
+    value = box[''];
+  }
+  // 원본에서 고친 값
+  const kept = mine.src?.[file.includes('/') ? file : 'data/' + file] ?? [];
+  // 이름표(칸 이름)는 값을 다 넣은 뒤에. 칸의 차례는 그대로 둔다
+  for (const row of [...kept.filter((r) => !r.key), ...kept.filter((r) => r.key)]) {
+    if (key !== '' && row.at[0] !== key) continue;
+    const keys = key === '' ? ['', ...row.at] : ['', ...row.at.slice(1)], last = keys.pop()!, box = { '': value } as Record<string, any>;
+    let at: any = box;
+    for (const k of keys) at = at?.[k];
+    if (row.key) {
+      if (at && row.at.length > (key === '' ? 0 : 1) && last in at && !((row.v as string) in at)) for (const [k, v] of Object.entries(at)) { delete at[k]; at[k === last ? row.v as string : k] = v; }
+    } else if (at && at[last] === row.was) at[last] = row.v;
     value = box[''];
   }
   // 「이름　글」이나 여러 줄로 붙어 있는 자료도 그 글만 바꾼다

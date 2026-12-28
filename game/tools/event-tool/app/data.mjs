@@ -5,12 +5,12 @@ const BASE = Object.fromEntries(BOXES.map((b) => [b, (b === 'days' ? DATA.days :
 // ── 있던 이벤트를 보기 좋은 꼴로. 쪽(대목)마다 명령 목록 하나
 const sceneOf = (id) => (id.startsWith('TUT/') ? id.slice(4) : '');
 function baseView({ beats, ...e }) {
-  const seen = new Map();
+  const seen = new Map(), seats = DATA.seats?.seat[e.id] ?? []; let k = 0; // 글의 차례는 lines-of.mjs와 같다
   const nth = (at) => { if (typeof at !== 'string') return; const n = seen.get(at) ?? 0; seen.set(at, n + 1); return n; };
-  const say = ([who, text, only, at]) => ({ c: 'say', who, text, only: only || undefined, at: at ?? undefined, n: nth(at) });
+  const say = ([who, text, only, at]) => ({ c: 'say', who, text, only: only || undefined, at: at ?? undefined, n: nth(at), seat: seats[k++] });
   const pages = beats.map((b, i) => {
     const list = b.lines.map(say);
-    if (b.ask?.length) list.push({ c: 'ask', opts: b.ask.map((o) => ({ id: o.id, label: o.label, fx: o.fx, cond: o.cond, at: o.at, n: nth(o.at), list: (o.lines ?? []).map(say) })) });
+    if (b.ask?.length) list.push({ c: 'ask', opts: b.ask.map((o) => ({ id: o.id, label: o.label, fx: o.fx, cond: o.cond, at: o.at, seat: seats[k++], n: nth(o.at), list: (o.lines ?? []).map(say) })) });
     list.push(...(b.after ?? []).map(say));
     return { id: b.id, kind: b.kind ?? e.kind, wait: b.wait, cond: b.cond, first: !i, list };
   });

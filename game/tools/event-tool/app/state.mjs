@@ -6,7 +6,7 @@ import { paint, repaint, syncTop } from './frame.mjs';
 
 // ── 내 변경: 바탕 자료 위에 덮는 것
 const KEY = 'debut.tool.2';
-const shape = (x) => Object.fromEntries([...BOXES, 'texts'].map((b) => [b, isObj(x?.[b]) ? x[b] : {}]));
+const shape = (x) => Object.fromEntries([...BOXES, 'texts', 'src'].map((b) => [b, isObj(x?.[b]) ? x[b] : {}]));
 const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 let mine = shape(stored()), DB = {};
 const past = [], next = [], drafts = new Map();

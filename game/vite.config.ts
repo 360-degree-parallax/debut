@@ -34,21 +34,22 @@ const testHead = `(() => {
   } });
   const mine = t?.mine ?? {};
   const occur = t?.id === id && t.mode === 'real'; // 발생 테스트
-  window.__debutTest = { id, answers: t?.id === id ? t.answers ?? [] : [], mine, mode: occur ? 'real' : undefined, day: occur ? t.day : undefined, fix: (file, key, value) => fix(mine, file, key, value) };
+  window.__debutTest = { id, answers: t?.id === id ? t.answers ?? [] : [], mine, mode: occur ? 'real' : undefined, day: occur ? t.day : undefined, fix: (file, key, value) => fix(mine, file, key, value),
+    name: (file, key) => mine?.src?.[file.includes('/') ? file : 'data/' + file]?.find((r) => r.key && r.at.length === 1 && r.was === key)?.v ?? key };
 })()`;
 const testPlay = () => ({
   name: 'test-play', enforce: 'post' as const,
   apply: (_: unknown, env: { mode: string }) => env.mode !== 'release' && !process.env.VITEST,
   transformIndexHtml: (html: string) => html.replace(/<meta charset[^>]*>/, (meta) => `${meta}\n  <script>${testHead}</script>`),
   transform(code: string, id: string) {
-    const file = /\/game\/data\/([\w-]+\.json)$/.exec(id)?.[1];
+    const file = /\/game\/(?:data\/|(?=config\/))((?:config\/)?[\w-]+\.json)$/.exec(id)?.[1];
     if (!file) return;
     const wrap = (key: string, value: string) => `/*#__PURE__*/ $fix(${key}, ${value})`;
     const body = code
       .replace(/^export const (\S+) = (.*);$/gm, (_, key, value) => `export const ${key} = ${wrap(JSON.stringify(key), value)};`)
-      .replace(/^ {2}("(?:[^"\\]|\\.)*"): (.*),$/gm, (_, key, value) => `  ${key}: ${wrap(key, value)},`)
+      .replace(/^ {2}("(?:[^"\\]|\\.)*"): (.*),$/gm, (_, key, value) => `  [$name(${key})]: ${wrap(key, value)},`)
       .replace(/^export default (\/\*#__PURE__\*\/ .*?|\[.*\]);?$/m, (_, value) => `export default ${wrap("''", value)};`);
-    return { code: `const $fix = (key, value) => globalThis.__debutTest?.fix(${JSON.stringify(file)}, key, value) ?? value;\n${body}`, map: null };
+    return { code: `const $fix = (key, value) => globalThis.__debutTest?.fix(${JSON.stringify(file)}, key, value) ?? value, $name = (key) => globalThis.__debutTest?.name(${JSON.stringify(file)}, key) ?? key;\n${body}`, map: null };
   },
 });
 

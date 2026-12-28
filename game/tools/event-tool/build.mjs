@@ -12,6 +12,7 @@ import { KINDS, MOVE } from './move/index.mjs';
 import * as linkMove from './move/link.mjs';
 import * as pulseMove from './move/pulse.mjs';
 import { RANGE } from './move/range.mjs';
+import { places } from '../source-edit.mjs';
 import { core, data, GAME, read, rules } from './load.mjs';
 import { peelAll } from './val.mjs';
 import main from './main.mjs';
@@ -19,9 +20,14 @@ import { memberSettings } from './member-data.mjs';
 import { base } from './main-lib.mjs';
 import { APT, blank, IDS, leaves, NAME, SKILL, uniq } from './names.mjs';
 import post from './post.mjs';
+import { linesOf as saysOf } from './lines-of.mjs';
+import { seatLines } from './seat-lines.mjs';
+import { codeTexts, jsonFiles, pack, source, text } from './source.mjs';
 import talk from './talk.mjs';
 
 export const events = [...main, ...talk, ...after, ...post];
+/** 다듬기 전의 글. 원본 자리는 이것으로 정한다 */
+const RAW = events.map((e) => ({ id: e.id, src: e.src, lines: saysOf(e).map(String) }));
 const byId = new Map(events.map((e) => [e.id, e])), mine = new Set(main), sceneOf = (id) => id.startsWith('TUT/');
 const asks = (b) => b.ask ?? [], linesOf = (b) => [...b.lines, ...asks(b).flatMap((o) => o.lines ?? []), ...(b.after ?? [])];
 const conds = (e) => [e.cond, ...e.beats.flatMap((b) => [b.cond, ...asks(b).map((o) => o.cond)])];
@@ -105,6 +111,27 @@ export const DATA = { outfits: about.outfits, events, vals, src, files: used, st
 /** 글이 툴에 하나도 안 나오는 자료: 화면 글 · 설정 · 그림과 소리의 이름. 새 자료 파일은 추출기가 읽게 하거나, 이벤트가 아니면 여기에 적는다 */
 const OTHER = new Set(`activity-art album-board ambience bank-art bgm costume-products day-running day-title desk dialogue-art empty-preview eval-art exit-art expression-alias fan-archive feed-ui first-cast fx-ui goal-art hints home-a home-day home-night home-sun link-voice me-room meeting-scene member-art member-colors name-phone naming notebook-notes notebook-pages notebook-ui offer-card oneliners open-up poster practice-live practice-notes pulse-aliases pulse-bonus pulse-follows pulse-ids record-shop rel-fx-ui relmap roster-profile roster-seeds scene-map scene-stand sfx sound-ui start-ui studio-map studio-week-ui talk-rewards talk-ui team-record today track-names turn-ui vn-art voice-clips wardrobe week-art week-extra win-art`.split(' ').map((f) => f + '.json'));
 
+let kept;
+/** 원본(파일의 모든 값 · 코드의 글)과 이벤트 줄마다의 원본 자리. 추출을 한 번 더 돌려 십몇 초 걸리므로 만들 때만 부른다 */
+export function origin() {
+  if (kept) return kept;
+  const src = source(), { segs, seats, count, left } = seatLines(RAW, src), names = [], rows = [], no = new Map();
+  const put = (n) => { if (!no.has(n)) { const { file, at, part } = segs[n]; if (!names.includes(file)) names.push(file); no.set(n, rows.push([names.indexOf(file), at, part]) - 1); } return no.get(n); };
+  const seat = Object.fromEntries(Object.entries(seats).map(([id, l]) => [id, l.map((s) => (s === 'say' ? -1 : s === 'num' ? -2 : s === null ? -3 : s.length === 1 ? put(s[0]) : s.map(put)))]));
+  return (kept = { src, count, left, data: { files: names, rows, seat } });
+}
+/** 원본이 이벤트 맵에 빠짐없이, 똑같이 들어갔는가 */
+export function mismatches() {
+  const { src, left, data } = origin(), out = left.map((x) => `${x.id}　원본 자리를 찾지 못한 글: “${x.text.slice(0, 60)}”`), kitJson = JSON.parse(JSON.stringify(pack(src)));
+  for (const f of jsonFiles()) if (JSON.stringify(kitJson.json[f]) !== JSON.stringify(JSON.parse(text(f)))) out.push(`game/${f}　이벤트 맵의 값이 원본과 다름`);
+  for (const [f, list] of Object.entries(kitJson.code)) {
+    const now = text(f), at = codeTexts(f, now);
+    if (at.length !== list.length || list.some(([raw, nth, of], i) => { const p = places(now, raw); return p.length !== of || p[nth] !== at[i].start; })) out.push(`game/${f}　이벤트 맵의 글이 원본과 다름`);
+  }
+  for (const e of events) if (data.seat[e.id]?.length !== saysOf(e).length) out.push(`${e.id}　글의 수와 원본 자리의 수가 다름`);
+  return out;
+}
+
 export function problems() {
   const out = [], seen = new Set(), texts = new Set(), bad = (id, why) => out.push(`${id}　${why}`);
   for (const e of events) {
@@ -143,13 +170,14 @@ export const SCRIPT = await (async () => {
 export const STYLES = ['app.css', ...readdirSync(join(import.meta.dirname, 'app')).filter((f) => f.endsWith('.css')).sort().map((f) => 'app/' + f)];
 
 export function page() {
-  const own = (f) => read('tools/event-tool/' + f), json = JSON.stringify(DATA).replaceAll('<', '\\u003c');
+  const own = (f) => read('tools/event-tool/' + f), safe = (o) => JSON.stringify(o).replaceAll('<', '\\u003c'), { src, data: seats } = origin(), json = safe({ ...DATA, seats });
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DEBUT 이벤트 툴</title>
 <style>@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-display:swap;src:url(PretendardVariable.woff2) format("woff2")}
 ${STYLES.map(own).join('\n')}</style></head>
 <body><div id="app"></div>
 <script type="application/json" id="data">${json}</script>
+<script type="application/json" id="source">${safe(pack(src))}</script>
 <script>${SCRIPT}</script></body></html>
 `;
 }
@@ -158,7 +186,9 @@ async function run(args) {
   const arg = (k) => { const i = args.indexOf(k); return i < 0 ? undefined : args[i + 1]; };
   const write = (file, text) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); return file; };
   if (args.includes('--check')) {
-    const bad = problems();
+    const bad = [...problems(), ...mismatches()], { src, count } = origin();
+    const leaves = (v) => (v && typeof v === 'object' ? Object.values(v).reduce((n, x) => n + leaves(x), 0) : 1);
+    console.log(`원본 대조　자료 ${Object.keys(src.json).length}개 파일의 값 ${Object.values(src.json).reduce((n, o) => n + leaves(o), 0)}개 · 코드 ${Object.keys(src.code).length}개 파일의 글 ${Object.values(src.code).flat().length}개 · 이벤트 글 ${count.전체}줄(이벤트 맵이 지은 설명 ${count.설명 + count.수치}줄)`);
     about.notes.forEach((x) => console.log('알림　' + x));
     bad.forEach((x) => console.log(x));
     console.log(bad.length ? `고칠 것이 ${bad.length}개 있어요.` : `이벤트 ${events.length}개에 문제가 없어요.`);

@@ -13,6 +13,8 @@ import { dropMap } from './panel.mjs';
 import { dropEvent, dropStat, isNew, openItem } from './database.mjs';
 import { playAs } from './event-page.mjs';
 import { blockProblems } from './blocks.mjs';
+import { dropRow, edited, eventsAt, setValue as setSource } from './source.mjs';
+import { fileTitle, openSource } from './db-source.mjs';
 import { checkSent, sendLine, sendState } from './github.mjs';
 
 // ── 내 변경 · 파일 · GitHub · 테스트 플레이
@@ -34,6 +36,7 @@ function changes() {
   for (const id in mine.days) { const r = DB.days[id], ev = isNew(id) ? id : 'TUT/' + id; if (!r && mine.events[id] === null) continue; out.push({ kind: '자리', name: title(ev), note: !r ? '맵에서 뺌' : r.map ? `${mapName(r.map)} ${r.lane} · ${whenText(r)}` : `${BASE.days[id] ? whenText(BASE.days[id]) + ' → ' : ''}${whenText(r)}`, id: ev, back: drop('days', id) }); }
   for (const id in mine.lines) out.push({ kind: '글', name: title('TUT/' + id), note: `${DB.lines[id]?.length ?? 0}줄 고침`, id: 'TUT/' + id, lost: mine.lines[id]?.some((x) => !lineAt.has('TUT/' + id + '\n' + x.at)), back: drop('lines', id) });
   for (const [f, list] of Object.entries(mine.texts)) for (const [a, b] of list) { const id = textAt.get(f + '\n' + a); out.push({ kind: '글', name: id ? title(id) : '못 찾은 글', note: b, id, lost: !id, back: () => edit(() => { mine.texts[f] = mine.texts[f].filter(([x]) => x !== a); }) }); }
+  for (const x of edited()) if (x.state !== 'done') { const id = x.state === 'ok' ? eventsAt(x.file, x.at)[0] : undefined, cut = (v) => String(v).replace(/\s+/g, ' ').slice(0, 40); out.push({ kind: '원본', name: id ? title(id) : fileTitle(x.file), note: `${cut(x.was)} → ${cut(x.now)}`, open: x.state === 'ok' ? () => openSource(x.file, x.at) : undefined, lost: x.state === 'lost', back: () => (x.state === 'ok' ? setSource(x.file, x.at, x.was) : dropRow(x.file, x.row)) }); }
   for (const key in mine.marks) { const id = key.slice(0, key.lastIndexOf('#')), m = DB.marks[key]; out.push({ kind: m?.at ? '자리' : '지표', name: title(id), note: !m ? '더했던 것을 뺌' : [m.at && EV.get(id)?.when, m.limits && '원래 지표 기준', m.if && '나오는 조건', Object.keys(m.fx ?? {}).some(Boolean) && '답의 지표', m.fx?.[''] && '다 보면 바뀌는 지표'].filter(Boolean).join(' · '), id, back: drop('marks', key) }); }
   for (const id in mine.start) out.push({ kind: '시작값', name: NAME[id] ?? id, note: Object.entries(DB.start[id] ?? {}).map(([k, v]) => `${STAT.get(k)?.name ?? '지운 지표'} ${v}`).join(', ') || '처음 값으로', open: () => openItem('멤버', id), back: drop('start', id) });
   return out;
@@ -51,7 +54,7 @@ const fileName = () => `${stamp()}-${(changes()[0]?.name ?? '변경').replace(/[
 function saveFile() { const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(mine, null, 1)], { type: 'application/json' })), download: fileName() }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('파일로 받았어요.'); }
 async function loadFile(f) {
   let x; try { x = JSON.parse(await f.text()); } catch { /* 아래에서 알림 */ }
-  if (!isObj(x) || ![...BOXES, 'texts'].some((b) => isObj(x[b]))) return toast('이 툴에서 받은 파일이 아니에요. 다른 파일을 골라 주세요.');
+  if (!isObj(x) || ![...BOXES, 'texts', 'src'].some((b) => isObj(x[b]))) return toast('이 툴에서 받은 파일이 아니에요. 다른 파일을 골라 주세요.');
   travelTo(x); toast('파일을 불러왔어요.', '되돌리기', undo);
 }
 const LIMIT = 7500, REPO = 'https://github.com/360-degree-parallax/debut';

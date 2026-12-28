@@ -1,3 +1,5 @@
+import { inline, now, seat, seatsOf, setShown, setValue as setSource } from './source.mjs';
+import { fileTitle, openSource } from './db-source.mjs';
 import { limitKey } from '../grades.mjs';
 import { originalFields } from './original.mjs';
 import { supportsGrade } from './reach.mjs';
@@ -236,14 +238,26 @@ function oldPage(v, inPane) {
 }
 function oldSay(v, c, at, i) {
   const only = c.only && h('i', {}, c.only);
+  const first = c.was ?? c.text, tag = seatTag(c);
+  if (typeof c.at !== 'string' && inline(c, first)) return h('div.say', { 'data-at': at }, h('b.lab', {}, c.who), h('div', {}, only, typed('p', c.text, '글', (t) => { c.text = t; told(setShown(c, first, t), c); }, { must: true })), h('span.side', {}, h('span.tools', {}, c.was !== undefined && iconBtn('undo', '처음 글로', () => { setShown(c, first, first); repaint(); }, 'x.del'), tag)));
   if (typeof c.at === 'number') return h('div.say', { 'data-at': at }, h('b.lab', {}, c.who), h('div', {}, only, typed('p', c.text, '글', (t) => editText(c, t), { must: true })), h('span.side', {}, h('span.tools', {}, c.was !== undefined && iconBtn('undo', '처음 글로', () => { editText(c, c.was); repaint(); }, 'x.del'))));
-  if (typeof c.at !== 'string') return h('div.say.fix', {}, h('b.lab', {}, c.who), h('div', {}, only, h('p', {}, c.text)));
+  if (typeof c.at !== 'string') return h('div.say.fix', {}, h('b.lab', {}, c.who), h('div', {}, only, h('p', {}, c.text)), tag && h('span.side', {}, h('span.tools', {}, tag)));
   if (c.gone) return h('div.say.gone', {}, h('b.lab', {}, c.who), h('div', {}, h('p', {}, c.text)), h('span.side', {}, h('span.tools', {}, iconBtn('undo', '뺀 줄 되살리기', () => editLine(v.id, c, (s) => { s.first = undefined; }), 'x.del'))));
   const added = c.i !== undefined, fix = (who, text, soft) => editLine(v.id, c, (s) => { const t = rowText(added ? '' : c.at, who, text); if (added) s.more[c.i] = t; else s.first = t; }, soft);
   const NAMES = ['', '나', '대표', ...Object.values(NAME)], nameIn = added ? c.who : readRow(c.at).who, back = (w) => (!added && w === c.who ? nameIn : w);
   const insert = () => { const to = at.split(':'); ui.want = `${to[0]}:${to.slice(1, -1).map((x) => x + ':').join('')}${i + 1}`; editLine(v.id, c, (s) => s.more.splice(added ? c.i + 1 : 0, 0, (c.who ? c.who + '　' : '') + '')); };
   return h('div.say' + (c.who ? '' : '.note') + (added ? '.new' : ''), { 'data-at': at }, whoPick(c.who, NAMES, (w) => { fix(w, c.text); }), h('div', {}, only, typed('p', c.text, '글을 적어 주세요', (t) => { c.text = t; fix(back(c.who), t, true); }, { must: !added, enter: insert })),
-    h('span.side', {}, h('span.tools', {}, c.was !== undefined && iconBtn('undo', '처음 글로', () => editLine(v.id, c, (s) => { s.first = undefined; })), iconBtn('plus', '아래에 줄 넣기', insert), iconBtn('x', '줄 빼기', () => editLine(v.id, c, (s) => { if (added) s.more.splice(c.i, 1); else s.first = null; }), 'x.del'))));
+    h('span.side', {}, h('span.tools', {}, c.was !== undefined && iconBtn('undo', '처음 글로', () => editLine(v.id, c, (s) => { s.first = undefined; })), iconBtn('plus', '아래에 줄 넣기', insert), iconBtn('x', '줄 빼기', () => editLine(v.id, c, (s) => { if (added) s.more.splice(c.i, 1); else s.first = null; }), 'x.del'), tag)));
+}
+/** 이 글이 적힌 원본으로 가는 단추. 이벤트 맵이 지은 설명에는 없다 */
+function seatTag(c) {
+  const l = seatsOf(c); if (!l.length) return false;
+  const s = seat(l[0]); return iconBtn('out', `원본 보기 · ${fileTitle(s.file)}`, () => openSource(s.file, s.at), 'x.toseat');
+}
+/** 고친 뒤 같은 글이 남아 있으면 함께 고칠지 묻는다 */
+function told({ bad, left, tag }, c) {
+  if (bad) return toast(bad);
+  if (left || tag) { const s = seat(seatsOf(c)[0]); toast(tag ? '이 말은 게임이 다른 자료를 찾는 이름표로도 써요. 따로 바꾸면 짝을 못 찾을 수 있어요.' : `똑같은 글이 원본에 ${left}곳 더 있어요.`, '모두 함께 고치기', () => { setSource(s.file, s.at, now(s.file, s.at), { all: true }); }); }
 }
 /** 답에 적힌 원래 수치. 고칠 수 있으면 − ＋ 단추, 아니면 글(누르면 까닭) */
 function fxStep(v, p, o, text, i) {
@@ -258,8 +272,9 @@ function fxStep(v, p, o, text, i) {
 const plusText = (n) => (n < 0 ? '−' : '+') + Math.abs(n);
 function oldOpt(v, p, o, all, n) {
   const key = markKey(v.id, p.id), to = (byAns.get(v.id + '|' + o.id) ?? []).filter((x) => EV.has(x) && !EV.get(x).old), fold = `${key}=${o.id}`;
-  const rename = (t) => (typeof o.at === 'number' ? editText({ ...o, text: undefined }, t) : editLine(v.id, o, (s) => { s.first = '▸ ' + t; }, true));
-  return h('div.arm', {}, h('div.cmd', {}, o.at === undefined ? h('b', {}, o.label) : typed('b', o.label, '답', rename, { must: true })), rows(o.cond).map((c) => h('i.when', {}, textOf(c))),
+  const first = o.was ?? o.label, here = typeof o.at !== 'string' && inline(o, first);
+  const rename = (t) => (here ? told(setShown(o, first, t), o) : typeof o.at === 'number' ? editText({ ...o, text: undefined }, t) : editLine(v.id, o, (s) => { s.first = '▸ ' + t; }, true));
+  return h('div.arm', {}, h('div.cmd', {}, o.at === undefined && !here ? h('b', {}, o.label) : typed('b', o.label, '답', rename, { must: true }), seatTag(o)), rows(o.cond).map((c) => h('i.when', {}, textOf(c))),
     v.old || o.id === 'line' || (deafAns(v.id, p.id, o.id) && !o.more?.length) ? [h('div.fxs', {}, (o.fx ?? []).map((f) => h('span.tag.k-지표.set', {}, f))), !v.old && o.id !== 'line' && h('p.none', {}, '게임이 이 답을 따로 적지 않아서 지표를 더할 수 없어요.')] : fxChips(o.fx?.map((f, i) => fxStep(v, p, o, f, i)), o.more, editFx(key, o.id), v.who, [quickFx({ who: (v.who ?? []).find((x) => NAME[x]) ?? MEMBERS[0].id, add: (f) => editFx(key, o.id)((l) => putFx(l, f)), others: all.map((x, i) => ({ n: CIRC[i], label: x.label, add: (f) => editFx(key, x.id)((l) => putFx(l, f)), skip: x === o || x.id === 'line' || deafAns(v.id, p.id, x.id) })).filter((x) => !x.skip) }), plus('이어지는 이벤트', () => follow(v, p, o))]),
     to.length ? h('small.none', {}, '이어짐: ' + to.map((x) => EV.get(x).title).join(', ')) : null,
     o.list.length ? h('details', { open: ui.open.has(fold), ontoggle: (ev) => (ev.target.open ? ui.open.add(fold) : ui.open.delete(fold)) }, h('summary', {}, `고른 뒤 ${o.list.length}줄`), o.list.map((c, i) => oldSay(v, c, `${p.id}:${o.id}:${i}`, i))) : null);
