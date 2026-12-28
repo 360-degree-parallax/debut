@@ -77,7 +77,7 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [day('free-T01')]: .53, [day('camera-T01')]: .49, [day('photo-T02')]: .54, [day('photo-T20')]: .48,
   [day('dorm-T01')]: .51, [day('camera-T02')]: .57, [day('adshoot-T01')]: .51, [day('adshoot-T02')]: .54,
   [day('free-T02')]: .54, [day('photo-T03')]: .48, [practice('T03-dance07-bad')]: .54, [practice('T20-charm04-mid')]: .49,
-  [practice('T03-charm06-good')]: .46, [practice('T20-mock-good')]: .53, [practice('T02-rap-mid')]: .50,
+  [practice('T03-charm06-good')]: .42, [practice('T20-mock-good')]: .53, [practice('T02-rap-mid')]: .50,
   [practice('T03-rap-bad')]: .45, [practice('T03-dance-good')]: .42,
   // 새로 고른 그림 5장(DEC-426)
   [day('letter-T20')]: .51, [practice('T03-vocal11-good')]: .62,
@@ -144,6 +144,27 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T02-vocal04-good')]: .52, [practice('T02-vocal05-good')]: .48, [practice('T02-vocal11-good')]: .50, [practice('T03-vocal06-good')]: .48,
   [practice('T03-vocal10-good')]: .47, [practice('T20-vocal02-good')]: .47, [practice('T20-vocal04-good')]: .42, [practice('T20-vocal10-good')]: .48,
   [practice('T02-vocal06-good')]: .48, [practice('T20-vocal09-good')]: .50, [practice('T02-vocal01-mid')]: .53,
+  // 새로 고른 그림 77장(DEC-437)
+  [practice('T01-dance02-good')]: .50, [practice('T01-dance04-good')]: .46, [practice('T01-dance07-good')]: .46, [practice('T01-dance08-mid')]: .45,
+  [practice('T01-dance09-mid')]: .53, [practice('T03-dance04-mid')]: .53, [practice('T20-dance05-good')]: .52, [practice('T01-rap03-mid')]: .50,
+  [practice('T02-rap09-good')]: .50, [practice('T03-rap02-mid')]: .43, [practice('T20-rap07-good')]: .54, [practice('T02-charm01-mid')]: .48,
+  [practice('T02-charm03-mid')]: .49, [practice('T02-charm04-good')]: .47, [practice('T02-charm05-good')]: .45, [practice('T03-charm04-good')]: .56,
+  [practice('T03-charm07-good')]: .53, [practice('T20-charm01-mid')]: .52, [practice('T20-charm01-good')]: .47, [practice('T20-charm03-mid')]: .50,
+  [practice('T20-charm06-mid')]: .50, [practice('T20-charm07-good')]: .50, [practice('T01-charm01-good')]: .56, [practice('T01-clinic-good')]: .50,
+  [practice('T01-rehearsal-good')]: .45, [practice('T02-clinic-good')]: .63, [practice('T02-leave-mid')]: .50, [practice('T02-rehearsal-good')]: .48,
+  [practice('T02-rehearsal-mid')]: .48, [practice('T03-clinic-good')]: .47, [practice('T03-mock-mid')]: .50, [practice('T20-clinic-mid')]: .48,
+  [practice('T01-rap07-mid')]: .48, [practice('T20-rap02-mid')]: .44, [practice('T01-charm03-mid')]: .45, [practice('T02-charm04-mid')]: .48,
+  [practice('T03-charm03-mid')]: .49, [practice('T03-charm04-mid')]: .52, [practice('T20-rap01-mid')]: .50, [practice('T01-charm06-good')]: .50,
+  [practice('T02-charm06-good')]: .47, [practice('T02-charm07-mid')]: .53, [practice('T01-vocal02-bad')]: .43, [practice('T01-vocal03-bad')]: .50,
+  [practice('T01-vocal05-bad')]: .47, [practice('T01-vocal06-bad')]: .48, [practice('T01-vocal07-bad')]: .44, [practice('T01-vocal11-bad')]: .40,
+  [practice('T02-vocal06-bad')]: .50, [practice('T02-vocal11-bad')]: .48, [practice('T03-vocal07-bad')]: .50, [practice('T03-vocal08-bad')]: .38,
+  [practice('T01-dance05-bad')]: .50, [practice('T02-dance01-bad')]: .47, [practice('T02-dance11-bad')]: .50, [practice('T03-dance03-bad')]: .44,
+  [practice('T03-dance06-bad')]: .55, [practice('T03-dance10-bad')]: .53, [practice('T20-dance06-bad')]: .50, [practice('T01-rap01-bad')]: .50,
+  [practice('T01-rap03-bad')]: .55, [practice('T01-rap04-bad')]: .48, [practice('T01-rap07-bad')]: .50, [practice('T01-rap08-bad')]: .44,
+  [practice('T01-rap09-bad')]: .50, [practice('T03-rap04-bad')]: .50, [practice('T03-rap05-bad')]: .48, [practice('T03-rap09-bad')]: .53,
+  [practice('T20-rap05-bad')]: .44, [practice('T20-rap07-bad')]: .50, [practice('T20-rap09-bad')]: .53, [practice('T02-rap06-bad')]: .48,
+  [practice('T01-charm02-bad')]: .40, [practice('T01-charm07-bad')]: .48, [practice('T03-charm01-bad')]: .53, [practice('T03-charm07-bad')]: .53,
+  [practice('T20-charm06-bad')]: .48,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
