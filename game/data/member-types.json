@@ -1,0 +1,61 @@
+{
+  "status": "초안",
+  "types": [
+    {
+      "id": "watch",
+      "name": "관찰형 · OBSERVER",
+      "does": "영상에서 생략해도 될 구간을 찾아요"
+    },
+    {
+      "id": "care",
+      "name": "돌봄형 · KEEPER",
+      "does": "아직 차례가 안 온 사람부터 찾아요"
+    },
+    {
+      "id": "match",
+      "name": "조율형 · HARMONIZER",
+      "does": "둘이 같이 할 수 있게 동선을 바꿔요"
+    },
+    {
+      "id": "compete",
+      "name": "경쟁형 · CHALLENGER",
+      "does": "한 번씩 해 보고 더 나은 쪽을 쓰자고 해요"
+    },
+    {
+      "id": "dig",
+      "name": "몰입형 · SEEKER",
+      "does": "계속 걸리는 한 마디만 따로 연습해요"
+    },
+    {
+      "id": "lift",
+      "name": "활력형 · SPARK",
+      "does": "다들 모이게 짧은 게임을 시작해요"
+    }
+  ],
+  "members": {
+    "T01": "watch",
+    "T02": "care",
+    "T03": "match",
+    "T04": "dig",
+    "T05": "lift",
+    "T06": "care",
+    "T07": "dig",
+    "T08": "watch",
+    "T09": "dig",
+    "T10": "lift",
+    "T11": "match",
+    "T12": "lift",
+    "T13": "care",
+    "T14": "match",
+    "T15": "watch",
+    "T16": "compete",
+    "T17": "compete",
+    "T18": "dig",
+    "T19": "care",
+    "T20": "compete",
+    "T21": "dig",
+    "T22": "dig",
+    "T23": "match",
+    "T24": "lift"
+  }
+}
