@@ -59,7 +59,7 @@ const port = () => new Promise((ok, no) => { const s = net(); s.once('error', no
 const kids = new Set();
 const start = (cmd, env, log) => {
   const fd = openSync(log, 'w');
-  const c = spawn(cmd[0], cmd.slice(1), { stdio: ['ignore', fd, fd], detached: true, env: { ...process.env, ...env } });
+  const c = spawn(cmd[0], cmd.slice(1), { stdio: ['ignore', fd, fd], detached: true, env: { ...process.env, PLAIN_EVENTS: '1', ...env } });
   closeSync(fd); kids.add(c); c.once('exit', () => kids.delete(c)); return c;
 };
 const stop = (c) => { try { process.kill(-c.pid); } catch { /* 이미 끝남 */ } };
