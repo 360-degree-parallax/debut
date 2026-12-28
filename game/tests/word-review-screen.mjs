@@ -56,7 +56,7 @@ try {
         for (const f of all('.rc-foot button')) if (cards.some((c) => hit(c, f))) out.push('메모와 단추');
         const boxes = [...document.querySelectorAll('.rc-card')];
         if (boxes.some((c) => { const b = c.getBoundingClientRect(); return b.top < 0 || b.left < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1; })) out.push('메모 카드가 화면 밖');
-        if (boxes.some((c) => c.scrollHeight > c.clientHeight + 1)) out.push('메모 글이 카드에서 잘림');
+        if (boxes.some((c) => c.querySelector('.rc-memo').offsetTop + c.querySelector('.rc-memo').offsetHeight > c.clientHeight + 1)) out.push('메모 글이 카드에서 잘림');
         for (const f of all('.rc-foot button')) if (f.height < 43.5) out.push('낮은 단추');
         return out;
       });

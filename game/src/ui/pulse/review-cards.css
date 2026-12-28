@@ -36,13 +36,16 @@ html:has(.wr.wr.rc[data-review]) .mtabs { visibility:hidden; }
 .wrap.app .wr.rc .rc-say { position:absolute; left:calc(var(--k) * 44); bottom:calc(var(--k) * 172); margin:0; z-index:9; text-shadow:0 1px 8px #0b0618; pointer-events:none; font-size:max(12px, calc(var(--k) * 14)); font-weight:700; color:var(--fl-mint); }
 .wrap.app .wr.rc.has-photo .rc-say { left:calc(var(--k) * 256); }
 .wrap.app .wr.rc .rc-cards { display:block; }
-.wrap.app .wr.rc .rc-card { position:absolute; bottom:calc(var(--k) * 20); width:calc(var(--k) * 228); height:calc(var(--k) * 118); min-height:96px; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:calc(var(--k) * 4); padding:calc(var(--k) * 13) calc(var(--k) * 15); text-align:left; color:#fff; border:0; border-radius:calc(var(--k) * 16); background:linear-gradient(172deg, #3b2572, #1d1239 62%); box-shadow:inset 0 2px #b79bff, 0 -10px 34px #05020f; transform-origin:50% 100%; transition:transform .18s, bottom .18s, filter .18s; touch-action:none; user-select:none; }
+.wrap.app .wr.rc .rc-card { position:absolute; bottom:calc(var(--k) * 19); width:calc(var(--k) * 228); height:calc(var(--k) * 106); min-height:0; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:calc(var(--k) * 4); padding:calc(var(--k) * 13) calc(var(--k) * 15); text-align:left; color:#fff; border:0; border-radius:calc(var(--k) * 16); background:none; isolation:isolate; transform-origin:50% 100%; transition:transform .18s, bottom .18s, filter .18s; touch-action:none; user-select:none; }
 .wrap.app .wr.rc .rc-card.n0 { left:calc(50% - var(--k) * 114 - max(var(--k) * 212, 160px)); transform:rotate(-9deg); z-index:4; }
-.wrap.app .wr.rc .rc-card.n1 { left:calc(50% - var(--k) * 114); z-index:5; bottom:calc(var(--k) * 30); }
+.wrap.app .wr.rc .rc-card.n1 { left:calc(50% - var(--k) * 114); z-index:5; bottom:calc(var(--k) * 24); }
 .wrap.app .wr.rc .rc-card.n2 { left:calc(50% - var(--k) * 114 + max(var(--k) * 212, 160px)); transform:rotate(9deg); z-index:6; }
+/* 카드 그림만 화면 아래로 이어져 잘려 보임. 누르는 자리와 글은 화면 안에 둠 */
+.wrap.app .wr.rc .rc-card::before { content:''; position:absolute; z-index:-1; inset:0 0 calc(var(--k) * -60); background:linear-gradient(172deg, #3b2572, #1d1239 62%); box-shadow:inset 0 2px #b79bff, 0 -10px 34px #05020f; }
 .wrap.app .wr.rc.rc-picking .rc-card:not([aria-pressed=true], .moving) { filter:brightness(.72); }
-.wrap.app .wr.rc .rc-cards .rc-card[aria-pressed=true] { z-index:9; bottom:calc(var(--k) * 42); transform:rotate(-2deg) scale(1.05); background:linear-gradient(172deg, #7a4dff, #3a2088 70%); box-shadow:inset 0 0 0 2px var(--fl-mint), 0 0 40px #bafffc66; }
-.wrap.app .wr.rc .rc-card.moving { z-index:20; transition:none; box-shadow:inset 0 0 0 2px #bafffc, 0 0 34px #bafffc88; }
+.wrap.app .wr.rc .rc-cards .rc-card[aria-pressed=true] { z-index:9; bottom:calc(var(--k) * 42); transform:rotate(-2deg) scale(1.05); }
+.wrap.app .wr.rc .rc-card:is([aria-pressed=true], .moving)::before { bottom:calc(var(--k) * -14); background:linear-gradient(172deg, #7a4dff, #3a2088 70%); box-shadow:inset 0 0 0 2px var(--fl-mint), 0 0 40px #bafffc66; }
+.wrap.app .wr.rc .rc-card.moving { z-index:20; transition:none; }
 .rc-from { font-size:max(11px, calc(var(--k) * 13)); font-weight:700; color:#cbb8ff; }
 .rc-memo { font-size:max(12px, calc(var(--k) * 15)); line-height:1.42; font-weight:700; letter-spacing:-.02em; }
 .wrap.app .wr.rc .rc-foot { display:contents; }
@@ -132,10 +135,10 @@ html[data-fitted] .rr .rr-after { inset:0; }
 
 /* 좁은 가로 화면: 메모가 양쪽 단추를 덮지 않게 가운데로 모으고 기울기를 줄임. */
 @media (max-width: 960px) {
-  .wrap.app .wr.rc .rc-cards .rc-card { width:23.5%; min-height:0; height:calc(var(--k) * 120); padding:calc(var(--k) * 11) 9px; gap:2px; }
-  .wrap.app .wr.rc .rc-card.n0 { left:14.5%; transform:rotate(-5deg); bottom:calc(var(--k) * 12); }
+  .wrap.app .wr.rc .rc-cards .rc-card { width:23.5%; min-height:0; height:calc(var(--k) * 108); padding:calc(var(--k) * 11) 9px; gap:2px; }
+  .wrap.app .wr.rc .rc-card.n0 { left:14.5%; transform:rotate(-5deg); bottom:calc(var(--k) * 10); }
   .wrap.app .wr.rc .rc-card.n1 { left:38%; bottom:calc(var(--k) * 18); }
-  .wrap.app .wr.rc .rc-card.n2 { left:61.5%; transform:rotate(5deg); bottom:calc(var(--k) * 12); }
+  .wrap.app .wr.rc .rc-card.n2 { left:61.5%; transform:rotate(5deg); bottom:calc(var(--k) * 10); }
   .wrap.app .wr.rc .rc-memo { line-height:1.28; }
   .wrap.app .wr.rc .rc-foot :is(.rc-hold, .rc-block) { left:1%; width:11%; }
   .wrap.app .wr.rc .rc-foot :is(.rc-ok, .rc-cta) { right:1%; width:12.5%; padding:0 2px; }
