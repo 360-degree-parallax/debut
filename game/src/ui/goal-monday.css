@@ -64,7 +64,6 @@
 .wrap.app .gw :is(.gw-tile,.gw-day){position:absolute;z-index:6;display:block;border-radius:9px;text-align:left;filter:drop-shadow(0 6px 14px #07031599)}
 .gw :is(.gw-tile,.gw-day)::after{content:'';position:absolute;inset:0;z-index:12;border-radius:9px;box-shadow:inset 0 0 0 1px #ffffff66;pointer-events:none}
 .gw .gw-day.is-peak::after{box-shadow:inset 0 0 0 2px var(--fl-pink)}
-.gw .gw-day.is-on::after{box-shadow:inset 0 0 0 2px var(--fl-mint)}
 .gw-photo{position:absolute;inset:0;overflow:hidden;border-radius:9px;background:#1b1235}
 .gw-photo>i{position:absolute;inset:0;background-size:cover;background-position:50% 30%}
 .gw-photo.is-photo>i{background-repeat:no-repeat;background-position:50% 0}
@@ -98,19 +97,57 @@
 /* 요일 */
 .wrap.app .gw .gw-days{margin:0;padding:0;list-style:none}
 .gw-days>li{display:contents}
-/* 요일 바꾸기: 고른 카드가 커지고 앞뒤 후보가 뒤에 선다. 나머지 요일은 물러난다 */
-.gw-under{position:absolute;inset:0;overflow:hidden;border-radius:9px}
-.gw-under>span{position:absolute;top:0;bottom:0}
-.gw .is-deck .gw-day:not(.is-on){opacity:.6}
-.wrap.app .gw .is-deck .gw-day.is-on{z-index:9}
-.wrap.app .gw .gw-count{position:absolute;z-index:11;left:0;right:0;bottom:5px;font-size:13.5px;font-weight:700;line-height:17px;text-align:center;color:#e4daf5}
-.wrap.app .gw .gw-side{position:absolute;z-index:7;display:grid;place-items:center;filter:drop-shadow(0 6px 14px #07031599)}
-.gw-side .gw-under{width:58px;background:#120c24}
-.gw-side.is-next .gw-under{left:auto}
-.gw-side .gw-under>.gw-photo{inset:0 auto auto 0;width:var(--w);height:100%;filter:brightness(.62)}
-.gw-side.is-next .gw-under>.gw-photo{left:auto;right:0}
-.gw-side svg{position:absolute;top:calc(50% - 34px);left:15px;stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 4px #120c24)}
-.wrap.app .gw .gw-side b{position:absolute;left:4px;right:2px;top:66%;font-size:13.5px;font-weight:700;line-height:16px;letter-spacing:-.05em;word-break:keep-all;overflow-wrap:anywhere;text-align:center;color:#fff}
+/* 요일 바꾸기(WeekdaySwap.tsx): 요일 줄 · 분류 줄 · 활동 카드 · 올릴 것 */
+.wrap.app .gw .dsw-week{position:absolute;z-index:13;display:flex;height:44px;border-radius:9px;background:#120c24b0;box-shadow:inset 0 0 0 1px #ffffff33}
+.wrap.app .gw .dsw-week>li{display:block;flex:1 1 0;min-width:0;margin:0;padding:0}
+.wrap.app .gw .dsw-week button{width:100%;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;letter-spacing:-.06em;opacity:1}
+.wrap.app .gw .dsw-week b{font-size:14px;font-weight:800;color:#fff}
+.wrap.app .gw .dsw-week span{font-size:13.5px;font-weight:600;line-height:16px;white-space:nowrap;color:#d9cdef}
+.wrap.app .gw .dsw-week .is-long span{max-width:58px;text-align:left;white-space:normal}
+.wrap.app .gw .dsw-week [data-peak] :is(b,span){color:var(--fl-pink)}
+.wrap.app .gw .dsw-week button[aria-pressed=true]{background:linear-gradient(100deg,#4d2a9e,#7a48dc);box-shadow:inset 0 0 0 1.5px var(--fl-mint)}
+.wrap.app .gw .dsw-week button[aria-pressed=true] b{color:var(--fl-mint)}
+.wrap.app .gw .dsw-week button[aria-pressed=true] span{color:#fff}
+.is-narrow .dsw-week button{gap:4px}
+.dsw-cats{position:absolute;z-index:7;display:flex}
+.wrap.app .gw .dsw-cats button{position:relative;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;font-size:14px;font-weight:600;letter-spacing:-.04em;white-space:nowrap;color:#f4edff;text-shadow:0 1px 5px #120c24cc}
+.wrap.app .gw .is-narrow .dsw-cats button{padding:0 7.5px}
+.wrap.app .gw .dsw-cats button>i{font-size:13.5px;font-weight:700;color:#e0d3f7}
+.wrap.app .gw .dsw-cats.is-tight button:not(.dsw-turn)>i{display:none}
+.wrap.app .gw .dsw-cats button[aria-pressed=true]{font-weight:800;color:#fff}
+.wrap.app .gw .dsw-cats button[aria-pressed=true]>i{color:var(--fl-mint)}
+.dsw-cats button[aria-pressed=true]::after{content:'';position:absolute;left:8px;right:8px;bottom:6px;height:2px;border-radius:2px;background:var(--fl-mint)}
+.wrap.app .gw .dsw-cats .dsw-turn{margin-left:auto;gap:6px;padding:0 8px}
+.wrap.app .gw .dsw-turn>i{width:6px;height:6px;border-radius:3px;background:#ffffff80}
+.wrap.app .gw .dsw-turn>i.is-on{width:16px;background:var(--fl-mint)}
+.dsw-turn svg{margin-left:6px;stroke:#fff;stroke-width:3.4}
+.dsw-cards{position:absolute;z-index:6}
+.wrap.app .gw .dsw-card{--rim:#b69cff;position:absolute;top:0;bottom:0;border-radius:9px;text-align:left;filter:drop-shadow(0 6px 14px #07031599)}
+.dsw-card::after{content:'';position:absolute;inset:0;z-index:12;border-radius:9px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rim) 45%,transparent);pointer-events:none}
+.wrap.app .gw .dsw-card[aria-pressed=true]{top:-2px;bottom:-2px;filter:drop-shadow(0 0 9px #7fffe066) drop-shadow(0 6px 14px #07031599)}
+.dsw-card[aria-pressed=true]::after{box-shadow:inset 0 0 0 2px var(--fl-mint)}
+.dsw-art{position:absolute;inset:0;overflow:hidden;border-radius:9px}
+.dsw-art>u{position:absolute;inset:0;z-index:9}
+.dsw-text{position:absolute;z-index:11;left:10px;right:10px;bottom:6px;display:flex;flex-direction:column}
+.is-narrow .dsw-text{left:8px;right:8px}
+.wrap.app .gw .dsw-text>b{height:24px;overflow:hidden;font-size:16.5px;font-weight:800;line-height:22px;letter-spacing:-.05em;white-space:nowrap;color:#fff;text-shadow:0 1px 6px #0009}
+.wrap.app .gw .is-narrow .dsw-text>b.is-long{font-size:15px;letter-spacing:-.07em}
+.wrap.app .gw .dsw-text span[data-fact]{display:flex;align-items:baseline;justify-content:space-between;height:18px;font-size:13.5px;font-weight:500;line-height:18px;letter-spacing:-.03em;white-space:nowrap;color:#e4daf5}
+.wrap.app .gw .dsw-text em{font-size:14px;font-weight:800;letter-spacing:-.02em;color:var(--fl-mint);font-variant-numeric:tabular-nums}
+.wrap.app .gw .dsw-text .dn em{color:#ffcf9a}
+.wrap.app .gw .dsw-text span.is-head{height:28px;font-size:14.5px;font-weight:700;line-height:28px;letter-spacing:-.04em;color:#fff}
+.wrap.app .gw .dsw-text .is-head em{font-size:23px;letter-spacing:-.04em;text-shadow:0 0 12px #7fffe040}
+.wrap.app .gw .is-narrow .dsw-text .is-head em{font-size:20px}
+.dsw-cost{display:block;margin-top:auto;padding-top:2px;border-top:1px solid color-mix(in srgb,var(--rim) 35%,transparent)}
+.dsw-check{position:absolute;z-index:13;right:7px;top:7px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--fl-mint)}
+.dsw-check svg{fill:none;stroke:#1b1040;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wrap.app .gw .dsw-card.is-all{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 6px;background:#120c2499;text-align:center}
+.wrap.app .gw .dsw-card.is-all b{font-size:15px;font-weight:800;line-height:20px;letter-spacing:-.04em;color:#fff}
+.wrap.app .gw .dsw-card.is-all span{font-size:13.5px;font-weight:500;line-height:18px;letter-spacing:-.03em;color:#e4daf5}
+.dsw-end{display:flex;gap:10px}
+.wrap.app .gw .dsw-end .is-main{min-width:104px}
+.is-narrow .dsw-end{gap:4px}
+.wrap.app .gw .gw-go.is-back svg{stroke:#e4daf5;stroke-width:2.2}
 .gw-line{position:absolute;left:0;top:0;z-index:4;fill:none;pointer-events:none}
 .wrap.app .gw .gw-when{position:absolute;z-index:7;width:0;display:grid;justify-items:center;font-size:14px;font-weight:800;line-height:14px;color:#fff;white-space:nowrap}
 .wrap.app .gw .gw-when i{width:10px;height:10px;margin-top:3px;border-radius:50%;background:#fff}
@@ -139,6 +176,8 @@
 .wrap.app .gw .gw-bar button[aria-pressed=true]{background:linear-gradient(100deg,#4d2a9e,#7a48dc)}
 .wrap.app .gw .gw-bar button[aria-pressed=true] span{font-weight:800;color:var(--fl-mint)}
 .gw-bar .is-off>*{opacity:.62}
+.gw-bar.is-plain>div{margin-top:0}
+.gw-bar.is-plain .is-off>*{opacity:1}
 @media (prefers-reduced-motion:no-preference){.gw-poster>div:nth-child(2){animation:gw-in .32s ease-out}}
 @keyframes gw-in{from{opacity:0}}
 

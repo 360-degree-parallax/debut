@@ -141,19 +141,20 @@ function routePlan(s:GameState,w:StudioState,R:Rules,F:Rec,c:Pick<ThemeCard,'id'
 }
 /** 월요일에 요일 하나를 다른 활동으로 바꾼 것(하루 전체). 확정할 때 같은 순서로 다시 넣는다 */
 export interface DayEdit{b:number;id:string;duo?:DuoPlan;focus?:Record<string,Focus>;opts?:PickOpts}
-const put=(s:GameState,w:StudioState,R:Rules,F:Rec,e:DayEdit)=>{
-  const day=dayStart(s,w,R,F,e.b);
+const put=(s:GameState,w:StudioState,R:Rules,F:Rec,e:DayEdit,day=dayStart(s,w,R,F,e.b))=>{
   return assignBlock(s,w,R,e.b,e.id,undefined,e.duo??day.duo,e.focus??day.focus,e.opts??{});
 };
 /** 바꾼 요일을 넣은 복사본. 지금 넣을 수 없는 것은 건너뛴다 */
 export const editWeek=(s:GameState,w:StudioState,R:Rules,F:Rec,edits:readonly DayEdit[]):StudioState=>edits.reduce((x,e)=>{const r=put(s,x,R,F,e);return r.error?x:r.next},w);
-export const tryDay=(s:GameState,w:StudioState,R:Rules,F:Rec,e:DayEdit):string=>put(s,w,R,F,e).error;
+/** day = 그날 아침 상태. 같은 날의 후보를 여럿 견줄 때 한 번만 셈해 넘긴다 */
+export const tryDay=(s:GameState,w:StudioState,R:Rules,F:Rec,e:DayEdit,day?:ReturnType<typeof dayStart>):string=>put(s,w,R,F,e,day).error;
 export interface DayOption{kind:'rec'|'other'|'ease';id:string;name:string;on:boolean}
 /** 그 요일에 넣을 수 있는 활동 모두: 추천이 맨 앞(제안으로만 열리는 일과 한 사람 챙기기는 「전체 활동」). plan = 추천 그대로, w = 지금 바꾼 모양 */
 export function dayOptions(s:GameState,plan:GoalPlan,w:StudioState,R:Rules,F:Rec,b:number):DayOption[]{
   const rec=plan.days[b],now=planDays(s,w,R)[b];
   if(!rec||!now||now.fixed||now.past)return [];
-  const fits=(x:string)=>{const a=actOf(x);return !!a&&!a.care&&(!a.show||a.show(s,R))&&!R.weekBlocks.offers.acts[x]&&!tryDay(s,w,R,F,{b,id:x})};
+  const start=dayStart(s,w,R,F,b);
+  const fits=(x:string)=>{const a=actOf(x);return !!a&&!a.care&&(!a.show||a.show(s,R))&&!R.weekBlocks.offers.acts[x]&&!tryDay(s,w,R,F,{b,id:x},start)};
   const out:DayOption[]=[{kind:'rec',id:rec.act,name:rec.name,on:now.act===rec.act}];
   const add=(kind:DayOption['kind'],ids:readonly string[])=>{const x=ids.find(x=>x&&!out.some(o=>o.id===x)&&(x===now.act||fits(x)));if(x)out.push({kind,id:x,name:x===now.act?now.name:actOf(x)!.name,on:x===now.act})};
   // 종류를 번갈아: 혼자 · 넷이 · 콘텐츠 · 쉬기 하나씩, 그다음 자유 시간, 그다음 나머지. 고른 뒤에도 순서가 그대로다(DEC-394)

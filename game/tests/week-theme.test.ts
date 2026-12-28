@@ -16,7 +16,7 @@ import {tutPick} from '../src/core/tutscene';
 import {needsChoice} from '../src/core/week-auto';
 import {answerWeekend,weekendInvite} from '../src/core/weekend';
 import {missions,reached} from '../src/core/weekly-missions';
-import {previewWeek} from '../src/core/week-preview';
+import {previewDay,previewWeek} from '../src/core/week-preview';
 import {dayFacts,weekFacts} from '../src/ui/week-delta';
 import {byHeight,seats} from '../src/ui/goal-monday-layout';
 import {assignBlock,halfViews,tripCost} from '../src/core/week-blocks';
@@ -149,6 +149,14 @@ describe('주간 일정: 하루에 한 개',()=>{
     expect(weeklyProgress(w).reached).toBe(true);
     expect(weeklyProgress({...(w as object),mission:{selected:'rest',cards:[]}} as never).reached).toBe(false);
     expect(reached(m,{week:3,receipts:[row('rest_out',21)],mission:{selected:'rest',cards:[]}} as never)).toBe(true);
+  });
+  it('요일 하나만 셈한 변화는 한 주를 다 셈한 것과 같다(활동 카드의 값)',()=>{
+    const s=only(monday(21),'group-video','joint'),p=goalPlan(s,draft(s,R),R,F,{id:'group-video'}),before=serialize(s);
+    for(let b=0;b<5;b++)for(const o of dayOptions(s,p,p.next,R,F,b)){
+      const w=editWeek(s,p.next,R,F,[{b,id:o.id}]);
+      expect(previewDay(s,w,R,F,b),b+' '+o.id).toEqual(previewWeek(s,w,R,F).blocks[b]);
+    }
+    expect(serialize(s)).toBe(before);
   });
   it('요일을 바꾸면 그날만 바뀌고, 확정할 때 그대로 들어가며 원래 활동으로 되돌릴 수 있다',()=>{
     const s=only(monday(21),'group-video','joint'),w=draft(s,R),p=goalPlan(s,w,R,F,{id:'group-video'}),before=serialize(s);

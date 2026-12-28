@@ -6,12 +6,12 @@ import {useEffect,useMemo,useRef,useState} from 'preact/hooks';
 import {act,F,R} from '../game';
 import type {GameState} from '../core/model';
 import {draft,type Job,type StudioState} from '../core/studio';
-import {THEME_TEXT as T,dayOptions,editWeek,goTheme,goalOf,goalPlan,planDays,planPeak,sceneOf,startTheme,themeLine,themeTitle,tryDay,whyText,type DayEdit,type DayOption,type ThemeCard} from '../core/week-theme';
+import {THEME_TEXT as T,dayOptions,editWeek,goTheme,goalOf,goalPlan,planDays,planPeak,sceneOf,startTheme,themeLine,themeTitle,tryDay,whyText,type DayEdit,type ThemeCard} from '../core/week-theme';
 import {soloHalf,withLead} from '../core/week-lead';
-import {previewWeek} from '../core/week-preview';
+import {previewDay,previewWeek} from '../core/week-preview';
 import {bundle,dayJobs} from '../core/week-grid';
 import {missionById} from '../core/mission-flow';
-import {BLOCKS} from '../core/week-blocks';
+import {BLOCKS,actOf} from '../core/week-blocks';
 import {evalClock,todayGoal} from '../core/today';
 import {profileOf} from '../core/profile';
 import {CORE_SKILLS,SKILLS} from '../core/model';
@@ -32,7 +32,8 @@ import {useShellRequest} from './shell-nav';
 import {MorningWeek} from './MorningWeek';
 import {dayArt,dayPair,dayPart,scenePos,SCENE_W,SCENE_H} from './scene-focus';
 import {useBox} from './use-box';
-import {SIDE,byHeight,deckOf,fadeMask,seats,stageOf,type Poster,type Rect,type Seat,type Stage} from './goal-monday-layout';
+import {SIDE,byHeight,fadeMask,pickOf,seats,stageOf,type Poster,type Rect,type Seat,type Stage} from './goal-monday-layout';
+import {WeekdaySwap,type Choice} from './WeekdaySwap';
 import './goal-monday.css';
 
 type Run=(f:(x:GameState)=>void)=>void;
@@ -226,7 +227,8 @@ const Pairs=({list}:{list:Fact[]})=><span class="gw-pairs">{list.map(f=><span ke
 const Span=({value}:{value:string})=>{const [a,b]=value.split(' → ');return b===undefined?<em>{value}</em>:<><s>{a} → </s><em>{b}</em></>};
 
 function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setEdits,back,start,editing}:Shared&{who?:string;canLead:boolean;edits:DayEdit[];setLead:(id?:string)=>void;setEdits:(e:DayEdit[])=>void;back:()=>void;start:()=>void;editing:boolean}){
-  const [day,setDay]=useState<number|null>(null),[all,setAll]=useState(false),[why,setWhy]=useState('');
+  /** 바꾸는 요일과, 열 때의 모양(「취소」면 이리로) */
+  const [open,setOpen]=useState<{b:number;saved:DayEdit[];next:StudioState}|null>(null),day=open?.b??null,[all,setAll]=useState(false),[why,setWhy]=useState('');
   const days=useMemo(()=>planDays(s,next,R),[next]),peak=useMemo(()=>planPeak(card.id,next,R),[next]);
   const goal=goalOf(card.id)!,{poster,x,label,bar}=L.week,cast=castOf(s,card,plan.next,plan.peak),missed=peak<0;
   const edited=(e:DayEdit)=>[...edits.filter(o=>o.b!==e.b),...(plan.days[e.b]!.act===e.id&&!e.duo&&!e.focus&&!e.opts?[]:[e])];
@@ -235,47 +237,45 @@ function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setE
     if(!bad){setEdits(edited(e));setWhy('')}else setWhy(bad);
     return bad;
   };
-  useBack('today',all?()=>setAll(false):day!==null?()=>setDay(null):undefined,3);
-  const opts=useMemo(()=>day===null?[]:dayOptions(s,plan,next,R,F,day),[plan,next,day]);
-  // 앞뒤 후보 한 장씩. 끝을 지나면 「전체 활동」이고, 거기서 다시 처음으로 이어진다
-  const deck=useMemo(()=>{
-    const i=opts.findIndex(o=>o.on);if(day===null||i<0)return null;
-    const look=(o?:DayOption)=>{if(!o)return null;const w=withLead(s,editWeek(s,plan.next,R,F,edited({b:day,id:o.id})),who);return {o,w,d:planDays(s,w,R)[day]!,peak:planPeak(card.id,w,R)}};
-    return {i,n:opts.length,at:deckOf(L.week.day,day),prev:look(opts[i-1]),next:look(opts[i+1])};
-  },[opts,L,who]);
+  const show=(b:number)=>{setOpen({b,saved:edits,next});setWhy('')},close=()=>{setOpen(null);setWhy('')},cancel=()=>{if(open)setEdits(open.saved);close()};
+  useBack('today',all?()=>setAll(false):open?cancel:undefined,3);
+  // 그날 넣을 수 있는 활동을 모두. 값은 열 때 한 번만 셈한다(고르는 동안 순서 · 값이 흔들리지 않게)
+  const list=useMemo(():Choice[]=>{if(!open)return [];const others=editWeek(s,plan.next,R,F,open.saved.filter(e=>e.b!==open.b));return dayOptions(s,plan,open.next,R,F,open.b).map(o=>{
+    const b=open.b,w=withLead(s,o.on?open.next:editWeek(s,others,R,F,[{b,id:o.id}]),who),d=planDays(s,w,R)[b]!,block=previewDay(s,w,R,F,b),film=card.id==='group-video'&&planPeak(card.id,w,R)===b;
+    return {id:o.id,name:film?themeTitle('group-video'):o.name,cat:actOf(o.id)?.cat??2,facts:block?dayFacts(block):[],photo:(width,label)=><DayPhoto s={s} next={w} d={d} b={b} w={width} label={label} film={film} lead={who} cast={castOf(s,card,plan.next,plan.peak)} veil={false}/>};
+  })},[open]);
+  const pick=(id:string)=>{if(!open||id===days[open.b]!.act)return;if(id===planDays(s,open.next,R)[open.b]!.act){setEdits(open.saved);setWhy('')}else put({b:open.b,id})};
   if(all&&day!==null)return <div class="gw-all"><WeekPick s={s} w={next} b={day} whole back={()=>setAll(false)} clear={()=>''}
-    assign={(id,duo,focus,opts)=>{const e=put({b:day,id,...(duo?{duo}:{}),...(focus?{focus}:{}),...(opts&&Object.keys(opts).length?{opts}:{})});if(!e)setAll(false);return e}}/></div>;
+    assign={(id,duo,focus,opts)=>{const e=put({b:day,id,...(duo?{duo}:{}),...(focus?{focus}:{}),...(opts&&Object.keys(opts).length?{opts}:{})});if(!e){setAll(false);close()}return e}}/></div>;
   // 호감도는 카드 고르기와 그날 카드에 보인다. 윗줄은 능력과 상태 다섯 + 돈
   const top=[...facts.main,...facts.more].filter(f=>f.key!=='money'&&f.key!=='chemi').slice(0,facts.main.some(f=>f.key==='money')?5:6),money=facts.main.filter(f=>f.key==='money');
-  const y=L.week.day(0).y,mid=(i:number)=>{const r=L.week.day(i);return deck?.at.days[i]?.mid??r.x+r.w/2};
+  const y=L.week.day(0).y,mid=(i:number)=>{const r=L.week.day(i);return r.x+r.w/2},nameOf=(b:number)=>b===peak&&card.id==='group-video'?themeTitle('group-video'):days[b]!.name||T.blank;
   // 한 주 결과는 목표 바로 아래 두 줄: 실력 · 상태. 돈은 짧은 줄 끝에
   const order=[...SKILLS,'stamina','mental','motivation'] as readonly string[],rank=(f:Fact)=>{const i=order.indexOf(f.key);return i<0?order.length:i};
   const skill=top.filter(f=>(SKILLS as readonly string[]).includes(f.key)).sort((a,b)=>rank(a)-rank(b)),state=top.filter(f=>!skill.includes(f)).sort((a,b)=>rank(a)-rank(b));
   (skill.length&&skill.length<state.length?skill:state).push(...money);
   const f=Math.min(94,poster.w*.45);
-  const flip=(n:number)=>{const x=n<0?deck?.prev:deck?.next;if(x)put({b:day!,id:x.o.id});else{setWhy('');setAll(true)}};
   return <>
     <PosterArt p={poster} bg={room(goal.bg)} big={false} at={booth(card.id)?'8% 30%':undefined}><People ids={cast.length>1?[cast.at(-1)!,cast.at(-2)!]:cast} at={n=>n>1?[{x:poster.w*.7,y:46,f:f*.81,z:1},{x:poster.w*.3,y:46,f:f*.81,z:1}]:[{x:poster.w*.5,y:50,f,z:1}]}/></PosterArt>
     <header class="gw-head is-week"><button type="button" class="gw-back" aria-label={T.title} onClick={back}><svg viewBox="0 0 11 18" width="11" height="18" fill="none"><path d="M9 2 2 9l7 7"/></svg></button><h2 class="gw-hide">{T.days}</h2>
       <MenuButton s={s}/></header>
     <div class="gw-text is-week" style={{left:SIDE+'px',width:x-SIDE-18+'px'}}><small aria-live="polite">{fatigue(s,now.p)??missionById(card.id)?.category}</small><b>{themeTitle(card.id)}</b><span class={missed?'is-missed':undefined} data-missed={missed?'':undefined}>{missed?goal.done:themeLine(card.id)}</span><Facts list={skill} cls="is-sum"/><Facts list={state} cls="is-sum"/></div>
+    {open?<WeekdaySwap key={open.b} at={pickOf(L)} day={open.b} list={list} now={days[open.b]!.act} error={why} pick={pick} cancel={cancel} done={close} all={()=>{setWhy('');setAll(true)}}
+      days={days.map((d,b)=>({name:nameOf(b),act:d.act,peak:b===peak,tap:d.fixed||d.past||!d.name?undefined:()=>b===open.b?close():show(b)}))}
+      bar={items=>items.length?<Bar w={pickOf(L).bar} label={T.raise} items={items.map(i=>({...i,data:{'data-up':i.id}}))}/>:<span/>}/>:<>
     <svg class="gw-line" aria-hidden="true" width={L.w} height={L.h}><defs><linearGradient id="gw-days" gradientUnits="userSpaceOnUse" x1={mid(0)} y1="0" x2={mid(4)} y2="0"><stop stop-color="#ffd9a8"/>{[1,2,3,4].map(i=><stop key={i} offset={i/4} stop-color={i===peak?'#FFC4F0':'#fff'} stop-opacity={i===peak?1:.5}/>)}</linearGradient></defs>
       <path d={`M${mid(0)} ${y-11}H${mid(4)}`} stroke="url(#gw-days)" stroke-width="3" stroke-linecap="round"/></svg>
-    <ol class={'gw-days'+(deck?' is-deck':'')} aria-label={T.days}>{days.map((d,b)=>{const r=deck?.at.days[b]??L.week.day(b);
-      return <Day key={b} s={s} next={next} d={d} b={b} r={r} mid={mid(b)} cut={deck?.at.days[b]?.cut} full={L.week.day(b).w} label={label} deck={deck&&day===b?{text:`${deck.i+1} / ${deck.n}`,go:n=>flip(n)}:undefined} peak={b===peak} film={b===peak&&card.id==='group-video'} lead={who} cast={cast} facts={now.p.blocks[b]?dayFacts(now.p.blocks[b]!):[]} on={day===b} tap={d.fixed||d.past||!d.name?undefined:()=>{setDay(day===b?null:b);setWhy('')}}/>})}</ol>
-    {deck&&day!==null&&<div role="group" aria-label={say(T.swapDay,{날:BLOCKS[day]!.label})+' '+T.swap}>{([['prev',-1],['next',1]] as const).map(([k,n])=>{const x=deck[k],r=deck.at[k];
-      return <button key={k} type="button" class={'gw-side is-'+k} aria-pressed={x?false:undefined} data-day-act={x?.o.id} data-day-all={x?undefined:''} {...{['data-day-'+k]:''}} aria-label={x?.o.name??T.all} style={{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'}} onClick={()=>flip(n)}>
-        <span class="gw-under" style={{'--w':L.week.day(day).w+'px'}}>{x?<DayPhoto s={s} next={x.w} d={x.d} b={day} w={L.week.day(day).w} label={label} film={x.peak===day&&card.id==='group-video'} lead={who} cast={cast}/>:<span class="gw-photo"><i style={{backgroundImage:room(goal.bg)}}/></span>}</span>
-        <svg aria-hidden="true" viewBox="0 0 14 24" width="14" height="24" fill="none"><path d={n<0?'M12 2 3 12l9 10':'M2 2l9 10-9 10'}/></svg><b>{x?.o.name??T.all}</b></button>})}</div>}
+    <ol class="gw-days" aria-label={T.days}>{days.map((d,b)=><Day key={b} s={s} next={next} d={d} b={b} r={L.week.day(b)} label={label} peak={b===peak} film={b===peak&&card.id==='group-video'} lead={who} cast={cast} facts={now.p.blocks[b]?dayFacts(now.p.blocks[b]!):[]} tap={d.fixed||d.past||!d.name?undefined:()=>show(b)}/>)}</ol>
     <div class="gw-foot is-week" style={{left:x+'px'}}>
       {canLead?<Bar w={bar} title={T.lead} note={who?say(T.leadOn,{이름:s.members.find(m=>m.id===who)!.name}):T.even} label={T.lead}
           items={s.members.map(m=>({id:m.id,name:m.name,face:true,on:who===m.id,data:{'data-lead':m.id},tap:()=>setLead(who===m.id?undefined:m.id)}))}/>:<span/>}
       <div class="gw-end">{(why||error)&&<p role="alert">{why||error}</p>}<button type="button" class="gw-go is-main" data-start onClick={start}>{editing?T.change:T.confirm}</button></div>
     </div>
+    </>}
   </>;
 }
 
-interface Pic{s:GameState;next:StudioState;d:ReturnType<typeof planDays>[number];b:number;label:number;film:boolean;lead?:string;cast:string[]}
+interface Pic{/** 글 뒤의 어두운 막(활동 카드는 따로 깐다) */veil?:boolean;s:GameState;next:StudioState;d:ReturnType<typeof planDays>[number];b:number;label:number;film:boolean;lead?:string;cast:string[]}
 /** 그날 카드에 넣을 그림: 전용 그림 한 장이거나, 배경 + 사람들 */
 function pictureOf({s,next,d,b,label,film,lead,cast,w}:Pic&{w:number}){
   const jobs=dayJobs(next,b),all=s.members.map(m=>m.id),known=sceneOf(d.act),[bg,n]=known,room0=n===0;
@@ -291,29 +291,27 @@ function pictureOf({s,next,d,b,label,film,lead,cast,w}:Pic&{w:number}){
 function DayPhoto(x:Pic&{w:number}){
   const {w,label}=x,{art,photo,who,image,tall}=pictureOf(x);
   const grow=Math.min(1.45,label/78),at=(k:number)=>k>2?seats(k,w/2,w*.93,10+(grow-1)*20,Math.min(w*.25*grow,w*.3)):k===2?seats(2,w/2,w*1.02,10+(grow-1)*14,w*.36*Math.min(grow,1.2)):[{x:w/2,y:10+(grow-1)*12,f:w*.44*Math.min(grow,1.35),z:1}];
-  return <span class={'gw-photo'+(photo?' is-photo':'')}><i style={{backgroundImage:image,...(art?{backgroundSize:`auto ${tall}px`,backgroundPosition:scenePos(art,w/tall)}:photo?{backgroundSize:`auto ${Math.max(label+10,w*.67)}px`}:{})}}/><People ids={who} at={at}/><u style={{background:photo?`linear-gradient(#120c2400 ${label-20}px,#120c24d9 ${label+2}px,#120c24 ${label+12}px)`:`linear-gradient(#1b104022 ${label-37}px,#120c24b8 ${label-3}px,#120c24eb ${label+28}px,#120c24)`}}/></span>;
+  return <span class={'gw-photo'+(photo?' is-photo':'')}><i style={{backgroundImage:image,...(art?{backgroundSize:`auto ${tall}px`,backgroundPosition:scenePos(art,w/tall)}:photo?{backgroundSize:`auto ${Math.max(label+10,w*.67)}px`}:{})}}/><People ids={who} at={at}/>{x.veil!==false&&<u style={{background:photo?`linear-gradient(#120c2400 ${label-20}px,#120c24d9 ${label+2}px,#120c24 ${label+12}px)`:`linear-gradient(#1b104022 ${label-37}px,#120c24b8 ${label-3}px,#120c24eb ${label+28}px,#120c24)`}}/>}</span>;
 }
-/** 요일 하나 = 카드 한 장. 누르면 그 자리에서 커지고 앞뒤 후보로 넘긴다. 회사 일정은 누르지 못한다 */
-function Day({r,mid,cut=0,full,peak,facts,on,deck,tap,...x}:Pic&{r:Rect;mid:number;cut?:number;/** 바꾸기 전 카드 폭. 이웃이 가려도 그림은 제자리 */full:number;peak:boolean;facts:Fact[];on:boolean;deck?:{text:string;go:(n:number)=>void};tap?:()=>void}){
-  const {d,b,film}=x,label=x.label-(deck?6:0),w=deck?r.w:cut||r.w<full-20?Math.max(full,r.w):r.w,art=pictureOf({...x,w:full}).art,touch=useRef<[number,number]|null>(null);
+/** 요일 하나 = 카드 한 장. 누르면 그날 할 일을 고른다. 회사 일정은 누르지 못한다 */
+function Day({r,peak,facts,tap,...x}:Pic&{r:Rect;peak:boolean;facts:Fact[];tap?:()=>void}){
+  const {d,b,film,label}=x,art=pictureOf({...x,w:r.w}).art;
   const name=film?themeTitle('group-video'):d.name||T.blank,day=say(T.swapDay,{날:BLOCKS[b]!.label});
-  const body=<><span class="gw-under"><span style={{left:-cut+'px',width:w+'px'}}><DayPhoto {...x} label={label} w={w}/></span></span>
-    <span class="gw-lb" style={{top:label+'px'}}><b>{name}</b>{d.fixed&&<small>{T.fixedDay}</small>}<span class="gw-col">{facts.slice(0,r.w<100&&(deck||name.length>6)?3:4).map(f=><span key={f.key} data-fact={f.key} class={f.down?'dn':undefined}>{f.label} <em>{f.value}</em></span>)}</span></span>{deck&&<small class="gw-count">{deck.text}</small>}</>;
-  const style={left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'},cls='gw-day'+(peak?' is-peak':'')+(on?' is-on':'');
-  // 손가락으로 옆으로 밀어도 넘어간다
-  const swipe=deck?{'data-noswipe':'',onTouchStart:(e:TouchEvent)=>{const t=e.touches[0]!;touch.current=[t.clientX,t.clientY]},onTouchEnd:(e:TouchEvent)=>{const a=touch.current,t=e.changedTouches[0];touch.current=null;if(!a||!t)return;const dx=t.clientX-a[0];if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(t.clientY-a[1])*1.5){e.preventDefault();deck.go(dx<0?1:-1)}}}:{};
-  return <li data-day={b} data-act={d.act} data-art={art} data-peak={peak?'':undefined}><b class={'gw-when'+(peak?' is-peak':'')+(b?'':' is-first')} style={{left:mid+'px',top:r.y-(deck?27:33)+'px'}}>{BLOCKS[b]!.label}<i/></b>
-    {tap?<button type="button" class={cls} style={style} aria-pressed={on} data-day-act={deck?d.act:undefined} {...swipe} aria-label={[day,name,...facts.map(f=>f.label+' '+f.value),T.swap].join(' ')} onClick={tap}>{body}</button>:<div class={cls} style={style} data-fixed="">{body}</div>}</li>;
+  const body=<><DayPhoto {...x} w={r.w}/>
+    <span class="gw-lb" style={{top:label+'px'}}><b>{name}</b>{d.fixed&&<small>{T.fixedDay}</small>}<span class="gw-col">{facts.slice(0,r.w<100&&name.length>6?3:4).map(f=><span key={f.key} data-fact={f.key} class={f.down?'dn':undefined}>{f.label} <em>{f.value}</em></span>)}</span></span></>;
+  const style={left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'},cls='gw-day'+(peak?' is-peak':'');
+  return <li data-day={b} data-act={d.act} data-art={art} data-peak={peak?'':undefined}><b class={'gw-when'+(peak?' is-peak':'')+(b?'':' is-first')} style={{left:r.x+r.w/2+'px',top:r.y-33+'px'}}>{BLOCKS[b]!.label}<i/></b>
+    {tap?<button type="button" class={cls} style={style} aria-label={[day,name,...facts.map(f=>f.label+' '+f.value),T.swap].join(' ')} onClick={tap}>{body}</button>:<div class={cls} style={style} data-fixed="">{body}</div>}</li>;
 }
 
 interface Item{id:string;name:string;on:boolean;face?:boolean;data:Record<string,string>;tap:()=>void}
 /** 한 줄을 나눠 갖는 막대. 골라도 칸 크기는 그대로다 */
-function Bar({w,title,note,label,items}:{w:number;title:string;note?:string;label:string;items:Item[]}){
+function Bar({w,title,note,label,items}:{w:number;title?:string;note?:string;label:string;items:Item[]}){
   const n=items.length,sl=9,any=items.some(i=>i.on),cell=w/n;
   const button=(it:Item,left:number,cut:boolean,last:boolean)=>{const l=cut?sl/2:0,r=last?0:sl/2;
     return <button key={it.id} type="button" aria-pressed={it.on} class={(it.face?'has-face':'')+(any&&!it.on?' is-off':'')} {...it.data} style={{left:left-l+'px',width:cell+l+r+'px',clipPath:`polygon(${cut?sl:0}px 0,100% 0,calc(100% - ${last?0:sl}px) 100%,0 100%)`}} onClick={it.tap}>
       {it.face&&<i aria-hidden="true" style={{backgroundImage:cssUrl(faceFile(it.id,'base','A0'))}}/>}<span>{it.name}</span></button>};
-  return <div class="gw-bar"><p>{title}{note&&<em role="status">{note}</em>}</p>
+  return <div class={'gw-bar'+(title?'':' is-plain')}>{title&&<p>{title}{note&&<em role="status">{note}</em>}</p>}
     <div role="group" aria-label={label} style={{width:w+'px'}}>{items.map((it,k)=>button(it,k*cell,k>0,k===n-1))}
     <svg aria-hidden="true" width={w} height="44">{items.slice(1).map((_,k)=>{const x=(k+1)*cell;return <path key={k} d={`M${x+4} 0L${x-4} 44`}/>})}</svg></div></div>;
 }
