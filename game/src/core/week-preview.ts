@@ -67,6 +67,10 @@ function applyUncapped(st:GameState,ev:Parameters<typeof applyEvent>[1],R:Rules)
 export function previewWeek(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecovery'>):WeekPreview{
   return simulate(s,w,R,F,5).out;
 }
+/** 그 요일 하루의 변화(previewWeek의 blocks[b]와 같은 값). 뒤 요일은 셈하지 않아 후보를 여럿 견줄 때 빠르다 */
+export function previewDay(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecovery'>,b:number):WeekPreview['blocks'][number]{
+  return simulate(s,w,R,F,b+1).out.blocks[b]!;
+}
 /** 오늘 하루만, 오전 · 오후로 나눠 본 변화 */
 export function previewToday(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecovery'>):WeekPreview['halves']{
   return simulate(s,w,R,F,s.day%7+1).out.halves;
