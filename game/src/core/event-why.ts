@@ -9,7 +9,7 @@ import { AT, bondDay, close, delivering, deliverEvents, lastSend, placeOf, ready
 import { NAMES } from './event-edits';
 import { baseId } from './event-expand';
 import { hasBlocking } from './incidents';
-import { REL_LABEL, SKILL_LABEL, STATE_LABEL } from './labels';
+import { LEVEL_LABEL, REL_LABEL, SKILL_LABEL, STATE_LABEL } from './labels';
 import { won } from './ledger';
 import { APT_NAME, SKILL_NAME } from './manager';
 import type { GameState } from './model';
@@ -39,11 +39,12 @@ export const titleOf = (id: string): string => {
 };
 
 // ── 조건을 한국어로 ──
-const LABEL: Record<string, string> = { ...REL_LABEL, ...STATE_LABEL, ...SKILL_LABEL, ...APT_NAME, popularity: '인기', fandom: '팬덤', opinion: '여론', balance: '자금' };
+const LABEL: Record<string, string> = { ...LEVEL_LABEL, ...REL_LABEL, ...STATE_LABEL, ...SKILL_LABEL, ...APT_NAME, popularity: '인기', fandom: '팬덤', opinion: '여론', balance: '자금' };
 const whoText = (s: GameState, who: string) => (who === 'team' ? '팀' : who === 'manager' ? '매니저' : who === 'company' ? '회사'
   : s.members.find((m) => m.id === who)?.name ?? NAMES[who] ?? who);
-const statText = (s: GameState, who: string, k: string) => `${whoText(s, who)}의 ${DB.stats[k]?.name ?? (who === 'manager' && k in SKILL_NAME ? SKILL_NAME[k]! + ' 경험' : LABEL[k] ?? k)}`;
+const statText = (s: GameState, who: string, k: string) => k === 'teamLevel' ? LABEL[k]! : `${whoText(s, who)}의 ${DB.stats[k]?.name ?? (who === 'manager' && k in SKILL_NAME ? SKILL_NAME[k]! + ' 경험' : LABEL[k] ?? k)}`;
 const num = (k: string, v: number) => DB.stats[k]?.type === 'flag' ? (Math.round(v) ? '켜짐' : '꺼짐')
+  : k === 'teamLevel' ? String(Math.floor(v * 100) / 100) // 39.75를 40으로 올려 적지 않는다
   : k === 'balance' ? won(v) : (k in SKILL_LABEL && !DB.stats[k] ? points(v, RULES) : Math.round(v)).toLocaleString('ko-KR');
 const answerText = (ev: string, ans: string) => eventOf(ev)?.cmds.flatMap((c) => (c.c === 'ask' ? c.opts : [])).find((o) => o.id === ans)?.label ?? ans;
 const CMP = { '>': '보다 커야', '>=': ' 이상이어야', '=': '과 같아야', '!=': '과 달라야', '<=': ' 이하여야', '<': '보다 작아야' };

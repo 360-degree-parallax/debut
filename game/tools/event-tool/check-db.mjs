@@ -13,6 +13,11 @@ const STATS = {
   manager: { route: '동선', coord: '조율', speed: '손빠름', health: '건강', mind: '마음', mediate: '중재', coach: '지도', plan: '기획', scout: '발굴', negotiate: '협상', press: '언론', network: '인맥', observe: '관찰', sense: '감지', office: '사내', head: '머리', talk: '말발', feel: '감성', nerve: '배짱' },
   company: { balance: '돈' },
 };
+/** 조건에서만 읽는 지표와 넣을 수 있는 정수. 바꾸기 · 시작값 · 글 · 지표끼리 견주기에는 못 쓴다 */
+export const LEVELS = { memberLevel: { name: '멤버 레벨', who: 'member', min: 1, max: 100 }, memberXp: { name: '현재 경험치', who: 'member', min: 0, max: 99 }, teamLevel: { name: '팀 기준 레벨', who: 'team', min: 1, max: 100 } };
+const isLevel = (id) => Object.hasOwn(LEVELS, id);
+/** 레벨 조건에 적은 값이 맞는가. 아니면 까닭 */
+export const levelWhy = (id, ...values) => { const d = LEVELS[id]; return d && values.some((n) => !Number.isInteger(n) || n < d.min || n > d.max) ? `「${d.name}」 값은 ${d.min}~${d.max} 사이의 정수로 적어 주세요.` : ''; };
 const AREAS = ['본편', 'LINK', '관계', '돌발', 'PULSE', '활동', '데뷔 뒤', '업무', '결산'];
 const KINDS = ['장면', 'LINK', 'PULSE', '메일'];
 const SPOTS = ['morning', 'start', 'noon', 'end', 'night', 'side'];
@@ -143,7 +148,7 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
   /** 손으로 고친 파일은 모양이 틀릴 수 있다. 멈추지 않고 그 자리만 알린다 */
   const broken = new Set(), each = (box, fn, name = (id) => id) => { for (const [id, v] of Object.entries(box)) try { fn(id, v); } catch { broken.add(id); bad(name(id), '자료의 모양이 맞지 않아요. 툴에서 다시 저장해 주세요.'); } };
   const num = Number.isFinite, blank = (t) => typeof t !== 'string' || !t.trim();
-  const STAT = new Map([...Object.entries(STATS).flatMap(([who, l]) => Object.entries(l).map(([k, name]) => [k, { name, who }])), ...Object.entries(stats)]);
+  const STAT = new Map([...Object.entries(STATS).flatMap(([who, l]) => Object.entries(l).map(([k, name]) => [k, { name, who }])), ...Object.entries(LEVELS), ...Object.entries(stats)]);
   // 고친 수치. 톡 점수의 총점(2점 · 짧은 답 1점)은 DEC-138
   for (const [id, row] of Object.entries(patch)) {
     const why = !row || !('v' in row) || !('was' in row) ? '자료의 모양이 맞지 않아요. 툴에서 다시 저장해 주세요.'
@@ -160,7 +165,10 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
     else if (d.who === 'member' ? !onTeam(who) : who !== d.who) bad(where, `「${d.name}」 지표는 누구 값인지 다시 골라 주세요.`);
     return d;
   };
+  /** 레벨을 조건 말고 다른 데 썼으면 알린다 */
+  const onlyCond = (where, id) => isLevel(id) && bad(where, `「${LEVELS[id].name}」 지표는 조건에서만 쓸 수 있어요. 다른 지표를 골라 주세요.`);
   const set = (where, x) => {
+    onlyCond(where, x.stat); onlyCond(where, x.a?.stat);
     const all = x.who === 'all'; // 「모든 멤버」는 멤버마다 있는 지표를 바꿀 때만
     if (all && STAT.has(x.stat) && STAT.get(x.stat).who !== 'member') bad(where, `「${STAT.get(x.stat).name}」 지표는 멤버마다 있는 값이 아니라 「모든 멤버」로 바꿀 수 없어요.`);
     const d = pick(where, all && STAT.get(x.stat)?.who === 'member' ? { ...x, who: TEAM[0] } : x), { a } = x, from = a.stat !== undefined && pick(where, a);
@@ -189,7 +197,8 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
   /** 지표끼리. 두 쪽 모두 숫자 지표여야 한다 */
   const compare = (where, c, d) => {
     if (!['>', '>=', '=', '!=', '<=', '<'].includes(c.cmp) || c.min !== undefined || c.max !== undefined || c.not) throw 0;
-    const to = pick(where, c.to);
+    const to = pick(where, c.to), lv = [c.stat, c.to.stat].find(isLevel);
+    if (lv) return void bad(where, `「${LEVELS[lv].name}」 지표는 정한 숫자하고만 견줄 수 있어요. 숫자를 적어 주세요.`);
     if (d?.type === 'flag' || to?.type === 'flag') bad(where, '켜짐 · 꺼짐 지표는 서로 견줄 수 없어요. 숫자 지표를 골라 주세요.');
     const width = (id, x) => (id === 'balance' ? Infinity : x?.max !== undefined ? x.max - x.min : 100);
     if (d && to && width(c.stat, d) !== width(c.to.stat, to)) bad(where, `「${d.name}」 지표와 「${to.name}」 지표는 숫자 폭이 달라요. 견주려는 것이 맞는지 확인해 주세요.`, true);
@@ -232,6 +241,8 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
     if (c.stat === undefined) return empty();
     const d = pick(where, c);
     if (c.cmp !== undefined) return compare(where, c, d);
+    const why = isLevel(c.stat) && (c.min === undefined && c.max === undefined ? levelWhy(c.stat, NaN) : levelWhy(c.stat, ...[c.min, c.max].filter((n) => n !== undefined)));
+    if (why) bad(where, why);
     if (c.min > c.max) bad(where, '조건의 가장 작은 값이 가장 큰 값보다 커요.');
   };
 
@@ -268,6 +279,7 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
       const d = STAT.get(a);
       if (who === 'me') me();
       pick(id, { stat: a, who: who === 'me' && d?.who === 'member' ? TEAM[0] : who });
+      onlyCond(id, a);
       if (d?.type === 'flag') bad(id, `「${d.name}」 지표는 켜짐 · 꺼짐이라 글에 넣을 수 없어요. 글에서 빼 주세요.`);
       if (onTeam(who) && !inTeam(e.cond, who)) bad(id, '멤버의 값을 글에 넣었어요. 팀을 떠나면 어색하니 「팀에 있는지」 조건을 넣어 주세요.', true);
       return '';
@@ -303,6 +315,8 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
       if (c.c !== 'if') continue;
       // 조건 갈래만 있으면 지표가 없어도 된다
       if (c.stat !== undefined || c.arms.some((a) => !a.if && a.min !== undefined)) pick(id, c);
+      const why = levelWhy(c.stat, ...c.arms.filter((a) => !a.if && a.min !== undefined).map((a) => a.min));
+      if (why) bad(id, why);
       for (const a of c.arms) if (a.if) cond(id, a.if);
       // 위에서부터 첫 갈래로 가므로 값 갈래는 큰 값이 먼저, 「그 밖」은 맨 끝이어야 한다
       const plain = c.arms.filter((a) => !a.if);
@@ -389,6 +403,7 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
   each(start, (who, row) => {
     for (const [stat, v] of Object.entries(row)) {
       const d = pick(who, { stat, who });
+      onlyCond(who, stat);
       if (!num(v)) throw 0;
       if (d && (v < (d.min ?? 0) || v > (d.max ?? Infinity))) bad(who, `「${d.name}」 처음 값이 넣을 수 있는 범위를 벗어났어요.`);
     }

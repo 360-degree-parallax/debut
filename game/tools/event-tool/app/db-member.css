@@ -35,6 +35,8 @@
 .mbrow{border-bottom:1px solid var(--line)}
 .mbrow.on{border-bottom:2px solid var(--ink)}
 .mbline{display:flex;align-items:center;gap:8px}
+.mbread{flex:none;display:flex;align-items:baseline;justify-content:flex-end;gap:8px;padding-right:12px;font-size:16px}
+.mbread small{font-size:12px;color:var(--mute)}
 .mbname{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;min-height:52px;padding:4px 0;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
 .mbname b{min-width:76px;font-size:15px}
 .mbname span{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}

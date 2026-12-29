@@ -29,7 +29,9 @@ const PAGE = 30;
 const plus = (n) => (n > 0 ? `+${n}` : `−${-n}`);
 const go = (more) => { Object.assign(ui, more); paint(); };
 const eventCount = (id) => entries().filter((e) => passes(e, { who: id }, '')).length;
-const memberStats = () => [...STAT.values()].filter((s) => s.who === 'member');
+const memberStats = () => [...STAT.values()].filter((s) => s.who === 'member' && !s.cond);
+/** 조건에서만 읽는 레벨과 경험치 */
+const levelStats = () => [...STAT.values()].filter((s) => s.who === 'member' && s.cond);
 
 /** 탭 줄 오른쪽의 네 얼굴. 탭 줄은 그릴 때마다 새로 만들어진다 */
 function faces(tabs, m) {
@@ -50,6 +52,15 @@ function art(m) {
     h('img.mbstand' + (wear === 'base' ? '' : '.pix'), { src: file, alt: `${m.name} ${wears.find(([k]) => k === wear)[1]}`, draggable: false }));
 }
 
+// ── 레벨
+const won = (n) => comma(n) + '원';
+/** 고유 경력 보정: 영입할 때 시작 레벨에만 쓰는 그 사람의 고정 값. 판마다 달라지는 레벨과 따로 적는다 */
+function careerRows(id) {
+  const c = DATA.career[id]; if (!c) return [['경력 보정', '0%']];
+  return [['경력 보정', `${c.pct ? plus(c.pct) : 0}% · 영입할 때 시작 레벨에만 더해요`], ['계약금', c.fee.map(won).join(' 또는 ')]];
+}
+const levelRows = (m) => [...(m ? [['새 게임', levelStats().map((s) => `${s.name} ${s.init}`).join(' · ')]] : []), ['플레이 중', '판마다 달라요. 이벤트 조건에서 읽기만 하고 여기서는 못 바꿔요.']];
+
 // ── 설정(보기만)
 const block = (title, from, rows, cls = '') => h('section' + cls, {}, h('h4', {}, title, h('small', {}, from)), h('dl', {}, rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])));
 function settings(m) {
@@ -58,6 +69,7 @@ function settings(m) {
     h('div', {},
       block('기본', '게임 프로필', [['좋아함', join(a.likes)], ['싫어함', join(a.dislikes)], ['취미', join(a.hobbies)], ['특기', a.specialty]]),
       block('이력', '캐릭터 바이블', [['가족', a.family], ['연습', a.training], ['합류', a.path], ['경연', a.survival]]),
+      block('경력', '영입 규칙', careerRows(m.id)), block('레벨', '판마다 달라요', levelRows(m)),
       a.dream && h('section', {}, h('h4', {}, '첫 꿈과 지금', h('small', {}, '캐릭터 바이블')), h('p', {}, a.dream))),
     h('div', {},
       block('말투 · 호칭', '말투 · 캐릭터 바이블', [['버릇', a.habit], ['LINK', a.link], ['칭찬 받으면', a.praise],
@@ -159,20 +171,26 @@ function opened(m, s, x) {
   const sorted = [...x.see].sort((a, b) => (b.need?.n ?? -1) - (a.need?.n ?? -1));
   return h('div.mbopen', {}, reachTable(m.id, s.id),
     h('div', {}, h('h5', {}, `보는 이벤트 · 필요한 값`), useList(m, s, sorted, 'see')),
-    h('div', {}, h('h5', {}, `바꾸는 이벤트 · 어느 답에서 얼마`), useList(m, s, x.up, 'up')),
+    !s.cond && h('div', {}, h('h5', {}, `바꾸는 이벤트 · 어느 답에서 얼마`), useList(m, s, x.up, 'up')),
     (x.daySee.length > 0 || x.dayUp.length > 0) && h('details.mbday', { open: !!ui.mbDay, ontoggle: (ev) => { if (ev.target.open !== !!ui.mbDay) go({ mbDay: ev.target.open }); } },
       h('summary', {}, `그날의 멤버 · 보는 곳 ${comma(x.daySee.length)} · 바꾸는 곳 ${comma(x.dayUp.length)} (이름이 없어 위의 수에 넣지 않았어요)`),
       ui.mbDay && h('div.mbopen', {}, h('div', {}, useList(m, s, x.daySee, 'see', true)), h('div', {}, useList(m, s, x.dayUp, 'up', true)))));
 }
 function values(m) {
   const n = (l) => comma(uniq(l.map((r) => r.id)).length);
+  const levels = levelStats().map((s) => {
+    const x = rowsFor(m.id, s.id), on = ui.mbStat === s.id;
+    return h('div.mbrow' + (on ? '.on' : ''), { 'data-stat': s.id }, h('div.mbline', {},
+      h('button.mbname', { 'aria-expanded': String(on), onclick: () => go({ mbStat: on ? null : s.id, mbDay: false }) }, h('b', {}, s.name), h('span', {}, `보는 이벤트 ${n(x.see)}`), h('span', {}, '조건에서 읽기만'), icon(on ? 'chev' : 'next')),
+      h('span.mbread', { 'aria-label': `${m.name} ${s.name} 새 게임 ${s.init}` }, h('small', {}, '새 게임'), h('b', {}, String(s.init)))), on && opened(m, s, x));
+  });
   return [h('p.mbhint', {}, '처음 값은 새 게임부터 적용돼요.'),
     ...memberStats().map((s) => {
       const x = rowsFor(m.id, s.id), on = ui.mbStat === s.id;
       return h('div.mbrow' + (on ? '.on' : ''), { 'data-stat': s.id }, h('div.mbline', {},
         h('button.mbname', { 'aria-expanded': String(on), onclick: () => go({ mbStat: on ? null : s.id, mbDay: false }) }, h('b', {}, s.name), h('span', {}, `보는 이벤트 ${n(x.see)}`), h('span', {}, `바꾸는 이벤트 ${n(x.up)}`), icon(on ? 'chev' : 'next')),
         startCell(m, s)), preview(m, s, x.see), on && opened(m, s, x));
-    })];
+    }), levels];
 }
 
 // ── 아래 줄
@@ -187,7 +205,8 @@ function bars(m, val) {
 }
 
 /** 첫 팀이 아닌 인물의 설정: 게임 프로필에 있는 것만 */
-const brief = (m) => h('div.mbcols', {}, h('div', {}, block('기본', '게임 프로필', [['고향', m.hometown], ['나이', m.age ? `${m.age}세` : '아직 정하지 않았어요'], ['좋아함', m.likes?.join(' · ')], ['싫어함', m.dislikes?.join(' · ')], ['취미', m.hobbies?.join(' · ')], ['특기', m.specialty]].filter(([, v]) => v))));
+const brief = (m) => h('div.mbcols', {}, h('div', {}, block('기본', '게임 프로필', [['고향', m.hometown], ['나이', m.age ? `${m.age}세` : '아직 정하지 않았어요'], ['좋아함', m.likes?.join(' · ')], ['싫어함', m.dislikes?.join(' · ')], ['취미', m.hobbies?.join(' · ')], ['특기', m.specialty]].filter(([, v]) => v))),
+  h('div', {}, block('경력', '영입 규칙', careerRows(m.id)), block('레벨', '판마다 달라요', levelRows())));
 /** 24명 목록과 그 사람의 관계. 첫 팀이 아니면 설정도 여기서 본다 */
 function relation(root, m) {
   faces($(':scope > .dbtabs', root.parentElement), m);

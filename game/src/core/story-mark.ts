@@ -7,7 +7,7 @@ import type { ChatThread } from './chat-model';
 import type { Rules } from './config';
 import { SKILL_LABEL } from './labels';
 import type { GameState, Incident } from './model';
-import { applySets, DB, read, storyOf, type Cond, type FxGauge } from './stat';
+import { applySets, DB, exact, read, storyOf, type Cond, type FxGauge } from './stat';
 
 /** 일상 톡은 툴이 이어지는 대화를 한 이벤트로 묶는다. 대목 이름이 종류 안에서 겹치지 않아 게임은 종류와 대목만 본다: DAILY/D0#video → DAILY#video */
 const LOOSE = /^(DAILY|CASUAL|MEMORY)\/(.+)$/;
@@ -66,7 +66,7 @@ export function check(s: GameState, c: Cond | undefined): boolean {
     const k = c.stat in SKILL_LABEL && c.to.stat in SKILL_LABEL ? rules.studio.value.pointScale : 1, d = Math.round(v * k) - Math.round(w * k);
     return { '>': d > 0, '>=': d >= 0, '=': d === 0, '!=': d !== 0, '<=': d <= 0, '<': d < 0 }[c.cmp];
   }
-  const n = Math.round(v);
+  const n = exact(c.stat, v);
   return (n >= (c.min ?? -Infinity) && n <= (c.max ?? Infinity)) !== !!c.not;
 }
 /** 툴에서 옮긴 때. 옮기지 않았으면 undefined */

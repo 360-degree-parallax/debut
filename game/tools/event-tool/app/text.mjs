@@ -15,6 +15,8 @@ const KINDS = ['답', '본 이벤트', '지표', '랜덤', '한 일', '날짜', 
 const OPS = { '=': '넣기', '+': '더하기', '-': '빼기', '*': '곱하기', '/': '나누기', '%': '나머지' };
 const SIGN = { '*': '×', '/': '÷' };
 let STAT = new Map();
+/** 조건에서만 읽는 지표(레벨)인가 */
+const onlyCond = (id) => !!STAT.get(id)?.cond;
 const isFlag = (id) => STAT.get(id)?.type === 'flag';
 const whoText = (who) => (isMember(who) || who === 'manager' || who === 'all' ? ROLE[who] + ' ' : '');
 const statText = (c) => whoText(c.who) + (STAT.get(c.stat)?.name ?? '지운 지표');
@@ -43,7 +45,7 @@ function tokenIndex() {
   const add = (key, label) => { let name = label; for (let n = 1; BACK.has(name); n++) name = `${label} (지표${n > 1 ? ' ' + n : ''})`; TOKENS.set(key, name); BACK.set(name, key); };
   add('이름', '매니저 이름'); add('그룹', '그룹 이름'); add('@me', '이 멤버 이름');
   for (const m of MEMBERS) add('@' + m.id, m.name + ' 이름');
-  for (const s of STAT.values()) if (s.type !== 'flag') for (const who of s.who === 'member' ? ['me', ...MEMBERS.map((m) => m.id)] : [s.who]) add(`@${s.id}:${who}`, statText({ stat: s.id, who }));
+  for (const s of STAT.values()) if (s.type !== 'flag' && !s.cond) for (const who of s.who === 'member' ? ['me', ...MEMBERS.map((m) => m.id)] : [s.who]) add(`@${s.id}:${who}`, statText({ stat: s.id, who }));
 }
 /** STAT과 끼움 칸 이름을 다시 만든다. index()가 부른다 */
 function statIndex() {
@@ -115,5 +117,5 @@ function armText(c, a) {
   return mixed ? `${statText(c)} ${value}` : value;
 }
 
-export { CMP, KINDS, OPS, STAT, TOKENS, armText, atoms, firstWho, inFor, isFlag, isMember, keepTokens, kindOf, kindTag, link, memberOpts, nameOf, quote,
+export { CMP, KINDS, OPS, STAT, TOKENS, armText, atoms, firstWho, inFor, isFlag, isMember, keepTokens, kindOf, kindTag, link, memberOpts, nameOf, onlyCond, quote,
   readable, rows, seenOpts, setText, startOf, statIndex, statText, statsIn, textOf, tokenStats, whoFor };

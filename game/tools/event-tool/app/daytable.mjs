@@ -194,7 +194,7 @@ function situation(list, v) {
   const what = h('select', { 'aria-label': '넣을 지표' }, [...STAT].filter(([, s]) => s.who === 'member').map(([id, s]) => h('option', { value: id }, s.name)));
   const all = [...new Set([...stats, ...Object.keys(sit.stat)])];
   return h('div.sitpop', { role: 'dialog', 'aria-label': '상황 넣어 보기' },
-    h('p', {}, '넣은 값으로 아래 이벤트가 나올 수 있는지 봐요. 저장되지 않아요.'),
+    h('p', {}, '시뮬레이션 예시예요. 넣은 값으로 아래 이벤트가 나올 수 있는지 봐요. 저장되지 않아요.'),
     evs.length > 0 && [h('h4', {}, '고른 답'), evs.map(ansRow)],
     h('h4', {}, '멤버 수치'), all.map(statRow),
     h('div.sitadd', {}, who, what, h('button.btn.soft', { onclick: () => set('stat', `${who.value}.${what.value}`, 50) }, '수치 더하기')),

@@ -77,6 +77,8 @@ function fit(s: GameState, who: string, k: string, v: number): number {
 
 // 레벨은 조건 전용. 파생값을 story.vars에 복사하지 않는다.
 const levelKey = (k:string) => k==='memberLevel' || k==='memberXp' || k==='teamLevel';
+/** 조건과 견줄 값. 팀 기준 레벨은 평균이라 39.75가 40을 넘기지 않게 그대로 두고, 나머지는 화면처럼 정수로 */
+export const exact = (k: string, v: number): number => k === 'teamLevel' ? v : Math.round(v);
 export function read(s: GameState, who: string, k: string): number | undefined {
   if (k==='teamLevel') return who==='team' && s.members.length ? teamLevel(s) : undefined;
   if (k==='memberLevel' || k==='memberXp') {
