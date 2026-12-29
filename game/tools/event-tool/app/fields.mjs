@@ -44,7 +44,7 @@ export function control(f) {
 /** 이름 · 입력 · 원래 값 한 묶음 */
 export const cell = (f, name = f.short) => h('div.fd' + (changed(f) ? '.now' : '') + (f.type === 'text' ? '.fdw' : ''), { 'data-field': f.id }, h('span', {}, name, f.unit === '원' && h('small', {}, `${(valueOf(f) / 10000).toLocaleString('ko')}만 원`)), control(f), back(f));
 /** 공통 글의 상태. 「초안」이면 게임에 나오지 않는다 */
-export const ready = (file, at, label) => h('span.ready', {}, seg(now(file, at) === '초안' ? '초안' : '확정', [['초안', '초안'], ['확정', '게임에 씀']], (v) => change(file, at, v), { 'aria-label': `${label} 상태` }));
+export const ready = (file, at, label) => h('span.ready', {}, seg(now(file, at) === '초안' ? '초안' : '확정', [['초안', '초안'], ['확정', '확정']], (v) => change(file, at, v), { 'aria-label': `${label} 상태` }));
 /** 자료의 글 한 줄(정해진 칸이 아닌 것) */
 export function textCell(file, at, label, { blank, name = label } = {}) {
   const v = now(file, at), was = orig(file, at);

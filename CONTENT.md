@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-29 · Codex · `codex/member-types` · [#489](https://github.com/360-degree-parallax/debut/pull/489) · 이 PR이 병합될 때 적용. 팀원끼리의 공통 장면 원고 0 → 84편(지문 191줄, 대사 187줄 × 반말 · 해요체), 성격 6종 · 24명 배정. 모두 초안이고 게임 노출 0편. 전용 장면 40편과 그림 수는 그대로다.
+
 2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 배치 자료 셋을 한 표로 합치고 이벤트 툴이 이벤트 2,707개를 한 목록으로 보인다. 원고 · 그림 수는 그대로다.
 
 2026-12-27 · Codex · codex/predebut-retention · 데뷔 전 이탈 상담의 기존 답변 판정만 조정했다. 선택지·원고·그림 수는 그대로다.

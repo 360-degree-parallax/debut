@@ -21,7 +21,9 @@ const TYPES = 'data/member-types.json', BOND = 'data/bond-scenes.json', DUO = 'd
 const typeField = (id) => fieldAt(TYPES, ['members', id]);
 export const typeOf = (id) => now(TYPES, ['members', id]);
 const types = () => src().json[TYPES].types.map((t, i) => ({ id: t.id, i, name: now(TYPES, ['types', i, 'name']), who: CAST.filter((m) => typeOf(m.id) === t.id) }));
-const typeName = (id) => types().find((t) => t.id === id)?.name ?? id;
+/** 「관찰형 · OBSERVER」에서 앞의 한글 이름만 */
+const ko = (name) => name.split(' · ')[0];
+const typeName = (id) => ko(types().find((t) => t.id === id)?.name ?? id);
 const RELS = ['골든 듀오', '소울메이트', '라이벌', '비즈니스'];
 
 /** 왼쪽의 24명 */
@@ -66,12 +68,12 @@ function team(m) {
   const card = (t) => {
     const [a, b] = me.i <= t.i ? [me, t] : [t, me], list = pairs.map((p, i) => ({ p, i })).filter(({ p }) => p.types[0] === a.id && p.types[1] === b.id);
     const own = duo.filter((d) => d.pair.includes(m.id) && d.pair.some((x) => x !== m.id && typeOf(x) === t.id)), tags = uniq(own.map((d) => d.tag)).filter((x) => x !== '일상'), open = ui.relOpen?.startsWith(t.id + '|') ? ui.relOpen.split('|')[1] : null;
-    return h('section' + (open ? '.open' : ''), { 'data-type': t.id }, h('header', {}, h('b', {}, `${t.name} 사람과`), own.length > 0 && h('small', {}, `전용 장면 ${own.length}`), h('span.heads', {}, t.who.filter((x) => x.id !== m.id).map((x) => { const p = portrait(x.id); p.title = x.name; return p; }))),
+    return h('section' + (open ? '.open' : ''), { 'data-type': t.id }, h('header', {}, h('b', {}, `${ko(t.name)}과`), own.length > 0 && h('small', {}, `전용 장면 ${own.length}`), h('span.heads', {}, t.who.filter((x) => x.id !== m.id).map((x) => { const p = portrait(x.id); p.title = x.name; return p; }))),
       tags.length > 0 && h('div.tags', {}, tags.map((x) => h('i', {}, x))),
       h('div.rels', {}, RELS.map((r) => { const n = list.filter(({ p }) => p.rel === r).length, on = open === r; return h('button' + (on ? '.on' : ''), { disabled: !n, 'aria-expanded': n ? String(on) : null, onclick: () => go({ relOpen: on ? null : `${t.id}|${r}` }) }, r, h('small', {}, n ? `${n}편` : '없음')); })),
-      open && h('div.scenes', {}, list.filter(({ p }) => p.rel === open).map(({ p, i }) => pairScene(p, i, a.name, a.id === b.id ? `${b.name} (동생)` : b.name))));
+      open && h('div.scenes', {}, list.filter(({ p }) => p.rel === open).map(({ p, i }) => pairScene(p, i, ko(a.name), a.id === b.id ? `${ko(b.name)} (동생)` : ko(b.name)))));
   };
-  return [h('div.typerow', {}, all.map((t) => h('div' + (t === me ? '.on' : ''), {}, control(fieldAt(TYPES, ['types', t.i, 'name'])), control(fieldAt(TYPES, ['types', t.i, 'does']))))), h('p.relnote', {}, `여기서 쓴 글은 「${me.name}」 성격 ${me.who.length}명이 같이 써요.${m.first ? ' 첫 팀끼리는 전용 장면이 먼저 나와요.' : ''}`), h('div.pairs', {}, all.map(card))];
+  return [h('div.typerow', {}, all.map((t) => h('div' + (t === me ? '.on' : ''), {}, control(fieldAt(TYPES, ['types', t.i, 'name'])), control(fieldAt(TYPES, ['types', t.i, 'does']))))), h('p.relnote', {}, `「${ko(me.name)}」 ${me.who.length}명이 같이 쓰는 글이에요. 첫 팀끼리는 전용 장면이 나오고, 이 글은 아직 게임에 나오지 않아요.`), h('div.pairs', {}, all.map(card))];
 }
 function calls(m) {
   const f = (p) => FIELDS.filter(p), others = CAST.filter((x) => x.first && x.id !== m.id);
