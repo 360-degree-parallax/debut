@@ -29,7 +29,7 @@ import { portraitUrl } from './Face';
 import { useBack } from './navigation';
 import { scenePlace } from './chapter';
 import { TEAM, fill, weekRises, type TeamNav } from './team-view';
-import { layoutWall, artPosition, isWide } from './road-wall-view';
+import { layoutWall, artPosition, isWide, isFew, wallArt } from './road-wall-view';
 import { wallTiles, weekLeftovers, leftoversFor, openItems, freshStories, storyText, weekOf, type Tile, type Leftovers, type LeftKind } from './road-wall-items';
 import { noRoad } from './empty-state';
 import { EmptyPreview } from './EmptyPreview';
@@ -99,7 +99,7 @@ export function RoadWall({ s, run, nav, openWeek, openPost, home }: Props) {
 
   return (
     <div class={'rw' + (open ? ' rw-dim' : '')} ref={root}>
-      {bare ? <EmptyPreview kind="road" go={home} /> : <div class="rw-scroll" ref={scroll} data-scroll="path" tabIndex={0} inert={!!open}
+      {bare ? <EmptyPreview kind="road" go={home} /> : <div class={'rw-scroll' + (isFew(shown.length) ? ' rw-few' : '')} ref={scroll} data-scroll="path" tabIndex={0} inert={!!open}
         onKeyDown={(e) => {
           const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
           if (d) { e.preventDefault(); scroll.current!.scrollBy({ left: d * 240 }); }
@@ -111,7 +111,7 @@ export function RoadWall({ s, run, nav, openWeek, openPost, home }: Props) {
             return <button key={t.key} class={'rw-tile' + (t.image ? '' : ' rw-text')} style={{ flexGrow: h }}
               data-road={t.kind === 'scene' ? t.group.scenes[0]!.id : t.key} data-kind={t.kind} data-scenes={t.kind === 'scene' ? t.group.scenes.length : undefined}
               aria-label={dateText(t.day) + ' ' + t.title} onClick={(e) => show(t.key, e.currentTarget)}>
-              {t.image ? <img src={portraitUrl(t.image)} alt="" loading="lazy" draggable={false} style={{ objectPosition: artPosition(t.image, c.w / h) }} />
+              {t.image ? <img src={portraitUrl(wallArt(t.image, shown.length))} alt="" loading="lazy" draggable={false} style={{ objectPosition: artPosition(t.image, c.w / h) }} />
                 : <>{t.cover && <img class="rw-cover" src={portraitUrl(t.cover)} alt="" loading="lazy" draggable={false} />}<span class="rw-label">{t.title}</span></>}
               {first && <em class="rw-week">{fill(T.week, { n: t.from })}</em>}
             </button>;

@@ -1,6 +1,7 @@
 // TEAM 「지나온 길」 사진 벽(DEC-249)의 배치 계산. 화면 · 상태를 모르는 순수 함수.
 // 크기는 993×412 벽을 기준으로 한 값(u). 화면에서는 높이에 맞춰 늘고 줄어든다.
 import { isScene, SCENE_W, scenePos } from './scene-focus';
+import { halfArt } from './scene-art';
 
 export const WALL_H = 412;
 /** 단마다 위 · 아래 높이를 바꿔 줄이 맞아떨어지지 않게 */
@@ -37,9 +38,14 @@ export const artPosition = (image: string, frame = 1) => scenePos(image, frame, 
 export interface Cell { i: number; h: number }
 export interface Column { w: number; cells: Cell[] }
 
+/** 칸이 셋 이하인 벽: 칸마다 큰 단 하나, 화면 폭 안에 모두 들어오게 줄어듦(road-wall.css .rw-few) */
+export const isFew = (n: number) => n <= 3;
+/** 벽 칸에 거는 그림. 큰 단이 둘 이상이면 칸이 세로로 길어 2:1 그림의 양끝 멤버가 잘리므로 넷이 모두 드는 네모 그림으로 */
+export const wallArt = (image: string, n: number) => (n > 1 && isFew(n) ? halfArt(image) : image);
+
 /** 오래된 것부터 온 칸들을 단으로. 셋 이하면 칸마다 큰 단 하나 */
 export function layoutWall(items: readonly { image?: string }[]): Column[] {
-  if (items.length <= 3) return items.map((x, i) => ({ w: isWide(x.image) ? WIDE_COL * 1.4 : 250, cells: [{ i, h: WALL_H }] }));
+  if (isFew(items.length)) return items.map((x, i) => ({ w: isWide(x.image) ? WIDE_COL * (items.length < 3 ? 1.4 : 1) : 250, cells: [{ i, h: WALL_H }] }));
   const out: Column[] = [];
   let narrow = 0;
   for (let i = 0; i < items.length; i += 2) {
@@ -57,13 +63,19 @@ export function layoutWall(items: readonly { image?: string }[]): Column[] {
   return out;
 }
 
-/** 옆 칸(바로 앞 둘)과 같은 그림이면 다른 후보를 고름 */
-export function spreadImages<T extends { image?: string; others?: string[] }>(items: T[]): T[] {
+/** 옆 칸(바로 앞 둘)과 같은 그림이면 다른 후보를 고름. 같은 넷의 2:1 · 네모 그림은 같은 것으로 봄.
+ *  후보도 없으면 그림을 빼고 밑그림(spare)에 제목을 얹음 */
+export function spreadImages<T extends { image?: string; others?: string[]; cover?: string }>(items: T[], spare: readonly string[] = []): T[] {
   const used: (string | undefined)[] = [];
-  return items.map((x) => {
+  return items.map((x, i) => {
     const near = used.slice(-2);
-    const image = x.image && near.includes(x.image) ? x.others?.find((o) => !near.includes(o)) ?? x.image : x.image;
-    used.push(image);
+    const taken = (o: string) => near.includes(halfArt(o));
+    const image = x.image && taken(x.image) ? x.others?.find((o) => !taken(o)) ?? (spare.length ? undefined : x.image) : x.image;
+    used.push(image && halfArt(image));
+    if (x.image && !image) {
+      const beside = [items[i - 1]?.cover, items[i + 1]?.cover];
+      return { ...x, image, cover: spare.find((c) => !beside.includes(c)) ?? spare[0] };
+    }
     return image === x.image ? x : { ...x, image };
   });
 }
