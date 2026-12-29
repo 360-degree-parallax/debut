@@ -56,8 +56,9 @@ try {
   await p.waitForFunction(() => location.hash === '#v=dash');
   // 처음 보는 사람: 견줄 기준이 없다고 적고, 네 묶음이 나온다
   assert.match(await text(sec('마지막 확인 이후')), /비교 기준 없음/);
-  const today = await p.evaluate(() => { const l = TOOL.issues(), of = (k) => l.filter((x) => TOOL.jobOf(x) === k); return { hot: of('fix').filter((x) => x.g < 'P2').length, judge: of('decide').length, make: of('make').length, again: of('again').length, sum: ['fix', 'decide', 'text', 'make', 'again'].reduce((n, k) => n + of(k).length, 0), all: l.length }; });
+  const today = await p.evaluate(() => { const l = TOOL.issues(), of = (k) => l.filter((x) => TOOL.jobOf(x) === k && TOOL.stageOf(x) !== 'later'); return { hot: of('fix').filter((x) => x.g < 'P2').length, judge: of('decide').length, make: of('make').length, again: of('again').length, sum: ['fix', 'decide', 'text', 'make', 'again'].reduce((n, k) => n + of(k).length, 0), all: l.filter((x) => TOOL.stageOf(x) !== 'later').length, held: l.filter((x) => TOOL.stageOf(x) === 'later').map((x) => [x.id, x.why]) }; });
   assert.equal(today.sum, today.all, '한 문제는 한 갈래에만');
+  assert.ok(today.held.some(([id, why]) => id === 'B15' && /보류/.test(why)), '보류한 원고는 「오늘 확인」에서 빠지고 까닭이 남는다');
   for (const [name, want] of [['긴급 수정', today.hot], ['기획 결정', today.judge], ['원고 검수', 1], ['신규 제작', today.make], ['재검증', today.again], ['완료 확인', 0]]) assert.equal(await text(sec(name).locator('header b')), String(want), name);
   // 관계 초안은 한 건으로 묶고 남은 수를 적는다. 이전 버전에서 잰 것은 버전과 재검증 단추가 붙고, 누르면 다시 재는 명령을 복사한다
   assert.match(await text(sec('원고 검수')), /84편 가운데 \d+편 검수 남음/);
@@ -90,7 +91,7 @@ try {
   await by('거르기 풀기').click();
 
   // 문제: 급한 차례, 근거와 추정, 지시문
-  const all = await p.evaluate(() => TOOL.issues().map((x) => ({ id: x.id, no: x.no, g: x.g, title: x.title, weeks: x.weeks, who: x.who })));
+  const all = await p.evaluate(() => TOOL.issues().filter((x) => TOOL.stageOf(x) !== 'later').map((x) => ({ id: x.id, no: x.no, g: x.g, title: x.title, weeks: x.weeks, who: x.who })));
   assert.deepEqual(all.map((x) => x.g), all.map((x) => x.g).sort()); assert.equal(new Set(all.map((x) => x.id)).size, all.length); assert.ok(all.some((x) => x.id === 'pr-8'));
   assert.equal(await sec('조치 필요').locator('.ds-row').count(), Math.min(5, all.length));
   await p.getByLabel('멤버', { exact: true }).selectOption('T02'); assert.equal(await sec('조치 필요').locator('.ds-row').count(), Math.min(5, all.filter((x) => x.who.includes('T02')).length)); await by('거르기 풀기').click();
@@ -192,7 +193,7 @@ try {
     assert.deepEqual(await look(), [], `${w}×${h}`);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/dash-${w}.png` });
     await p.getByRole('button', { name: '전체 현황', exact: true }).click(); assert.deepEqual(await look(), [], `${w}×${h} 전체 현황`);
-    await p.getByRole('button', { name: '오늘 확인', exact: true }).click(); await sec('신규 제작').locator('.ds-go').first().click(); assert.deepEqual(await look(), [], `${w}×${h} 상세`);
+    await p.getByRole('button', { name: '오늘 확인', exact: true }).click(); await sec('원고 검수').locator('.ds-go').first().click(); assert.deepEqual(await look(), [], `${w}×${h} 상세`);
     const box = await p.locator('.ds-main').boundingBox(); assert.ok(box && box.width > 200);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/dash-${w}-pane.png` });
     // 검수: 단추 줄이 화면 맨 아래에 붙고 넘치지 않는다

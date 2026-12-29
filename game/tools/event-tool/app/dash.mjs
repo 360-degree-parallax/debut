@@ -173,7 +173,7 @@ function issuePane(x) {
     h('dl', {}, h('dt', {}, '영향'), h('dd', {}, x.effect), h('dt', {}, '원인'), h('dd', {}, h('span.ds-tag.ok', {}, '✓ 확인됨'), lines(x.sure), x.tie === 'look' && h('small', {}, '같은 증상끼리 모았어요. 원인은 서로 다를 수 있어요.'), x.guess && [h('span.ds-tag.P1', {}, '? 추정'), lines(x.guess)]), h('dt', {}, '고치는 법'), h('dd', {}, x.fix), h('dt', {}, '함께 바뀌는 것'), h('dd', {}, x.hit),
       x.ev.length > 0 && [h('dt', {}, `이벤트 ${x.ev.length}`), h('dd.ds-evs', {}, less && h('small', {}, `맡길 때 ${less.was}개 가운데 ${less.left}개가 남았어요.`), x.ev.slice(0, s.evs === x.id ? 999 : 6).map((id) => h('button.btn.line.ds-s', { disabled: !EV.has(id), onclick: () => openItem('이벤트', id) }, EV.get(id)?.title ?? id)), x.ev.length > 6 && s.evs !== x.id && h('button.btn.soft.ds-s', { onclick: () => set({ evs: x.id }) }, `모두 보기 ${x.ev.length}`))],
       x.count && [h('dt', {}, '남은 수'), h('dd', {}, `${comma(x.count.left)} / ${comma(x.count.all)}편`)], x.old && [h('dt', {}, '잰 버전'), h('dd', {}, `${short(x.old.sha)} · ${x.old.at} · 지금 버전은 미측정`)], h('dt', {}, '지표'), h('dd', {}, x.metric), h('dt', {}, '검사한 버전'), h('dd', {}, `${short(D.sha)}${changes().length ? ' + 내 변경' : ''} · 다시 검사하는 곳 ${x.test}`),
-      r.why && [h('dt', {}, '적어 둔 까닭'), h('dd', {}, r.why)]), track(x, r),
+      (r.why ?? x.why) && [h('dt', {}, '적어 둔 까닭'), h('dd', {}, r.why ?? x.why)]), track(x, r),
     h('div.ds-bar', {}, h('button.btn.main.ds-main', { onclick: () => send([x]) }, '수정 지시문 복사')),
     h('div.ds-acts', {}, typeof go === 'string' ? out(go, '.btn.line', name) : h('button.btn.line', { disabled: !go, onclick: go }, name), src && out(`${REPO}/blob/main/${src}`, '.btn.line', '원본 보기'),
       h('button.btn.line', { onclick: () => recheck(x) }, x.old ? '재검증' : '다시 검사'),

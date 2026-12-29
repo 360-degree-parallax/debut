@@ -140,7 +140,7 @@ export function settle() {
       else if (live && !r.passed.live) { log[id] = { ...r, passed: { ...r.passed, live }, hist: add('배포 확인') }; turned = true; }
     } else if (x && r.passed && Date.parse(D.at) >= Date.parse(r.passed.at)) {
       const { passed, sent, start, report, fix, seen, state, ...rest } = r;
-      log[id] = { ...rest, again: Date.now(), hist: add('재발') }; turned = true;
+      log[id] = { ...rest, state: '', again: Date.now(), hist: add('재발') }; turned = true;
     }
   }
   if (turned) { n++; putLocal('issues', log); }
@@ -155,7 +155,7 @@ export function jobOf(x) {
 export function stageOf(x) {
   const r = logOf(x.id);
   if (r.state === 'ok' && r.proof === x.proof) return 'ok';
-  if (r.state === 'later') return 'later';
+  if ((r.state ?? x.state) === 'later') return 'later'; // 자료에 보류로 적힌 것도. 「다시 열기」를 누르면 r.state가 ''라 풀린다
   return ['발견', '재발'].includes(stepOf(x.id)) ? 'new' : 'sent';
 }
 /** 재검사를 통과한 작업. 내 변경 때문에 사라진 것은 mine */
