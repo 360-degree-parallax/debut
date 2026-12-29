@@ -183,6 +183,20 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   // 새로 고른 그림 5장(DEC-443)
   [day('escort-T02-T20')]: .42, [day('photo-T01-T02')]: .48, [day('duovideo-T01-T20')]: .50, [day('dinner-T03-T20')]: .48,
   [practice('T03-vocal02-good')]: .50,
+  // 새로 고른 그림 49장(DEC-445)
+  [practice('T01-charm02-good')]: .42, [practice('T01-charm07-good')]: .50, [practice('T01-lead-good')]: .50, [practice('T01-live-bad')]: .55,
+  [practice('T01-rap01-good')]: .50, [practice('T01-vocal08-good')]: .55, [practice('T01-dance07-bad')]: .45, [practice('T01-vocal09-bad')]: .50,
+  [practice('T02-charm-bad')]: .50, [practice('T02-charm06-mid')]: .50, [practice('T02-dance03-good')]: .48, [practice('T02-live-bad')]: .52,
+  [practice('T02-dance04-bad')]: .50, [practice('T02-dance09-bad')]: .48, [practice('T02-rap04-bad')]: .55, [practice('T03-charm-bad')]: .52,
+  [practice('T03-charm-good')]: .50, [practice('T03-dance04-good')]: .55, [practice('T03-dance08-mid')]: .48, [practice('T03-lead-mid')]: .60,
+  [practice('T03-mock-good')]: .50, [practice('T03-rap-good')]: .45, [practice('T03-rap02-good')]: .50, [practice('T03-rap03-good')]: .48,
+  [practice('T03-rap04-good')]: .50, [practice('T03-rap08-mid')]: .52, [practice('T03-charm05-bad')]: .50, [practice('T03-dance11-bad')]: .50,
+  [practice('T03-mock-bad')]: .50, [practice('T03-rap03-bad')]: .45, [practice('T03-rap08-bad')]: .50, [practice('T03-vocal03-bad')]: .50,
+  [practice('T20-charm02-bad')]: .52, [practice('T20-dance03-good')]: .50, [practice('T20-rap03-mid')]: .50, [practice('T20-rap05-mid')]: .50,
+  [practice('T20-rap09-good')]: .50, [practice('T20-charm05-bad')]: .45, [practice('T20-dance09-bad')]: .52, [practice('T20-dance11-bad')]: .50,
+  [practice('T20-leave-bad')]: .48, [practice('T20-rap02-bad')]: .50, [practice('T20-rap04-bad')]: .50, [practice('T20-vocal01-bad')]: .50,
+  [practice('T20-vocal08-bad')]: .50, [practice('T02-charm01-good')]: .50, [practice('T02-lead-good')]: .48, [practice('T02-live-good')]: .50,
+  [practice('T03-dance08-bad')]: .50,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
