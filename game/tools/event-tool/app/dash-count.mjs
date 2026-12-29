@@ -57,3 +57,15 @@ export function span(weeks, a, b) {
   for (let w = a; w <= b; w++) { add(out.must, weeks[w].mustTime); add(out.all, weeks[w].time); add(out.answers, weeks[w].answers); }
   return out;
 }
+
+/** 서브이벤트 = 메인 시나리오 · 엔딩이 아닌 것. 하루마다 자료상 나올 수 있는 수를 센다.
+ *  fixed 날이 하루로 정해진 것 · span 그날이 나올 수 있는 기간 안인 것 · free 기간 없이 조건만 맞으면 나오는 것 */
+export function subs(items, days = WEEKS * 7) {
+  const fixed = Array(days).fill(0), window = Array(days).fill(0), kinds = {}; let free = 0, n = 0;
+  for (const e of items) {
+    const kind = kindOf(e); if (!isLive(e) || kind === '메인 시나리오' || kind === '엔딩') continue;
+    const { day } = e.t, until = e.t.until ?? day, k = (kinds[kind] ??= { n: 0, fixed: 0, span: 0, free: 0 }); n++; k.n++;
+    if (day === null || day === undefined) { free++; k.free++; } else if (until <= day) { if (day < days) fixed[day]++; k.fixed++; } else { for (let d = Math.max(0, day); d <= until && d < days; d++) window[d]++; k.span++; }
+  }
+  return { n, free, fixed, window, kinds };
+}
