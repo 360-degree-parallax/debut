@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-29 · Codex · `codex/pair-84-approved` · 병합 시 #505·#506·#508의 명부 및 원고를 통합하고 나머지 80편을 확정한다. 전용 원고가 없는 조합은 함께한 일정과 관계에 따라 공통 장면을 고른다. 이벤트맵 멤버 › 관계 › 팀원과에서 편집한다. 기존 산출물·확인 칸 합계 유지.
+
 - 2026-12-29 · Codex · [#506](https://github.com/360-degree-parallax/debut/pull/506) · [#505](https://github.com/360-degree-parallax/debut/pull/505)의 24인 시작 나이를 기준으로 공통 장면 84편을 재검수하고 A 33편·B 13편 문장 수정. 초안 84편 및 노출 조건 유지. 산출물·확인 칸 합계 유지. 설정·중복 검토 4편 보류.
 
 - 2026-12-29 · Codex · `codex/roster-age-24` · 병합 시 [명부](game/data/roster-seeds.json)의 미정 20명 시작 나이 반영. 첫 팀 유지. [호칭 기준](00-bible/02-character.md#voice-07) 갱신. 기존 데이터 보완으로 산출물·확인 칸 합계 유지.

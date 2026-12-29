@@ -6,7 +6,7 @@ import { collectPractice } from './gallery';
 import {weekRanges} from './week-growth';
 import {reached} from './weekly-missions';
 import {missionPending,currentMission,goalViews,missionName,missionHint,type MissionWeek} from './mission-flow';
-import {planDuo} from './duo';
+import {planDuo,pendingDuo} from './duo';
 import {cameraAnswer,tutCond} from './tutscene';
 import {practiceQuestion} from './day1-practice';
 import {shortIntro} from './tutorial-b';
@@ -43,7 +43,7 @@ export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string; duo?:{with:string;video?:true}; urgentHalf?:boolean };
 type CheckIn={cameraPlan?:boolean;cameraRow?:number;formation?:boolean;practiceV2?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
-  duo?:{id:string;day:number;uid:string};
+  duo?:ReturnType<typeof pendingDuo>;
   priorJobs?:Record<number,Job[]>; pinned?:string[];
   /** 빠진 멤버 때문에 이번 주에 비운 칸의 이유(화면 한 줄) */
   left?:string[];
@@ -526,7 +526,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
   const actual=pm?[...(w.actual?.[1]??[]),...w.jobs]:w.jobs;
   s.studio=structuredClone({...w,expectedGrowth:w.expectedGrowth??(w.receipts.length||w.plan?undefined:weekRanges(s,w,R)),checkIn,baseline,started:s.day,starts,paused:false,selectedReply:undefined,replyEnd:undefined,actual:{...w.actual,[studioDay(s)]:actual}});
   const duo=planDuo(s,trial.queue,R);
-  s.studio.duo=duo?{id:duo.scene.id,day:s.day,uid:trial.queue[duo.index]!.uid}:undefined;
+  s.studio.duo=duo?pendingDuo(duo.scene,s.day,trial.queue[duo.index]!.uid):undefined;
   trackOrders(s.studio,s.day,trial.queue.map(q=>q.uid),R);
   s.queue=trial.queue;s.phase='queue';
   return true;
