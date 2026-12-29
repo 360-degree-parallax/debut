@@ -51,7 +51,7 @@ async function search() {
 async function restore() {
   const { c, p, by } = await open(1440, 900);
   // 대시보드 거르기 → 문제 → 이벤트 → 데이터베이스 → 뒤로 세 번: 거르기 · 스크롤 · 연 문제가 그대로
-  await p.getByLabel('등급').selectOption('P2'); await p.evaluate(() => { TOOL.ui.dash.more = 200; });
+  await p.getByLabel('심각도').selectOption('P2'); await p.evaluate(() => { TOOL.ui.dash.more = 200; });
   const id = await p.evaluate(() => TOOL.issues().find((x) => x.g === 'P2' && x.ev.length).id);
   await p.evaluate(() => { document.querySelector('.ds').scrollTop = 120; }); await p.waitForTimeout(60); const top = await p.evaluate(() => document.querySelector('.ds').scrollTop);
   await p.evaluate((t) => [...document.querySelectorAll('.ds-go')].find((b) => b.textContent.includes(t)).click(), await p.evaluate((i) => TOOL.issues().find((x) => x.id === i).title, id));
@@ -59,8 +59,8 @@ async function restore() {
   await p.evaluate((i) => TOOL.openItem('이벤트', TOOL.issues().find((x) => x.id === i).ev[0]), id); await p.waitForFunction(() => location.hash.startsWith('#v=list'));
   await p.evaluate(() => TOOL.openItem('지표', 'rapport')); await p.waitForFunction(() => /v=db.*o=rapport/.test(location.hash));
   await p.goBack(); await p.waitForFunction(() => TOOL.ui.page === '이벤트' && TOOL.ui.view === 'list');
-  await p.goBack(); await p.waitForFunction((i) => TOOL.ui.page === '대시보드' && TOOL.ui.dash.id === i, id); assert.equal(await p.getByLabel('등급').inputValue(), 'P2');
-  await p.goBack(); await p.waitForFunction(() => !TOOL.ui.dash.id); assert.equal(await p.getByLabel('등급').inputValue(), 'P2'); assert.equal(await p.evaluate(() => document.querySelector('.ds').scrollTop), top);
+  await p.goBack(); await p.waitForFunction((i) => TOOL.ui.page === '대시보드' && TOOL.ui.dash.id === i, id); assert.equal(await p.getByLabel('심각도').inputValue(), 'P2');
+  await p.goBack(); await p.waitForFunction(() => !TOOL.ui.dash.id); assert.equal(await p.getByLabel('심각도').inputValue(), 'P2'); assert.equal(await p.evaluate(() => document.querySelector('.ds').scrollTop), top);
   // 목록: 거르기 · 정렬 · 스크롤 · 고른 줄
   await by('이벤트').click(); await p.locator('[data-v=list]').click(); await p.getByRole('searchbox', { name: '이벤트 찾기' }).fill('연습'); await p.waitForTimeout(50);
   await p.evaluate(() => { const l = document.querySelector('.vrows').closest('[class*=scroll],.lbox,.lwrap') ?? document.querySelector('.vrows').parentElement; l.scrollTop = 600; }); await p.waitForTimeout(80);
