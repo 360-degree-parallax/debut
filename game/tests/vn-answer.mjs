@@ -42,7 +42,7 @@ try {
     const ms=await p.evaluate(()=>window.t1-window.t0);
     assert.ok(ms>=240&&ms<900,'250ms 뒤 넘어감: '+ms);
     await p.waitForTimeout(350);
-    for(let i=0;i<30&&!(await p.locator('.vn-solo').count());i++)await p.locator('.vn-next').click();
+    for(let i=0;i<120&&!(await p.locator('.vn-solo').count());i++)await p.locator('.vn-next').click();
     // ② 답 하나 = 오른쪽 아래 글자 있는 진행 버튼, 대사와 겹치지 않음
     const go=await box(p,'.vn-solo .vn-chwrap button'), read=await box(p,'.sl-reading');
     assert.equal(await p.locator('.vn-solo .vn-chwrap button').innerText(),'연습실로 가기');
