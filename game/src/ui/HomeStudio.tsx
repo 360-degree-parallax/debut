@@ -41,6 +41,7 @@ import { act, F, R } from '../game';
 import { HomeScreen, type HomeScreenProps } from './Home';
 import { HT, ctaLabel, homeHero, homeNews, slotsFromJobs, type HeroView } from './home-view';
 import { Studio } from './Studio';
+import { pendingLife } from '../core/life-night';
 import { TutScene } from './TutScene';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -98,6 +99,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const practice = s.day === 0 && jobs[0]?.task === 'train_team4' ? tutGet(s, R, 'd1.rehearsal') : null;
   const key=preflight(s,w,R).key;
   const startDay = (film?:boolean) => {
+    if(pendingLife(s))return; // 이야기 장면을 먼저 읽는다
     if(cameraSlot(s,w,R)&&film===undefined){askCamera(key);return}
     askCamera('');
     run((x) => {
