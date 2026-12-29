@@ -11,7 +11,14 @@ export interface Mine {
 export interface TestPlay {
   id: string; answers?: { ev: string; beat?: string; ans?: string }[]; mine?: Mine;
   /** 'real' = 발생 테스트: 조건 · 앞의 답을 맞춰 주지 않는다. day = 놓인 날이 없는 이벤트를 시작할 날(0 = 1주차 월요일) */
-  mode?: 'real'; day?: number;
+  /** 'week' = day의 아침, 'choice' = 이 이벤트의 고르기 앞, 'compare' = 답마다 비교, 'kept' = 보관한 상태(save) */
+  mode?: 'real' | 'week' | 'choice' | 'compare' | 'kept'; day?: number;
+  /** 보관한 저장 글과 그때 열려 있던 LINK 방 */
+  save?: string; room?: string;
+  /** 지난번 「답마다 비교」의 결과 { 답: { 줄: 글 } } */
+  prev?: Record<string, Record<string, string>>;
+  /** 툴을 묶은 버전. 상태를 보관할 때 함께 적는다 */
+  sha?: string;
 }
 
 /** 자료 파일의 한 칸(배열로 된 파일은 key가 '')을 고친다. 객체는 제자리에서 바꾼다 */

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME, read } from './load.mjs';
+import { assets, plan } from './audit.mjs';
 
 const ROOT = join(GAME, '..');
 const attempt = (fn) => { try { return fn(); } catch { return null; } };
@@ -41,6 +42,7 @@ export const dash = () => ({
   sha: attempt(() => run('git', ['rev-parse', 'HEAD']).trim()), at: attempt(() => run('git', ['log', '-1', '--format=%cI']).trim()),
   board: attempt(() => board(read('../PROJECT.md'))),
   cg: attempt(() => pictures(JSON.parse(run('python3', ['04-scenario/cg-page.py', '--json'])))),
+  plan: attempt(plan), assets: attempt(assets),
   drafts: attempt(() => JSON.parse(read('data/pair-common.json')).filter((x) => x.status === '초안').length),
   free: attempt(() => JSON.parse(read('config/rules.json')).release.freeThroughDay.value),
   notes: JSON.parse(read('tools/event-tool/dash-notes.json')),

@@ -12,8 +12,12 @@ import './ui/uxui.css'; /* DEC-135 UX/UI 포스타입 결: 맨 마지막에 덮�
 import './ui/ux-small.css'; /* UX 점검(2026-12-13) 작은 개선 모음 */
 
 const root = document.getElementById('app')!;
-const framed = mountLandscape(root); // 게임은 가로 뷰포트 안에서 한 번만 시작한다.
-if (import.meta.env.MODE !== 'release' && '__debutTest' in window) {
+const tested = import.meta.env.MODE !== 'release' && (window as { __debutTest?: { mode?: string } }).__debutTest;
+// 이벤트 툴의 「답마다 비교」는 게임 화면이 아니라 표라서 가로 틀을 두지 않는다
+const table = !!tested && tested.mode === 'compare';
+const framed = !table && mountLandscape(root); // 게임은 가로 뷰포트 안에서 한 번만 시작한다.
+if (table) void import('./dev/Compare').then((m) => m.compareAll(root));
+else if (import.meta.env.MODE !== 'release' && '__debutTest' in window) {
   // 이벤트 툴의 테스트 플레이(?test). 출시판에는 없다
   void import('./dev/TestPlay').then((m) => (framed ? m.badge(root) : m.play(root)));
 } else if (!framed) {

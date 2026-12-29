@@ -35,7 +35,7 @@ function frame() {
     undo: iconBtn('undo', '되돌리기', undo, 'btn.sq'), redo: iconBtn('redo', '다시 하기', redo, 'btn.sq'), said: h('span.savesr', { role: 'status' }),
     save: h('button.btn.savebtn', { onclick: toggleSave, 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }),
   });
-  const head = h('header.top', {}, top.nav, h('h1', {}, 'DEBUT'), h('nav.tabs', { 'aria-label': '페이지' }, top.tabs), h('span.sp'), find, top.find, top.undo, top.redo, top.save, top.said, h('button.btn.line.play', { onclick: play, 'aria-label': '테스트 플레이' }, icon('play'), h('span', {}, '테스트 플레이')), top.side);
+  const head = h('header.top', {}, top.nav, h('h1', {}, 'DEBUT'), h('nav.tabs', { 'aria-label': '페이지' }, top.tabs), h('span.sp'), find, top.find, top.undo, top.redo, top.save, top.said, h('button.btn.line.play', { onclick: () => play(), 'aria-label': '테스트 플레이' }, icon('play'), h('span', {}, '테스트 플레이')), top.side);
   const rail = h('nav.rail', { onscroll: () => { ui.scroll['nav' + ui.page] = rail.scrollTop; } });
   app.replaceChildren(head, rail, h('div.center', {}, h('div.viewbar'), h('div.box')));
   makeHandles(); applyLayout();

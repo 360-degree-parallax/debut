@@ -201,6 +201,22 @@ try {
     const q = await c.newPage(); q.setDefaultTimeout(8000); q.on('pageerror', (e) => errors.push(`주소 ${e.message}`)); await q.route('https://api.github.com/**', (r) => r.abort());
     await q.goto(url + '#v=dash'); await q.getByRole('button', { name: '전체 현황', exact: true }).click(); await q.locator('.ds-plot').waitFor();
     await q.reload(); await q.locator('.ds-plot').waitFor(); await c.close(); }
+  // 대조: 누를 때만 열린 PR을 읽고, 같은 원고를 고치는 둘만 겹침으로 적는다. 못 읽으면 없다고 하지 않는다
+  { const { c } = await open(1363, 800), q = await c.newPage(); q.setDefaultTimeout(8000); q.on('pageerror', (e) => errors.push(`대조 ${e.message}`));
+    let fail = true, calls = 0; const pr = (n) => ({ number: n, title: `작업 ${n}`, updated_at: '2026-12-29T00:00:00Z', html_url: 'https://github.com/x/' + n, head: { ref: 'b' + n, sha: 's' + n } });
+    await q.route('https://api.github.com/**', (r) => { const u = r.request().url(), m = /pulls\/(\d+)\/files/.exec(u), body = (x) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(x) });
+      if (m) { calls++; return body([{ filename: 'game/data/a.json', patch: `@@ -1 +1 @@\n-  "${line}",\n+  "새 글 ${m[1]}",` }]); }
+      return u.includes('/pulls?state=open&sort=updated') ? (fail ? r.abort() : body([pr(901), pr(902)])) : body(u.includes('/runs') ? { workflow_runs: [] } : []); });
+    await q.goto(url + '#v=dash'); const line = await q.evaluate(() => { const seen = new Map(); for (const v of TOOL.DATA.events) for (const b of v.beats) for (const l of b.lines) seen.set(l[1], (seen.get(l[1]) ?? 0) + 1); return [...seen].find(([t, n]) => n === 1 && /^[가-힣 ]{12,}[.?]$/.test(t))[0]; });
+    await q.getByRole('button', { name: '대조', exact: true }).click(); assert.equal(calls, 0);
+    const part = (name) => q.locator('.ds-sec').filter({ has: q.getByRole('heading', { name, exact: true }) }), clash = part('작업 겹침');
+    await clash.getByRole('button', { name: '열린 PR 읽기' }).click(); await clash.getByText('지금은 GitHub에서 확인할 수 없어요.').waitFor(); assert.ok(!(await clash.innerText()).includes('PR이 없어요'));
+    fail = false; await clash.getByRole('button', { name: '열린 PR 읽기' }).click(); await clash.locator('summary').first().click();
+    const said = await clash.innerText(); assert.match(said, /열린 PR 2개 가운데 2개 대조/); assert.match(said, /− "/); assert.match(said, /새 글 901/); assert.match(said, /새 글 902/); assert.equal(calls, 2);
+    await clash.getByRole('button', { name: '다시 읽기' }).click(); await q.waitForTimeout(300); assert.equal(calls, 2, '같은 커밋은 다시 읽지 않는다');
+    assert.match(await part('기획 대조').innerText(), /같음 \d+/); assert.match(await part('안 쓰는 파일').innerText(), /자동으로 지우지 않아요/);
+    for (const [w, h] of [[1024, 768], [844, 390], [568, 320], [390, 844]]) { await q.setViewportSize({ width: w, height: h }); assert.equal(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `대조 ${w}`); }
+    await c.close(); }
   assert.deepEqual(errors, []);
   console.log('이벤트맵 대시보드 확인을 마쳤어요.');
 } finally { await browser?.close(); server.close(); }

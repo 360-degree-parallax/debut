@@ -34,8 +34,9 @@ const testHead = `(() => {
     clear: () => box.clear(), key: (i) => [...box.keys()][i] ?? null, get length() { return box.size; },
   } });
   const mine = t?.mine ?? {};
-  const occur = t?.id === id && t.mode === 'real'; // 발생 테스트
-  window.__debutTest = { id, answers: t?.id === id ? t.answers ?? [] : [], mine, mode: occur ? 'real' : undefined, day: occur ? t.day : undefined, fix: (file, key, value) => fix(mine, file, key, value),
+  const now = t?.id === id ? t : {}; // mode: 발생 테스트 · 주차 시작 · 고르기 앞 · 비교 · 보관한 상태
+  window.__debutTest = { id, answers: now.answers ?? [], mine, mode: now.mode, day: now.mode ? now.day : undefined, save: now.save, room: now.room, sha: now.sha, prev: now.prev,
+    again: (more) => { real.setItem('debut-test', JSON.stringify({ id, mine, sha: now.sha, ...more })); location.reload(); }, fix: (file, key, value) => fix(mine, file, key, value),
     name: (file, key) => mine?.src?.[file.includes('/') ? file : 'data/' + file]?.find((r) => r.key && r.at.length === 1 && r.was === key)?.v ?? key };
 })()`;
 const testPlay = () => ({

@@ -1,0 +1,8 @@
+/* 대시보드의 「대조」 */
+.da{max-width:1180px}.da .ds-sec{margin-bottom:14px}.da h3{margin:14px 0 4px;font-size:14px}.da small{font-size:12px;line-height:17px;color:var(--mute)}
+.da-t td{vertical-align:top}.da-t :is(td,th).t{text-align:left}.da-t small{display:block}.da-t .ds-tag{margin-right:8px}.da-t button.ds-a{min-height:24px}.da-ask{max-width:420px;color:#7a4700!important;margin-top:4px}
+.da-more{border-top:1px solid var(--line)}.da-more summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:700}.da-more summary small{font-weight:500}
+.da-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}.da-line>span{min-width:0;flex:1}.da-line small{display:block}.da-line img{width:44px;height:44px;object-fit:contain;background:#eceff3;border-radius:6px}
+.da-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px}.da-side{min-width:0;display:grid;gap:4px;align-content:start}
+.da-side pre{margin:0;padding:4px 8px;font:13px/19px ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:4px}.da-side .add{background:#e6f5ec}.da-side .del{background:#fdeceb}
+@media (max-width:519px){.da-t thead{display:none}.da-t :is(tbody,tr,td){display:block}.da-t tr{padding:8px 0;border-bottom:1px solid var(--line)}.da-t td.t{padding:2px 0;border:0}}
