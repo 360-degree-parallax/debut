@@ -22,7 +22,7 @@ it('첫날 대면 장면과 두 선택 양쪽에 반응이 있고 간판·양말
     for (const [i, l] of [...v.lines,...v.after,...(v.choice?.options.flatMap(o => o.lines) ?? [])].entries()) {
       if (!l.standingCue) continue;
       expect(profiles[l.who]).toBeDefined();
-      expect(['stairs','02-door','04-tape']).not.toContain(firstCeoCut(id,i));
+      expect(['stairs','02-door','04-tape']).not.toContain(firstCeoCut(id,l.n??i));
       used.add(l.standingCue);
     }
   }

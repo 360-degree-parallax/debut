@@ -160,11 +160,24 @@ describe('DAY 1: 프롤로그 · 소개 · 첫 근무', () => {
       const thread = back.chat!.threads.find(t => t.id === 'intro:d1.dm')!;
       expect(thread.chosen).toEqual([answer]);
       const text = thread.lines.map(l => l.text).join(' ');
-      expect(text.includes('다른 애들도')).toBe(answer === 'heart');
+      expect(text.includes('형들도 붙여 주실 거예요')).toBe(answer === 'heart');
       expect(text.includes('원래는 뭐였는데')).toBe(answer === 'before');
       expect(text).not.toContain('방금 바꿨네');
+      expect(text).toContain('젤리 얘기는');
+      expect(back.chat!.threads.find(t => t.id === 'intro:d1.group')!.lines.some(l => l.text.includes('젤리'))).toBe(false);
       expect(act.tut.done(back, 'd1.dm')).toBe(false);
       expect(back.chat!.threads.filter(t => t.id === 'intro:d1.group')).toHaveLength(1);
+    }
+  });
+  it('첫날 합동 기록이 없으면 결과를 숨기고 네 등급은 해당 지문만 한 번 보여 준다', () => {
+    const st = script(8), f = fixedOf(st)!;
+    for (const grade of [null, 'great', 'success', 'fail', 'botch'] as const) {
+      f.first = grade && { day: 0, grade, approach: null, event: 'joint' };
+      const v = tutView(st, R, tutScene('d1.night')!);
+      expect(v.rec).toBe(!!grade);
+      const good = grade === 'great' || grade === 'success';
+      expect(v.lines.filter(l => l.text.startsWith('운동화 밑창'))).toHaveLength(good ? 1 : 0);
+      expect(v.lines.filter(l => l.text.startsWith('후렴 첫 동작'))).toHaveLength(grade && !good ? 1 : 0);
     }
   });
   it('첫 근무 밤: 연습 결과에 맞는 기록 줄 · 나가는 장면, 오늘 기록 상자는 겹치지 않음', () => {
@@ -173,7 +186,7 @@ describe('DAY 1: 프롤로그 · 소개 · 첫 근무', () => {
       const seen: Record<string, string[]> = {};
       runDay(st, {}, seen);
       expect(seen['d1.night']?.length).toBeGreaterThan(0);
-      expect(all(seen, 'd1.night')).toContain(fixedOf(st)!.first!.grade === 'great' || fixedOf(st)!.first!.grade === 'success' ? tutorial.record.day0.ok : tutorial.record.day0.bad);
+      expect(all(seen, 'd1.night')).toContain(fixedOf(st)!.first!.grade === 'great' || fixedOf(st)!.first!.grade === 'success' ? '발밑으로 테이프가 하나도 보이지 않았다.' : '그대로 다음 동작으로 넘어갔다.');
       expect(fixedRecord(st)).toBeNull();
       expect(seen['d1.leave']?.length).toBeGreaterThan(0);
       expect(fixedOf(st)!.first!.grade).toBe('success');

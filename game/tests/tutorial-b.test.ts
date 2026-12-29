@@ -117,7 +117,7 @@ it('장면 속 시점과 대상을 따라 말높이가 바뀐다',()=>{
    return tutView(s,R,tutScene(id)!).lines.map(l=>l.text).join(' ');
  }
  for(const s of [short,old]){
-   expect(read('d1.meet',s)).toMatch(/도하 씨.*말씀 편하게.*준희야/);
+   expect(read('d1.meet',s)).toMatch(/도하 씨.*말씀 편하게.*오늘 처음 봤는데/);
    expect(read('d3.files',s)).toMatch(/어떤 거요.*형도 와요.*승재야.*한 명이 없는데\./);
    expect(read('d1.call',s)).toContain('아, 근데 매니저님. 네?');
  }

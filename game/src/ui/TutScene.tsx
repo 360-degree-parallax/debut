@@ -239,6 +239,8 @@ export function FirstNight({ v, run, finish, inline, initial, back, active = tru
           aria-label={last ? title : '자동으로 이어 읽는 중 · 누르면 바로 다음 메시지'} onClick={last ? undefined : () => next()}
           onKeyDown={e=>{if(!last&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();next()}}}>
           {shown.map((l,i) => {
+            if (v.id === 'd1.group' && l.who === 'T20' && 'n' in l && l.n === (v.size?.lines ?? 0) - 1)
+              return <p key={i} class="chat-note">안준희 · 개인톡<br/>{l.text}</p>;
             if (!l.who || l.who === 'system') return <p key={i} class="chat-note">{l.text}</p>;
             const mine = l.who === 'manager';
             const head=shown[i-1]?.who!==l.who;

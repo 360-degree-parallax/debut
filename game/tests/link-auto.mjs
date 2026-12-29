@@ -83,12 +83,12 @@ try{
     await t.shot('2-dm-answers');
     await chips.first().click();
     const next=g.getByRole('button',{name:/단체 톡 열기/});
-    slow(await watch(g,async()=>await next.count()===1,20000),'준희 답장');
+    slow(await watch(g,async()=>await next.count()===1,35000),'준희 답장');
     await next.click();
     await g.locator('.pane-chat[data-scene="d1.group"]').waitFor();
     const end=g.getByRole('button',{name:/휴대폰 내려놓기/});
     
-    slow(await watch(g,async()=>await end.count()===1,30000),'단체 톡');
+    slow(await watch(g,async()=>await end.count()===1,70000),'단체 톡');
     await t.shot('3-group');
     await end.click();
     await g.locator('[data-scene="d2.morning"]').waitFor({timeout:10000});

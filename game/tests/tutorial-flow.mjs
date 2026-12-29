@@ -137,6 +137,8 @@ try {
   await game.locator('.vn-skip:enabled').waitFor();
   await end();
   await scene('d1.name');
+  assert.match(await line(),/점심을 먹고 돌아왔더니/);
+  await tap('.sl-text');
   assert.match(await line(),/밥은 먹었지/);
   await page.reload({waitUntil:'domcontentloaded',timeout:60000});
   await scene('d1.name');
