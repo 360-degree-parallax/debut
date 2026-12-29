@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-29 · Claude · `claude/week-multi-goal` · 월요일 목표 두 개까지 고르기와 집중할 멤버 화면([DEC-446](06-decisions/decision-log.md)) · 영향 매주 월요일 HOME, 금요일 마무리의 목표 결과, 첫 주 월요일 안내 · M1~5 판정과 합계 유지(실기기 검수 전). 다음 검수는 목표 두 개를 고른 주를 금요일까지 보내 둘 다 결과에 남는지. 이 PR이 병합될 때 적용.
+
 2026-12-29 · Claude · `claude/level-condition` · 이벤트 맵에 레벨 조건 연결(제작 도구). 지금 레벨 조건을 쓰는 이벤트는 0개라 플레이는 그대로다. M1~5 판정과 합계 유지. 다음 검수는 레벨 조건을 넣은 첫 이벤트의 실제 발생. [#493](https://github.com/360-degree-parallax/debut/pull/493) · 이 PR이 병합될 때 적용.
 2026-12-28 · Codex · `codex/member-level` · 첫 담당팀 Lv.1, 24명 후보 1,320건 재현 및 상한 확인. M1~5 판정 유지. 실제 화면과 편집기 연동, 장기 경제 검수는 별도 확인한다. [#490](https://github.com/360-degree-parallax/debut/pull/490) 병합 때 「집중할 사람」 효과가 성장 폭에 눌려 사라지던 것을 고쳤다. 합계 유지.
 

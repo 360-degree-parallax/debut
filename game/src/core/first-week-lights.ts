@@ -123,7 +123,7 @@ export function claimLights(s: GameState, R: Rules): number {
   return fans;
 }
 
-export interface CoachSpot { /** 차례대로 짚는 말의 이름 */ id?: string; target: string; guide: string; text: string; over?: string; requires?: string[]; /** 거쳐 가는 곳: 눌러도 밝히기를 닫지 않음 */ way?: boolean }
+export interface CoachSpot { /** 차례대로 짚는 말의 이름 */ id?: string; target: string; guide: string; text: string; over?: string; requires?: string[]; /** 거쳐 가는 곳: 눌러도 밝히기를 닫지 않음 */ way?: boolean; /** 이 말을 보는 동안 눌러도 닫지 않는 곳 */ stay?: string }
 
 /** 눌러야 할 곳만 밝히기(월 일정 · 화 LINK · 목 PULSE). 강제가 아니라서 다른 데를 누르면 그날은 다시 안 뜸. way = 하루 화면에서 그곳까지 가는 길 */
 /** 월요일은 주간 일정을 짜는 차례대로 하나씩(목표 → 요일 → 바꾸기 → 확정, DEC-393). 한 번 본 말은 다시 안 나옴. */

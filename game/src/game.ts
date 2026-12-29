@@ -1,3 +1,4 @@
+import { goalIds } from './core/mission-flow';
 import { eventStart } from './core/event-run';
 import { eveMorning } from './core/evening';
 import { finishPersonalDay } from './core/week-plan';
@@ -182,9 +183,9 @@ function mark(st: GameState, ev: string, ans?: string, beat?: string): Change[] 
 function markPlan(st: GameState, { order }: TaskResult): Change[] {
   const w = st.studio;
   if (w?.started !== st.day || st.day % 7 > 4 || order.concurrent || order.urgentHalf) return [];
-  const act = actFor(st, R, order), goal = w.mission?.selected, once = (ev: string, ans: string, from: number) =>
+  const act = actFor(st, R, order), goals = goalIds(w.mission), once = (ev: string, ans: string, from: number) =>
     (storyOf(st).seen[ev] ?? -1) >= from ? [] : mark(st, ev, ans);
-  return [...(act ? once('ACT/' + act, 'put', st.day) : []), ...(goal ? once('WEEK/' + goal, 'pick', w.week * 7) : [])];
+  return [...(act ? once('ACT/' + act, 'put', st.day) : []), ...goals.flatMap((g) => once('WEEK/' + g, 'pick', w.week * 7))];
 }
 
 function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues) {

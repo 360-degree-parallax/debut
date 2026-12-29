@@ -1,7 +1,7 @@
 // 금요일의 주간 목표 결과(DEC-338): 실제로 끝난 기록으로 달성 · 부분 진행 · 미진행을 가리고, 한 주에 한 번만 남긴다.
 // 성공 판정 · 목표 보상은 바꾸지 않는다. 보고서도 이때 함께 낸다.
 import type {GameState} from './model';
-import {currentMission,missionEvidence} from './mission-flow';
+import {currentMission,goalViews,missionEvidence} from './mission-flow';
 import {missions,pairWork,reached} from './weekly-missions';
 import {currentCard,goalOf,themeTitle,THEME_TEXT,type GoalLog} from './week-theme';
 import type {StudioState} from './studio';
@@ -18,9 +18,12 @@ function started(w:StudioState,id:string):boolean{
   return !!m.task&&rows.some(r=>r.task===m.task&&(!m.approach||r.approach===m.approach));
 }
 export interface WeekResult{id:string;title:string;state:GoalLog['state'];label:string;line:string}
-export function weekResult(s:GameState):WeekResult|null{
-  const w=s.studio,m=w&&currentMission(w),c=currentCard(w);
-  if(!w||!m||!c)return null;
+/** 고른 목표마다 하나(둘까지) */
+export const weekResults=(s:GameState):WeekResult[]=>s.studio?goalViews(s.studio).flatMap(w=>resultOf(w)??[]):[];
+export const weekResult=(s:GameState):WeekResult|null=>weekResults(s)[0]??null;
+function resultOf(w:StudioState):WeekResult|null{
+  const m=currentMission(w),c=currentCard(w);
+  if(!m||!c)return null;
   const state=reached(m,w)?'done':started(w,m.id)?'part':'none';
   return {id:m.id,title:c.title??themeTitle(m.id),state,label:THEME_TEXT.result[state],line:state==='none'?goalOf(m.id)?.done??'':missionEvidence(w).replace(/　/g,' ')};
 }
@@ -33,7 +36,7 @@ function fileReport(s:GameState,R:Rules):void{
 export function recordWeekGoal(s:GameState,R:Rules):void{
   fileReport(s,R);
   if(s.day%7!==4||s.studio?.week!==Math.floor(s.day/7))return;
-  const r=weekResult(s),week=s.studio.week;
-  if(!r||s.goalLog?.some(x=>x.week===week))return;
-  s.goalLog=[...(s.goalLog??[]),{week,day:s.day,id:r.id,title:r.title,state:r.state,line:r.line}];
+  const list=weekResults(s),week=s.studio.week;
+  if(!list.length||s.goalLog?.some(x=>x.week===week))return;
+  s.goalLog=[...(s.goalLog??[]),...list.map(r=>({week,day:s.day,id:r.id,title:r.title,state:r.state,line:r.line}))];
 }

@@ -5,7 +5,7 @@ import { WORK_TASK, openWork, workCardLock } from './member-work';
 import { collectPractice } from './gallery';
 import {weekRanges} from './week-growth';
 import {reached} from './weekly-missions';
-import {missionPending,currentMission,missionName,missionHint,type MissionWeek} from './mission-flow';
+import {missionPending,currentMission,goalViews,missionName,missionHint,type MissionWeek} from './mission-flow';
 import {planDuo} from './duo';
 import {cameraAnswer,tutCond} from './tutscene';
 import {practiceQuestion} from './day1-practice';
@@ -133,7 +133,7 @@ export function minutesByMember(w:StudioState,id:string,mode:Mode){
   return w.receipts.reduce((n,r)=>n+(r.parallel[id]===mode?r.minutes:0),0);
 }
 export const external=(task:string)=>['현장','대외'].includes(taskDef(task)?.area??'');
-export function weeklyProgress(w:StudioState){
+export function weeklyProgress(w:StudioState):{vocals:Set<string>;rehearsed:boolean;reached:boolean}{
   const vocals=new Set<string>(),groups=new Set<number>(),rests=new Set<number>();
   let together=false,video=false,field=false,rehearsed=false;
   for(const r of w.receipts){
@@ -149,11 +149,13 @@ export function weeklyProgress(w:StudioState){
   }
   const ready=rehearsed||together||!!w.groupOnly&&groups.size>=2;
   const m=currentMission(w);
+  // 목표가 둘이면 둘 다 이뤄야 달성
+  if(w.mission?.also)return {vocals,rehearsed,reached:goalViews(w).every(v=>weeklyProgress(v).reached)};
   return {vocals,rehearsed,reached:m&&(m.task||m.id==='rest'&&w.mission?.cards)?reached(m,w):!![video,field,rests.size>=2,ready][w.goal]};
 }
 export function weekHint(s:GameState,w:StudioState,R:Rules){
   const t=ST.weekly,p=weeklyProgress(w);
-  if(w.goal===4)return missionHint(w);
+  if(w.goal===4||w.mission?.also)return missionHint(w);
   if(p.reached)return w.goal===3&&p.rehearsed?t.rehearsed:w.goal===3&&w.groupOnly?t.groupDone:t.complete[w.goal];
   if(w.goal===1){
     const job=w.jobs.find(j=>external(j.task));

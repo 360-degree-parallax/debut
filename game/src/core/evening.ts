@@ -13,7 +13,7 @@ import {absNow,ensureChat} from './chat';
 import type {ChatThread} from './chat-model';
 import {palName} from './member-practice';
 import {visitsOn} from './morning-detail';
-import {actName,currentCard,focusOf,goalOf,placeToken,planReaches,tokenAct} from './week-theme';
+import {actName,currentCards,focusOf,goalOf,placeToken,planReaches,tokenAct} from './week-theme';
 import {openPlan,trySwap,writeSwap,rememberRec} from './today-swap';
 import {previewBefore} from './week-preview';
 import {project} from './plan-tools';
@@ -64,8 +64,7 @@ export function todayAct(s:GameState,w:StudioState,R:Rules):{act:string;name:str
 const REST=['dorm','free','trip','leave'];
 const kept=(s:GameState,now:StudioState,next:StudioState,R:Rules,d:number):boolean=>{
   if(REST.includes(blockView(s,now,R,d).act))return true;
-  const c=currentCard(now);
-  return !!c&&planReaches(c.id,now,R)&&!planReaches(c.id,next,R);
+  return currentCards(now).some(c=>planReaches(c.id,now,R)&&!planReaches(c.id,next,R));
 };
 /** 이 답을 넣을 수 있는 이번 주의 가장 가까운 날. 회사 일정 · 잡힌 약속 · 쉬는 날 · 목표 날은 건너뛴다. */
 export function wishDay(s:GameState,w:StudioState,R:Rules,F:Rec,x:Omit<Wish,'day'|'from'>):number|undefined{
@@ -220,14 +219,15 @@ export function eveMorning(s:GameState,R:Rules,F:Rec):void{
 }
 /** 확정한 뒤 들어온 회사 일정 때문에 목표가 닿지 않게 되면, 오늘 하루만 목표 활동으로 다시 추천한다. */
 function heal(s:GameState,R:Rules):void{
-  const w=draft(s,R),c=currentCard(w),g=goalOf(c?.id),d=s.day%7;
-  if(!c||!g||!w.lost||planReaches(c.id,w,R))return;
+  const w=draft(s,R),cards=currentCards(w),c=cards.find(c=>!planReaches(c.id,w,R)),g=goalOf(c?.id),d=s.day%7;
+  if(!c||!g||!w.lost)return;
+  const fine=cards.filter(o=>o!==c&&planReaches(o.id,w,R)); // 함께 고른 목표가 이미 닿으면 깨지 않는다
   const open=openPlan(w);
   if(halfViews(s,open,R,d).some(h=>h.fixed))return;
   const keys=[...new Set(g.route.flat())];
   for(const token of keys){
     const r=placeToken(s,open,R,d,token,{id:c.id});
-    if(r.error||!planReaches(c.id,r.next,R))continue;
+    if(r.error||!planReaches(c.id,r.next,R)||fine.some(o=>!planReaches(o.id,r.next,R)))continue;
     const jobs=r.next.jobs,next={...w,jobs,detail:{day:s.day,base:{}}};
     writeSwap(s,w,next,R);
     const act=tokenAct(token);

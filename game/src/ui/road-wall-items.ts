@@ -65,8 +65,8 @@ export function wallTiles(s: GameState, groups: RoadGroup[] = roadGroups(s)): Ti
   }
   const titles = new Map(libraryFor(s).map((e) => [e.id, e.title]));
   for (const [w, ids] of read) add((w - 1) * 7 + 6, { kind: 'story', key: 'story:' + w, ids, title: ids.length === 1 ? titles.get(ids[0]!)! : fill(T.story, { n: ids.length }), cover: at(PLACE, w) });
-  // DEC-338 금요일에 남긴 주간 목표 결과. 한 주에 한 칸
-  for (const g of s.goalLog ?? []) add(g.day, { kind: 'keep', key: 'goal:' + g.week, title: g.title, line: [THEME_TEXT.result[g.state], g.line].filter(Boolean).join(' · '), cover: 'activity-cards/' + (goalOf(g.id)?.art ?? 'T07') + '.webp' });
+  // DEC-338 금요일에 남긴 주간 목표 결과. 고른 목표마다 한 칸
+  for (const [i, g] of (s.goalLog ?? []).entries()) add(g.day, { kind: 'keep', key: 'goal:' + g.week + (s.goalLog![i - 1]?.week === g.week ? ':2' : ''), title: g.title, line: [THEME_TEXT.result[g.state], g.line].filter(Boolean).join(' · '), cover: 'activity-cards/' + (goalOf(g.id)?.art ?? 'T07') + '.webp' });
   // DEC-273 주말에 남은 것: 방 선반 대신 여기(제목 + 한 줄). 옛 저장의 기록도 그대로
   for (const k of weekendShelf(s)) add(k.day, { kind: 'keep', key: 'keep:' + k.id, title: k.title, line: k.item,
     cover: k.id.startsWith('meet-') ? 'weekend/meeting-' + k.id.slice(5) + '.webp' : at(PLACE, Number(k.id.slice(4)) || 0) });

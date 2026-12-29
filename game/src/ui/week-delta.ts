@@ -28,6 +28,11 @@ export function memberRow(d:Delta,id:string){
   if(!top)return null;
   return {skill:top.k,label:SKILL_LABEL[top.k],by:top.by,from:points(d.before.members[i]!.skills[top.k],R),to:points(d.after.members[i]!.skills[top.k],R),core:CORE_SKILLS.includes(top.k)};
 }
+/** 멤버 한 명이 오르는 능력, 많이 오르는 순서 */
+export function memberGains(d:Delta,id:string):{key:SkillId;label:string;by:number}[]{
+  const i=d.after.members.findIndex(m=>m.id===id);
+  return i<0?[]:SKILLS.map(k=>({key:k,label:SKILL_LABEL[k],by:memberGain(d,i,k)})).filter(x=>x.by>0).sort((a,b)=>b.by-a.by);
+}
 export const num=(n:number)=>Math.abs(n).toLocaleString('ko-KR');
 export const signed=(n:number)=>(n<0?'−':'+')+num(n);
 export interface Headline{label:string;value:string;tone:'mint'|'pink'|'coral'}
