@@ -28,13 +28,18 @@ const busy=(s:GameState,room:string)=>s.chat!.closed[room]!==undefined||
   s.inbox.some(m=>(room==='group'?m.channel==='group':m.channel==='dm'&&m.from===room)&&
     m.incident&&s.incidents.some(i=>i.uid===m.incident&&i.status==='open'));
 
-const inDays=(s:GameState)=>s.day>=2&&s.day<56;
+/** 108주가 끝나는 날까지. 못 나온 원고가 8주에서 끊기지 않게 한다 */
+const inDays=(s:GameState)=>s.day>=2&&s.day<756;
+/** 아직 데뷔 전이라야 맞는 말(사인을 이제 만드는 중 · 회사에 연예인이 있냐는 동생) */
+const before=new Set(['p08','p20']);
+const debuted=(s:GameState)=>typeof s.company.debutDay==='number'&&s.day>=s.company.debutDay;
+/** 실제로 울리는 전화. 답할 LINK를 기다리느라 아직 안 울리는 전화는 다른 안부를 막지 않는다 */
+const ringing=(s:GameState)=>{const c=s.chat?.call;return c?.status==='live'||c?.status==='ring'&&!c.waitingForLink;};
 const evOf=(id:string)=>'CASUAL/'+id.replace(/^end:(.+)$/,'$1-end');
 // 툴에서 옮긴 안부가 하나라도 있으면 원래 기간 밖에서도 본다. 안 옮긴 것은 줄마다 기간을 다시 본다.
 function ready(s:GameState){
-  const call=s.chat?.call;
   return !!s.chat&&s.firstWeek08?.free&&(inDays(s)||rows.some(r=>movedAt(evOf(r.id))))&&!s.pendingScene&&
-    call?.status!=='ring'&&call?.status!=='live'&&cast.every(id=>s.members.some(m=>m.id===id));
+    !ringing(s)&&cast.every(id=>s.members.some(m=>m.id===id));
 }
 
 // A reply is a courtesy, never a 'wait' ticket. A newer conversation supersedes it.
@@ -90,7 +95,7 @@ export function casualForce(s:GameState,ev:string):Sent{
      r.after&&!ch.threads.some(t=>t.room===r.room&&
        (t.vars.daily===r.after?t.chosen.includes('daily-0'):t.vars.casual===r.after&&t.chosen.includes('0'))&&
        s.day-Math.floor(last(t)/1440)>=(r.days??2)))return false;
-  if(s.pendingScene||ch.call?.status==='ring'||ch.call?.status==='live'||busy(s,r.room))return 'wait';
+  if(s.pendingScene||ringing(s)||busy(s,r.room))return 'wait';
   const at=notBefore(s.day,Math.max(minute(s),...ch.threads.filter(t=>t.room===r.room).map(t=>last(t)+1)),from[r.id]??0);
   const lines=r.lines.map(([from,text])=>({from:from!,text:text!,at}));
   ch.threads.push({id:prefix+s.day+':moved:'+r.id,tpl:prefix+r.id,room:r.room,kind:r.room==='group'?'group':'member',
@@ -113,13 +118,12 @@ export function pulseCasual(s:GameState){
     const at=start+hours[i]!*60+hashStr(s.group.name+key)%30;
     if(today.some(t=>t.id===key)||now<at&&s.phase!=='night')continue;
     const group=slot==='group'||slot==='extra';
-    // 54 mornings + 26 extra groups. Keep the last group for DAY 56.
-    if(slot==='extra'&&(day%2!==0||day>=54))continue;
+    if(slot==='extra'&&day%2!==0)continue; // 오후 단톡은 하루걸러
     const blocked=new Set(['group',...cast].filter(room=>busy(s,room)));
     const seen=(room:string)=>today.filter(t=>t.room===room).length;
     const recent=(room:string)=>ch.used[prefix+'last:'+room]??-1;
     const candidates=rows.filter(r=>{
-      if(ch.used[prefix+r.id]!==undefined||blocked.has(r.room)||
+      if(ch.used[prefix+r.id]!==undefined||blocked.has(r.room)||before.has(r.id)&&debuted(s)||
          r.lines.some(([who])=>ch.closed[who!]!==undefined)||!when(s,'CASUAL/'+r.id,inDays(s))||!open(s,'CASUAL/'+r.id))return false;
       if(r.close&&(s.rel.mgr[r.room]?.rapport??0)<originalMin(s,'CASUAL/'+r.id,r.room,'rapport',48))return false;
       if(r.room!=='group'&&seen(r.room)>=2)return false;

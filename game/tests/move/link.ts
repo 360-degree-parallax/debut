@@ -243,7 +243,7 @@ export default {
     callCase('phone02', 8, 224), callCase('phone07', 100, 30), callCase('phone17', 680, 100),
     () => ({ day: 30, draw: reference(30), out: { day: 224, draw: reference(224) } }),
   ],
-  CASUAL: [free(10, 70, casual)],
+  CASUAL: [free(10, 1, casual)],
   TALK: [
     () => ({ day: 224, draw: talk(224, scenes) }),
     () => ({ day: 10, draw: talk(10, ['tag']), out: { day: 3, draw: talk(3, ['tag']) } }),

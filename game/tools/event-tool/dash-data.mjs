@@ -28,10 +28,12 @@ export function pictures(rows) {
   return { kinds, member, by, open: rows.filter((r) => r.state !== '연결').map((r) => ({ ch: r.channel, state: r.state, name: r.name || r.key, file: r.file, note: r.note, who: String(r.member ?? '').match(/T\d+/g) ?? [] })) };
 }
 
+/** 지문에 넣는 파일. reach.json은 배포할 때마다 나머지에서 다시 만드는 결과라 뺀다(넣으면 배포본이 늘 「이전 버전」이 된다) */
+export const stampFiles = () => ['src/core', 'data', 'config'].flatMap((d) => readdirSync(join(GAME, d), { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name !== 'reach.json').map((f) => join(f.parentPath, f.name)).sort());
 /** 게임 코드 · 자료의 지문. 108주 기록이 지금 자료로 잰 것인지 견준다 */
 export function stamp() {
   const h = createHash('sha256');
-  for (const d of ['src/core', 'data', 'config']) for (const f of readdirSync(join(GAME, d), { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()) h.update(f.slice(GAME.length)).update(readFileSync(f));
+  for (const f of stampFiles()) h.update(f.slice(GAME.length)).update(readFileSync(f));
   return h.digest('hex').slice(0, 16);
 }
 
