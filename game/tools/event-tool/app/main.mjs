@@ -39,7 +39,8 @@ if (kept) {
   if (EV.has(id)) { openPane(() => (EV.has(id) ? post(EV.get(id)) : null), id); if ($('.pane')) $('.pane').scrollTop = ui.scroll.pane ?? 0; paint(); }
 } else if (views.some((v) => v.id === 'week')) { toMap('전체'); setView('week'); } // 첫 화면은 주간표
 else toMap('전체');
-apply(fromHash()); // 주소에 적힌 화면과 이벤트
+// 주소에 적힌 화면과 이벤트. 새로 고칠 때는 남겨 둔 화면이 먼저다(주소는 한 박자 늦게 바뀐다)
+if (!kept || performance.getEntriesByType('navigation')[0]?.type !== 'reload') apply(fromHash());
 resumeWriter(); // 새로 고치기 전에 쓰던 집필 화면
 addEventListener('pagehide', saveUi);
 addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveUi());
