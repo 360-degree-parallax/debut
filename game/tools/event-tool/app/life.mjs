@@ -33,7 +33,7 @@ export function lifePage({ st, set, sect, table, tr, link, na, kst }) {
   const seg = (key, opts, label) => h('div.ds-seg', { role: 'group', 'aria-label': label }, Object.entries(opts).map(([k, t]) => h('button' + (s[key] === k ? '.on' : ''), { 'aria-pressed': String(s[key] === k), onclick: () => to({ [key]: k }) }, t)));
   const W = weeks(L, s.way), B = base(L, s.way), all = B.reduce((a, b) => a + b, 0), W89 = cut(L, s.way, '8-9'), miss = missed(L), sleep = idle(L), T = total(L, s.goal);
   const gone = Object.entries(miss).filter(([k]) => k !== '옛 저장 전용' && k !== '미측정').reduce((n, [, l]) => n + l.length, 0), spans = L.spans.map((x) => [x, part(L, s.way, x)]).filter(([, p]) => p);
-  const worst = spans.slice(1).filter(([, p]) => p.rate !== null).sort((a, b) => a[1].rate - b[1].rate)[0];
+  const known = spans.slice(1).filter(([, p]) => p.rate !== null), worst = known.find(([, p]) => p.rate < 50) ?? known.sort((a, b) => a[1].rate - b[1].rate)[0]; // 플레이어가 먼저 만나는 「우선 보완」 구간
   const wide = (...kids) => h('div.ds-wide', {}, ...kids), copy = async (t, what = '지시문을') => { if (await copyText(t)) toast(`${what} 복사했어요.`); else to({ text: t }); };
   const card = (name, big, unit, sub, go) => h('button.ds-card', { onclick: go }, h('span', {}, name), h('b', {}, big, unit && h('i', {}, unit)), h('small', {}, sub));
   const jump = (id) => () => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -47,7 +47,7 @@ export function lifePage({ st, set, sect, table, tr, link, na, kst }) {
     worst ? card('먼저 채울 구간', span(worst[0]), '', `${one(worst[1].m)}개 · 1~2주의 ${worst[1].rate}%`, jump('lf-heat')) : card('먼저 채울 구간', '미측정', '', '', jump('lf-heat')),
     card('한 번도 안 나온 원고', comma(gone), '편', `미측정 ${comma(miss['미측정']?.length ?? 0)}편은 뺐어요`, jump('lf-why')),
     card('기간이 끝나 못 쓰는 원고', comma(sleep.reduce((n, x) => n + x[1], 0)), '편', '한 판에서 남는 수 · 다시 쓸 후보', jump('lf-pool')),
-    card('새로 쓸 양(어림)', comma(T.n), '편', `목표 ${GOALS[s.goal]}`, jump('lf-lack')));
+    card('새로 쓸 양(어림)', comma(T.n), '편', `9~12주 ${T.spans[2]}편 · ${GOALS[s.goal]}`, jump('lf-lack')));
 
   // ② 주차마다의 밀도
   const made = (c, w) => L.funnel[c].week[w], val = (c, w) => (s.show === 'made' ? made(c, w) : W[w][s.show][c]), peak = L.ch.map((_, c) => Math.max(...W.map((_, w) => val(c, w) ?? 0), .01));
