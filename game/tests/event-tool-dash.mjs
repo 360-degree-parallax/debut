@@ -191,6 +191,9 @@ try {
     await p.getByRole('button', { name: '오늘 확인', exact: true }).click(); await sec('즉시 수정').locator('.ds-go').first().click(); assert.deepEqual(await look(), [], `${w}×${h} 상세`);
     const box = await p.locator('.ds-main').boundingBox(); assert.ok(box && box.width > 200);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/dash-${w}-pane.png` });
+    // 검수: 단추 줄이 화면 맨 아래에 붙고 넘치지 않는다
+    await p.keyboard.press('Escape'); await p.getByRole('button', { name: '검수 시작', exact: true }).click(); await p.locator('.rv-row').first().click();
+    const foot = await p.locator('.rv-foot').evaluate((e) => [Math.round(innerHeight - e.getBoundingClientRect().bottom), e.scrollWidth - e.clientWidth, document.documentElement.scrollWidth - innerWidth]); assert.deepEqual(foot, [0, 0, 0], `${w}×${h} 검수`);
     await c.close();
   }));
   assert.deepEqual(errors, []);
