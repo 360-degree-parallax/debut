@@ -68,7 +68,7 @@
 
 ## 이벤트 맵 구현 결과 (2026-12-29 · Claude)
 
-`claude/level-condition` · 이 브랜치가 main에 병합될 때 적용.
+`claude/level-condition` · [#493](https://github.com/360-degree-parallax/debut/pull/493) · 이 PR이 병합될 때 적용.
 
 - 세 값의 이름과 범위는 [check-db.mjs](../game/tools/event-tool/check-db.mjs)의 `LEVELS`에서 관리한다. 화면 목록과 저장 검사가 함께 쓰고, 게임의 `LEVEL_LABEL`과 이름이 같은지 시험이 본다.
 - 조건은 정한 숫자하고만 견준다. 범위 밖 · 소수 · S~D · 다른 지표와 견주기는 막는다. 값 바꾸기 · 시작값 · 글 속 값 목록에서도 뺐다.
