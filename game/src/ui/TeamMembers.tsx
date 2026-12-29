@@ -1,3 +1,4 @@
+import { levelOf } from '../core/member-level';
 // TEAM 「멤버」(DEC-373): 이름 · 상태 · 실력 일곱(두 줄) · 관계 세 값 한 화면. 오른쪽 일러스트가 그라데이션으로 스며듦. 좌표는 시안 993×459(team-member.css --u).
 import type { GameState } from '../core/model';
 import { R } from '../game';
@@ -38,7 +39,7 @@ export function TeamMember({ s, id, nav, pick }: { s: GameState; id: string | nu
       <i class="tm2-shade" aria-hidden="true" />
       <div class="tm2-info" key={m.id}>
         <div class="tm2-head">
-          <h2>{m.name}</h2>
+          <h2>{m.name} <small title={`경험치 ${Math.floor(m.progress?.xp ?? 0)} / 100`}>Lv.{levelOf(m)}</small></h2>
           <button type="button" class="tm2-link note" data-team-profile aria-label={fill(M.openProfile, { name: m.name })} onClick={() => nav.go('note', m.id)}>{TEAM.common.note} ›</button>
           <div class="tm2-acts">
             <button type="button" class="tm2-link" data-team-goal onClick={() => nav.go('goals')}>{M.monthGoals}</button>

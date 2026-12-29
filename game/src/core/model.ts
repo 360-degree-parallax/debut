@@ -35,6 +35,10 @@ export const SPEECHES: SpeechId[] = ['formal', 'direct', 'express', 'play'];
 export type PotentialSize = '작음' | '보통' | '큼' | '아주 큼';
 
 export interface Member {
+  // 훈련 카드 추천 순위를 위한 값. 실력 상한과 분리.
+  practiceTargets?: Record<SkillId,number>;
+  progress?: import('./member-level').Progress;
+  quote?: import('./member-level').Quote;
   id: string;
   name: string;
   age: number | null; // 사실 데이터. 미정이면 null
@@ -273,6 +277,7 @@ export interface BookState {
 }
 
 export interface GameState {
+  formerLevels?: Record<string,{skills:Member['skills'];progress:import('./member-level').Progress}>;
   teamOps?:import('./life/shared').Book;
   filmBook?:import('./free-eight').FilmBook;
   /** F0~F5 팬 관찰 기록(선택 칸, 없으면 빈 기록). core/fan-watch.ts */

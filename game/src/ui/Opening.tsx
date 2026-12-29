@@ -1,3 +1,4 @@
+import { levelOf, contractBlock } from '../core/member-level';
 import { memberImg } from './member-art';
 import { submitOnEnter } from './start-form';
 import {beginTutorialB,shortIntro} from '../core/tutorial-b';
@@ -157,6 +158,8 @@ export function Casting({ s, run }: { s: GameState; run: Run }) {
 function CandidateCard({ s, run, id }: { s: GameState; run: Run; id: string }) {
   const c = s.opening!.offers.find((x) => x.member.id === id)!;
   const v = candidateView(s, c, R);
+  const blocked=contractBlock(s,c.member);
+  const quote=c.member.quote;
   const full = s.members.length >= teamSize(s, R);
   const asked = new Set(v.answers.map((a) => a.q));
   return (
@@ -181,9 +184,11 @@ function CandidateCard({ s, run, id }: { s: GameState; run: Run; id: string }) {
             ))}
           </div>
         : <p class="muted small">더 물을 틈은 없다.</p>}
+      <p class="small">Lv.{levelOf(c.member)}{quote && <> · 계약금 {quote.fee.toLocaleString('ko-KR')}원
+        {quote.trust>0 && <> · 신임 {quote.trust} 이상</>}</>}{blocked && <> · {blocked} 부족</>}</p>
       {v.hurt && <p class="small cand-hurt">전 소속사 이야기를 꺼내면 표정이 굳는다.</p>}
       <div class="row">
-        <button class="primary big" disabled={full} onClick={() => run((x) => act.sign(x, id))}>데뷔조에 넣는다</button>
+        <button class="primary big" disabled={full || !!blocked} onClick={() => run((x) => act.sign(x, id))}>데뷔조에 넣는다</button>
         <button class="big" onClick={() => run((x) => act.pass(x, id))}>보낸다</button>
       </div>
       {full && <p class="err">데뷔조 {teamSize(s, R)}명이 다 있다.</p>}

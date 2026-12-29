@@ -1,3 +1,4 @@
+import { levelOf } from '../core/member-level';
 // 명단 프로필 카드(DEC-092). 엔진(core/bonds.ts)의 profileView만 읽는다.
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)과 아직 모르는 좋아함 · 싫어함은 보여 주지 않음.
 import { useEffect, useLayoutEffect } from 'preact/hooks';
@@ -29,7 +30,9 @@ export function ConceptChips({ words }: { words: readonly string[] }) {
 export function ProfileBody({ s, id, talk, ro }: { s: GameState; id: string; talk?: () => void; /** 읽기만(장면 속 수첩): 면담 버튼 없음 */ ro?: boolean }) {
   const v = profileView(s, id);
   if (!v) return null;
+  const member=s.members.find(m=>m.id===id);
   const rows: [string, string | null][] = [
+    ['레벨', member ? levelOf(member)===100 ? 'Lv.100' : `Lv.${levelOf(member)} · 경험치 ${Math.floor(member.progress?.xp ?? 0)} / 100` : null],
     ['나이', v.age !== null ? `${v.age}살` : null],
     ['생일', v.birthday],
     ['고향', v.hometown],

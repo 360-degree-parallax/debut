@@ -1,3 +1,4 @@
+import { levelOf, teamLevel } from './member-level';
 // 지표 하나로 읽고 쓰기: 있던 값(호감도 · 체력 · 보컬 …)과 이벤트 툴에서 만든 새 지표(v.…)를 같은 함수로 다룬다.
 import json from '../../data/event-db.json';
 import type { Rules } from './config';
@@ -74,7 +75,14 @@ function fit(s: GameState, who: string, k: string, v: number): number {
   return k in SKILL_LABEL ? clamp(v, 0, mem(s, who)!.potential.ceiling[k as SkillId]) : r1(clamp(v));
 }
 
+// 레벨은 조건 전용. 파생값을 story.vars에 복사하지 않는다.
+const levelKey = (k:string) => k==='memberLevel' || k==='memberXp' || k==='teamLevel';
 export function read(s: GameState, who: string, k: string): number | undefined {
+  if (k==='teamLevel') return who==='team' && s.members.length ? teamLevel(s) : undefined;
+  if (k==='memberLevel' || k==='memberXp') {
+    const m=mem(s,who);
+    return !m ? undefined : k==='memberLevel' ? levelOf(m) : Math.floor(m.progress?.xp ?? 0);
+  }
   const d = defOf(k);
   if (d) return d.who === 'member' && !mem(s, who) ? undefined : fit(s, who, k, s.story?.vars[varKey(d, who, k)] ?? d.init);
   const b = box(s, who, k);
@@ -83,6 +91,7 @@ export function read(s: GameState, who: string, k: string): number | undefined {
 
 /** 값을 넣고 바뀐 양을 돌려준다. 실력 · 돈은 성장 기록과 장부가 따라오도록 applyEvent로 */
 export function write(s: GameState, R: Rules, who: string, k: string, v: number): number {
+  if (levelKey(k)) return 0;
   const was = read(s, who, k), d = defOf(k);
   if (was === undefined || !Number.isFinite(v) || v === was) return 0;
   const now = fit(s, who, k, v), by = now - was, skill = k in SKILL_LABEL;
@@ -147,6 +156,7 @@ export function startValues(s: GameState, R: Rules): void {
     const m = mem(s, who);
     if (!m) continue;
     // 성장 기준 · 공개 프로필 · 관계 단계는 고친 시작값에서 다시 센다
+    if (m.progress) m.progress.peak=Object.values(m.skills).reduce((sum,v)=>sum+v,0);
     if (s.opening?.baseline) s.opening.baseline.skills[who] = { ...m.skills };
     delete s.idol[who];
     ensureTrack(s, m, R);
@@ -158,7 +168,7 @@ export function startValues(s: GameState, R: Rules): void {
 /** 바뀐 뒤의 게이지 한 줄. 켜짐/꺼짐과 돈은 막대로 그리지 않는다 */
 export function gaugeOf(s: GameState, R: Rules, who: string, key: string, by: number): FxGauge | null {
   const now = read(s, who, key), d = defOf(key);
-  if (now === undefined || key === 'balance' || d?.type === 'flag') return null;
+  if (levelKey(key) || now === undefined || key === 'balance' || d?.type === 'flag') return null;
   if (d) return { who: d.who === 'team' ? 'team' : who, key, label: d.name, by: r1(by), now, ...(d.min ? { min: d.min } : {}), max: d.max };
   if (who === 'manager') {
     if (key in APT_NAME) return { who, key, label: APT_NAME[key]!, by: r1(by), now };
