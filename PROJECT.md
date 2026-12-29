@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-29 · Claude · `claude/week-multi-goal` · [#494](https://github.com/360-degree-parallax/debut/pull/494) · 이 PR이 병합될 때 적용. 월요일에 이번 주 목표를 두 개까지 함께 고르고, 월~금은 아래 한 줄로 줄였다. 집중할 멤버는 다음 화면에서 네 사람의 일러스트로 고른다([DEC-446](06-decisions/decision-log.md)). 그림은 이미 있던 연습 그림을 쓴다. 저장에는 둘째 목표 칸 하나만 더해 옛 저장이 그대로 열린다. 기존 화면을 고친 것이라 제작 완료 수 · 분모 · 합계 유지. 남은 일: 실기기에서 월요일 두 화면 확인
 - 2026-12-29 · Claude · `claude/level-condition` · [#493](https://github.com/360-degree-parallax/debut/pull/493) · 이 PR이 병합될 때 적용. 이벤트 맵의 발생 조건과 중간 갈래에서 멤버 레벨 · 현재 경험치 · 팀 기준 레벨을 고를 수 있다([인계](09-handoff/claude-member-level-event-map.md)). 정한 숫자하고만 견주고, 값 바꾸기 · 시작값 · 글에는 못 쓴다. 멤버 화면에서는 고칠 수 없는 정보(프로필 · 캐릭터 바이블 글 · 레벨)와 「설정」 보기를 지웠다(사용자 2026-12-29). 원본 자료는 그대로다. 게임 원고와 조건은 바꾸지 않았다. 87/99, 27/33 유지.
 - 2026-12-28 · Codex · `codex/member-level` · 멤버별 레벨·경험치, 보충 영입 계약과 주간 경쟁 수준을 개발했다. [이벤트맵 인계](09-handoff/claude-member-level-event-map.md)는 Claude 담당. [#490](https://github.com/360-degree-parallax/debut/pull/490) · 이 PR이 병합될 때 적용. 집중한 멤버의 1.3배와 나머지 0.9배를 성장 폭(30~100점)을 맞춘 뒤에 곱해, 집중한 한 사람은 130점까지 오른다(사용자 2026-12-29). 기존 제작 완료 수 유지.
 

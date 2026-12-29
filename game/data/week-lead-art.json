@@ -1,0 +1,7 @@
+{
+  "_about": "「집중할 멤버」 화면의 일러스트. x = 그림에서 얼굴이 있는 가로 자리(0 왼쪽 ~ 1 오른쪽). 표에 없는 멤버는 서 있는 그림으로 나온다",
+  "T01": { "src": "art/practice/T01-vocal02-mid.webp", "x": 0.55 },
+  "T02": { "src": "art/practice/T02-rap03-good.webp", "x": 0.48 },
+  "T03": { "src": "art/practice/T03-rap07-mid.webp", "x": 0.47 },
+  "T20": { "src": "art/practice/T20-rap08-mid.webp", "x": 0.47 }
+}

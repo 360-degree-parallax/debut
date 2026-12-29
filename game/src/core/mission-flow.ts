@@ -13,16 +13,25 @@ import {open} from './story-mark';
 import THEMES from '../../data/week-themes.json';
 
 export type MissionWeek = {
-  slate:Slate; blocked:string[]; selected?:string; seen:string[]; intro?:string; page?:number;
+  slate:Slate; blocked:string[]; selected?:string; /** 월요일에 함께 고른 둘째 목표(없으면 하나) */also?:string; seen:string[]; intro?:string; page?:number;
   editing?:boolean; previous:string[]; groupOnly:boolean; rehearsal:boolean;
   /** 월요일 목표 카드(week-theme.ts). go = 이야기를 본 뒤 이어서 확정 */
   cards?:import('./week-theme').ThemeCard[]; go?:true;
 };
 export const missionById=(id?:string)=>missions.find(m=>m.id===id);
 export const currentMission=(w:StudioState)=>missionById(w.mission?.selected);
+/** 이번 주에 고른 목표. 첫째가 대표(selected) */
+export const goalIds=(m?:MissionWeek):string[]=>m?.selected?[m.selected,...(m.also?[m.also]:[])]:[];
+/** 목표마다 「이것 하나만 고른 주」로 본 모습. 목표 하나를 보는 판정 · 글을 그대로 쓴다. 하나만 골랐으면 w 그대로 */
+export function goalViews(w:StudioState):StudioState[]{
+  const m=w.mission;
+  if(!m?.also)return m?.selected?[w]:[];
+  const {also:_,...one}=m;
+  return goalIds(m).map(id=>({...w,goal:missionById(id)?.legacy??4,mission:{...one,selected:id}}));
+}
 /** 카드로 고른 주는 카드에 적힌 이름 · 조건을 어디서나 그대로 쓴다(DEC-338) */
 const cardOf=(m?:MissionWeek)=>m?.cards?.find(c=>c.id===m.selected);
-export const missionName=(w:StudioState)=>cardOf(w.mission)?.title??currentMission(w)?.name??(w.mission?'자유 편성':ST.goals[w.goal]??'');
+export const missionName=(w:StudioState):string=>w.mission?.also?goalViews(w).map(missionName).join(' · '):cardOf(w.mission)?.title??currentMission(w)?.name??(w.mission?'자유 편성':ST.goals[w.goal]??'');
 export function displayMission(m:Mission,state?:MissionWeek):Mission{
   const card=cardOf(state),done=card?.id===m.id&&(THEMES.goals as Record<string,{done:string}>)[m.id]?.done;
   if(done&&!(m.id==='song'&&(state?.rehearsal||state?.groupOnly)))return {...m,name:card.title??m.name,condition:done};
@@ -31,7 +40,8 @@ export function displayMission(m:Mission,state?:MissionWeek):Mission{
   if(state?.groupOnly)return {...m,condition:'서로 다른 이틀에 단체 연습하기',gains:['보컬','댄스','래핑']};
   return m;
 }
-export function missionHint(w:StudioState){
+export function missionHint(w:StudioState):string{
+  if(w.mission?.also){const left=goalViews(w).filter(v=>!weeklyProgress(v).reached);return left.length?left.map(v=>missionHint(v)).join(' / '):'달성 완료'}
   const m=currentMission(w);
   if(!m)return '';
   if(weeklyProgress(w).reached)return '달성 완료';
@@ -48,7 +58,8 @@ export function missionPending(w:StudioState){
 }
 
 // 평가와 주간표 모두 업무 종료 기록만 읽는다. 같은 날의 휴식 두 건은 한 번만 표시한다.
-export function missionEvidence(w:StudioState){
+export function missionEvidence(w:StudioState):string{
+  if(w.mission?.also)return goalViews(w).map(v=>missionEvidence(v)).join(' / ');
   const m=currentMission(w);
   if(!m)return '';
   const rows=w.receipts.filter(r=>Math.floor(r.day/7)===w.week);
@@ -152,7 +163,7 @@ export function chooseMission(s:GameState,id:string,R:Rules){
   if(!w||!m||!def||!available(s,R)||s.day!==w.week*7||w.plan||w.receipts.length||w.started!==undefined||
     !m.slate.ids.includes(id)&&!m.cards?.some(c=>c.id===id)||m.blocked.includes(id)||m.intro)return false;
   const initial=!m.selected;
-  m.selected=id;m.editing=false;
+  m.selected=id;m.editing=false;delete m.also;
   w.goal=def.legacy??4;
   w.groupOnly=id==='song'?m.groupOnly:undefined;
   const noClip=id==='group-video'&&s.firstWeek08?.video===false;
@@ -165,7 +176,11 @@ export function chooseMission(s:GameState,id:string,R:Rules){
 }
 export function finishIntro(w:StudioState){
   const m=w.mission;
-  if(m?.intro){m.seen.push(m.intro);delete m.intro;delete m.page}
+  if(m?.intro){
+    m.seen.push(m.intro);delete m.intro;delete m.page;
+    // 함께 고른 목표의 이야기도 이어서 본다
+    if(w.week===1&&m.also&&!m.seen.includes(m.also)){m.intro=m.also;m.page=0}
+  }
 }
 
 // 금요일 보완은 실제 남은 오후 한 칸만 제안한다. 예약이나 오전 업무를 밀지 않는다.
@@ -174,6 +189,10 @@ export function fridayOption(s:GameState,w:StudioState,R:Rules){
 }
 export function fridayReview(s:GameState,w:StudioState,R:Rules):{jobs?:Job[];reason?:string}|undefined{
   if(!w.mission?.selected||w.week!==1||s.day%7!==4||weeklyProgress(w).reached)return;
+  if(w.mission.also){
+    const left=goalViews(w).map(v=>fridayReview(s,v,R)).filter(x=>!!x);
+    return left.find(x=>x.jobs)??left[0];
+  }
   if(w.afternoons?.[4]||timetable(w.jobs,R).some(j=>j.half==='pm'||j.end>R.hand.slotMinutes.am))return {reason:'오후에 이미 일정이 있어요.'};
   const done=w.receipts;
   const vocalists=new Set(done.filter(r=>r.task==='train_solo'&&r.approach==='vocal').flatMap(r=>r.members));
