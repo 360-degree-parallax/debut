@@ -142,6 +142,9 @@ try {
       await ready('[data-arc="run"], [data-arc="night"]');
       // 밤까지: 확인 질문 · 급한 일은 첫 답, 나머지는 시간이 흐르거나 건너뛰기
       for (let i = 0; i < 400 && !(await at('[data-arc="night"]').isVisible().catch(() => false)); i++) {
+        // 음악방송 화면이 떠 있으면 시계가 멈추므로 먼저 넘김
+        const show = game().locator('.sd[role=dialog]').last();
+        if (await show.isVisible().catch(() => false)) { await show.locator('button:not([disabled])').last().click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(250); continue; }
         for (const sel of ['.arc-call button:not([disabled])', '.arc-talk .choice:not([disabled])', '.arc-talk>.arc-chip', '.arc-acts .arc-go', '.show-stage button', '.modal button:not([disabled])', 'dialog[open] button:not([disabled])']) {
           const b = at(sel).first();
           if (await b.isVisible().catch(() => false)) { await b.click({ timeout: 2000 }).catch(() => {}); break; }

@@ -43,6 +43,7 @@ import { approachLock, approachOpen, taskDef } from '../core/tasks';
 import { act, guideToday, R } from '../game';
 
 
+import { pendingLife } from '../core/life-night';
 import {beforeReply} from '../core/link-follow';
 import { waitingCount as chatWaiting } from '../core/chat';
 import { followPending } from '../core/followup';
@@ -444,7 +445,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
       onClearSlot={(x, slot) => { act.hand.clear(x, slot); }}
       onApproach={(x, slot, id) => { act.hand.approach(x, slot, id); }}
       onWay={(slot) => setSub({ slot, step: 'approach' })}
-      onStart={() => { play('tap'); run((x) => act.hand.start(x)); }}
+      onStart={() => { if (pendingLife(s)) return; play('tap'); run((x) => act.hand.start(x)); }}
       todo={todo ?? []} goNote={home.goNote} goRoom={home.goRoom} mailItem={home.mailItem}
       tutorial={tutorial && (tutorial.lines.length || tutorial.hint) ? <FixedMorning s={s} /> : undefined}
       links={links} briefing={lines} guide={guide}
