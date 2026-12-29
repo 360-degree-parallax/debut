@@ -9,6 +9,7 @@ import {needsChoice} from '../src/core/week-auto';
 import {bundle,timetable} from '../src/core/week-grid';
 import {serialize,deserialize} from '../src/core/save';
 import {resolveTask} from '../src/core/tasks';
+import {bandGains} from '../src/core/gain-band';
 import {Rng} from '../src/core/rng';
 import {tutPick} from '../src/core/tutscene';
 import {syncOf} from '../src/core/duo-practice';
@@ -90,6 +91,7 @@ describe('아침 세부',()=>{
     const gain=(sh?:'lead'|'rest')=>{
       const x=structuredClone(st);
       const r=resolveTask(x,{uid:'t',task:'train_solo',approach:'vocal',members:[id],...(sh?{share:sh}:{})},600,new Rng(1),R,'success');
+      bandGains(r.event.deltas,r.def.id,R,1,r.order); // 하루 마감과 같은 순서: 폭 안으로 옮긴 뒤 나눔
       return r.event.deltas.filter(d=>d.kind==='skill').reduce((n,d)=>n+(d as {by:number}).by,0)};
     expect(R.weekDaily.focusShare).toEqual({lead:1.3,rest:.9});
     const even=gain();
