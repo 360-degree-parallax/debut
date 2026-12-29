@@ -1,4 +1,4 @@
-// 이벤트맵 대시보드: 처음 여는 화면 · 숫자와 목록의 수 · 지시문 복사 · 처리 단계 · 까닭 남기기 · 자료로 갔다 오기 · GitHub을 못 읽을 때 · 가로 여섯 크기.
+// 이벤트맵 대시보드: 오늘 확인 · 지난 확인과 비교 · 내용 검수 · 작업 추적 · 기록 옮기기 · 처음 여는 화면 · 숫자와 목록의 수 · 지시문 복사 · 처리 단계 · 까닭 남기기 · 자료로 갔다 오기 · GitHub을 못 읽을 때 · 가로 여섯 크기.
 // 실행(game/에서): node tests/event-tool-dash.mjs [이미 만든 html]  (SHOT=폴더 를 주면 그림을 남김)
 import { createRequire } from 'node:module';
 import { execFileSync, execSync } from 'node:child_process';
@@ -29,8 +29,9 @@ const url = `http://127.0.0.1:${server.address().port}/events.html`;
 
 /** 흉내 낸 GitHub: 이 버전의 배포는 성공, 단위 검사는 옛 버전만 성공, PR 하나는 충돌 */
 const run = (file, sha, made, conclusion = 'success') => ({ path: `.github/workflows/${file}`, head_sha: sha, status: 'completed', conclusion, updated_at: made, created_at: made, head_commit: { timestamp: made }, html_url: 'https://github.com/x/actions/runs/1' });
+let commits = [];
 const answer = (u) => (u.includes('/runs') ? { workflow_runs: [run('pages.yml', DASH.sha, DASH.at), run('game-check.yml', 'aaaaaaaaaaaa', '2026-01-01T00:00:00Z')] }
-  : /\/files/.test(u) ? [{ filename: 'game/data/x.json' }] : /pulls\/8/.test(u) ? { number: 8, title: '충돌한 PR', mergeable: false } : u.includes('state=open') ? [{ number: 8 }]
+  : u.includes('/commits?') ? commits : /\/files/.test(u) ? [{ filename: 'game/data/x.json' }] : /pulls\/8/.test(u) ? { number: 8, title: '충돌한 PR', mergeable: false } : u.includes('state=open') ? [{ number: 8 }]
     : [{ number: 7, title: '<b>병합한 PR</b>', head: { ref: 'claude/x' }, merged_at: '2026-01-01T00:00:00Z' }]);
 
 let browser;
@@ -53,6 +54,11 @@ try {
   assert.equal(await p.evaluate(() => TOOL.ui.page), '대시보드');
   assert.equal(await p.locator('.top .tabs button').first().innerText(), '대시보드');
   await p.waitForFunction(() => location.hash === '#v=dash');
+  // 처음 보는 사람: 견줄 기준이 없다고 적고, 네 묶음이 나온다
+  assert.match(await text(sec('마지막 확인 이후')), /비교 기준 없음/);
+  const today = await p.evaluate(() => { const l = TOOL.issues(); return { hot: l.filter((x) => x.g < 'P2').length, judge: l.filter((x) => x.judge && x.g > 'P1').length }; });
+  for (const [name, want] of [['즉시 수정', today.hot], ['내가 판단할 일', today.judge], ['검수 대기', 0], ['해결 확인', 0]]) assert.equal(await text(sec(name).locator('header b')), String(want), name);
+  await by('전체 현황').click();
   // GitHub: 이 버전의 통과와 옛 버전의 통과를 나눈다
   await sec('검증 · 배포').getByText('✓ 통과').first().waitFor();
   const proof = await text(sec('검증 · 배포'));
@@ -66,7 +72,7 @@ try {
   const n = (t) => +t.replaceAll(',', ''), total = await p.evaluate(() => [TOOL.entries().length, TOOL.entries().filter((e) => e.t.how !== 'none').length]);
   assert.equal(kinds.length, 11);
   assert.deepEqual([2, 3].map((i) => kinds.slice(0, 10).reduce((a, r) => a + n(r[i]), 0)), total); assert.deepEqual([n(kinds[10][2]), n(kinds[10][3])], total);
-  assert.ok(kinds.every((r) => r[1] === '미측정' && r[6] === '미측정'), '없는 자료를 숫자로 적지 않는다');
+  assert.ok(kinds.every((r) => r[1] === '미측정'), '없는 자료를 숫자로 적지 않는다'); assert.ok(kinds.every((r) => r[6] === '0'), '승인 기록이 없으면 승인 0');
   await p.getByLabel('분야').selectOption('원고');
   await p.locator('.ds').evaluate((d) => { d.scrollTop = 300; }); await p.waitForTimeout(50);
   /** 목록에 나온 이벤트 수(보이는 줄만 그리므로 높이로 센다) */
@@ -80,7 +86,7 @@ try {
   await by('거르기 풀기').click();
 
   // 문제: 급한 차례, 근거와 추정, 지시문
-  const all = await p.evaluate(() => TOOL.issues().map((x) => ({ id: x.id, g: x.g, title: x.title, weeks: x.weeks, who: x.who })));
+  const all = await p.evaluate(() => TOOL.issues().map((x) => ({ id: x.id, no: x.no, g: x.g, title: x.title, weeks: x.weeks, who: x.who })));
   assert.deepEqual(all.map((x) => x.g), all.map((x) => x.g).sort()); assert.equal(new Set(all.map((x) => x.id)).size, all.length); assert.ok(all.some((x) => x.id === 'pr-8'));
   assert.equal(await sec('조치 필요').locator('.ds-row').count(), Math.min(5, all.length));
   await p.getByLabel('멤버', { exact: true }).selectOption('T02'); assert.equal(await sec('조치 필요').locator('.ds-row').count(), Math.min(5, all.filter((x) => x.who.includes('T02')).length)); await by('거르기 풀기').click();
@@ -88,9 +94,10 @@ try {
   await sec('조치 필요').locator('.ds-go').first().click(); await pane.waitFor();
   assert.ok((await text(pane)).includes(first.title)); assert.equal(await text(pane.locator('[aria-current=step]')), '발견');
   await pane.getByRole('button', { name: '수정 지시문 복사' }).click();
-  const md = await clip(); assert.ok(md.startsWith(`# [DEBUT 수정 요청] ${first.title}`)); for (const k of ['## 확인된 사실', '## 플레이어에게 미치는 영향', '## 요청', '- 다시 검사: ', `main ${DASH.sha.slice(0, 8)}`]) assert.ok(md.includes(k), k);
-  assert.equal(await text(pane.locator('[aria-current=step]')), '지시문 복사'); // 맡긴 것은 해결이 아니다
-  await pane.getByRole('button', { name: '작업 끝남' }).click(); assert.equal(await text(pane.locator('[aria-current=step]')), '작업 완료 보고');
+  const md = await clip(); assert.ok(md.startsWith(`# [DEBUT 수정 요청] ${first.no} ${first.title}`)); for (const k of ['## 재현 조건', '## 실제 결과', '## 기대 동작', '- 추정: ', '## 고치면 안 되는 것', '## 완료 조건', '## 플레이어에게 미치는 영향', '## 요청', '- 다시 검사: ', `main ${DASH.sha.slice(0, 8)}`]) assert.ok(md.includes(k), k);
+  assert.equal(await text(pane.locator('[aria-current=step]')), '전달 준비'); // 복사는 맡긴 것이 아니다
+  await pane.getByRole('button', { name: '작업 시작함' }).click(); assert.equal(await text(pane.locator('[aria-current=step]')), '작업 중');
+  await pane.getByRole('button', { name: '완료 보고 받음' }).click(); assert.equal(await text(pane.locator('[aria-current=step]')), '작업 중', '보고만으로는 수정 완료가 아니다');
   await pane.getByRole('button', { name: '다시 검사' }).click(); assert.match(await text(p.locator('.toast')), /아직 남아 있어요/);
   // 의도된 동작은 까닭이 있어야 하고, 새로 고쳐도 남는다
   await pane.getByRole('button', { name: '의도된 동작' }).click(); await pane.getByRole('button', { name: '남기기' }).click(); assert.match(await text(p.locator('.toast')), /까닭을 적어/);
@@ -99,10 +106,10 @@ try {
   await p.reload(); await p.waitForFunction(() => window.TOOL); await sec('조치 필요').getByRole('button', { name: '전체 보기' }).click();
   await p.getByRole('button', { name: '의도된 동작 1' }).click(); await p.locator('.ds-go').click(); assert.match(await text(pane), /일부러 뺐어요/);
   // 근거가 달라지면 다시 열린다
-  await p.evaluate((id) => { const k = 'debut.tool.issues', x = JSON.parse(localStorage.getItem(k)); x[id].proof = '옛 근거'; x.gone = { step: 'sent', title: '없어진 문제', at: 1 }; localStorage.setItem(k, JSON.stringify(x)); }, first.id);
+  await p.evaluate((id) => { const k = 'debut.tool.issues', x = JSON.parse(localStorage.getItem(k)); x[id].proof = '옛 근거'; x.gone = { step: 'sent', title: '없어진 문제', at: 1 }; x['cg-없음'] = { title: '통과했던 문제', sent: 1, passed: { sha: 'aaaaaaaa', at: '2026-01-01T00:00:00Z' }, seen: 1 }; localStorage.setItem(k, JSON.stringify(x)); }, first.id);
   await p.reload(); await p.waitForFunction(() => window.TOOL);
-  assert.equal(await p.getByRole('button', { name: /^맡긴 것 / }).innerText(), '맡긴 것 1');
-  await p.getByRole('button', { name: '해결 1' }).click(); assert.match(await text(p.locator('.ds-list')), /없어진 문제\n재검사 통과 · 게임 반영/);
+  assert.equal(await p.getByRole('button', { name: /^진행 / }).innerText(), '진행 1');
+  await p.getByRole('button', { name: '해결 확인 1' }).click(); assert.match(await text(p.locator('.ds-list')), /없어진 문제\n.*재검사 통과 · 배포 확인/); await by('없어진 문제 확인 완료').click(); await p.getByRole('button', { name: '해결 확인 0' }).waitFor();
   // 여러 건 한 번에, 보고서 파일
   await p.getByRole('button', { name: /^새로 발견/ }).click(); for (const i of [0, 1]) await p.locator('.ds-ck input').nth(i).check();
   await p.getByRole('button', { name: '고른 2건 복사' }).click(); assert.equal((await clip()).split('# [DEBUT 수정 요청]').length, 3);
@@ -119,13 +126,52 @@ try {
   if (await p.evaluate(() => Object.keys(TOOL.mine.days).length)) { assert.match(await text(p.locator('.ds-filters')), /내 변경 1개를 넣어 계산/); await p.evaluate(() => TOOL.undo()); }
   await c.close();
 
+  // 지난 확인과 견주기 → 검수 → 승인 → 달라지면 다시 검수
+  { const { c, p, by, sec } = await open(1440, 900), id = 'TUT/d1.meet', store = (k) => p.evaluate((k) => JSON.parse(localStorage.getItem(`debut.tool.${k}`)), k), again = async () => { await p.reload(); await p.waitForFunction(() => window.TOOL); };
+    await by('지금을 기준으로 삼기').click(); await sec('마지막 확인 이후').getByText('달라진 것이 없어요.').waitFor();
+    const base = await store('base'); await again(); assert.deepEqual(await store('base'), base, '새로 고쳐도 기준을 옮기지 않는다');
+    // 기준을 바꿔 두 이벤트와 문제 하나가 달라진 것으로: 순증감이 0이어도 새 문제와 해결을 따로 적는다
+    const two = await p.evaluate((id) => { const k = 'debut.tool.base', x = JSON.parse(localStorage.getItem(k)), other = Object.keys(x.ev).find((y) => y !== id), a = x.ev[id].split('.'); a[0] = 'old'; x.ev[id] = a.join('.'); delete x.ev[other]; const first = Object.keys(x.is)[0]; delete x.is[first]; x.is.gone = '1'; localStorage.setItem(k, JSON.stringify(x)); return other; }, id);
+    await again(); const since = sec('마지막 확인 이후'), rows = await text(since);
+    assert.match(rows, /모든 문제\t(\d+)\t\1\t0\t새로 1 · 해결 1/); assert.match(rows, /새 문제/); assert.match(rows, /없어진 문제/); assert.match(rows, /새 이벤트/); assert.match(rows, /달라짐\n.+\n원고/);
+    await p.getByLabel('분야').selectOption('원고'); assert.deepEqual((await store('base')).at, base.at); await by('거르기 풀기').click();
+    const before = await since.locator('.ds-row').count(); await since.locator('.ds-row', { hasText: '새 이벤트' }).getByRole('button', { name: /확인$/ }).click();
+    assert.equal(await since.locator('.ds-row').count(), before - 1); assert.ok((await store('base')).ev[two]); assert.equal((await store('base')).at, base.at, '하나를 확인해도 전체 기준은 그대로');
+    // 새로 달라진 이벤트를 열어 승인
+    await since.locator('.ds-row', { hasText: '달라짐' }).locator('.ds-go').first().click(); const one = p.getByRole('article', { name: '검수할 이벤트' }); await one.waitFor();
+    await by('이전 이벤트').waitFor(); await p.getByLabel('검수자').fill('기획자'); await p.getByLabel('검수자').blur(); await p.getByRole('button', { name: /^남은 \d개 승인$/ }).click();
+    const ok = (await store('review')).ok[id]; assert.ok(ok.text[0] && ok.text[1] && ok.text[2] === '기획자'); assert.ok(!ok.opts || ok.opts[0]);
+    assert.equal((await p.evaluate(() => TOOL.reviews().ok.length)), 1);
+    // 표정만 바꾸면 원고의 승인은 그대로, 원고가 달라지면 그 단위만 다시
+    const set = (u, v) => p.evaluate(([id, u, v]) => { const k = 'debut.tool.review', x = JSON.parse(localStorage.getItem(k)); x.ok[id][u][v] = 'old'; localStorage.setItem(k, JSON.stringify(x)); }, [id, u, v]);
+    await set('text', 4); await again(); assert.deepEqual(await p.evaluate(() => TOOL.reviews().changed), [], '띄어쓰기만 바뀐 것은 승인을 풀지 않는다');
+    await set('art', 0); await again(); assert.deepEqual(await p.evaluate(() => TOOL.reviews().changed), [id]);
+    await by('대시보드').click(); assert.equal(await text(sec('검수 대기').locator('header b')), '1'); await by('검수 시작').click(); await p.locator('.rv-row').click();
+    assert.equal(await text(p.locator('.rv-units .on')), '이미지 · 연출\n▲ 달라짐'); assert.match(await text(p.locator('.rv-units button').first()), /✓ 승인/);
+    // 수정 요청은 작업이 되고, 그 단위를 다시 승인하면 끝난다
+    await by('수정 요청').click(); await p.getByLabel('고칠 내용').fill('표정을 웃는 얼굴로'); await by('요청 남기기').click();
+    const ask = await p.evaluate(() => TOOL.issues().find((x) => x.id.startsWith('ask-'))); assert.match(ask.no, /^AST-/); assert.deepEqual(ask.ev, [id]);
+    await p.getByRole('button', { name: /^남은 1개 승인$/ }).click(); assert.ok(!(await p.evaluate(() => TOOL.issues().some((x) => x.id.startsWith('ask-')))));
+    // 기록 옮기기: 다른 브라우저에서 그대로
+    const [file] = await Promise.all([p.waitForEvent('download'), by('기록 내보내기').click()]), path = await file.path(), other = await open(1024, 768);
+    await other.by('검수').click(); await other.by('승인됨 0').click(); await other.p.locator('input[type=file]').last().setInputFiles(path); await other.by('승인됨 1').waitFor(); assert.equal(await other.p.evaluate(() => TOOL.reviews().ok[0]), id);
+    await other.p.locator('input[type=file]').last().setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') }); await other.p.getByText('검수 기록 파일이 아니에요').waitFor(); assert.equal(await other.p.evaluate(() => TOOL.reviews().ok.length), 1);
+    await other.c.close(); await c.close(); }
+  // 작업 번호가 적힌 커밋: 수정 완료까지만. 통과했던 문제가 다시 나오면 재발
+  { const probe = await open(1440, 900), x = await probe.p.evaluate(() => { const x = TOOL.issues()[0]; return { id: x.id, no: x.no, title: x.title }; }); await probe.c.close();
+    commits = [{ sha: 'bbbbbbbbbbbb', html_url: 'https://github.com/x/commit/b', commit: { message: `고침 (${x.no})`, committer: { date: '2026-01-02T00:00:00Z' } } }];
+    const { c, p, sec } = await open(1440, 900); await p.waitForFunction((id) => TOOL.stepOf(id) === '수정 완료', x.id);
+    await p.evaluate(({ id, title }) => localStorage.setItem('debut.tool.issues', JSON.stringify({ [id]: { title, sent: 1, passed: { sha: 'aaaaaaaa', at: '2026-01-01T00:00:00Z' } } })), x);
+    await p.reload(); await p.waitForFunction((id) => window.TOOL?.stepOf(id) === '재발', x.id); assert.match(await text(sec('즉시 수정')), /↻ 재발/);
+    assert.ok(await p.evaluate((id) => TOOL.logOf(id).hist.some((h) => h[1] === '재발'), x.id)); commits = []; await c.close(); }
+
   // GitHub을 못 읽으면 통과라고 적지 않는다
   { const { c, sec } = await open(1363, 800, false); await sec('검증 · 배포').getByText('지금은 GitHub에서 확인할 수 없어요.').waitFor(); const t = await text(sec('검증 · 배포')); assert.ok(!t.includes('✓ 통과')); assert.equal(t.match(/확인 못 함/g).length, 5); await c.close(); }
   // 주소로 바로
   { const { c, p } = await open(1363, 800); await p.goto('about:blank'); await p.goto(url + '#v=week'); await p.waitForFunction(() => window.TOOL); assert.deepEqual(await p.evaluate(() => [TOOL.ui.page, TOOL.ui.view]), ['이벤트', 'week']); await c.close(); }
 
-  // 가로 여섯 크기: 넘치지 않고, 글이 잘리지 않고, 단추가 겹치지 않는다
-  await Promise.all([[720, 406], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]].map(async ([w, h]) => {
+  // 관리자 화면은 폰을 세로로 들어도 쓴다(게임 화면은 아니다). 가로 여섯 크기와 함께: 넘치지 않고, 글이 잘리지 않고, 단추가 겹치지 않는다
+  await Promise.all([[390, 844], [720, 406], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]].map(async ([w, h]) => {
     const { c, p, sec } = await open(w, h);
     const look = () => p.evaluate(() => {
       const out = [], d = document.querySelector('.ds');
@@ -141,7 +187,8 @@ try {
     });
     assert.deepEqual(await look(), [], `${w}×${h}`);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/dash-${w}.png` });
-    await sec('조치 필요').locator('.ds-go').first().click(); assert.deepEqual(await look(), [], `${w}×${h} 상세`);
+    await p.getByRole('button', { name: '전체 현황', exact: true }).click(); assert.deepEqual(await look(), [], `${w}×${h} 전체 현황`);
+    await p.getByRole('button', { name: '오늘 확인', exact: true }).click(); await sec('즉시 수정').locator('.ds-go').first().click(); assert.deepEqual(await look(), [], `${w}×${h} 상세`);
     const box = await p.locator('.ds-main').boundingBox(); assert.ok(box && box.width > 200);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/dash-${w}-pane.png` });
     await c.close();

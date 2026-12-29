@@ -21,6 +21,8 @@
 
 ## 무료 체험과 본편
 
+지금 무료 구간은 8주차 둘째 월말 평가 결과까지다([DEC-359](../06-decisions/decision-log.md)). 아래는 그 전에 4주 기준으로 확인한 기록이다.
+
 DEC-189·190에 따라 4주차 첫 평가와 월말 노트북을 모두 닫으면 5주차 예고와 구매 안내가 나온다. 주간 자유 편성 표시인 firstWeek08.free는 구매 여부와 별개다. 저장 슬롯을 바꿔도 본편 소유 여부는 스토어 계정에서 확인한다.
 
 - [계정 연동 계약](../game/src/core/edition.ts)의 StoryStore를 게임을 열기 전에 window.debutStoryStore로 제공한다. status에서 검증된 소유 여부와 판매처 표시 가격을 받는다. purchase와 restore 이후에도 status를 다시 조회한다.

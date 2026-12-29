@@ -10,13 +10,17 @@ import { changes, copyText } from './changes.mjs';
 import { EMPTY_LF } from './list-data.mjs';
 import { findings } from './check-page.mjs';
 import { REPO } from './github.mjs';
-import { KINDS, WEEKS, span } from './dash-count.mjs';
-import { AREAS, GRADES, SIGN, brief, issues, logOf, mark, solved, stageOf, sum } from './dash-issues.mjs';
+import { KINDS, WEEKS, kindOf, span } from './dash-count.mjs';
+import { entry } from './entries.mjs';
+import { AREAS, GRADES, SIGN, STEPS, brief, issues, logOf, mark, proofOf, settle, shrunk, solved, stageOf, stepOf, sum } from './dash-issues.mjs';
+import { NUMS, ackAll, ackEvent, ackIssue, changed, nums, since } from './since.mjs';
+import { reviews } from './review.mjs';
+import { UNITS } from './units.mjs';
 import { deployed, git, gitFailed, jobState, readGit } from './dash-git.mjs';
 
 const D = DATA.dash, FREE = D.free === null ? null : Math.floor(D.free / 7) + 1;
-const FIRST = { road: 'made', g: '', area: '', who: '', wk: '', all: false, stage: 'new', id: null, week: null, picks: [], text: false, ask: '', why: '' };
-const st = () => (ui.dash ??= { ...FIRST });
+const FIRST = { tab: 'today', only: true, more: 12, road: 'made', g: '', area: '', who: '', wk: '', all: false, stage: 'new', id: null, week: null, picks: [], text: false, ask: '', why: '' };
+const st = () => (ui.dash ??= { ...FIRST }, ui.dash.tab ??= 'today', ui.dash.only ??= true, ui.dash.more ??= 12, ui.dash);
 const set = (more) => { Object.assign(st(), more); paint(); };
 const na = (t = '미측정', why) => h('span.ds-na', { title: why }, t);
 const kst = (t) => { const d = new Date(Date.parse(t) + 32400000), z = (n) => String(n).padStart(2, '0'); return Number.isNaN(+d) ? '' : `${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`; };
@@ -25,7 +29,7 @@ const out = (url, cls, ...kids) => h('a' + cls, { href: url, target: '_blank', r
 const pct = (n, max) => `width:${max ? Math.max(n ? 1 : 0, (n / max) * 100) : 0}%`;
 const mins = ({ min, max }) => { const a = Math.round(min / 60), b = Math.round(max / 60); return a === b ? `${b}분` : `${a}~${b}분`; };
 const toList = (f, more = {}) => { Object.assign(ui.f, { how: '', place: '', ch: '', who: '', week: '', edit: false }, f); Object.assign(ui, { lf: { ...EMPTY_LF, ...more }, q: '', sel: null, item: null, peek: null }); ui.scroll.list = 0; setView('list'); };
-const toCheck = () => { ui.check = ''; ui.scroll.check = 0; show('검수'); };
+const toCheck = (tab = '') => { ui.check = tab; ui.rv = null; ui.scroll.check = 0; show('검수'); };
 
 // ── 거르기: 「조치 필요」와 로드맵에만 건다
 const RANGES = () => [['', '전체 기간'], ...(FREE ? [['free', `무료 1~${FREE}주`, 1, FREE], ['paid', `유료 ${FREE + 1}~${WEEKS}주`, FREE + 1, WEEKS]] : []), ['m1', '1~4주', 1, 4], ['pre', '데뷔 전 1~12주', 1, 12], ['act', '데뷔 뒤 13~108주', 13, WEEKS]];
@@ -35,9 +39,10 @@ const open = () => issues().filter((x) => fits(x) && ['new', 'sent'].includes(st
 function filters() {
   const s = st(), sel = (key, label, opts) => h('select', { 'aria-label': label, onchange: (ev) => set({ [key]: ev.target.value }) }, opts.map(([v, t]) => h('option', { value: v, selected: s[key] === v }, t)));
   const on = s.wk || s.who || s.area || s.g, mine = changes().length;
-  return h('div.ds-filters', {}, sel('wk', '기간', RANGES()), sel('who', '멤버', [['', '모든 멤버'], ...MEMBERS.map((m) => [m.id, m.name])]), sel('area', '분야', [['', '모든 분야'], ...AREAS.map((a) => [a, a])]), sel('g', '등급', [['', '모든 등급'], ...Object.entries(GRADES)]),
+  return h('div.ds-filters', {}, h('div.ds-seg.ds-tabs', { role: 'group', 'aria-label': '대시보드 보기' }, [['today', '오늘 확인'], ['all', '전체 현황']].map(([k, t]) => h('button' + (s.tab === k && !s.all ? '.on' : ''), { 'aria-pressed': String(s.tab === k && !s.all), onclick: () => { ui.scroll.dash = 0; set({ tab: k, all: false, id: null, week: null }); } }, t))),
+    sel('wk', '기간', RANGES()), sel('who', '멤버', [['', '모든 멤버'], ...MEMBERS.map((m) => [m.id, m.name])]), sel('area', '분야', [['', '모든 분야'], ...AREAS.map((a) => [a, a])]), sel('g', '등급', [['', '모든 등급'], ...Object.entries(GRADES)]),
     on && h('button.btn.soft', { onclick: () => set({ wk: '', who: '', area: '', g: '' }) }, '거르기 풀기'),
-    h('p', {}, on ? '「조치 필요」와 로드맵에만 적용돼요 · ' : '', mine ? `내 변경 ${mine}개를 넣어 계산 · ` : '', `마지막 반영본 ${short(D.sha)}${D.at ? ` · ${kst(D.at)}` : ''}`));
+    h('p', {}, on ? `${[RANGES().find((x) => x[0] === s.wk && s.wk)?.[1], NAME[s.who], s.area, GRADES[s.g]].filter(Boolean).join(' · ')}만 · ` : '', mine ? `내 변경 ${mine}개를 넣어 계산 · ` : '', `마지막 반영본 ${short(D.sha)}${D.at ? ` · ${kst(D.at)}` : ''}`));
 }
 
 // ── 위 숫자
@@ -50,9 +55,9 @@ function cards() {
   return h('div.ds-cards', {},
     D.board ? card('제작 산출물', D.board.done, ` / ${D.board.items}`, `확인 칸 ${D.board.checks} / ${D.board.total}`, `${REPO}/blob/main/PROJECT.md`) : card('제작 산출물', '미측정', '', '진행판을 읽지 못했어요', `${REPO}/blob/main/PROJECT.md`, true),
     card('이벤트', comma(t.total), '', `옛 저장용 ${t.total - t.live} 포함`, () => toList({})),
-    card('원고 검수', '미측정', '', '승인 기록이 없어요', () => toast('이벤트마다 초안 · 검수 · 승인을 적는 칸이 아직 없어요. 칸이 생기면 여기서 세요.'), true),
+    card('승인한 이벤트', comma(reviews().ok.length), ` / ${comma(t.live)}`, `달라짐 ${comma(reviews().changed.length)} · 기록 없음 ${comma(reviews().none.length)}`, () => toCheck(reviews().changed.length ? 'r:changed' : 'r:none')),
     cg ? card('그림 연결', cg.reduce((n, k) => n + (k['연결'] ?? 0), 0), ` / ${pics}`, '그림 목록 기준', 'cg.html') : card('그림 연결', '미측정', '', '그림 목록을 읽지 못했어요', 'cg.html', true),
-    card('저장 오류', errors, '건', errors ? '고쳐야 올릴 수 있어요' : '자료 검사 통과', toCheck),
+    card('저장 오류', errors, '건', errors ? '고쳐야 올릴 수 있어요' : '자료 검사 통과', () => toCheck()),
     card('검토 필요', review, '건', '기획 판단을 기다려요', () => set({ all: true, stage: 'new', g: 'P2', id: null, week: null })),
     card('단위 · 화면 검사', JOB[game.state][1].replace(/^\W /, ''), '', game.at ? `${short(game.sha)} · ${kst(game.at)}` : 'GitHub 기록', game.url ?? actions('game-check.yml'), game.state !== 'ok'),
     live ? card('마지막 배포', kst(live.at).slice(6), '', `${kst(live.at).slice(0, 5)} · ${short(live.sha)}`, live.url) : card('마지막 배포', '확인 못 함', '', 'GitHub 기록', actions('pages.yml'), true));
@@ -61,33 +66,79 @@ function cards() {
 // ── 조치 필요
 const tag = (g, long) => h('span.ds-tag.' + g, { title: GRADES[g] }, `${SIGN[g]} ${long ? GRADES[g] : g}`);
 const pick = (x) => set({ id: x.id, week: null, text: false, ask: '', why: '' });
-function send(list) {
+/** 복사가 된 것만 「전달 준비」로 적는다. 맡긴 것(작업 중)은 담당이나 PR이 있어야 한다 */
+async function send(list) {
   if (!list.length) return;
-  copyText(list.map(brief).join('\n---\n\n'));
-  for (const x of list) mark(x, { step: logOf(x.id).step ?? 'sent', state: '' });
+  if (!(await copyText(list.map(brief).join('\n---\n\n')))) {
+    if (list.length === 1) set({ id: list[0].id, week: null, text: true });
+    return toast(list.length > 1 ? '복사하지 못했어요. 「보고서 받기」로 받아 주세요.' : '복사하지 못했어요. 아래 지시문을 길게 눌러 복사해 주세요.');
+  }
+  for (const x of list) mark(x, { sent: Date.now(), state: '' }, '지시문을 복사함');
   st().picks = [];
   toast(list.length > 1 ? `${list.length}건의 지시문을 복사했어요.` : '지시문을 복사했어요. 작업자에게 붙여 넣어 주세요.'); paint();
 }
+const STEPCLS = { 발견: '', '전달 준비': '', '작업 중': '.P2', '수정 완료': '.P2', '검증 중': '.P2', '검증 완료': '.ok', '반영 완료': '.ok', 재발: '.P0' };
+const stepTag = (id) => { const t = stepOf(id); return t !== '발견' && h('span.ds-tag' + STEPCLS[t], {}, t === '재발' ? '↻ 재발' : t); };
 const row = (x, box) => h('div.ds-row' + (st().id === x.id ? '.on' : ''), {}, box && h('label.ds-ck', {}, h('input', { type: 'checkbox', checked: st().picks.includes(x.id), 'aria-label': `${x.title} 고르기`, onchange: (ev) => set({ picks: ev.target.checked ? [...st().picks, x.id] : st().picks.filter((k) => k !== x.id) }) })),
-  h('button.ds-go', { onclick: () => pick(x) }, tag(x.g), h('b', {}, x.title), h('small', {}, x.where)), h('button.btn.line.ds-s', { 'aria-label': `${x.title} 지시문 복사`, onclick: () => send([x]) }, '지시문 복사'));
+  h('button.ds-go', { onclick: () => pick(x) }, tag(x.g), h('b', {}, x.title), h('small', {}, stepTag(x.id), [x.ev.length > 1 && `영향 이벤트 ${comma(x.ev.length)}개`, x.where].filter(Boolean).join(' · '))), h('button.btn.line.ds-s', { 'aria-label': `${x.title} 지시문 복사`, onclick: () => send([x]) }, '지시문 복사'));
 const sect = (name, sub, right, ...kids) => h('section.ds-sec', { 'aria-label': name }, h('header', {}, h('h2', {}, name), sub && h('small', {}, sub), right && h('span.r', {}, right)), ...kids);
 function todo() {
   const l = open(), top = l.slice(0, 5);
   return sect('조치 필요', l.length > 5 ? `${l.length}건 가운데 5건` : `${l.length}건`, h('button.btn.line.ds-s', { onclick: () => { ui.scroll.dash = 0; set({ all: true, id: null, week: null }); } }, '전체 보기'), h('div.ds-list', {}, top.map((x) => row(x)), !top.length && h('p.ds-none', {}, '이 범위에는 고칠 것이 없어요.')));
 }
-const STAGES = [['new', '새로 발견'], ['sent', '맡긴 것'], ['solved', '해결'], ['later', '나중에'], ['ok', '의도된 동작']];
-const isLiveBuild = () => jobState('pages.yml', D).state === 'ok';
+const STAGES = [['new', '새로 발견'], ['sent', '진행'], ['solved', '해결 확인'], ['later', '나중에'], ['ok', '의도된 동작']];
+const doneRow = (x) => h('div.ds-row' + (st().id === x.id ? '.on' : ''), {}, h('button.ds-go', { onclick: () => pick(x) }, h('span.ds-tag' + (x.mine ? '' : '.ok'), {}, x.mine ? '내 변경' : `✓ ${stepOf(x.id)}`), h('b', {}, x.title), h('small', {}, `${x.no ?? ''} · ${x.mine ? '내 변경에서 사라졌어요. 게임에는 아직 없어요.' : `${short(x.passed.sha)}에서 재검사 통과 · ${x.passed.live ? '배포 확인' : '배포 확인 전'}`}`)),
+  !x.mine && !x.seen && h('button.btn.line.ds-s', { 'aria-label': `${x.title} 확인 완료`, onclick: () => { mark(x, { seen: Date.now() }, '해결을 확인함'); paint(); } }, '확인 완료'));
+const waiting = () => solved().filter((x) => !x.seen);
+const FOLD = 50;
 function inbox() {
-  const s = st(), all = issues().filter(fits), done = solved(isLiveBuild()), n = (k) => (k === 'solved' ? done.length : all.filter((x) => stageOf(x) === k).length), l = s.stage === 'solved' ? [] : all.filter((x) => stageOf(x) === s.stage), picked = l.filter((x) => s.picks.includes(x.id)), p1 = l.filter((x) => x.g === 'P0' || x.g === 'P1');
+  const s = st(), word = (s.find ?? '').trim().toLowerCase(), all = issues().filter(fits), done = solved(), n = (k) => (k === 'solved' ? done.filter((x) => !x.seen).length : all.filter((x) => stageOf(x) === k).length);
+  const has = (x) => !word || [x.no, x.title, x.where, x.sure, ...(x.ev ?? []).map((id) => EV.get(id)?.title)].join(' ').toLowerCase().includes(word);
+  const l = s.stage === 'solved' ? [] : all.filter((x) => stageOf(x) === s.stage && has(x)), d = s.stage === 'solved' ? done.filter(has) : [], picked = l.filter((x) => s.picks.includes(x.id)), p1 = l.filter((x) => x.g === 'P0' || x.g === 'P1'), cut = s.fold ?? FOLD;
   const save = () => { const a = h('a', { href: URL.createObjectURL(new Blob([`# DEBUT 점검 보고서\n\n기준: main ${short(D.sha)}${D.at ? ` · ${kst(D.at)}` : ''}\n\n${l.map(brief).join('\n---\n\n')}`], { type: 'text/markdown' })), download: 'debut-점검-보고서.md' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
-  return h('div', {}, h('div.ds-inh', {}, iconBtn('back', '대시보드로', () => set({ all: false, id: null }), 'btn.sq'), h('h2', {}, '조치 필요 전체'),
-    h('div.ds-seg', { role: 'group', 'aria-label': '처리 단계' }, STAGES.map(([k, t]) => h('button' + (s.stage === k ? '.on' : ''), { 'aria-pressed': String(s.stage === k), onclick: () => set({ stage: k, picks: [], id: null }) }, `${t} ${n(k)}`))),
-    h('span.sp'), h('button.btn.line.ds-s', { disabled: !picked.length, onclick: () => send(picked) }, picked.length ? `고른 ${picked.length}건 복사` : '고른 것 복사'), h('button.btn.line.ds-s', { disabled: !p1.length, onclick: () => send(p1) }, 'P0 · P1 복사'), h('button.btn.line.ds-s', { disabled: !l.length, onclick: save }, '보고서 받기')),
-  h('div.ds-list', {}, s.stage === 'solved' ? done.map((x) => h('div.ds-row', {}, h('div.ds-go', {}, h('span.ds-tag.ok', {}, '✓ 해결'), h('b', {}, x.title), h('small', {}, x.note)))) : l.map((x) => row(x, true)), !(s.stage === 'solved' ? done : l).length && h('p.ds-none', {}, '여기에는 아직 없어요.')));
+  return h('div', {}, h('div.ds-inh', {}, iconBtn('back', '대시보드로', () => set({ all: false, id: null }), 'btn.sq'), h('h2', {}, '고칠 일 전체'),
+    h('div.ds-seg', { role: 'group', 'aria-label': '처리 단계' }, STAGES.map(([k, t]) => h('button' + (s.stage === k ? '.on' : ''), { 'aria-pressed': String(s.stage === k), onclick: () => set({ stage: k, picks: [], id: null, fold: FOLD }) }, `${t} ${n(k)}`))),
+    h('input.ds-find', { type: 'search', value: s.find ?? '', placeholder: '번호 · 제목 · 이벤트', 'aria-label': '고칠 일 찾기', onchange: (ev) => set({ find: ev.target.value, fold: FOLD }) }), h('span.sp'),
+    h('button.btn.line.ds-s', { disabled: !picked.length, onclick: () => send(picked) }, picked.length ? `고른 ${picked.length}건 복사` : '고른 것 복사'), h('button.btn.line.ds-s', { disabled: !p1.length, onclick: () => send(p1) }, 'P0 · P1 복사'), h('button.btn.line.ds-s', { disabled: !l.length, onclick: () => send(l) }, `결과 ${l.length}건 모두 복사`), h('button.btn.line.ds-s', { disabled: !l.length, onclick: save }, '보고서 받기')),
+  h('div.ds-list', {}, d.slice(0, cut).map(doneRow), l.slice(0, cut).map((x) => row(x, true)), !(l.length + d.length) && h('p.ds-none', {}, word ? '찾는 것이 없어요.' : '여기에는 아직 없어요.')),
+  l.length + d.length > cut && h('button.btn.line.ds-more', { onclick: () => set({ fold: cut + FOLD }) }, `더 보기 · ${l.length + d.length - cut}건 남음`));
 }
 
+// ── 오늘 확인: 네 묶음. 한 문제는 앞의 묶음 하나에만 나온다
+const hot = (x) => x.g === 'P0' || x.g === 'P1' || stepOf(x.id) === '재발';
+const affected = (l) => new Set(l.flatMap((x) => x.ev)).size;
+function groups() {
+  const l = open(), urgent = l.filter(hot), judge = l.filter((x) => x.judge && !hot(x)), rest = l.filter((x) => !x.judge && !hot(x)), r = reviews(), fresh = new Set(changed()?.added), done = waiting();
+  const card = (k, name, n, sub, body, ...acts) => h('section.ds-day.d-' + k, { 'aria-label': name }, h('header', {}, h('h2', {}, name), h('b', {}, comma(n))), h('p', {}, sub), h('div.ds-list', {}, body), h('div.ds-acts', {}, acts));
+  const go = (stage, g = '') => () => { ui.scroll.dash = 0; set({ all: true, stage, g, id: null, week: null, find: '', fold: FOLD }); };
+  const none = (t) => h('p.ds-none', {}, t), n0 = urgent.filter((x) => x.g === 'P0').length;
+  const rv = [['r:changed', '승인 뒤 달라짐', r.changed.length], ['r:new', '새 원고', r.none.filter((id) => fresh.has(id)).length], ['r:none', '승인 기록 없음', r.none.length]], first = rv.find((x) => x[2]);
+  return [
+    card('urgent', '즉시 수정', urgent.length, urgent.length ? `P0 ${n0} · 작업 ${urgent.length}건 · 영향 이벤트 ${comma(affected(urgent))}개` : '진행이나 저장을 막는 문제가 없어요', urgent.slice(0, 3).map((x) => row(x)), h('button.btn.main', { disabled: !urgent.length, onclick: () => send(urgent) }, '수정 지시문 일괄 복사'), urgent.length > 3 && h('button.btn.line', { onclick: go('new') }, `모두 보기 ${urgent.length}`)),
+    card('judge', '내가 판단할 일', judge.length, '의도인지 정해야 고칠 수 있어요', judge.length ? judge.slice(0, 3).map((x) => row(x)) : none('정할 일이 없어요.'), judge.length > 0 && h('button.btn.line', { onclick: () => pick(judge[0]) }, '첫 번째부터 보기'), h('button.btn.line', { onclick: go('new') }, `그 밖의 고칠 일 ${rest.length}`)),
+    card('review', '검수 대기', rv[0][2] + rv[1][2], '승인한 뒤 달라졌거나 새로 쓴 원고', rv.map(([k, t, n]) => h('div.ds-row', {}, h('button.ds-go.one', { onclick: () => toCheck(k) }, h('b', {}, t), h('span', {}, `${comma(n)}개`)))), h('button.btn.main', { disabled: !first, onclick: () => toCheck(first[0]) }, '검수 시작')),
+    card('done', '해결 확인', done.filter((x) => !x.mine).length, '맡긴 뒤 재검사를 통과한 작업', done.length ? done.slice(0, 3).map(doneRow) : none('확인할 해결이 없어요.'), h('button.btn.line', { onclick: go('sent') }, `진행 중 ${l.filter((x) => stageOf(x) === 'sent').length}`), done.length > 3 && h('button.btn.line', { onclick: go('solved') }, `모두 보기 ${done.length}`)),
+  ];
+}
+/** 마지막 확인 이후 */
+function diffs() {
+  const s = st(), c = changed(), b = since(), now = nums(), all = () => { if (!ackAll()) return toast('이 브라우저의 저장 칸이 꽉 차서 남기지 못했어요.'); toast('지금을 기준으로 남겼어요. 다음에는 여기서부터 달라진 것만 보여요.'); paint(); };
+  if (!c) return sect('마지막 확인 이후', '비교 기준 없음', h('button.btn.main.ds-s', { onclick: all }, '지금을 기준으로 삼기'), h('p.ds-none', {}, '아직 확인한 기록이 없어요. 기준을 삼으면 다음부터 달라진 것만 보여요.'));
+  const plus = { events: [c.added.length, c.removed.length], bad: [c.fresh.filter((x) => x.g === 'P0' || x.g === 'P1').length, null] }, delta = (k) => { const a = b.nums[k], z = now[k]; return a === null || a === undefined || z === null ? na() : z === a ? '0' : z > a ? `+${comma(z - a)}` : `−${comma(a - z)}`; }, num = (v) => (v === null || v === undefined ? na() : comma(v));
+  const items = [...c.fresh.map((x) => ({ t: '새 문제', cls: '.P1', name: x.title, sub: x.where, go: () => pick(x), ok: () => ackIssue(x) })), ...c.moved.map((x) => ({ t: '근거 달라짐', cls: '.P2', name: x.title, sub: x.where, go: () => pick(x), ok: () => ackIssue(x) })),
+    ...c.gone.map((id) => ({ t: '없어진 문제', cls: '.ok', name: logOf(id).title ?? id, sub: '이 버전에서는 나오지 않아요', ok: () => ackIssue({ id }) })),
+    ...c.changed.map(([id, u]) => ({ t: '달라짐', cls: '.P2', name: EV.get(id).title, sub: u.map((k) => UNITS[k]).join(' · '), go: () => { ui.rv = { id, u: u[0], from: 'base' }; ui.check = 'r:diff'; show('검수'); }, ok: () => ackEvent(id) })),
+    ...c.added.map((id) => ({ t: '새 이벤트', cls: '', name: EV.get(id).title, sub: EV.get(id).when ?? '', go: () => { ui.rv = { id, u: 'text' }; ui.check = 'r:diff'; show('검수'); }, ok: () => ackEvent(id) })), ...c.removed.map((id) => ({ t: '빠진 이벤트', cls: '', name: EV.get(id)?.title ?? id, sub: '게임에서 나오지 않아요', ok: () => ackEvent(id) }))];
+  return sect('마지막 확인 이후', `${kst(new Date(b.at).toISOString())} · ${short(b.sha)}부터`, h('button.btn.line.ds-s', { onclick: all }, '현재 목록 확인 완료'),
+    c.old && h('p.ds-note', {}, '지금 열린 화면이 지난번에 확인한 것보다 옛 버전이에요. 새로 고쳐 주세요.'),
+    table(['', '이전', '현재', '증감', '새로 · 해결'], Object.entries(NUMS).map(([k, name]) => tr([name, num(b.nums[k]), num(now[k]), delta(k), k === 'events' ? `+${comma(plus.events[0])} · −${comma(plus.events[1])}` : k === 'bad' ? `새로 ${plus.bad[0]}` : ''])).concat(tr(['모든 문제', comma(Object.keys(b.is).length), comma(issues().length), delta0(issues().length - Object.keys(b.is).length), `새로 ${c.fresh.length} · 해결 ${c.gone.length}`]))),
+    h('div.ds-list', {}, items.slice(0, s.more).map((x) => h('div.ds-row', {}, h(x.go ? 'button.ds-go' : 'div.ds-go', x.go ? { onclick: x.go } : {}, h('span.ds-tag' + x.cls, {}, x.t), h('b', {}, x.name), h('small', {}, x.sub)), h('button.btn.line.ds-s', { 'aria-label': `${x.name} 확인`, onclick: () => { x.ok(); paint(); } }, '확인'))), !items.length && h('p.ds-none', {}, '달라진 것이 없어요.')),
+    items.length > s.more && h('button.btn.line.ds-more', { onclick: () => set({ more: s.more + 50 }) }, `더 보기 · ${comma(items.length - s.more)}건 남음`));
+}
+const delta0 = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+const today = () => h('div.ds-today', {}, groups(), h('div.d-since', {}, diffs()), h('div.d-deploy', {}, checks()), h('p.ds-note.d-local', {}, '확인 · 검수 · 작업 기록은 이 브라우저에만 남아요. 다른 기기로는 「검수」의 「기록 내보내기」로 옮겨요.'));
+
 // ── 문제 하나
-const STEP = ['발견', '지시문 복사', '작업 완료 보고', '재검사 통과', '게임 반영'];
 const DBWAY = { calc: () => openItem('운영', null), data: () => { Object.assign(ui, { mbView: 'rel', relView: 'team' }); openItem('멤버', MEMBERS[0].id); } };
 /** 직접 고치러 가는 길 [단추 글, 가기, 까닭]. 가기가 없으면 못 고친다 */
 function wayOf(x) {
@@ -101,23 +152,42 @@ function wayOf(x) {
   return ['캘린더 열기', () => { setWeek(x.weeks[0] ?? 1); ui.scroll.week = 0; setView('week'); }, '캘린더에서 이벤트를 옮기거나 새로 넣어요.'];
 }
 function issuePane(x) {
-  const s = st(), r = logOf(x.id), stage = stageOf(x), at = r.step === 'done' ? 2 : r.step ? 1 : 0, [name, go, why] = wayOf(x), src = /^[\w.-]+(\/[\w.-]+)*\.\w+$/.test(x.src) && x.src;
+  const s = st(), r = logOf(x.id), stage = stageOf(x), step = stepOf(x.id), at = Math.max(0, STEPS.indexOf(step)), less = shrunk(x), [name, go, why] = wayOf(x), src = /^[\w.-]+(\/[\w.-]+)*\.\w+$/.test(x.src) && x.src;
   const lines = (t) => t.split('\n').map((l) => h('span.ds-l', {}, l));
   const decide = (state, label) => h('button.btn.line', { 'aria-expanded': String(s.ask === state), onclick: () => set({ ask: s.ask === state ? '' : state, why: '' }) }, label);
-  return [h('div.ds-ph', {}, tag(x.g, true), h('span.ds-tag', {}, x.area), stage === 'ok' ? h('span.ds-tag.ok', {}, '✓ 의도된 동작') : stage === 'later' && h('span.ds-tag', {}, '나중에'), iconBtn('x', '닫기', () => set({ id: null }))), h('h2', {}, x.title), h('small', {}, x.where),
-    h('ol.ds-steps', { 'aria-label': '처리 단계' }, STEP.map((t, i) => h('li' + (i <= at ? '.on' : ''), i === at ? { 'aria-current': 'step' } : {}, t))),
-    h('dl', {}, h('dt', {}, '영향'), h('dd', {}, x.effect), h('dt', {}, '원인'), h('dd', {}, h('span.ds-tag.ok', {}, '✓ 확인됨'), lines(x.sure), x.guess && [h('span.ds-tag.P1', {}, '? 추정'), lines(x.guess)]), h('dt', {}, '고치는 법'), h('dd', {}, x.fix), h('dt', {}, '함께 바뀌는 것'), h('dd', {}, x.hit),
-      x.ev.length > 0 && [h('dt', {}, '이벤트'), h('dd.ds-evs', {}, x.ev.slice(0, 6).map((id) => h('button.btn.line.ds-s', { disabled: !EV.has(id), onclick: () => openItem('이벤트', id) }, EV.get(id)?.title ?? id)), x.ev.length > 6 && h('small', {}, `외 ${x.ev.length - 6}개`))],
+  return [h('div.ds-ph', {}, tag(x.g, true), h('span.ds-tag', {}, x.area), step === '재발' && stepTag(x.id), x.judge && h('span.ds-tag', {}, '판단 필요'), stage === 'ok' ? h('span.ds-tag.ok', {}, '✓ 의도된 동작') : stage === 'later' && h('span.ds-tag', {}, '나중에'), iconBtn('x', '닫기', () => set({ id: null }))), h('h2', {}, x.title), h('small', {}, `${x.no} · ${x.where}`),
+    h('ol.ds-steps', { 'aria-label': '처리 단계' }, STEPS.map((t, i) => h('li' + (i <= at ? '.on' : ''), i === at ? { 'aria-current': 'step' } : {}, t))),
+    h('dl', {}, h('dt', {}, '영향'), h('dd', {}, x.effect), h('dt', {}, '원인'), h('dd', {}, h('span.ds-tag.ok', {}, '✓ 확인됨'), lines(x.sure), x.tie === 'look' && h('small', {}, '같은 증상끼리 모았어요. 원인은 서로 다를 수 있어요.'), x.guess && [h('span.ds-tag.P1', {}, '? 추정'), lines(x.guess)]), h('dt', {}, '고치는 법'), h('dd', {}, x.fix), h('dt', {}, '함께 바뀌는 것'), h('dd', {}, x.hit),
+      x.ev.length > 0 && [h('dt', {}, `이벤트 ${x.ev.length}`), h('dd.ds-evs', {}, less && h('small', {}, `맡길 때 ${less.was}개 가운데 ${less.left}개가 남았어요.`), x.ev.slice(0, s.evs === x.id ? 999 : 6).map((id) => h('button.btn.line.ds-s', { disabled: !EV.has(id), onclick: () => openItem('이벤트', id) }, EV.get(id)?.title ?? id)), x.ev.length > 6 && s.evs !== x.id && h('button.btn.soft.ds-s', { onclick: () => set({ evs: x.id }) }, `모두 보기 ${x.ev.length}`))],
       h('dt', {}, '지표'), h('dd', {}, x.metric), h('dt', {}, '검사한 버전'), h('dd', {}, `${short(D.sha)}${changes().length ? ' + 내 변경' : ''} · 다시 검사하는 곳 ${x.test}`),
-      (r.why || r.at) && [h('dt', {}, '내 기록'), h('dd', {}, `${kst(new Date(r.at).toISOString())}${r.why ? ` · ${r.why}` : ''}`)]),
-    h('button.btn.main.ds-main', { onclick: () => send([x]) }, '수정 지시문 복사'),
+      r.why && [h('dt', {}, '적어 둔 까닭'), h('dd', {}, r.why)]), track(x, r),
+    h('div.ds-bar', {}, h('button.btn.main.ds-main', { onclick: () => send([x]) }, '수정 지시문 복사')),
     h('div.ds-acts', {}, typeof go === 'string' ? out(go, '.btn.line', name) : h('button.btn.line', { disabled: !go, onclick: go }, name), src && out(`${REPO}/blob/main/${src}`, '.btn.line', '원본 보기'),
       h('button.btn.line', { onclick: () => { const now = issues().find((y) => y.id === x.id); toast(now ? `${changes().length ? '내 변경을 넣어' : '지금 버전으로'} 다시 봤어요. 아직 남아 있어요.` : '다시 봤어요. 이제 없어요.'); readGit(repaint, true); } }, '다시 검사'),
-      r.step === 'sent' && h('button.btn.line', { onclick: () => { mark(x, { step: 'done' }); paint(); } }, '작업 끝남'),
-      stage === 'ok' || stage === 'later' ? h('button.btn.line', { onclick: () => { mark(x, { state: '', why: '' }); paint(); } }, '다시 열기') : [decide('later', '나중에 검토'), decide('ok', '의도된 동작')]),
-    s.ask && h('form.ds-why', { onsubmit: (ev) => { ev.preventDefault(); if (!s.why.trim()) return toast('까닭을 적어 주세요.'); mark(x, { state: s.ask, why: s.why.trim() }); set({ ask: '', why: '', id: s.all ? x.id : null }); } }, h('input', { type: 'text', value: s.why, placeholder: s.ask === 'ok' ? '의도한 까닭' : '나중에 보는 까닭', 'aria-label': '까닭', maxLength: 200, oninput: (ev) => { s.why = ev.target.value; } }), h('button.btn.main', {}, '남기기')),
+      !r.start && !proofOf({ no: x.no, ...r }).open && h('button.btn.line', { onclick: () => { mark(x, { start: Date.now() }, '작업 시작'); paint(); } }, '작업 시작함'),
+      !r.report && r.start && h('button.btn.line', { onclick: () => { mark(x, { report: Date.now() }, '작업 완료 보고를 받음'); paint(); } }, '완료 보고 받음'),
+      stage === 'ok' || stage === 'later' ? h('button.btn.line', { onclick: () => { mark(x, { state: '', why: '' }, '다시 엶'); paint(); } }, '다시 열기') : [decide('later', '나중에 검토'), decide('ok', '의도된 동작')]),
+    s.ask && h('form.ds-why', { onsubmit: (ev) => { ev.preventDefault(); if (!s.why.trim()) return toast('까닭을 적어 주세요.'); mark(x, { state: s.ask, why: s.why.trim() }, `${s.ask === 'ok' ? '의도된 동작' : '나중에 검토'}: ${s.why.trim()}`); set({ ask: '', why: '', id: s.all ? x.id : null }); } }, h('input', { type: 'text', value: s.why, placeholder: s.ask === 'ok' ? '의도한 까닭' : '나중에 보는 까닭', 'aria-label': '까닭', maxLength: 200, oninput: (ev) => { s.why = ev.target.value; } }), h('button.btn.main', {}, '남기기')),
     h('p.ds-note', {}, why, ' 처리 기록은 이 브라우저에만 남아요.'),
     h('button.btn.line.ds-s', { 'aria-expanded': String(s.text), onclick: () => set({ text: !s.text }) }, s.text ? '지시문 접기' : '지시문 보기'), s.text && h('pre', { tabIndex: 0 }, brief(x))];
+}
+/** 작업 추적: 근거마다 따로 한 줄 */
+function track(x, r) {
+  const { open, commit } = proofOf({ no: x.no, ...r }), when = (t) => (t ? kst(new Date(t).toISOString()) : ''), line = (name, ok, text) => [h('dt', {}, name), h('dd', {}, h('span.ds-tag' + (ok ? '.ok' : ''), {}, ok ? '✓ 있음' : '– 아직'), text)];
+  const note = (key, label, hint, put) => h('label', {}, h('span', {}, label), h('input', { type: 'text', value: (key === 'who' ? r.who : r.fix?.text) ?? '', placeholder: hint, maxLength: 60, onchange: (ev) => { put(ev.target.value.trim()); paint(); } }));
+  return h('details.ds-track', { open: st().track || null, ontoggle: (ev) => { st().track = ev.target.open; } }, h('summary', {}, `작업 추적 · ${r.who || '담당 없음'}${commit ? ` · ${commit.text}` : open ? ` · ${open.text}` : ''}`),
+    h('dl', {}, line('지시문 복사', r.sent, when(r.sent)), line('작업 시작', r.start || open, open ? out(open.url, '.ds-a', open.text) : when(r.start)), line('완료 보고', r.report, when(r.report)),
+      line('커밋', commit, commit && [commit.url ? out(commit.url, '.ds-a', commit.text) : commit.text, ` · ${kst(commit.at)}${commit.hand ? ' · 직접 적음' : ''}`]),
+      line('재검사 통과', r.passed, r.passed ? `${short(r.passed.sha)} · ${kst(r.passed.at)}` : commit && Date.parse(commit.at) < Date.parse(D.at) ? '고친 뒤 버전인데 아직 남아 있어요' : ''), line('배포', r.passed?.live, '')),
+    h('div.ds-notes', {}, note('who', '담당', '예: Codex', (who) => mark(x, { who }, `담당 ${who || '비움'}`)), note('fix', 'PR · 커밋', '예: #512', (text) => mark(x, { fix: text ? { text, at: Date.now() } : undefined }, text ? `커밋을 적음: ${text}` : '커밋을 지움'))),
+    h('p.ds-note', {}, git() ? `GitHub 확인 ${when(git().at)}. 커밋이나 PR에 ${x.no}가 적혀 있으면 저절로 이어져요.` : 'GitHub을 아직 못 읽었어요. PR 번호를 직접 적을 수 있어요.'),
+    r.hist?.length > 0 && h('ul', {}, r.hist.toReversed().map(([t, what]) => h('li', {}, h('small', {}, when(t)), what))));
+}
+/** 해결된 작업 */
+function donePane(x) {
+  return [h('div.ds-ph', {}, h('span.ds-tag.ok', {}, x.mine ? '내 변경에서 사라짐' : `✓ ${stepOf(x.id)}`), iconBtn('x', '닫기', () => set({ id: null }))), h('h2', {}, x.title), h('small', {}, `${x.no ?? ''} · ${x.where ?? ''}`), track(x, x),
+    !x.mine && !x.seen && h('button.btn.main.ds-main', { onclick: () => { mark(x, { seen: Date.now() }, '해결을 확인함'); set({ id: null }); } }, '확인 완료'),
+    x.made && h('button.btn.line', { onclick: () => { ui.rv = { id: x.made.ev, u: x.made.unit }; ui.check = 'r:diff'; show('검수'); } }, '원고 보기')];
 }
 const CH = { 본편: 'STORY', 활동: 'WORK', 서브: '관계 · 결산' };
 function weekPane(w) {
@@ -156,9 +226,9 @@ const table = (head, rows, cls = '') => h('table' + cls, {}, h('thead', {}, h('t
 const tr = (cells, cls = '') => h('tr' + cls, {}, cells.map((c) => (Array.isArray(c) ? h('td.t', {}, c) : h('td', {}, c))));
 const link = (text, go) => h('button.ds-a', { onclick: go }, text);
 function progress() {
-  const t = sum(), top = Math.max(...KINDS.map((k) => t.kinds[k].live));
-  return sect('콘텐츠 제작 진행률', '이벤트 하나는 한 줄에만 세요', null, table(['콘텐츠', '계획', '작성', '게임 연결', '', '연결 안 됨', '검수'], [...KINDS.map((k) => { const { n, live } = t.kinds[k]; return tr([k, na(), link(comma(n), () => toList({}, { kind: k })), comma(live), h('div.ds-bar', { style: pct(live, top) }), n - live ? `옛 저장용 ${n - live}` : '0', na()]); }), tr(['합계', na(), comma(t.total), comma(t.live), '', comma(t.total - t.live), na()], '.ds-sum')], '.made'),
-    h('p.ds-note', {}, '계획과 검수는 상태를 적는 칸이 없어 비율을 만들지 않았어요.', D.drafts ? ` 초안인 팀원 관계 공통 장면 ${D.drafts}편은 이벤트로 등록되지 않아 이 표에 없어요.` : ''));
+  const t = sum(), top = Math.max(...KINDS.map((k) => t.kinds[k].live)), okd = {}; for (const id of reviews().ok) { const k = kindOf(entry(id)); okd[k] = (okd[k] ?? 0) + 1; }
+  return sect('콘텐츠 제작 진행률', '이벤트 하나는 한 줄에만 세요', null, table(['콘텐츠', '계획', '작성', '게임 연결', '', '연결 안 됨', '승인'], [...KINDS.map((k) => { const { n, live } = t.kinds[k]; return tr([k, na(), link(comma(n), () => toList({}, { kind: k })), comma(live), h('div.ds-bar', { style: pct(live, top) }), n - live ? `옛 저장용 ${n - live}` : '0', comma(okd[k] ?? 0)]); }), tr(['합계', na(), comma(t.total), comma(t.live), '', comma(t.total - t.live), comma(reviews().ok.length)], '.ds-sum')], '.made'),
+    h('p.ds-note', {}, '계획은 적어 둔 곳이 없어 비율을 만들지 않았어요.', D.drafts ? ` 초안인 팀원 관계 공통 장면 ${D.drafts}편은 이벤트로 등록되지 않아 이 표에 없어요.` : ''));
 }
 function checks() {
   const rows = [['이벤트 자료 검사', 'pages.yml'], ['단위 · 화면 검사', 'game-check.yml'], ['긴 플레이 계산(등급 기준)', 'pages.yml'], ['저장 호환', 'game-check.yml'], ['실기기 플레이', null], ['배포', 'pages.yml']], g = git();
@@ -196,16 +266,17 @@ function recent() {
 }
 const left = () => sect('미완료 작업', D.board ? `제작 산출물 ${D.board.items}개 가운데 ${D.board.left.length}개` : '', null, D.board ? table(['산출물', '확인', ['남은 것']], D.board.left.map(([a, b, c]) => tr([a, b, [c]]))) : h('p.ds-none', {}, '진행판을 읽지 못해 미측정이에요.'));
 function asked() {
-  const l = issues(), done = solved(isLiveBuild()).length;
-  return sect('검토 · 수정 요청', '이 브라우저에서 처리한 것', null, table(['단계', '건수'], STAGES.map(([k, t]) => tr([t, link(`${k === 'solved' ? done : l.filter((y) => stageOf(y) === k).length}건`, () => { ui.scroll.dash = 0; set({ all: true, stage: k, id: null, week: null, g: '', area: '', who: '', wk: '' }); })]))), h('p.ds-note', {}, '맡긴 것은 고쳐진 것이 아니에요. 다시 검사해 목록에서 사라져야 해결로 바뀌어요.'));
+  const l = issues(), done = waiting().length;
+  return sect('검토 · 수정 요청', '이 브라우저에서 처리한 것', null, table(['단계', '건수'], STAGES.map(([k, t]) => tr([t, link(`${k === 'solved' ? done : l.filter((y) => stageOf(y) === k).length}건`, () => { ui.scroll.dash = 0; set({ all: true, stage: k, id: null, week: null, g: '', area: '', who: '', wk: '' }); })]))), h('p.ds-note', {}, '진행은 고쳐졌다는 뜻이 아니에요. 다시 검사해 목록에서 사라져야 해결로 바뀌어요.'));
 }
 
 function dashPage(box) {
-  const s = st(), pane = s.id && issues().find((y) => y.id === s.id), was = $('.ds-pane', box), top = was?.dataset.k === String(s.id ?? s.week) ? was.scrollTop : 0;
-  const body = s.all ? inbox() : [cards(), h('div.ds-cols', {}, h('div', {}, road(), progress()), h('div', {}, todo(), checks())), h('div.ds-two', {}, density(), members(), balance(), links(), assets(), recent(), left(), asked())];
+  settle();
+  const s = st(), pane = s.id && issues().find((y) => y.id === s.id), over = s.id && !pane && solved().find((y) => y.id === s.id), was = $('.ds-pane', box), top = was?.dataset.k === String(s.id ?? s.week) ? was.scrollTop : 0;
+  const body = s.all ? inbox() : s.tab === 'today' ? today() : [cards(), h('div.ds-cols', {}, h('div', {}, road(), progress()), h('div', {}, todo(), checks())), h('div.ds-two', {}, density(), members(), balance(), links(), assets(), recent(), left(), asked())];
   const page = h('div.ds', { onscroll: () => { ui.scroll.dash = page.scrollTop; } }, filters(), h('main', {}, body));
-  const side = pane ? issuePane(pane) : s.week && weekPane(s.week);
-  box.replaceChildren(page, ...(side ? [h('aside.ds-pane', { 'aria-label': pane ? '문제 상세' : '주차 상세', 'data-k': String(s.id ?? s.week) }, side)] : []));
+  const side = pane ? issuePane(pane) : over ? donePane(over) : s.week && weekPane(s.week);
+  box.replaceChildren(page, ...(side ? [h('aside.ds-pane', { 'aria-label': pane || over ? '문제 상세' : '주차 상세', 'data-k': String(s.id ?? s.week) }, side)] : []));
   page.scrollTop = ui.scroll.dash ?? 0; if (side) $('.ds-pane', box).scrollTop = top;
   readGit(() => ui.page === '대시보드' && repaint());
 }

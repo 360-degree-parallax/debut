@@ -14,15 +14,16 @@ export function board(text) {
   if (!rows.length) return null;
   return { items: rows.length, done: rows.filter((r) => r.n === 3).length, checks: rows.reduce((n, r) => n + r.n, 0), total: rows.length * 3, left: rows.filter((r) => r.n < 3).map((r) => [r.name, `${r.n} / 3`, r.left.join(' · ')]) };
 }
-/** 그림 목록 → { kinds: { 갈래: { 상태: 수 } }, member: { T01: 연결된 수 }, open: 연결이 아닌 줄 } */
+/** 그림 목록 → { kinds: { 갈래: { 상태: 수 } }, member: { T01: 연결된 수 }, by: { 이벤트: [[그림, 상태]] }, open: 연결이 아닌 줄 } */
 export function pictures(rows) {
-  const kinds = {}, member = {};
+  const kinds = {}, member = {}, by = {};
   for (const r of rows) {
     const k = (kinds[r.channel] ??= {});
     k[r.state] = (k[r.state] ?? 0) + 1;
+    for (const id of String(r.event ?? '').split(/[,\s]+/).filter(Boolean)) (by[id] ??= []).push([r.file || r.name || r.key, r.state]);
     if (r.state === '연결') for (const id of String(r.member ?? '').match(/T\d+/g) ?? []) member[id] = (member[id] ?? 0) + 1;
   }
-  return { kinds, member, open: rows.filter((r) => r.state !== '연결').map((r) => ({ ch: r.channel, state: r.state, name: r.name || r.key, file: r.file, note: r.note, who: String(r.member ?? '').match(/T\d+/g) ?? [] })) };
+  return { kinds, member, by, open: rows.filter((r) => r.state !== '연결').map((r) => ({ ch: r.channel, state: r.state, name: r.name || r.key, file: r.file, note: r.note, who: String(r.member ?? '').match(/T\d+/g) ?? [] })) };
 }
 
 export const dash = () => ({
