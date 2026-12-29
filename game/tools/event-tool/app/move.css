@@ -50,7 +50,7 @@ body.mv-dragging{user-select:none;cursor:grabbing}
 .mv-menu>b{flex:none;padding:6px 10px 2px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mv-menu button{flex:none;min-height:44px;padding:4px 10px;border-radius:10px;text-align:left}
 .mv-menu button:hover,.mv-menu button:focus-visible{background:var(--soft)}
-.mv-menu button small{display:block;font-size:11px;color:var(--mute)}.mv-menu button[disabled]{opacity:.5;cursor:default}
+.mv-menu button small{display:block;font-size:12px;color:var(--mute)}.mv-menu button[disabled]{opacity:.5;cursor:default}
 @media (max-height:340px){.mv-menu>b{display:none}}
 .mv-path{font-size:13px}.mv-ghost .mv-path{color:var(--ink);font-weight:700}
 .outlook{margin:0;display:grid;gap:6px}.outlook div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;font-size:13px;line-height:20px}.outlook dt{color:var(--mute)}.outlook dd{margin:0;overflow-wrap:anywhere}.outlook .ask{color:var(--sub);font-weight:600}

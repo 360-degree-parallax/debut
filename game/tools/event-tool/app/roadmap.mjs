@@ -338,16 +338,13 @@ function draw(el) {
   const none = d.list.filter((e) => !e.v.old && !weeksOf(e).length).length; // 날이 없거나 이레보다 긴 것
   const top = h('div.rd-top', {},
     seg('폭', SPANS.map(([k, t]) => [k, t]), st.span ?? '12', (span) => change({ span })),
-    seg('단위', [['w', '주마다'], ['m', '달로 접기']], st.unit, (unit) => change({ unit })),
-    seg('아래 줄', ROWS, st.rows, (rows) => change({ rows })),
     h('button.btn.soft' + (st.multi ? '.on' : ''), { 'data-at': 'multi', 'aria-pressed': String(st.multi), onclick: () => change({ multi: !st.multi, picks: [] }) }, '여러 주 비교'),
-    st.rows === 'who' && h('button.btn.soft', { 'data-at': 'members', onclick: () => change({ pop: 'members' }) }, '멤버 수치'));
-  // 설명은 한 줄. 긴 것은 「?」로 편다
-  const key = h('div.rd-key' + (st.help ? '.all' : ''), {},
     h('button.rd-help', { 'data-at': 'help', 'aria-label': '그림 설명', 'aria-expanded': String(!!st.help), onclick: () => change({ help: !st.help }) }, h('b', {}, '?')),
+    h('button.rd-open', { onclick: () => toList({ week: 'none' }) }, `주를 정할 수 없는 것 ${num(none)}개`));
+  // 색 설명만 늘 보이고, 나머지는 「?」로 편다
+  const key = h('div.rd-key' + (st.help ? '.all' : ''), {},
     h('span.k', {}, h('i.must'), METRICS.find(([k]) => k === st.metric)[1]), h('span.k', {}, h('i.hatch'), '갈림의 폭'), h('span.k', {}, h('i.cand'), '조건부 후보(▲ 더 많음)'),
-    marks().map((m) => h('span.mk', {}, `${m.mark} ${m.text}`)),
-    h('button.rd-open', { onclick: () => toList({ week: 'none' }) }, `주를 정할 수 없는 것 ${num(none)}개`),
+    marks().map((m) => h('span.mk.more', {}, `${m.mark} ${m.text}`)),
     st.rows === 'who' && h('span.more', {}, '공백 = 주가 정해진 이벤트가 없는 기간(조건부 후보는 있어요)'),
     h('span.total' + (filtered ? '' : '.more'), {}, `전체 ${num(n.total)}개 = 게임에 나오는 ${num(n.live)} + 옛 저장 ${n.old}${filtered ? ` · 거른 결과 ${num(n.shown)}개` : ''} · 늘 열려 있는 후보 ${pool(d).map(num).join('~')}개는 막대에 없어요`));
   const scroll = h('div.rd-scroll', { onscroll: () => { st.y = scroll.scrollTop; } }, top, key, plot, axis);
@@ -365,8 +362,11 @@ function bar(mid, end) {
   const settings = h('div.fwrap', {},
     h('button.btn.soft', { 'data-at': 'view', 'aria-label': '보기 설정', 'aria-expanded': String(!!st.view), onclick: () => change({ view: !st.view }) }, eye(), h('span.long', {}, '보기 설정')),
     st.view && h('div.fpop', { role: 'dialog', 'aria-label': '보기 설정' }, h('div.sh', {}, h('b', {}, '보기 설정'), iconBtn('x', '보기 설정 닫기', () => change({ view: false }))),
+      h('div.rd-set', {}, '한 칸', seg('단위', [['w', '주마다'], ['m', '달로 접기']], st.unit, (unit) => change({ unit }))),
+      h('div.rd-set', {}, '아래 줄', seg('아래 줄', ROWS, st.rows, (rows) => change({ rows }))),
       h('label.rd-set', {}, '위 막대에 보일 것', h('select', { 'aria-label': '막대 기준', 'data-at': 'metric', onchange: (ev) => change({ metric: ev.target.value }) }, METRICS.map(([k, t]) => h('option', { value: k, selected: k === st.metric }, t)))),
-      h('label.rd-set', {}, '1분에 읽는 글자 수', h('input', { type: 'number', min: 100, max: 3000, step: 50, value: readSpeed(), 'aria-label': '1분에 읽는 글자 수', 'data-at': 'speed', onchange: (ev) => { try { localStorage.setItem(SPEEDKEY, ev.target.value); } catch { /* 못 남기면 처음 값 */ } change(); } }))));
+      h('label.rd-set', {}, '1분에 읽는 글자 수', h('input', { type: 'number', min: 100, max: 3000, step: 50, value: readSpeed(), 'aria-label': '1분에 읽는 글자 수', 'data-at': 'speed', onchange: (ev) => { try { localStorage.setItem(SPEEDKEY, ev.target.value); } catch { /* 못 남기면 처음 값 */ } change(); } })),
+      h('button.btn.soft.rd-mem', { 'data-at': 'members', onclick: () => change({ pop: 'members', view: false }) }, '멤버 수치 보기')));
   end.append(filterButton(), settings, h('button.btn.main', { onclick: () => openWriter({ day: (state().week - 1) * 7 }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트')));
 }
 addEventListener('resize', () => { if (box?.isConnected && ui.page === '이벤트' && ui.view === 'road') paint(); });

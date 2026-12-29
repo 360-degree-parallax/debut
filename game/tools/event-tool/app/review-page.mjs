@@ -13,7 +13,7 @@ import { ackEvent, changed, reload as reBase, since } from './since.mjs';
 import { reload as reIssues, request } from './dash-issues.mjs';
 import { KEYS, allTexts, getText, putTexts } from './kept.mjs';
 
-export const RTABS = { 'r:diff': '지난 확인과 다름', 'r:changed': '승인 뒤 달라짐', 'r:new': '새 원고', 'r:none': '승인 기록 없음', 'r:ok': '승인됨' };
+export const RTABS = { 'r:diff': '지난 확인과 다름', 'r:changed': '승인 뒤 달라짐', 'r:new': '새 원고', 'r:none': '아직 승인한 적 없음', 'r:ok': '승인됨' };
 /** 이름 → 이벤트 id들. 주 차례 */
 export function rlist(tab) {
   const r = reviews(), c = changed(), fresh = new Set(c?.added);

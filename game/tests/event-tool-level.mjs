@@ -39,7 +39,7 @@ try {
       assert.deepEqual(out, [], `${width} ${what}`);
     };
     await load(); await show('이벤트', 'e.lv');
-    const adds = p.locator('.wide > .why + .adds').first(), mini = p.locator('.mini').last(), field = (n) => mini.getByLabel(n, { exact: true });
+    const adds = p.locator('.wide .eset > .why + .adds').first(), mini = p.locator('.mini').last(), field = (n) => mini.getByLabel(n, { exact: true });
 
     // 멤버 레벨 20~39: 숫자만 견주고(등급 · 다른 지표 없음), 범위를 넘으면 알려 주고 저장하지 않는다
     await adds.getByRole('button', { name: '＋ 지표', exact: true }).click();
@@ -62,12 +62,12 @@ try {
     const both = { all: [{ stat: 'memberLevel', who: 'T20', min: 20, max: 39 }, { stat: 'teamLevel', who: 'team', min: 40 }] };
     assert.deepEqual(await cond(), both);
     await load(); await show('이벤트', 'e.lv'); assert.deepEqual(await cond(), both);
-    const why = await p.locator('.wide > .why').first().textContent();
+    const why = await p.locator('.wide .eset > .why').first().textContent();
     assert.match(why, /안준희 멤버 레벨 20~39/); assert.match(why, /팀 기준 레벨 40 이상/);
     assert.deepEqual(await p.evaluate(() => TOOL.mine.events['e.lv'].cmds), NEW.cmds, '글은 그대로');
-    await p.locator('.wide > .why').first().scrollIntoViewIfNeeded(); await shot('conds');
+    await p.locator('.wide .eset > .why').first().scrollIntoViewIfNeeded(); await shot('conds');
     // 빼고 다시 넣기
-    await p.locator('.wide > .why').first().getByRole('button', { name: '조건 빼기' }).first().click();
+    await p.locator('.wide .eset > .why').first().getByRole('button', { name: '조건 빼기' }).first().click();
     assert.deepEqual(await cond(), both.all[1]);
     // 중간 갈래에서도 고를 수 있다
     await p.locator('.branch').first().getByLabel('지표', { exact: true }).first().selectOption({ label: '멤버 레벨' });

@@ -40,8 +40,9 @@ try {
   const card = (w) => p.locator(`.rd-z[data-w="${w}"]`);
   const month = async (w) => { await p.evaluate((n) => { TOOL.ui.scroll.road.week = n; TOOL.show('이벤트'); }, w); };
   const nums = async (w) => { await month(w); const t = await card(w).getAttribute('aria-label'); return { must: +t.match(/필수 (\d+)개/)[1], cand: +t.match(/후보 (\d+)개/)[1], text: t }; };
-  const seg = (group, name) => p.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click();
   const settings = async () => { if (!(await p.getByRole('dialog', { name: '보기 설정' }).count())) await p.getByRole('button', { name: '보기 설정', exact: true }).click(); };
+  /** 폭은 늘 위에 있고, 단위와 아래 줄은 「보기 설정」 안에 있다 */
+  const seg = async (group, name) => { if (group !== '폭') await settings(); await p.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click(); if (group !== '폭') await p.getByRole('button', { name: '보기 설정 닫기' }).click(); };
   const metric = async (v) => { await settings(); await p.getByLabel('막대 기준').selectOption(v); };
   const shut = () => p.getByRole('button', { name: '자세히 닫기' }).click();
 
@@ -172,7 +173,7 @@ try {
   await seg('아래 줄', '멤버'); await seg('단위', '주마다');
 
   // ── 멤버 수치 · 목록으로 가기
-  await p.getByRole('button', { name: '멤버 수치' }).click();
+  await settings(); await p.getByRole('button', { name: '멤버 수치 보기' }).click();
   assert.equal(await p.locator('.rd-pop tbody tr').count(), 4);
   await p.locator('.rd-pop tbody .rd-link').nth(1).click();
   assert.deepEqual(await p.evaluate(() => [TOOL.ui.view, TOOL.ui.f.who]), ['list', 'T02']);
@@ -197,12 +198,12 @@ try {
       });
       assert.deepEqual(got, { page: 0, scroll: 0, bar: 0, cut: 0, small: [] }, `${w}x${h} ${label}`);
     };
-    for (const rows of ['멤버', '종류', '배치 유형']) { await p.getByRole('group', { name: '아래 줄' }).getByRole('button', { name: rows, exact: true }).click(); await check(rows); }
-    await p.getByRole('group', { name: '아래 줄' }).getByRole('button', { name: '멤버', exact: true }).click();
+    for (const rows of ['멤버', '종류', '배치 유형']) { await p.getByRole('button', { name: '보기 설정', exact: true }).click(); await p.getByRole('group', { name: '아래 줄' }).getByRole('button', { name: rows, exact: true }).click(); await check(`${rows} 설정`); await p.getByRole('button', { name: '보기 설정 닫기' }).click(); await check(rows); }
+    await p.getByRole('button', { name: '보기 설정', exact: true }).click(); await p.getByRole('group', { name: '아래 줄' }).getByRole('button', { name: '멤버', exact: true }).click(); await p.getByRole('button', { name: '보기 설정 닫기' }).click();
     // 720×406에서는 네 멤버 줄과 달 단추가 스크롤 없이 보인다
     if (w === 720) assert.ok(await p.evaluate(() => document.querySelector('.rd-months').getBoundingClientRect().bottom <= document.querySelector('.rd-info').getBoundingClientRect().top + 1));
     if (w === 720) await shot(p, 'all-720x406');
-    await p.getByRole('group', { name: '단위' }).getByRole('button', { name: '달로 접기' }).click(); await check('달');
+    await p.getByRole('button', { name: '보기 설정', exact: true }).click(); await p.getByRole('group', { name: '단위' }).getByRole('button', { name: '달로 접기' }).click(); await p.getByRole('button', { name: '보기 설정 닫기' }).click(); await check('달');
     await p.locator('.rd-more').click(); await check('자세히');
     if (w === 720) await shot(p, 'detail-720x406');
     await c.close();

@@ -21,7 +21,8 @@ import { deployed, git, gitFailed, jobState, readGit } from './dash-git.mjs';
 
 const D = DATA.dash, FREE = D.free === null ? null : Math.floor(D.free / 7) + 1;
 const FIRST = { tab: 'today', only: true, more: 12, road: 'made', g: '', area: '', who: '', wk: '', all: false, stage: 'new', id: null, week: null, picks: [], text: false, ask: '', why: '' };
-const st = () => (ui.dash ??= { ...FIRST }, ui.dash.tab ??= 'today', ui.dash.only ??= true, ui.dash.more ??= 12, ui.dash);
+/** 주소(#v=dash)로 바로 들어오거나 옛 기록을 되돌리면 몇 칸만 있을 수 있다. 빈 칸은 처음 값으로 채운다 */
+const st = () => { ui.dash ??= {}; for (const k in FIRST) ui.dash[k] ??= FIRST[k]; return ui.dash; };
 const set = (more) => { Object.assign(st(), more); paint(); };
 const na = (t = '미측정', why) => h('span.ds-na', { title: why }, t);
 const kst = (t) => { const d = new Date(Date.parse(t) + 32400000), z = (n) => String(n).padStart(2, '0'); return Number.isNaN(+d) ? '' : `${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`; };
@@ -113,18 +114,21 @@ function groups() {
   const card = (k, name, n, sub, body, ...acts) => h('section.ds-day.d-' + k, { 'aria-label': name }, h('header', {}, h('h2', {}, name), h('b', {}, comma(n))), h('p', {}, sub), h('div.ds-list', {}, body), h('div.ds-acts', {}, acts));
   const go = (stage, g = '') => () => { ui.scroll.dash = 0; set({ all: true, stage, g, id: null, week: null, find: '', fold: FOLD }); };
   const none = (t) => h('p.ds-none', {}, t), n0 = urgent.filter((x) => x.g === 'P0').length;
-  const rv = [['r:changed', '승인 뒤 달라짐', r.changed.length], ['r:new', '새 원고', r.none.filter((id) => fresh.has(id)).length], ['r:none', '승인 기록 없음', r.none.length]], first = rv.find((x) => x[2]);
+  const rv = [['r:changed', '승인 뒤 달라짐', r.changed.length], ['r:new', '새 원고', r.none.filter((id) => fresh.has(id)).length]], first = rv.find((x) => x[2]), never = r.none.length;
   return [
     card('urgent', '즉시 수정', urgent.length, urgent.length ? `P0 ${n0} · 작업 ${urgent.length}건 · 영향 이벤트 ${comma(affected(urgent))}개` : '진행이나 저장을 막는 문제가 없어요', urgent.slice(0, 3).map((x) => row(x)), h('button.btn.main', { disabled: !urgent.length, onclick: () => send(urgent) }, '수정 지시문 일괄 복사'), urgent.length > 3 && h('button.btn.line', { onclick: go('new') }, `모두 보기 ${urgent.length}`)),
     card('judge', '내가 판단할 일', judge.length, '의도인지 정해야 고칠 수 있어요', judge.length ? judge.slice(0, 3).map((x) => row(x)) : none('정할 일이 없어요.'), judge.length > 0 && h('button.btn.line', { onclick: () => pick(judge[0]) }, '첫 번째부터 보기'), h('button.btn.line', { onclick: go('new') }, `그 밖의 고칠 일 ${rest.length}`)),
-    card('review', '검수 대기', rv[0][2] + rv[1][2], '승인한 뒤 달라졌거나 새로 쓴 원고', rv.map(([k, t, n]) => h('div.ds-row', {}, h('button.ds-go.one', { onclick: () => toCheck(k) }, h('b', {}, t), h('span', {}, `${comma(n)}개`)))), h('button.btn.main', { disabled: !first, onclick: () => toCheck(first[0]) }, '검수 시작')),
+    card('review', '다시 볼 원고', rv[0][2] + rv[1][2], first ? '승인한 뒤 달라졌거나 새로 쓴 원고' : '승인한 뒤 달라진 원고가 없어요', [rv.map(([k, t, n]) => h('div.ds-row', {}, h('button.ds-go.one', { onclick: () => toCheck(k) }, h('b', {}, t), h('span', {}, `${comma(n)}개`)))),
+      never > 0 && h('div.ds-row.ds-never', {}, h('button.ds-go.one', { onclick: () => toCheck('r:none') }, h('b', {}, '아직 승인한 적 없음', h('small', {}, '위의 수에는 넣지 않았어요')), h('span', {}, `${comma(never)}개`)))],
+      h('button.btn.main', { disabled: !first && !never, onclick: () => toCheck(first ? first[0] : 'r:none') }, first ? '검수 시작' : '첫 승인 시작')),
     card('done', '해결 확인', done.filter((x) => !x.mine).length, '맡긴 뒤 재검사를 통과한 작업', done.length ? done.slice(0, 3).map(doneRow) : none('확인할 해결이 없어요.'), h('button.btn.line', { onclick: go('sent') }, `진행 중 ${l.filter((x) => stageOf(x) === 'sent').length}`), done.length > 3 && h('button.btn.line', { onclick: go('solved') }, `모두 보기 ${done.length}`)),
   ];
 }
 /** 마지막 확인 이후 */
 function diffs() {
   const s = st(), c = changed(), b = since(), now = nums(), all = () => { if (!ackAll()) return toast('이 브라우저의 저장 칸이 꽉 차서 남기지 못했어요.'); toast('지금을 기준으로 남겼어요. 다음에는 여기서부터 달라진 것만 보여요.'); paint(); };
-  if (!c) return sect('마지막 확인 이후', '비교 기준 없음', h('button.btn.main.ds-s', { onclick: all }, '지금을 기준으로 삼기'), h('p.ds-none', {}, '아직 확인한 기록이 없어요. 기준을 삼으면 다음부터 달라진 것만 보여요.'));
+  // 기준이 없으면 한 줄로 줄이고 그 자리에 최근 변경을 보인다
+  if (!c) return [sect('마지막 확인 이후', '비교 기준 없음 · 기준을 잡으면 다음부터 달라진 것만 보여요', h('button.btn.main.ds-s', { onclick: all }, '지금을 기준으로 삼기')), recent()];
   const plus = { events: [c.added.length, c.removed.length], bad: [c.fresh.filter((x) => x.g === 'P0' || x.g === 'P1').length, null] }, delta = (k) => { const a = b.nums[k], z = now[k]; return a === null || a === undefined || z === null ? na() : z === a ? '0' : z > a ? `+${comma(z - a)}` : `−${comma(a - z)}`; }, num = (v) => (v === null || v === undefined ? na() : comma(v));
   const items = [...c.fresh.map((x) => ({ t: '새 문제', cls: '.P1', name: x.title, sub: x.where, go: () => pick(x), ok: () => ackIssue(x) })), ...c.moved.map((x) => ({ t: '근거 달라짐', cls: '.P2', name: x.title, sub: x.where, go: () => pick(x), ok: () => ackIssue(x) })),
     ...c.gone.map((id) => ({ t: '없어진 문제', cls: '.ok', name: logOf(id).title ?? id, sub: '이 버전에서는 나오지 않아요', ok: () => ackIssue({ id }) })),
@@ -228,8 +232,8 @@ const tr = (cells, cls = '') => h('tr' + cls, {}, cells.map((c) => (Array.isArra
 const link = (text, go) => h('button.ds-a', { onclick: go }, text);
 function progress() {
   const t = sum(), top = Math.max(...KINDS.map((k) => t.kinds[k].live)), okd = {}; for (const id of reviews().ok) { const k = kindOf(entry(id)); okd[k] = (okd[k] ?? 0) + 1; }
-  return sect('콘텐츠 제작 진행률', '이벤트 하나는 한 줄에만 세요', null, table(['콘텐츠', '계획', '작성', '게임 연결', '', '연결 안 됨', '승인'], [...KINDS.map((k) => { const { n, live } = t.kinds[k]; return tr([k, na(), link(comma(n), () => toList({}, { kind: k })), comma(live), h('div.ds-bar', { style: pct(live, top) }), n - live ? `옛 저장용 ${n - live}` : '0', comma(okd[k] ?? 0)]); }), tr(['합계', na(), comma(t.total), comma(t.live), '', comma(t.total - t.live), comma(reviews().ok.length)], '.ds-sum')], '.made'),
-    h('p.ds-note', {}, '계획은 적어 둔 곳이 없어 비율을 만들지 않았어요.', D.drafts ? ` 초안인 팀원 관계 공통 장면 ${D.drafts}편은 이벤트로 등록되지 않아 이 표에 없어요.` : ''));
+  return sect('콘텐츠 제작 진행률', '이벤트 하나는 한 줄에만 세요', null, table(['콘텐츠', '작성', '게임 연결', '', '연결 안 됨', '승인'], [...KINDS.map((k) => { const { n, live } = t.kinds[k]; return tr([k, link(comma(n), () => toList({}, { kind: k })), comma(live), h('div.ds-bar', { style: pct(live, top) }), n - live ? `옛 저장용 ${n - live}` : '0', comma(okd[k] ?? 0)]); }), tr(['합계', comma(t.total), comma(t.live), '', comma(t.total - t.live), comma(reviews().ok.length)], '.ds-sum')], '.made'),
+    h('p.ds-note', {}, '목표 수는 적어 둔 곳이 없어 이 표에 넣지 않았어요.', D.drafts ? ` 초안인 팀원 관계 공통 장면 ${D.drafts}편은 이벤트로 등록되지 않아 이 표에 없어요.` : ''));
 }
 function checks() {
   const rows = [['이벤트 자료 검사', 'pages.yml'], ['단위 · 화면 검사', 'game-check.yml'], ['긴 플레이 계산(등급 기준)', 'pages.yml'], ['저장 호환', 'game-check.yml'], ['실기기 플레이', null], ['배포', 'pages.yml']], g = git();

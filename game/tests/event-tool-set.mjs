@@ -36,12 +36,12 @@ try {
     ...['T01', 'T02', 'T03', 'T20'].map((dbItem) => ({ db: '멤버', dbItem, mbView: 'rel', relView: 'call' })), { relView: 'rule' }]) { await show(view); Object.assign(all, await seen()); }
   const shownElsewhere = list.filter((f) => f.page !== '성격');
   assert.deepEqual(shownElsewhere.filter((f) => !(f.id in all)).map((f) => f.id), [], '화면에 없는 칸');
-  for (const f of shownElsewhere) assert.equal(String(all[f.id]).replace(/^해요체$/, '해요').toLowerCase(), String(value(f)).toLowerCase(), f.label);
+  for (const f of shownElsewhere) assert.equal(String(all[f.id]).replace(/^해요체$/, '해요').toLowerCase(), (f.unit === '원' ? Number(value(f)).toLocaleString('ko') : String(value(f))).toLowerCase(), f.label);
   // 2. 운영 · 음악 · 의상을 고친다. 범위를 넘으면 넣지 않는다
   await show({ db: '운영' });
   const money = p.getByLabel('신생 · 월 활동비 (원)', { exact: true }), was = await money.inputValue();
   await money.fill('-5'); await money.press('Tab'); assert.deepEqual((await mine()).src, {}); assert.equal(await money.inputValue(), was);
-  await money.fill(String(+was + 10000)); await money.press('Tab');
+  await money.fill(String(+was.replaceAll(',', '') + 10000)); await money.press('Tab');
   await show({ db: '음악', setPage: { 음악: '장면별 배경음' } });
   await p.getByLabel('순위 발표 · 1위 배경음', { exact: true }).selectOption({ label: '무대' });
   await show({ db: '음악', setPage: { 음악: '곡' } });

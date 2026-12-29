@@ -29,11 +29,19 @@ export function setField(f, v) {
 const optText = (f, v) => (f.options ?? []).find((o) => Array.isArray(o) && o[0] === v)?.[1] ?? (f.type === 'address' && !v ? '자동' : f.type === 'asset' ? '원래 그림' : typeof v === 'number' ? v.toLocaleString('ko') : v);
 const unit = (f, v) => (f.unit && f.unit !== '0~1' ? `${optText(f, v)}${f.unit === '원' ? '원' : ' ' + f.unit}` : optText(f, v));
 const back = (f) => changed(f) && h('button.fdback', { 'aria-label': `${f.label} 원래대로`, onclick: () => setValue(f.file, f.at, wasOf(f)) }, `원래 ${unit(f, wasOf(f))} · 되돌리기`);
+/** 돈: 보고 있을 때는 쉼표를 넣고, 고칠 때는 숫자 칸으로 바꾼다 */
+function commaIn(label, v, set, p) {
+  const i = numIn(label, v, set, p), show = () => { const n = i.value; i.type = 'text'; i.value = Number(n).toLocaleString('ko'); };
+  i.inputMode = 'numeric'; show();
+  i.addEventListener('focus', () => { if (i.type === 'number') return; const n = i.value.replaceAll(',', ''); i.type = 'number'; i.value = n; i.select(); });
+  i.addEventListener('blur', () => { if (i.type === 'number') show(); });
+  return i;
+}
 /** 입력만 */
 export function control(f) {
   const v = valueOf(f), set = (x) => setField(f, x);
   if (f.locked) return h('b.fdlock', { title: '이벤트 화면에서 고친 수치예요.' }, optText(f, v));
-  if (f.type === 'number') return h('span.fdnum', {}, numIn(f.label, v, set, { min: f.min, max: f.max, step: f.integer === false || !Number.isInteger(v) ? 'any' : 1 }), f.unit && h('span', {}, f.unit));
+  if (f.type === 'number') return h('span.fdnum', {}, (f.unit === '원' ? commaIn : numIn)(f.label, v, set, { min: f.min, max: f.max, step: f.integer === false || !Number.isInteger(v) ? 'any' : 1 }), f.unit && h('span', {}, f.unit));
   if (f.type === 'pick') return sel(f.label, v, f.options, set);
   if (f.type === 'tone') return seg(v, f.options.map((o) => [o, o === '해요' ? '해요체' : o]), set, { 'aria-label': f.label });
   if (f.type === 'color') return h('input.fdcolor', { type: 'color', value: v, 'aria-label': f.label, onchange: (ev) => set(ev.target.value.toUpperCase()) });

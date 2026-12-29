@@ -201,7 +201,7 @@ body.rc .pane{display:none}
 .checks{min-width:0;overflow:auto}
 .fsay,.fnone{margin:0;padding:10px 16px;font-size:13px;color:var(--mute)}.fnone.ok{padding-top:32px;font-size:18px;font-weight:700;color:var(--ink);text-align:center}
 .checks .finding{display:grid;grid-template-columns:72px minmax(0,280px) minmax(0,1fr);gap:8px;align-items:center;min-height:52px;padding:4px 16px;border-bottom:1px solid var(--line);font-size:13px}
-.flv{font-size:11px;font-weight:800;color:var(--sub)}.f-error>.flv,.l-warn>.flv{color:#b3261e}
+.flv{font-size:12px;font-weight:800;color:var(--sub)}.f-error>.flv,.l-warn>.flv{color:#b3261e}
 .fgo{display:flex;flex-direction:column;min-width:0}
 /* 왼쪽에서 고른 갈래와 같은 말은 줄마다 되풀이하지 않는다. 충돌만 무엇끼리인지 적는다 */
 .checks:not(.g-clash) .finding>.flv{display:none}.checks:not(.g-clash) .finding:not(.sub){grid-template-columns:minmax(0,360px) minmax(0,1fr)}.checks .finding.sub>span:first-child{display:none}.checks .finding.sub{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
@@ -407,7 +407,7 @@ input:disabled{background:#f6f8fa;color:var(--sub);-webkit-text-fill-color:curre
 :is([data-ch="POST"],.c-POST,.ch-POST){--k:#9a5b00;--kt:#805000;--kb:#ffe6bd;--kbg:#fff8ec}
 :is([data-ch="돌발"],.c-돌발,.ch-돌발){--k:#b3261e;--kt:#a3221b;--kb:#fbdcd9;--kbg:#fef3f2}
 :is([data-ch="서브"],.c-서브,.ch-서브){--k:#0c7a4d;--kt:#0a6540;--kb:#d5f0e1;--kbg:#f0faf5}
-.kbox{display:inline-block;padding:0 6px;border-radius:5px;background:var(--kb);color:var(--kt);font-size:11px;font-weight:800;line-height:17px;white-space:nowrap}
+.kbox{display:inline-block;padding:0 6px;border-radius:5px;background:var(--kb);color:var(--kt);font-size:12px;font-weight:800;line-height:17px;white-space:nowrap}
 /* 원래 조건의 등급 연동: 조건 하나에 한 줄 */
 .gr{margin:4px 0;padding:0 8px;border:1px solid var(--line2);border-radius:10px}
 .gr-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:44px}
@@ -425,3 +425,20 @@ div.gr{flex-basis:100%}
 .gr-toggle{margin-left:auto;min-width:44px;height:44px;font-size:12px;color:var(--mute);text-align:center}
 .gr-row>.gr-save{min-width:44px;height:44px}
 .gr-more{flex-wrap:wrap;padding-bottom:6px}
+/* 상세: 할 일 한 줄 · 「크게 보기」 두 단 */
+.pacts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.pacts .btn{flex:1 1 130px;height:44px!important;margin:0!important;justify-content:center;white-space:nowrap}
+.epair{container-type:inline-size}
+.detail>.post.wide:has(>.epair){max-width:1360px}
+.eset,.ebody{min-width:0}
+@media (min-width:1200px){.epair{display:grid;grid-template-columns:minmax(320px,2fr) minmax(0,3fr);gap:0 40px;align-items:start;container-type:normal}.eset,.ebody{container-type:inline-size}.ebody{padding-left:40px;border-left:1px solid var(--line)}.eset>h3:first-child,.ebody>h3:first-child{margin-top:12px}}
+/* 세로로 든 폰: 보기 줄을 두 줄로. 윗줄은 보기 탭, 아랫줄은 날짜와 단추 */
+@media (max-width:640px) and (min-height:481px){
+.viewbar{height:48px;overflow:visible}.vtabs{width:100%;justify-content:space-between}.vtabs button{flex:1 1 auto}
+.viewbar:has(.mid>*,.end>*){display:grid;grid-template:48px 48px/minmax(0,1fr) auto;height:96px}.vtabs{grid-column:1/-1}.viewbar>.end{grid-column:2}.viewbar:has(.mid>*,.end>*)+.box{top:96px}
+.viewbar .mid:empty,.viewbar .end:empty{display:none}
+.viewbar .mid{margin:0}.viewbar .end{margin-left:auto;gap:6px}
+.fpop{top:156px;right:8px;max-height:calc(100vh - 168px)}
+}
+@media (max-width:380px) and (min-height:481px){.top{padding:0 6px;gap:0}.top .tabs{margin-left:2px}.top .tabs button{padding:0 2px}.btn.savebtn{padding:0 3px;font-size:12px}.viewbar{padding:0 4px;gap:2px}.viewbar .end{gap:2px}.viewbar .mid .ib{min-width:40px}.viewbar .week{padding:0 2px;font-size:16px}}
+/* 크기를 정하지 않은 작은 글씨도 12px 아래로 내려가지 않는다 */
+:where(small){font-size:max(12px,.8333em)}

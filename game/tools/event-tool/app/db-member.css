@@ -33,7 +33,7 @@
 .mbstep.chg input{border-color:var(--blue);background:var(--blue-bg)}
 .mbpre{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 10px;border-radius:10px;background:var(--blue-bg);font-size:13px}
 .mbpre>span{flex:1;min-width:0}
-.mbpre small{display:block;font-size:11px;color:var(--sub)}
+.mbpre small{display:block;font-size:12px;color:var(--sub)}
 .mbpre .btn{min-height:44px}
 .mbopen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start;padding-bottom:8px}
 @container (max-width:620px){.mbopen{grid-template-columns:minmax(0,1fr)}}
@@ -45,11 +45,11 @@
 .mbsub .mbgo small{font-size:12px;color:var(--sub)}
 .mbgo{flex:1;min-width:0;display:grid;gap:1px;min-height:48px;padding:4px 0;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
 .mbgo b{font-size:13px;overflow-wrap:anywhere}
-.mbgo small{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:11px;color:var(--mute)}
+.mbgo small{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:12px;color:var(--mute)}
 .mbamt{flex:none;max-width:55%;display:grid;justify-items:end;gap:1px}
 .mbamt label{display:flex;align-items:center;gap:4px;margin:0;font-size:12px;font-weight:700}
 .mbamt input{width:64px;height:44px;box-sizing:border-box;border:1px solid var(--line2);border-radius:10px;background:#fff;font:inherit;font-size:16px;font-weight:700}
-.mbamt small{font-size:11px;color:var(--mute);text-align:right}
+.mbamt small{font-size:12px;color:var(--mute);text-align:right}
 .mborig{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px}
 .mborig button{min-width:44px;min-height:44px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;background:#fff;font:inherit;font-size:12px;text-align:center;cursor:pointer}
 .mborig button.go{background:var(--dark);border-color:var(--dark);color:#fff}
@@ -85,7 +85,7 @@
   .mbhead{padding-block:0}
   .mbart>.seg [aria-pressed]{height:44px}
   .mbmain.val .mbhint{display:none}
-  .mbpre small{font-size:11px}
+  .mbpre small{font-size:12px}
 }
 @media (max-width:640px){.mbart>.seg button:nth-child(3){display:none}}
 .mbstep input,.mbamt input{-moz-appearance:textfield;appearance:textfield;text-align:center!important;padding:0!important}
@@ -93,3 +93,11 @@
 .mbfix{flex:none;display:flex;align-items:center;justify-content:flex-end;min-width:56px;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .mbfix.good,.mbamt.good input{color:var(--green)}
 .mbfix.bad,.mbamt.bad input{color:#b3261e}
+/* 세로로 든 폰: 탭은 밀어서 보고, 멤버 고르기는 아랫줄. 그림은 이름 위에 낮게 */
+@media (max-width:640px) and (min-height:481px){
+.dbtabs{flex-wrap:nowrap;gap:0}.dbtabs .tabs{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.dbtabs .tabs button{flex:none;min-width:48px;font-size:15px;white-space:nowrap}
+.dbtabs:has(>.tabs+*){flex-wrap:wrap;height:104px}.dbtabs:has(>.tabs+*) .tabs{flex:1 0 100%;height:52px}.dbtabs:has(>.tabs+*)+.db{top:104px}
+.dbtabs>.mbfaces{display:none}.dbtabs>.mbwho{display:block;flex:1}.mbwho select{width:100%}
+.db.mbx:not(.rlx){flex-direction:column}.db.mbx:not(.rlx) .mbart{width:100%;max-width:none;height:168px;flex:none}.mbart>.seg{right:auto}
+.db.mbx .mbmain{flex:1;min-height:0}
+}

@@ -11,7 +11,7 @@
 .fl-key{display:flex;align-items:center;gap:4px;margin-left:auto;padding-left:8px;font-size:12px;color:var(--mute)}
 .fl-key i{width:22px;margin-left:8px}.fl-key i.chain{border-top:4px solid var(--chain)}.fl-key i.free{border-top:2px dashed #7d8794}
 .fl{--chain:#2450b8}
-.fl-chip{display:inline-block;flex:none;padding:0 6px;border-radius:5px;font-size:11px;font-style:normal;font-weight:700;line-height:17px;white-space:nowrap}
+.fl-chip{display:inline-block;flex:none;padding:0 6px;border-radius:5px;font-size:12px;font-style:normal;font-weight:700;line-height:17px;white-space:nowrap}
 .fl-chip.good{background:var(--green-bg);color:var(--green)}.fl-chip.bad{background:#fdecea;color:var(--red,#b3261e)}.fl-chip.mgr{background:#eceef1;color:#4d5663}.fl-chip.none{box-shadow:inset 0 0 0 1px var(--line2);color:var(--mute);font-weight:500}
 .fl-area{position:relative;flex:1;min-height:0}
 .fl-canvas{position:absolute;inset:0;overflow:auto;cursor:grab;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
@@ -24,7 +24,7 @@
 .fl-wires path.tip{stroke-dasharray:none;stroke-width:1.5}.fl-wires path.chain.tip{stroke-width:3}
 .fl-wires path.on{stroke:var(--blue);stroke-width:2.5}.fl-wires path.chain.on{stroke:var(--chain);stroke-width:5}
 .fl-wires path.off{opacity:.16}
-.fl-why{position:absolute;translate:-50% -50%;padding:0 6px;border-radius:9px;background:#fff;box-shadow:0 0 0 1px var(--line2);font-size:11px;font-weight:700;line-height:17px;color:var(--sub);white-space:nowrap;z-index:2}
+.fl-why{position:absolute;translate:-50% -50%;padding:0 6px;border-radius:9px;background:#fff;box-shadow:0 0 0 1px var(--line2);font-size:12px;font-weight:700;line-height:17px;color:var(--sub);white-space:nowrap;z-index:2}
 .fl-why.chain{color:var(--chain);box-shadow:0 0 0 1.5px var(--chain)}.fl-why.lost{color:var(--red,#b3261e)}.fl-why.off{opacity:.2}
 .fl-times{position:sticky;left:0;width:0;height:0;z-index:4}
 .fl-times span{position:absolute;left:0;display:flex;flex-direction:column;justify-content:center;width:52px;padding-left:8px;background:rgba(255,255,255,.94);font-size:12px;font-weight:800;line-height:16px;color:var(--mute)}
@@ -40,14 +40,14 @@
 .fl-card .r1,.fl-card .r2,.fl-card .r3,.fl-ans .r3{display:flex;align-items:center;gap:6px;min-width:0}
 .fl-card .r1{white-space:nowrap}
 .fl-card .r1>.kbox{flex:none}
-.fl-card .place{font-size:11px;line-height:18px}.fl-card .place .tip{display:none!important}
-.fl-flag{font-size:11px;font-weight:700;line-height:18px;color:var(--orange);overflow:hidden;text-overflow:ellipsis}.fl-flag.bad{color:var(--red,#b3261e)}
+.fl-card .place{font-size:12px;line-height:18px}.fl-card .place .tip{display:none!important}
+.fl-flag{font-size:12px;font-weight:700;line-height:18px;color:var(--orange);overflow:hidden;text-overflow:ellipsis}.fl-flag.bad{color:var(--red,#b3261e)}
 .fl-faces{display:flex;flex:none}.fl-faces img,.fl-faces i{width:26px;height:26px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px #fff;background:#e6e9ee}
 .fl-faces img+img,.fl-faces img+i,.fl-faces i+img,.fl-faces i+i{margin-left:-7px}
-.fl-faces i{display:grid;place-items:center;font-size:10px;font-style:normal;font-weight:700;color:var(--sub)}
+.fl-faces i{display:grid;place-items:center;font-size:12px;font-style:normal;font-weight:700;color:var(--sub)}
 .fl-card b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;line-height:19px;font-weight:700}
-.fl-card .r3{flex-wrap:wrap;row-gap:2px;font-size:11px;line-height:17px;color:var(--mute);max-height:36px;overflow:hidden}
-.fl-card .when{margin:0;padding:0;background:none;font-size:11px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.fl-card .r3{flex-wrap:wrap;row-gap:2px;font-size:12px;line-height:17px;color:var(--mute);max-height:36px;overflow:hidden}
+.fl-card .when{margin:0;padding:0;background:none;font-size:12px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .fl-box.now .fl-card{border:2px solid var(--dark)}
 .fl-box.now .fl-in{flex-flow:row wrap;align-items:center;column-gap:12px;row-gap:2px}
 .fl-box.now .r3{flex-wrap:nowrap}
@@ -56,15 +56,15 @@
 .fl-ans{justify-content:center;color:var(--ink)}
 .fl-ans:hover{border-color:var(--ink)}
 .fl-ans b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;line-height:19px}
-.fl-ans .r3{flex-wrap:wrap;row-gap:2px;font-size:11px;line-height:17px;color:var(--mute);max-height:36px;overflow:hidden}
+.fl-ans .r3{flex-wrap:wrap;row-gap:2px;font-size:12px;line-height:17px;color:var(--mute);max-height:36px;overflow:hidden}
 .fl-ans.none{border-style:dashed}
 .fl-ans.sel{border:2px solid var(--blue)}
 .fl-box.lost{display:flex;flex-direction:column;justify-content:center;padding:6px 12px;border:1.5px dashed var(--red,#b3261e);border-radius:12px;color:var(--red,#b3261e);background:#fff}
-.fl-box.lost small{font-size:11px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl-box.lost small{font-size:12px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fl-more{min-width:64px;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line2);background:#fff;font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}.fl-more:hover{border-color:var(--ink)}
 .fl-band{position:absolute;border-radius:14px;background:var(--soft)}
 .fl-band b{position:sticky;left:66px;display:inline-block;padding:4px 10px;font-size:12px;line-height:16px;color:var(--sub)}
-.fl-said{display:flex;min-width:0;max-width:100%;font-size:11px;font-weight:700;line-height:17px;color:var(--blue);white-space:nowrap}
+.fl-said{display:flex;min-width:0;max-width:100%;font-size:12px;font-weight:700;line-height:17px;color:var(--blue);white-space:nowrap}
 .fl-said span{min-width:0;overflow:hidden;text-overflow:ellipsis}.fl-said i{flex:none;font-style:normal;white-space:pre}
 .fl-val{display:flex;align-items:center;gap:8px;font-size:13px}.fl-val input{width:76px;height:44px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;font-size:15px}
 .fl-lines .btn{height:44px}

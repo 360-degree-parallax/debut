@@ -83,29 +83,31 @@ function post(v) {
   return [bar(spotLine(v), side('left', -1, '앞 이벤트'), side('right', 1, '뒤 이벤트')),
     h('article.post', {}, h('h2', {}, v.title), head, h('div.by', {}, avatar(v), h('span', {}, h('b', {}, (v.who ?? []).map(nameOf).join(' · ') || v.kind), h('small', {}, [codeOf(v.id), v.when, v.kind].filter(Boolean).join(' · '))), placeBadge(v, true)),
       e && h('p.none.readtime', {}, `읽기 예상 ${timeText(reading([e]))} · 대사 ${measure(v).max.l || written(v.pages)}개`),
-      v.own && h('button.btn.main.blue.write', { onclick: () => openWriter({ id: v.id }) }, icon('edit'), '글 쓰기'),
+      // 어느 화면에서 열어도 할 일은 여기 한 줄에
+      h('div.pacts', {}, v.own ? h('button.btn.main.blue.write', { onclick: () => openWriter({ id: v.id }) }, icon('edit'), '글 쓰기') : h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '크게 보기'),
+        v.own && writing && h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, '크게 보기'),
+        h('button.btn.main.here', { onclick: () => (v.own ? playReal(v.id) : play()), title: v.own ? '조건과 앞의 답을 맞춰 주지 않고 게임에서 열어요' : null }, icon('play'), '여기서 테스트')),
       spanLine(v),
       onView('week') && hooks.weekDetail ? hooks.weekDetail(v, () => placing(v)) : seat,
       hooks.facts?.(v),
       // 이벤트 목록에서는 접지 않고 바로 쓴다
-      writing ? [h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '크게 보기'), eventPage(v.id, true), next.length ? [h('h3', {}, '이 이벤트를 보면 이어지는 것'), next.map((x) => card(x))] : null, fold('why', '왜 이때 나오나요', explained(v))]
-        : [fold('why', '왜 이때 나오나요', explained(v)),
-          // 접혀 있어도 정해 둔 조건은 한 줄로 보인다
+      writing ? [eventPage(v.id, true), next.length ? [h('h3', {}, '이 이벤트를 보면 이어지는 것'), next.map((x) => card(x))] : null, fold('why', '왜 이때 나오나요', explained(v))]
+        : [// 접혀 있어도 정해 둔 조건은 한 줄로 보인다
           fold('cond', cond.length ? h('span.foldsum', {}, '나오는 조건', h('small', {}, cond.map(textOf).join(' 그리고 '))) : '나오는 조건', cond.length ? h('div.why', {}, cond.map(why)) : h('p.none', {}, '따로 적힌 조건이 없어요.')),
-          fold('body', v.own ? '내용 보기' : '내용 고치기', !v.own && h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '고치기'), v.pages.map((p) => pageRead(v, p)),
-            next.length ? [h('h3', {}, '이 이벤트를 보면 이어지는 것'), next.map((x) => card(x))] : null)],
+          fold('body', '내용 보기', v.pages.map((p) => pageRead(v, p)),
+            next.length ? [h('h3', {}, '이 이벤트를 보면 이어지는 것'), next.map((x) => card(x))] : null),
+          fold('why', '왜 이때 나오나요', explained(v))],
       mineHere.length > 0 && fold('log', `이 이벤트에서 바꾼 것 ${mineHere.length}`, h('div.why.mine', {}, mineHere.map(changeRow)),
         h('button.btn.line', { onclick: () => { group(() => { for (const c of changes().filter((x) => x.id === v.id)) c.back(); }); toast('이 이벤트의 변경을 되돌렸어요.', '되돌리기', undo); } }, icon('undo'), '이 이벤트의 변경 모두 되돌리기')),
       h('div.idrow', {}, h('code', {}, v.id), h('button.btn.soft', { onclick: () => copy(v.id, 'ID를 복사했어요.') }, 'ID 복사'), h('button.btn.soft', { onclick: () => copy(linkTo(v.id), '주소를 복사했어요.') }, '주소 복사')),
       ways(v))];
 }
 function copy(text, done) { navigator.clipboard?.writeText(text).then(() => toast(done), () => toast(text)); }
-/** 칸 아래: 다른 보기의 이 이벤트 자리로, 그리고 테스트 */
+/** 칸 아래: 다른 보기의 이 이벤트 자리로 */
 function ways(v) {
   const to = [['week', '캘린더'], ['day', '타임라인'], ['list', '이벤트 목록'], ['map', '플로우']], no = noWay(v.id, 'week');
   return h('div.ways', {}, h('div.go4', { role: 'group', 'aria-label': '다른 화면에서 보기' }, to.map(([id, name]) => { const why = noWay(v.id, id); return h('button.btn.soft', { disabled: !!why, title: why || `${name}에서 보기`, 'aria-label': `${name}에서 보기`, onclick: () => goView(v.id, id) }, name); })),
-    no && h('p.none', {}, no),
-    h('button.btn.main.here', { onclick: () => (v.own ? playReal(v.id) : play()), title: v.own ? '조건과 앞의 답을 맞춰 주지 않고 게임에서 열어요' : null }, icon('play'), '여기서 테스트'));
+    no && h('p.none', {}, no));
 }
 /** 한 쪽을 차례대로. 이어진 글은 한 덩어리로 묶고, 길면 앞을 접는다 */
 function pageRead(v, p) {

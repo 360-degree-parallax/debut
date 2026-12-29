@@ -304,6 +304,7 @@ try {
     await p.locator('.pane [aria-label="닫기"]').first().click();
     // 갈림: 「매니저님 뒤요」 두 장면
     assert.equal(await p.locator('.dcard .clashtag.fork').count(), 2);
+    await p.getByRole('button', { name: '목록 펴기' }).click(); // 목록은 접힌 채로 연다
     // 아래 목록이 흐름의 예상 차례다(따로 여는 「예상 순서」 칸은 없다)
     assert.match(await p.locator('.tv-head').textContent(), /예상 차례/);
     assert.match(await p.locator('.tv-scroll').textContent(), /갈림/);
