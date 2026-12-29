@@ -708,10 +708,13 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
   const who = mine ? '' : b.msg ? (isMember(s, b.from) ? roomName(s, b.from) : '알림') : b.meta && b.from === 'junk' ? b.meta : roomName(s, b.from);
   const head = !prev || isNote(prev) || prev.from !== b.from;
   const tail = !next || isNote(next) || next.from !== b.from;
+  // 바로 앞 말풍선과 다른 톡이면 살짝 띄움(대화가 아닌 연락은 온 시각으로 나눔)
+  const talkOf = (x: Bubble) => x.thread?.id ?? 'm' + x.at;
+  const apart = !!prev && !isNote(prev) && talkOf(prev) !== talkOf(b);
   const clock=b.thread?.id===pollId && b.meta==='lunch-reply'?10*60+32:b.at;
   const time = tail ? <span class="t">{dayLabel(s, b.at)}<Clock min={clock} /></span> : null;
   return (
-    <div class={`brow ${b.thread?.id===pollId?'lunch-line':''} ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
+    <div class={`brow ${b.thread?.id===pollId?'lunch-line':''} ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${apart ? 'apart' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && (unread || time) && <span class="b-meta">{unread && <b class="b-unr" aria-label="상대가 아직 안 읽음">1</b>}{time}</span>}
       {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (<ChatAvatar s={s} id={b.from} size={40}/>)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`} tabIndex={onReaction ? 0 : undefined}>

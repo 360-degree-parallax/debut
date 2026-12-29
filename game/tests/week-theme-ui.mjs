@@ -211,7 +211,12 @@ try {
     // 넷이 연습한 밤의 물음도 숙소 창 없이 그 멤버의 LINK에서 답한다
     const jointNight = async () => {
       p = await open('jointNight'); assert.equal((await save()).eve.act, 'joint');
-      await (await eveRow()).click(); await ask('duo'); await shot('09e-night-joint', '.lkx-answers'); await say('duo').click(); await done(); await shot('09f-night-joint-done');
+      await (await eveRow()).click(); await ask('duo');
+      // 다른 톡 사이는 같은 톡의 말풍선 사이보다 넓다
+      const gaps = await p.locator('.lkx-room .chat-log .brow').evaluateAll((x) => x.flatMap((e) => { const a = e.previousElementSibling; return a?.matches('.brow') ? [[e.matches('.apart'), e.offsetTop - a.offsetTop - a.offsetHeight]] : []; }));
+      const far = gaps.filter((g) => g[0]).map((g) => g[1]), near = gaps.filter((g) => !g[0]).map((g) => g[1]);
+      assert.ok(far.length && near.length && Math.min(...far) >= Math.max(...near) + 8, '톡 사이 간격 ' + JSON.stringify(gaps));
+      await shot('09e-night-joint', '.lkx-answers'); await say('duo').click(); await done(); await shot('09f-night-joint-done');
     };
     if (process.env.ONLY === 'lesson') return lessonNight();
     if (process.env.ONLY === 'joint') return jointNight();

@@ -24,6 +24,8 @@
 
 2026-12-27 · Codex · 첫 연습과 두 답, 화요일 후렴 영상, 선택 직후 반복 문장 수정. 첫 팀 본편 8주 편성 색인 보강.
 
+2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · LINK 방의 다른 톡 사이 간격을 넓힘 · 영향 LINK 전체 · 다음 검수 실제 폰. 체크와 구간 판정은 유지.
+
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 밤의 「숙소」 창을 LINK에 합침([DEC-454](06-decisions/decision-log.md)) · 영향 M1~M2 평일 밤 · 다음 검수 실제 폰에서 합동 연습을 한 밤. 체크와 구간 판정은 유지.
 
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 「지나온 길」 첫 주 사진 벽의 잘림과 중복 그림 수정 · 영향 M1 첫 주 TEAM 화면 · 다음 검수 실제 폰에서 첫 주 화면. 체크와 구간 판정은 유지.
