@@ -21,7 +21,8 @@ import { deployed, git, gitFailed, jobState, readGit } from './dash-git.mjs';
 
 const D = DATA.dash, FREE = D.free === null ? null : Math.floor(D.free / 7) + 1;
 const FIRST = { tab: 'today', only: true, more: 12, road: 'made', g: '', area: '', who: '', wk: '', all: false, stage: 'new', id: null, week: null, picks: [], text: false, ask: '', why: '' };
-const st = () => (ui.dash ??= { ...FIRST }, ui.dash.tab ??= 'today', ui.dash.only ??= true, ui.dash.more ??= 12, ui.dash);
+/** 주소(#v=dash)로 바로 들어오거나 옛 기록을 되돌리면 몇 칸만 있을 수 있다. 빈 칸은 처음 값으로 채운다 */
+const st = () => { ui.dash ??= {}; for (const k in FIRST) ui.dash[k] ??= FIRST[k]; return ui.dash; };
 const set = (more) => { Object.assign(st(), more); paint(); };
 const na = (t = '미측정', why) => h('span.ds-na', { title: why }, t);
 const kst = (t) => { const d = new Date(Date.parse(t) + 32400000), z = (n) => String(n).padStart(2, '0'); return Number.isNaN(+d) ? '' : `${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`; };

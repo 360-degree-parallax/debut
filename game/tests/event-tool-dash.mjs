@@ -196,6 +196,11 @@ try {
     const foot = await p.locator('.rv-foot').evaluate((e) => [Math.round(innerHeight - e.getBoundingClientRect().bottom), e.scrollWidth - e.clientWidth, document.documentElement.scrollWidth - innerWidth]); assert.deepEqual(foot, [0, 0, 0], `${w}×${h} 검수`);
     await c.close();
   }));
+  // 주소에 적힌 대시보드(즐겨찾기 · 복사한 주소)로 처음 들어와도 다른 보기가 열리고, 새로 고쳐도 하얗게 비지 않는다
+  { const { c } = await open(1440, 900);
+    const q = await c.newPage(); q.setDefaultTimeout(8000); q.on('pageerror', (e) => errors.push(`주소 ${e.message}`)); await q.route('https://api.github.com/**', (r) => r.abort());
+    await q.goto(url + '#v=dash'); await q.getByRole('button', { name: '전체 현황', exact: true }).click(); await q.locator('.ds-plot').waitFor();
+    await q.reload(); await q.locator('.ds-plot').waitFor(); await c.close(); }
   assert.deepEqual(errors, []);
   console.log('이벤트맵 대시보드 확인을 마쳤어요.');
 } finally { await browser?.close(); server.close(); }
