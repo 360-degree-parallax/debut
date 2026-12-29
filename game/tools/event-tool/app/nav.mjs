@@ -1,10 +1,13 @@
 // 오른쪽 칸의 가는 길(캘린더 · 타임라인 · 이벤트 목록 · 플로우), 브라우저 뒤로 · 앞으로, #v=…&e=… 주소.
 import { $, toast } from './dom.mjs';
-import { setDay, ui } from './state.mjs';
+import { DATA } from './data.mjs';
+import { mine, setDay, ui } from './state.mjs';
+import { STAT } from './text.mjs';
+import { issues, solved } from './dash-issues.mjs';
 import { EV } from './model.mjs';
 import { entry, passes } from './entries.mjs';
-import { setView } from './views.mjs';
-import { paint, show } from './frame.mjs';
+import { setView, view } from './views.mjs';
+import { paint } from './frame.mjs';
 import { openPane } from './panel.mjs';
 import { openEvent } from './select.mjs';
 
@@ -40,9 +43,16 @@ function reveal(id) {
 }
 
 // ── 주소와 뒤로 가기
+// 주소 = 화면(v) · 연 이벤트(e) · 대시보드 문제(i) · 데이터베이스 탭과 고른 것(d, o). 새 탭에서 그대로 열린다.
+// 거르기 · 정렬 · 스크롤 · 주차 · 날짜 · 고른 줄은 주소에 넣지 않고 방문 기록(state.c)에 담아 뒤로 갈 때 되돌린다.
 const PAGE = { dash: '대시보드', check: '검수', db: '데이터베이스' };
-const here = () => ({ v: ui.page === '이벤트' ? ui.view : ui.page === '검수' ? 'check' : ui.page === '대시보드' ? 'dash' : 'db', e: ui.paneId && EV.has(ui.paneId) ? ui.paneId : '', d: ui.day });
-const hashOf = ({ v, e }) => `#v=${v}${e ? `&e=${encodeURIComponent(e)}` : ''}`;
+const CTX = ['dash', 'check', 'cq', 'cmine', 'cfold', 'rv', 'rq', 'db', 'dbItem', 'dbq', 'dbf', 'srFile', 'srAt', 'setAt', 'setPage', 'mbView', 'relView', 'mbStat', 'f', 'q', 'lf', 'lsort', 'map', 'chip', 'item', 'sel', 'detail', 'peek', 'pick', 'scroll'];
+const here = () => {
+  const v = ui.page === '이벤트' ? ui.view : ui.page === '검수' ? 'check' : ui.page === '대시보드' ? 'dash' : 'db';
+  return { v, e: ui.paneId && EV.has(ui.paneId) ? ui.paneId : '', i: v === 'dash' && ui.dash?.id || '', db: v === 'db' ? ui.db : '', o: v === 'db' && ['멤버', '지표'].includes(ui.db) && ui.dbItem || '', d: ui.day };
+};
+const full = () => ({ ...here(), c: JSON.parse(JSON.stringify(Object.fromEntries(CTX.map((k) => [k, ui[k]])))) });
+const hashOf = (s) => `#v=${s.v}` + [['e', s.e], ['i', s.i], ['d', s.db], ['o', s.o]].map(([k, x]) => (x ? `&${k}=${encodeURIComponent(x)}` : '')).join('');
 const linkTo = (id) => location.href.split('#')[0] + hashOf({ v: ui.view, e: id });
 let last = null, waiting = false;
 /** 화면이나 연 이벤트가 바뀌면 방문 기록에 한 칸. 한 번에 여러 번 그려도 한 칸 */
@@ -51,20 +61,41 @@ function syncUrl() {
   waiting = true;
   setTimeout(() => {
     waiting = false;
-    const s = here(), url = hashOf(s);
+    const s = full(), url = hashOf(s);
     history[last === null || url === last ? 'replaceState' : 'pushState'](s, '', url);
     last = url;
   });
 }
-const fromHash = () => { const q = new URLSearchParams(location.hash.slice(1)); return q.has('v') || q.has('e') ? { v: q.get('v') ?? ui.view, e: q.get('e') ?? '' } : null; };
-function apply(s) {
-  if (!s) return;
+/** 누르기 바로 앞의 모습을 지금 칸에 남긴다. 스크롤 · 거르기는 그 뒤에 바뀌어도 뒤로 오면 떠난 때로 돌아온다 */
+const leave = () => { if (last !== null && !waiting && location.hash === last) history.replaceState(full(), '', last); };
+addEventListener('click', leave, true);
+addEventListener('keydown', (ev) => (ev.key === 'Enter' || ev.key === ' ') && leave(), true);
+const fromHash = () => { const q = new URLSearchParams(location.hash.slice(1)), g = (k) => q.get(k) ?? ''; return q.has('v') || q.has('e') ? { v: q.get('v') ?? ui.view, e: g('e'), i: g('i'), db: g('d'), o: g('o') } : null; };
+/** 주소가 가리키는 것이 없으면 까닭을 말하고, 그것이 있던 목록을 보여 준다 */
+function missing(s) {
+  if (s.e && !EV.has(s.e)) return [mine.events[s.e] === null ? '내가 지운 이벤트예요. 목록에서 다른 이벤트를 골라 주세요.' : '지금 자료에 없는 이벤트예요. 지웠거나 번호가 바뀌었을 수 있어요.', () => { s.v = PAGE[s.v] ? s.v : 'list'; s.e = ''; }];
+  if (s.i && !issues().some((x) => x.id === s.i || x.no === s.i) && !solved().some((x) => x.id === s.i)) return ['지금은 없는 문제예요. 고쳐졌거나 묶음이 달라졌어요.', () => { s.i = ''; }];
+  if (s.o && !(s.db === '지표' ? STAT.has(s.o) : DATA.cast.all.some((m) => m.id === s.o))) return [`지금 자료에 없는 ${s.db}예요.`, () => { s.o = ''; }];
+}
+function apply(to) {
+  if (!to) return;
+  const s = { ...to }, gone = missing(s); gone?.[1]();
   last = hashOf(s);
+  if (ui.page === '이벤트') view().keep?.();
+  if (s.c) Object.assign(ui, JSON.parse(JSON.stringify(s.c)));
   if (s.d !== undefined) setDay(s.d);
   if (s.e) ui.sel = s.e;
-  if (PAGE[s.v]) show(PAGE[s.v]);
-  else if (ui.page !== '이벤트' || ui.view !== s.v) { ui.page = '이벤트'; setView(s.v); }
-  if (!PAGE[s.v] && s.e && EV.has(s.e)) openEvent(s.e); else { openPane(null); paint(); }
+  if (s.v === 'dash') { const x = s.i && issues().find((y) => y.id === s.i || y.no === s.i); ui.dash = { ...ui.dash, id: x?.id ?? (s.i || null) }; }
+  if (s.db) { ui.db = s.db; if (s.o) Object.assign(ui, { dbItem: s.o, detail: true, dbShow: true }); }
+  if (gone && !s.c && s.v === 'list') ui.detail = false;
+  const same = ui.page === (PAGE[s.v] ?? '이벤트') && (PAGE[s.v] || ui.view === s.v), opens = !PAGE[s.v] && s.e;
+  ui.lo = false; if (!opens) openPane(null);
+  if (PAGE[s.v]) { ui.page = PAGE[s.v]; paint(); }
+  else if (s.c || same) { Object.assign(ui, { page: '이벤트', view: s.v }); paint(); } // 보기가 고른 것을 새로 이어받으면(enter) 되돌린 자리가 밀린다
+  else { ui.page = '이벤트'; setView(s.v); }
+  if (opens) openEvent(s.e);
+  history.replaceState({ ...full() }, '', last);
+  if (gone) toast(gone[0]);
 }
 addEventListener('popstate', (ev) => apply(ev.state ?? fromHash()));
 

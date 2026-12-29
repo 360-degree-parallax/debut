@@ -10,12 +10,13 @@ import { changes, copyText } from './changes.mjs';
 import { EMPTY_LF } from './list-data.mjs';
 import { findings } from './check-page.mjs';
 import { REPO } from './github.mjs';
-import { KINDS, WEEKS, kindOf, span } from './dash-count.mjs';
-import { entry } from './entries.mjs';
+import { KINDS, WEEKS, kindOf, span, subs } from './dash-count.mjs';
+import { entries, entry } from './entries.mjs';
 import { AREAS, GRADES, SIGN, STEPS, brief, issues, logOf, mark, proofOf, settle, shrunk, solved, stageOf, stepOf, sum } from './dash-issues.mjs';
 import { NUMS, ackAll, ackEvent, ackIssue, changed, nums, since } from './since.mjs';
 import { reviews } from './review.mjs';
 import { UNITS } from './units.mjs';
+import { lifePage, lifePane } from './life.mjs';
 import { deployed, git, gitFailed, jobState, readGit } from './dash-git.mjs';
 
 const D = DATA.dash, FREE = D.free === null ? null : Math.floor(D.free / 7) + 1;
@@ -39,10 +40,10 @@ const open = () => issues().filter((x) => fits(x) && ['new', 'sent'].includes(st
 function filters() {
   const s = st(), sel = (key, label, opts) => h('select', { 'aria-label': label, onchange: (ev) => set({ [key]: ev.target.value }) }, opts.map(([v, t]) => h('option', { value: v, selected: s[key] === v }, t)));
   const on = s.wk || s.who || s.area || s.g, mine = changes().length;
-  return h('div.ds-filters', {}, h('div.ds-seg.ds-tabs', { role: 'group', 'aria-label': '대시보드 보기' }, [['today', '오늘 확인'], ['all', '전체 현황']].map(([k, t]) => h('button' + (s.tab === k && !s.all ? '.on' : ''), { 'aria-pressed': String(s.tab === k && !s.all), onclick: () => { ui.scroll.dash = 0; set({ tab: k, all: false, id: null, week: null }); } }, t))),
-    sel('wk', '기간', RANGES()), sel('who', '멤버', [['', '모든 멤버'], ...MEMBERS.map((m) => [m.id, m.name])]), sel('area', '분야', [['', '모든 분야'], ...AREAS.map((a) => [a, a])]), sel('g', '등급', [['', '모든 등급'], ...Object.entries(GRADES)]),
-    on && h('button.btn.soft', { onclick: () => set({ wk: '', who: '', area: '', g: '' }) }, '거르기 풀기'),
-    h('p', {}, on ? `${[RANGES().find((x) => x[0] === s.wk && s.wk)?.[1], NAME[s.who], s.area, GRADES[s.g]].filter(Boolean).join(' · ')}만 · ` : '', mine ? `내 변경 ${mine}개를 넣어 계산 · ` : '', `마지막 반영본 ${short(D.sha)}${D.at ? ` · ${kst(D.at)}` : ''}`));
+  return h('div.ds-filters', {}, h('div.ds-seg.ds-tabs', { role: 'group', 'aria-label': '대시보드 보기' }, [['today', '오늘 확인'], ['all', '전체 현황'], ['life', '생활 콘텐츠']].map(([k, t]) => h('button' + (s.tab === k && !s.all ? '.on' : ''), { 'aria-pressed': String(s.tab === k && !s.all), onclick: () => { ui.scroll.dash = 0; set({ tab: k, all: false, id: null, week: null }); } }, t))),
+    ...(s.tab === 'life' && !s.all ? [] : [sel('wk', '기간', RANGES()), sel('who', '멤버', [['', '모든 멤버'], ...MEMBERS.map((m) => [m.id, m.name])]), sel('area', '분야', [['', '모든 분야'], ...AREAS.map((a) => [a, a])]), sel('g', '등급', [['', '모든 등급'], ...Object.entries(GRADES)]),
+    on && h('button.btn.soft', { onclick: () => set({ wk: '', who: '', area: '', g: '' }) }, '거르기 풀기')]),
+    h('p', {}, on && s.tab !== 'life' ? `${[RANGES().find((x) => x[0] === s.wk && s.wk)?.[1], NAME[s.who], s.area, GRADES[s.g]].filter(Boolean).join(' · ')}만 · ` : '', mine ? `내 변경 ${mine}개를 넣어 계산 · ` : '', `마지막 반영본 ${short(D.sha)}${D.at ? ` · ${kst(D.at)}` : ''}`));
 }
 
 // ── 위 숫자
@@ -243,6 +244,22 @@ function density() {
   return sect('플레이 밀도', '예상 읽는 시간', null, table(['구간', '필수', '전체 폭', ['필수 최대'], '답'], at.map(([n, s]) => tr([n, mins(s.must), mins(s.all), [h('div.ds-bar', { style: pct(s.must.max, top) })], `${s.answers.min}~${s.answers.max}`]))),
     h('p.ds-note', {}, '활동기와 엔딩 직전은 날짜가 정해지지 않아 미측정이고, 실제 플레이 시간 기록도 아직 없어요.', runs[0] && ` 선택 없이 가장 길게 읽는 곳은 「${runs[0].title}」 ${comma(runs[0].n)}자예요.`));
 }
+/** 하루에 뜨는 서브이벤트: 위 = 자동 플레이에서 실제로 뜬 수(dash-shown.json), 아래 = 자료상 나올 수 있는 수. 둘은 뜻이 달라 한 막대에 섞지 않는다 */
+const one = (n) => (Math.round(n * 10) / 10).toLocaleString('ko', { minimumFractionDigits: 1 }), HUE = ['.k1', '.k2', '.k3', '.k4'];
+let subCache = { of: null };
+function daily() {
+  const list = entries(), t = subCache.of === list ? subCache.t : (subCache = { of: list, t: subs(list) }).t, r = D.shown, mean = (l, a, b) => { const c = l.slice(a * 7 - 7, b * 7); return c.reduce((x, y) => x + y, 0) / c.length; };
+  const rows = r?.spans.map(({ weeks: [a, b], kinds, all, most, none }) => tr([a === 13 ? '13주~1년' : `${a}~${b}주`, h('b', {}, `${one(all)}개`), ...r.kinds.map((k) => (kinds[k] > 0 && kinds[k] < .05 ? '0.1 미만' : one(kinds[k]))), `${most}개`, `${none}%`]));
+  const days = r && Array.from({ length: r.day[0].length }, (_, d) => r.day.map((l) => l[d])), top = days && Math.max(...days.map((l) => l.reduce((x, y) => x + y, 0)));
+  const tip = (l, d) => [`${Math.floor(d / 7) + 1}주 ${'월화수목금토일'[d % 7]}요일`, `하루 평균 ${one(l.reduce((x, y) => x + y, 0))}개`, r.kinds.map((k, i) => `${k} ${one(l[i])}`).join(' · '), `자료상 이날로 정해진 것 ${t.fixed[d]}개 · 기간 안 ${t.window[d]}개`].join('\n');
+  return h('section.ds-sec.ds-daily', { 'aria-label': '하루에 뜨는 서브이벤트' }, h('header', {}, h('h2', {}, '하루에 뜨는 서브이벤트'), h('small', {}, '메인 시나리오와 엔딩은 빼고 세요')),
+    r ? [h('h3', {}, '자동 플레이에서 실제로 뜬 수'), h('div.ds-road.ds-days', {}, h('div.ds-dplot', {}, days.map((l, d) => h('button' + (inRange(Math.floor(d / 7) + 1) ? '' : '.off') + (d % 7 === 6 ? '.sun' : ''), { style: 'flex:1', title: tip(l, d), 'aria-label': tip(l, d).replaceAll('\n', ', '), onclick: () => set({ week: Math.floor(d / 7) + 1, id: null }) }, l.map((n, i) => n > 0 && h('i' + HUE[i], { style: `height:${(n / top) * 95}%` })).reverse()))),
+      h('div.ds-axis', {}, Array.from({ length: days.length / 7 }, (_, w) => h('span', { style: 'flex:1' }, `${w + 1}주`)))),
+    h('div.ds-legend', {}, r.kinds.map((k, i) => h('span', {}, h('i' + HUE[i]), k)), h('span', {}, `가장 높은 막대 ${one(top)}개`)),
+    h('div.ds-wide', {}, table(['구간', '하루 평균', ...r.kinds, '가장 많은 날', '하나도 없는 날'], rows))] : h('p.ds-none', {}, '자동 플레이로 잰 기록이 없어 미측정이에요.'),
+    h('h3', {}, '자료상 나올 수 있는 수'), table(['구간', '그날로 정해진 것', '기간 안이라 나올 수 있는 후보'], [[1, 4], [5, 8], [9, 12], [13, 52]].map(([a, b]) => tr([a === 13 ? '13주~1년' : `${a}~${b}주`, `하루 ${one(mean(t.fixed, a, b))}개`, `하루 ${one(mean(t.window, a, b))}개`]))),
+    h('p.ds-note', {}, `서브이벤트 ${comma(t.n)}개 가운데 ${comma(t.free)}개는 날짜 없이 조건만 맞으면 나와서 하루에 몇 개라고 셀 수 없어요. 실제로 겪는 양은 위 표로 보세요.`, r && ` 위 표는 ${r.at}에 ${r.days}일씩 ${r.runs}판을 자동으로 돌려 센 평균이에요. LINK에는 일상 연락도 들어가고, 직접 고르는 활동과 공식 글 올리기는 뺐어요. 주말 · POST는 자동 플레이가 따로 세지 못해요.`));
+}
 function members() {
   const p = sum().people, by = [...p].sort((a, b) => b.lines - a.lines);
   return sect('멤버별 콘텐츠', '모든 갈래를 더한 수', null, table(['멤버', '등장', '말하는 이벤트', '대사', '혼자 나옴', 'LINK', '그림'], p.map((m) => tr([NAME[m.id], link(comma(m.events), () => toList({ who: m.id }, { noold: true })), comma(m.spoke), `${comma(m.lines)}줄`, comma(m.solo), comma(m.link), D.cg ? comma(D.cg.member[m.id] ?? 0) : na()]))),
@@ -270,16 +287,21 @@ function asked() {
   return sect('검토 · 수정 요청', '이 브라우저에서 처리한 것', null, table(['단계', '건수'], STAGES.map(([k, t]) => tr([t, link(`${k === 'solved' ? done : l.filter((y) => stageOf(y) === k).length}건`, () => { ui.scroll.dash = 0; set({ all: true, stage: k, id: null, week: null, g: '', area: '', who: '', wk: '' }); })]))), h('p.ds-note', {}, '진행은 고쳐졌다는 뜻이 아니에요. 다시 검사해 목록에서 사라져야 해결로 바뀌어요.'));
 }
 
+const KEY = (s) => String(s.id ?? s.week ?? JSON.stringify(s.life?.open));
+const KIT = { st, set, sect, table, tr, link, na, kst };
 function dashPage(box) {
   settle();
-  const s = st(), pane = s.id && issues().find((y) => y.id === s.id), over = s.id && !pane && solved().find((y) => y.id === s.id), was = $('.ds-pane', box), top = was?.dataset.k === String(s.id ?? s.week) ? was.scrollTop : 0;
-  const body = s.all ? inbox() : s.tab === 'today' ? today() : [cards(), h('div.ds-cols', {}, h('div', {}, road(), progress()), h('div', {}, todo(), checks())), h('div.ds-two', {}, density(), members(), balance(), links(), assets(), recent(), left(), asked())];
+  const s = st(), pane = s.id && issues().find((y) => y.id === s.id), over = s.id && !pane && solved().find((y) => y.id === s.id), was = $('.ds-pane', box), top = was?.dataset.k === KEY(s) ? was.scrollTop : 0;
+  const body = s.all ? inbox() : s.tab === 'today' ? today() : s.tab === 'life' ? lifePage(KIT) : [cards(), h('div.ds-cols', {}, h('div', {}, road(), progress()), h('div', {}, todo(), checks())), daily(), h('div.ds-two', {}, density(), members(), balance(), links(), assets(), recent(), left(), asked())];
   const page = h('div.ds', { onscroll: () => { ui.scroll.dash = page.scrollTop; } }, filters(), h('main', {}, body));
-  const side = pane ? issuePane(pane) : over ? donePane(over) : s.week && weekPane(s.week);
-  box.replaceChildren(page, ...(side ? [h('aside.ds-pane', { 'aria-label': pane || over ? '문제 상세' : '주차 상세', 'data-k': String(s.id ?? s.week) }, side)] : []));
-  page.scrollTop = ui.scroll.dash ?? 0; if (side) $('.ds-pane', box).scrollTop = top;
+  const life = !pane && !over && !s.week && !s.all && s.tab === 'life' && lifePane(KIT), side = pane ? issuePane(pane) : over ? donePane(over) : s.week ? weekPane(s.week) : life;
+  box.replaceChildren(page, ...(side ? [h('aside.ds-pane', { 'aria-label': pane || over ? '문제 상세' : '주차 상세', 'data-k': KEY(s) }, side)] : []));
+  if (ui.scroll.dash) page.scrollTop = ui.scroll.dash; if (side && top) $('.ds-pane', box).scrollTop = top;
   readGit(() => ui.page === '대시보드' && repaint());
 }
-addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && ui.page === '대시보드' && (st().id || st().week) && !$('.savepop')) set({ id: null, week: null }); });
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && ui.page === '대시보드' && (st().id || st().week || st().life?.open) && !$('.savepop')) set({ id: null, week: null, life: { ...st().life, open: null } }); });
 
-export { dashPage };
+/** 다른 화면에서 문제 하나를 연다 */
+const openIssue = (id) => { Object.assign(st(), { id, week: null, all: false, text: false, ask: '', why: '' }); show('대시보드'); };
+
+export { dashPage, openIssue };

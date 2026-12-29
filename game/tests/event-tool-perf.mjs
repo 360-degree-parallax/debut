@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'] }));
 const html = resolve(process.argv[2] ?? '../play/events.html');
 if (!process.argv[2]) execFileSync(process.execPath, ['tools/event-tool/build.mjs'], { stdio: 'inherit' });
-const SIZE = 3000, TIMES = 9;
+const SIZE = +(process.env.SIZE ?? 3000), TIMES = 9; // SIZE=10000이면 채운 이벤트로 1만 개를 만들어 잰다
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 try {

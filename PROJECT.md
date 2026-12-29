@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-29 · Claude · `claude/event-map-optimize-2` · 병합될 때 적용. [이벤트맵 최적화 2차](game/docs/event-tool/dashboard/README.md): 모두에서 찾기, 돌아왔을 때 보던 자리 복원, 하루에 뜨는 서브이벤트 수, 「생활 콘텐츠」(108주 자동 플레이로 잰 주차별 밀도 · 안 나온 까닭 · 새로 쓸 양). 게임 원고 · 자료 · 동작은 그대로, 산출물 수와 합계도 그대로.
 - 2026-12-29 · Claude · `claude/event-map-optimize-1` · 병합될 때 적용. [이벤트맵 최적화 1차](game/docs/event-tool/dashboard/README.md): 첫 화면 「오늘 확인」, 마지막 확인 이후 달라진 것, 단위별 내용 검수와 승인 기록, 작업 번호와 단계 추적, 검수 결과 100건 제한 없앰, 폰 세로. 무료 구간은 8주로 확정(4주 기준 폐기). 제작 도구라 산출물 27/33, 확인 칸 87/99 유지. 남은 일은 아이폰 실기기 확인, 2차(성능 · 통합 검색 · 의존성), 3차(변경별 검사 범위 · 안 쓰는 그림).
 
 - 2026-12-29 · Claude · `claude/event-map-dashboard` · [#495](https://github.com/360-degree-parallax/debut/pull/495) 병합. [이벤트맵 대시보드](game/docs/event-tool/dashboard/README.md): 조사표 · 지표 정의서 · 세 시안을 만들고, 사용자가 확정한 C안을 이벤트맵 첫 화면으로 구현. 제작 도구라 산출물 27/33, 확인 칸 87/99 유지. 남은 일은 사람에게 하는 10초 평가 과제.

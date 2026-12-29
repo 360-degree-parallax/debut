@@ -8,7 +8,7 @@ import { atOf, laneNames, moveEvents, orderIn, putRow, rowOf, seatOf, whyStuck }
 import { check, move, toMinute } from './time.mjs';
 import { bar, close, hooks, openPane, post } from './panel.mjs';
 import { avatar, sel } from './form.mjs';
-import { paint } from './frame.mjs';
+import { paint, paintRest } from './frame.mjs';
 
 /** 하나 고르기: 여러 개 고른 것은 풀고 오른쪽 칸을 연다 */
 function openEvent(id) {
@@ -16,7 +16,7 @@ function openEvent(id) {
   ui.picks.clear(); ui.multi = false;
   if (ui.peek !== id) ui.peek = null;
   Object.assign(ui, { sel: id, item: id, anchor: id });
-  openPane(() => (EV.has(id) ? post(EV.get(id)) : null), id); paint();
+  openPane(() => (EV.has(id) ? post(EV.get(id)) : null), id); paintRest(); // 칸은 openPane이 그렸다
 }
 const clearPicks = () => { ui.picks.clear(); ui.multi = false; openPane(null); paint(); };
 /** 여러 개 고른 것을 통째로 바꾼다. 비면 칸을 닫는다 */

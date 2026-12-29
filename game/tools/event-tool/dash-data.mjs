@@ -1,6 +1,8 @@
 // 대시보드가 쓰는, 이벤트가 아닌 자료: 만든 버전 · 제작 산출물(PROJECT.md) · 그림 목록 · 초안 수 · 사람이 적은 것(dash-notes.json).
 // 못 읽은 것은 null로 둔다. 화면은 null을 「미측정」으로 적고 0으로 바꾸지 않는다.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME, read } from './load.mjs';
 
@@ -26,6 +28,13 @@ export function pictures(rows) {
   return { kinds, member, by, open: rows.filter((r) => r.state !== '연결').map((r) => ({ ch: r.channel, state: r.state, name: r.name || r.key, file: r.file, note: r.note, who: String(r.member ?? '').match(/T\d+/g) ?? [] })) };
 }
 
+/** 게임 코드 · 자료의 지문. 108주 기록이 지금 자료로 잰 것인지 견준다 */
+export function stamp() {
+  const h = createHash('sha256');
+  for (const d of ['src/core', 'data', 'config']) for (const f of readdirSync(join(GAME, d), { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()) h.update(f.slice(GAME.length)).update(readFileSync(f));
+  return h.digest('hex').slice(0, 16);
+}
+
 export const dash = () => ({
   sha: attempt(() => run('git', ['rev-parse', 'HEAD']).trim()), at: attempt(() => run('git', ['log', '-1', '--format=%cI']).trim()),
   board: attempt(() => board(read('../PROJECT.md'))),
@@ -33,4 +42,6 @@ export const dash = () => ({
   drafts: attempt(() => JSON.parse(read('data/pair-common.json')).filter((x) => x.status === '초안').length),
   free: attempt(() => JSON.parse(read('config/rules.json')).release.freeThroughDay.value),
   notes: JSON.parse(read('tools/event-tool/dash-notes.json')),
+  life: attempt(() => { const l = JSON.parse(read('tools/event-tool/dash-108.json')); return { ...l, fresh: l.v.data === stamp() }; }),
+  shown: attempt(() => JSON.parse(read('tools/event-tool/dash-shown.json'))),
 });
