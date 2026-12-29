@@ -13,6 +13,7 @@ import {confirmMorning,setPick,visitsOn} from '../src/core/morning-detail';
 import {liveLines,lineMs,beats,cutSet,liveParts,PACE,practicePath,resultArt,shotsOf,watched,type Cue} from '../src/ui/practice-live';
 import {points} from '../src/core/points';
 import {SCENE_FOCUS} from '../src/ui/scene-focus';
+import CARD from '../data/morning-card.json';
 import NOTES from '../data/practice-lines.json';
 import type {GameState} from '../src/core/model';
 
@@ -44,7 +45,7 @@ function finish(s:GameState,seenIds=new Set<string>()){
 describe('그림 고르기',()=>{
   const cue=(c:Partial<Cue>):Cue=>({act:'practice',...c});
   it('받은 그림은 모두 자리표에 있고 이름이 사람 · 묶음 · 단계로 풀린다',()=>{
-    expect(files).toHaveLength(382);
+    expect(files).toHaveLength(431);
     for(const p of files){expect(p).toMatch(/^art\/practice\/T(01|02|03|20)-[a-z]+(\d\d)?-(mid|good|bad)\.webp$/);expect(SCENE_FOCUS[p],p).toBeDefined()}
   });
   it('연습하는 그림이 있으면 성공 · 실패 그림도 꼭 있다. 없는 것은 같은 사람의 같은 종목에서 빌린다(DEC-444)',()=>{
@@ -86,6 +87,34 @@ describe('그림 고르기',()=>{
     expect(r.before.map(x=>x.who+x.stage)).toEqual(['T01mid','T02mid']);
     expect(r.after.map(x=>x.who+x.stage)).toEqual(['T01good','T02bad']);
     expect(shotsOf(['T01'],()=>cue({focus:'dance'}),()=>undefined,()=>true).after).toEqual([]);
+  });
+});
+
+describe('연습하는 그림이 아직 없는 결과 그림(DEC-445)',()=>{
+  const cue=(c:Partial<Cue>):Cue=>({act:'practice',...c});
+  it('고른 연습의 성공 · 실패 그림이 있으면 연습하는 그림을 빌렸어도 그 결과를 보여 준다',()=>{
+    const n='T03-rap'+String(methodNo('rap','호흡 배분')).padStart(2,'0');
+    expect(has(practicePath(n,'mid'))).toBe(false);
+    for(const [good,stage] of [[true,'good'],[false,'bad']] as const){
+      const r=shotsOf(['T03'],()=>cue({focus:'rap',method:'호흡 배분'}),()=>good,has);
+      expect(r.before[0]!.src).toBe(practicePath('T03-rap','mid'));
+      expect(r.after[0]!.src).toBe(practicePath(n,stage));
+    }
+  });
+  it('앞에서 이끄는 그림은 넷이 함께하는 연습에서만 나온다',()=>{
+    const c={focus:'dance' as const,method:'대형 맞추기'};
+    expect(shotsOf(['T03','T02'],()=>cue({act:'joint',...c}),()=>true,has)).toMatchObject({before:[{src:practicePath('T03-lead','mid')},{}],after:[{},{src:practicePath('T02-lead','good')}]});
+    expect(shotsOf(['T01'],()=>cue({act:'joint',...c}),()=>true,has).after[0]!.src).toBe(practicePath('T01-lead','good'));
+    for(const id of ['T01','T02','T03'])for(const x of Object.values(shotsOf([id],()=>cue(c),()=>true,has)).flat())expect(x.src).not.toContain('-lead');
+  });
+  it('받은 결과 그림은 하나도 빠짐없이 어딘가에서 나온다',()=>{
+    const seen=new Set<string>();
+    for(const id of ['T01','T02','T03','T20'])for(const act of ['practice','mock','live','rehearsal','clinic','leave','joint'])
+      for(const [focus,names] of Object.entries(CARD.solo))for(const method of [undefined,'거울 없이 진행',...names.map(x=>x.name)])for(const good of [true,false]){
+        const r=shotsOf([id],()=>cue({act,focus:focus as Cue['focus'],method}),()=>good,has);
+        for(const x of [...r.before,...r.after])if(x.src)seen.add(x.src);
+      }
+    expect(files.filter(p=>!seen.has(p))).toEqual([]);
   });
 });
 
