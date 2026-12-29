@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-29 · Claude · `claude/event-map-dashboard` · 병합될 때 적용. [이벤트맵 대시보드 기획](game/docs/event-tool/dashboard/README.md): `e43e0b7d` 기준 구현 조사표, 지표 정의서, 세 시안과 상세 패널. 제작 도구 기획 문서라 산출물 27/33, 확인 칸 87/99 유지. 남은 일은 시안 고르기, 무료 구간(4주 · 8주) 확인, 검수 상태 자료.
+
 - 2026-12-29 · Claude · `claude/level-condition` · [#493](https://github.com/360-degree-parallax/debut/pull/493) · 이 PR이 병합될 때 적용. 이벤트 맵의 발생 조건과 중간 갈래에서 멤버 레벨 · 현재 경험치 · 팀 기준 레벨을 고를 수 있다([인계](09-handoff/claude-member-level-event-map.md)). 정한 숫자하고만 견주고, 값 바꾸기 · 시작값 · 글에는 못 쓴다. 멤버 화면에서는 고칠 수 없는 정보(프로필 · 캐릭터 바이블 글 · 레벨)와 「설정」 보기를 지웠다(사용자 2026-12-29). 원본 자료는 그대로다. 게임 원고와 조건은 바꾸지 않았다. 87/99, 27/33 유지.
 - 2026-12-28 · Codex · `codex/member-level` · 멤버별 레벨·경험치, 보충 영입 계약과 주간 경쟁 수준을 개발했다. [이벤트맵 인계](09-handoff/claude-member-level-event-map.md)는 Claude 담당. [#490](https://github.com/360-degree-parallax/debut/pull/490) · 이 PR이 병합될 때 적용. 집중한 멤버의 1.3배와 나머지 0.9배를 성장 폭(30~100점)을 맞춘 뒤에 곱해, 집중한 한 사람은 130점까지 오른다(사용자 2026-12-29). 기존 제작 완료 수 유지.
 
