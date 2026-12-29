@@ -13,7 +13,7 @@ import {missionName,missionHint,needsSlate,prepareMissions,recommendMission,choo
 import {DuoHome} from './Duo';
 import {nextAction} from "./week-goal";
 import {shortIntro} from '../core/tutorial-b';
-import {previewCardEdit,saveEdit} from '../core/week-plan';
+import {previewCardEdit,saveEdit,WEEK_LOCKED} from '../core/week-plan';
 import {forecast} from '../core/week-forecast';
 import {dayJobs} from '../core/week-grid';
 import {preflight} from '../core/preflight';
@@ -75,7 +75,8 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   // DEC-210: 2주차부터 월요일은 하루씩 고르는 일주일 화면. 주간 목표는 그 화면 메뉴에서.
   if(dailyFrom(s)&&s.day%7===0&&s.phase==='morning'&&m&&!w.plan&&!w.receipts.length&&s.firstWeek08)return <MondayWeek s={s} run={run}/>;
   // DEC-319: 확정한 주의 평일 아침은 그날 세부를 정하는 화면. 먼저 답할 일이 있으면 지금 HOME에서.
-  if(morningOpen(s,R)&&!autoReason(s,R)&&!needsChoice(s,R))return <MorningDetail s={s} run={run} goRoom={c.goRoom} note={eveNote(s,R)||morningNote(s,R)||undefined}/>;
+  // 금요일 주말 약속 제안은 이 화면의 단추로 답한다(옛 HOME으로 떨어지지 않게)
+  if(morningOpen(s,R)&&!autoReason(s,R)&&['','invite'].includes(needsChoice(s,R)))return <MorningDetail s={s} run={run} goRoom={c.goRoom} note={eveNote(s,R)||morningNote(s,R)||undefined}/>;
   const jobs = w.jobs;
   const camera=s.day===2&&s.firstWeek08?.day3;
   const openFiles=()=>run(x=>{if(x.day===2&&x.firstWeek08?.day3==='request')x.firstWeek08.day3='files'});
@@ -88,7 +89,10 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const required=room&&s.firstWeek08&&s.day===1&&!jobs.length&&!pm?firstJoint(s,R)?.job:undefined;
   const recommended=required?[required]:undefined;
   const displayed=recommended?slotsFromJobs(s,R,recommended,taskMinutes):slots;
-  const hero = homeHero(s, R, jobs.map((j) => j.card ?? ''), slots, hasArt);
+  const booked = jobs.map((j) => j.card ?? ''), top = homeHero(s, R, booked, slots, hasArt);
+  // 확정한 주에는 넣을 수 없는 제안을 올리지 않는다(누르면 「일정을 추가할 수 없어요」만 뜨던 칩)
+  const shut = top.kind === 'offer' && !top.urgent && !!top.job && previewCardEdit(s, w, pm ? { ...top.job, half: 'pm' as const } : top.job, R).error === WEEK_LOCKED;
+  const hero = shut ? homeHero(s, R, booked, slots, hasArt, false) : top;
   const news = homeNews(s, R, hero, c.todo, 3);
   const notice = issue(s, w, R);
   const practice = s.day === 0 && jobs[0]?.task === 'train_team4' ? tutGet(s, R, 'd1.rehearsal') : null;
