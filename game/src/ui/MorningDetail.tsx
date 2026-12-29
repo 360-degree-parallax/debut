@@ -2,6 +2,7 @@
 // 처음부터 한 장씩 골라져 있어 한 번이면 된다. 능력치 숫자는 월요일에만 있고 여기서는 관계(신뢰도 · 호감도 · 호흡)만 보인다.
 // 규칙은 core/morning-card.ts · morning-detail.ts. 자리는 화면 크기를 재서 정한다(cardLayout).
 import {useLayoutEffect,useMemo,useRef,useState} from 'preact/hooks';
+import HOME from '../../data/home-a.json';
 import {R} from '../game';
 import {pairKey,type GameState} from '../core/model';
 import {draft} from '../core/studio';
@@ -13,6 +14,7 @@ import {REL_LABEL} from '../core/labels';
 import {PAIR_TEXT,memoOf,pairMorning,setPairWay} from '../core/pair-practice';
 import {promiseDay,SEEN} from '../core/seen';
 import {morningPromise} from '../core/seen-night';
+import {weekendInvite} from '../core/weekend';
 import {dayJobs,timetable,type Half} from '../core/week-grid';
 import {MemberScreen,standing,type Standing} from './member-art';
 import {PX_FACES,TILES} from './pixel';
@@ -26,7 +28,8 @@ import {ReadyBadge} from './ReadyRing';
 import {StaminaRing} from './stamina-ring';
 import {SwapAll,SwapPage} from './MorningSwap';
 import {MorningWeek} from './MorningWeek';
-import {useShellRequest} from './shell-nav';
+import {requestLinkRoom,useShellRequest} from './shell-nav';
+import {INVITE_ROOM} from './InviteTalk';
 import {useBack} from './navigation';
 import {THEME_TEXT} from '../core/week-theme';
 import {Sheet} from './kit';
@@ -40,7 +43,7 @@ import './morning-detail.css';
 
 type Run=(f:(x:GameState)=>void)=>void;
 type Set=(f:(x:GameState)=>string)=>void;
-const T=UI.morning;
+const T=UI.morning,FRI=HOME.friday;
 /** 연습 칸의 방: 오전은 연습실, 오후는 작은 연습실. 둘이 부르는 짝은 녹음실 */
 const ROOM={am:'scene/portrait/practice-room.webp',pm:'scene/portrait/practice-small.webp',sing:'scene/portrait/recording-booth.webp'} as const;
 const roomOf=(h:HalfCards|undefined,c?:PhotoCard):string=>{
@@ -63,7 +66,7 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
   const [week,setWeek]=useState(false);
   useShellRequest(['weekly'],()=>{setSwap(null);setAll(false);setEach(null);setWeek(true)});
   useBack('today',week?()=>setWeek(false):undefined,2);
-  const w=draft(s,R),promise=morningPromise(s,R);
+  const w=draft(s,R),promise=morningPromise(s,R),invite=weekendInvite(s,R); // 금요일: 주말 약속에 답한 뒤에 하루를 시작한다
   const vow=promise?.room===undefined?undefined:visitRooms(s,w,R)[promise.room]?.ids;
   const key=s.day+JSON.stringify([w.jobs,w.detail,vow]);
   const {list,picks}=useMemo(()=>{
@@ -88,7 +91,7 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
   </MemberScreen.Provider>;
   const at=timetable(w.jobs,R),clock=(half:Half)=>clockOf((()=>{const c=at.find(x=>x.half===half)?.job.company?.time.match(/^(\d{1,2}):(\d{2})/);return c?+c[1]!+ +c[2]!/60:(R.dayStartMinute+(half==='pm'?R.hand.slotMinutes.am:0))/60})());
   // 약속한 방에 오전에도 오후에도 가지 않으면 알려 준다
-  const away=!!vow&&!Object.values(picks).includes(vow.join('|')),line=away?SEEN.promise.miss:promise?.line??note;
+  const away=!!vow&&!Object.values(picks).includes(vow.join('|')),line=away?SEEN.promise.miss:promise?.line??(invite?say(FRI.line,{이름:invite.name}):note);
   const L=box&&cardLayout(box.w,box.h);
   // 오전에 시작해 오후까지 이어지는 일 하나만 한 장으로. 넷이 함께하는 날도 오전 · 오후로 나눔(DEC-407)
   const [am,pm]=list,whole=!!am&&!!pm&&am.kind!=='pick'&&pm.kind!=='pick'&&am.name===pm.name&&!at.some(r=>r.half==='pm'),shown=whole?[am]:list;
@@ -97,11 +100,12 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
       <Scene L={L} list={list} whole={whole}/>
       <Strip s={s}/>
       <div class="md-top"><ReadyBadge s={s}/>{chips.map(c=><button key={c.key} type="button" class="md-chip" data-chip={c.kind} onClick={c.open}><span>{c.short}</span></button>)}<MenuButton s={s}/></div>
-      {(error||line)&&<p class="md-line" role={error?'alert':undefined} data-promise={!error&&promise?'':undefined} data-note={!error&&!promise&&note?'':undefined} data-promise-miss={away&&!error?'':undefined}>{error||line}</p>}
+      {(error||line)&&<p class="md-line" role={error?'alert':undefined} data-promise={!error&&promise?'':undefined} data-note={!error&&!promise&&!invite&&note?'':undefined} data-promise-miss={away&&!error?'':undefined}>{error||line}</p>}
       {shown.map(h=><HalfView key={h.half} s={s} h={h} at={whole?L.day:L[h.half]} L={L} time={clock(h.half)} pick={picks[h.half]} vow={vow} change={!!promise?.change}
         choose={id=>set(x=>setPick(x,R,h.half,id))} set={set} swap={()=>setSwap(h.half)}/>)}
       <Stamina s={s} L={L} key={'stamina'+L.w+':'+s.day}/>
-      <button type="button" class="md-go" data-morning-start onClick={start}>{T.start}</button>
+      {invite?<button type="button" class="md-go is-invite" data-morning-invite onClick={()=>requestLinkRoom(INVITE_ROOM)}>{FRI.go}</button>
+        :<button type="button" class="md-go" data-morning-start onClick={start}>{T.start}</button>}
     </>}
   </section></MemberScreen.Provider>;
 }
