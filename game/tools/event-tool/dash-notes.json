@@ -1,32 +1,32 @@
 {
   "long": 2000,
   "balance": {
-    "at": "2026-12-27",
-    "src": "QA.md",
-    "runs": 12,
+    "at": "2026-12-29",
+    "src": "game/docs/event-tool/dashboard/LIFE-108W.md",
+    "runs": 100,
     "rows": [
       [
-        "섞어 하기",
-        12,
-        8,
-        12
+        "일반",
+        100,
+        100,
+        97
       ],
       [
         "현장 위주",
         0,
         0,
-        0
+        38
       ],
       [
         "연습 위주",
-        12,
-        12,
-        0
+        100,
+        100,
+        77
       ]
     ],
-    "sha": "e9d5f4fa5cfabf47226e193e664e2d3eac2c9a79",
-    "data": "",
-    "cmd": "node tools/event-tool/play108/run.mjs --out <폴더> --ways field,train --days 168"
+    "sha": "16a78c21a36280fd90cb00ca51e0d74909449dbc",
+    "data": "1d8e7d0e53384a4a",
+    "cmd": "node tools/event-tool/play108/run.mjs --out <폴더> --ways field,normal,train --days 168"
   },
   "issues": [
     {
