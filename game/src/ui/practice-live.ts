@@ -38,6 +38,8 @@ export const practicePath = (set: string, stage: Stage): string => `art/practice
 const OWN = new Set(['mock', 'live', 'rehearsal', 'clinic', 'leave']);
 /** 넷이 함께하는 연습은 그 종목의 한 사람 그림으로 */
 const TEAM_FOCUS: Record<string, Focus> = { train_team4: 'dance', train_joint: 'dance', train_drill: 'dance', train_open: 'dance', practice_group: 'dance', song_rehearsal: 'vocal' };
+/** 넷이 함께하는 연습. 앞에서 이끄는 그림(lead)이 있으면 그것부터(DEC-445) */
+const TEAM_ACTS = new Set(['joint', 'choreo', 'open']);
 const MIRROR = '거울 없이 진행';
 export interface Cue { act: string; focus?: Focus; method?: string }
 /** 한 사람의 그림 묶음 이름: 그 일정 → 고른 연습 → 그 종목 → 같은 종목의 다른 연습. 다른 사람 그림은 쓰지 않는다 */
@@ -45,6 +47,8 @@ export function cutSet(id: string, c: Cue, has: Has = hasArt): string | undefine
   const ok = (set: string) => has(practicePath(set, 'mid')) ? set : undefined;
   const own = OWN.has(c.act) ? ok(`${id}-${c.act}`) : undefined;
   if (own || !c.focus) return own;
+  const lead = TEAM_ACTS.has(c.act) ? ok(`${id}-lead`) : undefined;
+  if (lead) return lead;
   const f = c.focus, no = (n: number) => `${id}-${f}${String(n).padStart(2, '0')}`, n = methodNo(f, c.method);
   return (c.method === MIRROR ? ok(`${id}-team`) : undefined) ?? (n ? ok(no(n)) : undefined) ?? ok(`${id}-${f}`)
     ?? Array.from({ length: 12 }, (_, i) => no(i + 1)).find((x) => ok(x));
@@ -57,7 +61,7 @@ export function watched(people: string[], cue: (id: string) => Cue, has: Has = h
   return (drawn.length ? drawn : people).slice(0, 2);
 }
 /** 결과 그림이 없는 일정이 빌려 쓰는 비슷한 묶음(DEC-444). 병원 · 외출은 어울리는 그림이 없어 빌리지 않는다 */
-const LEND: Record<string, string[]> = { mock: ['live', 'rehearsal', 'dance'], live: ['rehearsal', 'mock', 'dance'], rehearsal: ['live', 'mock', 'vocal'], team: ['dance'] };
+const LEND: Record<string, string[]> = { mock: ['live', 'rehearsal', 'dance'], live: ['rehearsal', 'mock', 'dance'], rehearsal: ['live', 'mock', 'vocal'], team: ['dance'], lead: ['dance'] };
 /** 성공 · 실패 그림: 그 연습의 것 → 같은 사람이 같은 종목을 하는 다른 그림(DEC-444). 같은 연습에는 늘 같은 그림이 나온다 */
 export function resultArt(set: string, stage: 'good' | 'bad', has: Has = hasArt): string | undefined {
   const own = practicePath(set, stage);
@@ -70,6 +74,11 @@ export function resultArt(set: string, stage: 'good' | 'bad', has: Has = hasArt)
   }
   return undefined;
 }
+/** 결과 그림을 고를 때 먼저 보는 묶음: 그 일정 → 넷의 연습이면 앞에서 이끄는 그림 → 고른 연습, 고른 것이 없으면 그 종목(DEC-445). 연습하는 그림이 아직 없어도 결과 그림은 나온다 */
+export function wantSets(id: string, c: Cue): string[] {
+  const n = c.focus ? methodNo(c.focus, c.method) : 0;
+  return [...(OWN.has(c.act) ? [`${id}-${c.act}`] : []), ...(TEAM_ACTS.has(c.act) ? [`${id}-lead`] : []), ...(c.focus ? [`${id}-${c.focus}${n ? String(n).padStart(2, '0') : ''}`] : [])];
+}
 /** 그림의 차례. 성공 · 실패는 둘의 연습이 끝난 뒤에 */
 export function shotsOf(people: string[], cue: (id: string) => Cue, good: (id: string) => boolean | undefined, has: Has = hasArt): { before: Shot[]; after: Shot[] } {
   const before: Shot[] = [], after: Shot[] = [];
@@ -78,7 +87,7 @@ export function shotsOf(people: string[], cue: (id: string) => Cue, good: (id: s
     if (!set) { before.push({ who: id, stage: 'mid' }); continue; }
     before.push({ who: id, stage: 'mid', src: practicePath(set, 'mid') });
     const g = good(id), stage = g ? 'good' : 'bad';
-    const src = g === undefined ? undefined : resultArt(set, stage, has);
+    const src = g === undefined ? undefined : wantSets(id, cue(id)).map((x) => practicePath(x, stage)).find((p) => has(p)) ?? resultArt(set, stage, has);
     if (src) after.push({ who: id, stage, src });
   }
   return { before, after };
