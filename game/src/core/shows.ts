@@ -1,5 +1,5 @@
+import { demos as demoSongs, stock as products } from './studio-catalog';
 import { note } from './story-mark';
-import demoSongs from '../../data/songs.json';
 import rules from '../../config/rules.json';
 import {announceShow} from './feed';
 import {studioTimeMult} from './company-growth';
@@ -9,7 +9,6 @@ import {applyConcert,baseSell,checkPlan,isFlop,openTiers,ownedSongs,setPlan,type
 import stage from '../../data/big-stage.json';
 import {gameYearDays,weekday} from './calendar';
 import {scheduleConflict,isHard} from './solo-career';
-import products from '../../data/costume-products.json';
 
 // 공연용 음원 녹음은 곡당 한 시간으로 가정한다.
 export const recordMinutes=(s:GameState,n:number)=>Math.round(n*rules.showOperations.value.recordMinutes*studioTimeMult(s));

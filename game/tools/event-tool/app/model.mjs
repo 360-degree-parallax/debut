@@ -2,6 +2,7 @@ import { limitKey } from '../grades.mjs';
 import { describeLimits } from '../original.mjs';
 // 셈: 바탕 + 내 변경 = EV. index()가 다시 셈한다. 본편 줄 고치기도 여기.
 import { h, uniq } from './dom.mjs';
+import { shown, touchedBySource } from './source.mjs';
 import { DATA, MEMBERS, SPOTS, VIEWS, WEEK, deep, optsOf, sceneOf, textAt } from './data.mjs';
 import { DB, drafts, edit, liveDB, mine, own } from './state.mjs';
 import { STAT, atoms, inFor, kindOf, link, readable, rows, setText, startOf, statIndex, statText, statsIn, textOf, tokenStats } from './text.mjs';
@@ -51,11 +52,12 @@ function dress(v, touched, patched) {
   if (!lines && !moved && !touched.has(v.id) && !patched.has(v.id) && !gate && !marks.some(Boolean)) return v;
   const swap = (at, text) => (typeof at === 'number' ? mine.texts[DATA.files[at]]?.find(([a]) => a === text)?.[1] : undefined);
   const say = (c) => {
-    if (typeof c.at === 'string') return sceneRows(c, lines);
-    const t = swap(c.at, c.text); return [t === undefined ? c : { ...c, text: t, was: c.text }];
+    const s = shown(c, c.text);
+    if (typeof c.at === 'string') return sceneRows(c, lines).map((x) => (s !== undefined && x.i === undefined && x.was === undefined && !x.gone ? { ...x, text: s, base: c.text } : x));
+    const t = s ?? swap(c.at, c.text); return [t === undefined ? c : { ...c, text: t, was: c.text }];
   };
   const opt = (o, m, beat) => {
-    const st = typeof o.at === 'string' ? lineState(lines, o).first : undefined, label = st ? st.slice(2).replace(/\s*(\{[^{}]*\}\s*)+$/, '') : swap(o.at, o.label);
+    const st = typeof o.at === 'string' ? lineState(lines, o).first : undefined, label = st ? st.slice(2).replace(/\s*(\{[^{}]*\}\s*)+$/, '') : shown(o, o.label) ?? swap(o.at, o.label);
     return { ...o, ...(label === undefined ? {} : { label, was: o.label }), ...(patched.has(v.id) && o.fx ? { fx: o.fx.map((f, i) => (typeof f === 'string' ? fxNow(`${v.id}|${beat}|${o.id}|${i}`, f) : f)) } : {}), more: m?.fx?.[o.id], list: o.list.flatMap(say) };
   };
   const pages = v.pages.map((p, i) => ({ ...p, end: p === gatePage(v) ? gate?.fx?.[''] : undefined, list: p.list.flatMap((c) => (c.c === 'say' ? say(c) : [{ ...c, opts: c.opts.map((o) => opt(o, marks[i], p.id)) }])) }));
@@ -64,10 +66,12 @@ function dress(v, touched, patched) {
   const condition = limits ? { originalCond:v.cond, cond:describeLimits(v.cond,limits,DATA.stats) } : {};
   return { ...v, ...condition, pages, add: gate?.if, ...(at ? { when: `${spanText(at)}${at.until === undefined ? '부터' : ''} 조건이 맞으면` } : {}), ...(moved ? { ...seatOf(moved.day), when: whenText(moved), day: [moved.day, moved.until ?? moved.day], moved: true } : {}) };
 }
+/** 관계 이벤트가 열리는 때 */
+const bondText = (b) => `매니저와 ${b.stage}단계${b.stage ? '가 되면' : '부터'}`;
 function ownView(id) {
   const e = DB.events[id], r = DB.days[id], kind = e.kind === 'LINK' && e.room === 'group' ? '단톡' : e.kind ?? '장면';
   const seat = r && (r.map ? { area: r.map, lane: r.lane, sub: r.sub } : seatOf(r.day));
-  return { id, own: true, title: e.title || '제목 없는 이벤트', kind, for: e.for, room: e.room, who: e.for ? uniq([...e.for, ...(e.who ?? []).filter((x) => x !== 'me')]) : e.who ?? [], cond: e.cond, order: r?.order ?? 0, ...seat, when: r ? whenText(r) : fed.has(id) ? '바로 이어서 나와요' : '아직 안 놓음', pages: [{ id: 'main', kind, first: true, list: e.cmds ?? [] }] };
+  return { id, own: true, title: e.title || '제목 없는 이벤트', kind, for: e.for, room: e.room, who: e.for ? uniq([...e.for, ...(e.who ?? []).filter((x) => x !== 'me')]) : e.who ?? [], cond: e.cond, order: r?.order ?? 0, ...seat, when: e.bond && r?.day === undefined ? bondText(e.bond) : r ? whenText(r) : fed.has(id) ? '바로 이어서 나와요' : '아직 안 놓음', pages: [{ id: 'main', kind, first: true, list: e.cmds ?? [] }] };
 }
 let fed = new Set(); // 다른 이벤트에서 바로 넘어오는 이벤트
 const weekOf = (d) => Math.floor(d / 7) + 1, dayText = (d) => `${weekOf(d)}주 ${WEEK[d % 7]}`;
@@ -111,6 +115,7 @@ function index() {
   statIndex();
   fed = new Set(Object.values(DB.events).flatMap((e) => deep(e.cmds ?? []).flatMap((c) => [...(c.opts ?? []), ...(c.arms ?? [])].map((o) => o.go))).filter(Boolean));
   const touched = new Set(Object.entries(mine.texts).flatMap(([f, l]) => l.map(([a]) => textAt.get(f + '\n' + a))));
+  for (const id of touchedBySource()) touched.add(id);
   const patched = patchedEvents();
   for (const m of [EV, byAns, bySeen, statUse]) m.clear();
   for (const v of VIEWS) EV.set(v.id, dress(v, touched, patched));
@@ -181,5 +186,5 @@ function editText(c, text) {
   edit(() => { mine.texts[f] = [...(mine.texts[f] ?? []).filter(([a]) => a !== from), [from, text]]; }, true);
 }
 
-export { spanText, dayText, ANYTIME, BRANCH, EV, REV, answersOf, branchOf, branchTag, byAns, bySeen, deafAns, deafEnd, editLine, editText, faintLanes, faints, fed, gatePage,
+export { bondText, spanText, dayText, ANYTIME, BRANCH, EV, REV, answersOf, branchOf, branchTag, byAns, bySeen, deafAns, deafEnd, editLine, editText, faintLanes, faints, fed, gatePage,
   index, markKey, oddsOf, pct, picked, put, readRow, rowText, scanOld, statRefs, statUse, timed, weekOf, whenText };

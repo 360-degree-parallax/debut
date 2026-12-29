@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DEBUT STUDIO · 제작 설정</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f5f8;
+      color: #19243d;
+      font:
+        15px/1.55 system-ui,
+        sans-serif;
+      word-break: keep-all;
+    }
+    header,
+    footer,
+    article,
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    footer {
+      padding: 16px 4vw;
+      background: #151e37;
+      color: white;
+    }
+    header strong {
+      letter-spacing: 2px;
+      font-size: 19px;
+    }
+    header small {
+      color: #b9c7e9;
+    }
+    footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+    }
+    #status {
+      flex: 1;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #d5dae6;
+      border-radius: 9px;
+      padding: 10px 13px;
+      max-width: 100%;
+      min-height: 44px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      color: #394765;
+    }
+    button:hover {
+      border-color: #5254d8;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    button[aria-pressed='true'],
+    .primary {
+      background: #4d46cb;
+      color: white;
+      border-color: transparent;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #ef9a40;
+    }
+    main {
+      margin: auto;
+      max-width: 1280px;
+      padding: 24px 4vw;
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 28px;
+      min-height: calc(100vh - 150px);
+    }
+    nav button {
+      display: block;
+      text-align: left;
+      width: 100%;
+      margin: 6px 0;
+      background: transparent;
+      border-color: transparent;
+    }
+    nav small {
+      display: block;
+      margin: 24px 12px 8px;
+    }
+    section {
+      min-width: 0;
+    }
+    h1 {
+      margin: 0 0 4px;
+      flex: 1;
+    }
+    small,
+    p {
+      color: #586683;
+    }
+    p {
+      margin: 6px 0 18px;
+    }
+    article {
+      background: white;
+      padding: 16px;
+      border: 1px solid #e0e3ee;
+      border-radius: 12px;
+      margin: 9px 0;
+    }
+    article.changed {
+      border-left: 4px solid #5952dd;
+    }
+    article > div {
+      flex: 1;
+      min-width: 155px;
+      overflow-wrap: anywhere;
+    }
+    article input {
+      width: min(300px, 100%);
+    }
+    input[type='color'] {
+      width: 92px;
+      padding: 4px;
+    }
+    article small {
+      display: block;
+      font-size: 12px;
+    }
+    .risk {
+      color: #ad3232;
+    }
+    #status {
+      white-space: pre-wrap;
+    }
+    #status[data-error='true'] {
+      color: #ffbbad;
+    }
+    header button:first-of-type {
+      margin-left: auto;
+    }
+    details {
+      margin: 10px 0;
+    }
+    summary {
+      cursor: pointer;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    @media (max-width: 880px) {
+      main {
+        display: block;
+        padding: 12px;
+      }
+      nav {
+        display: flex;
+        overflow: auto;
+        gap: 5px;
+      }
+      nav button {
+        width: auto;
+        white-space: nowrap;
+      }
+      nav small {
+        display: none;
+      }
+      header,
+      footer {
+        padding: 9px;
+      }
+      h1 {
+        font-size: 21px;
+      }
+      article {
+        padding: 10px;
+      }
+      article input {
+        width: 210px;
+      }
+    }
+
+    .register,
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: 16px;
+      background: white;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .register > *,
+    .gallery > * {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .gallery {
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    }
+    .gallery img {
+      width: 100%;
+      height: 118px;
+      object-fit: contain;
+      background: #edf0f9;
+      border-radius: 10px;
+    }
+    .gallery small {
+      display: block;
+    }
+    .gallery button {
+      font-size: 13px;
+      max-width: 100%;
+    }
+    img {
+      max-width: 100%;
+      border-radius: 8px;
+    }
+    article input[type='file'] {
+      width: 100%;
+      font-size: 13px;
+    }
+    nav {
+      align-self: start;
+    }
+  </style>
+  <header>
+    <strong>DEBUT STUDIO</strong><small id="version"></small><button id="review">변경 검토</button
+    ><button id="compare">자동 플레이 비교</button>
+  </header>
+  <main>
+    <nav aria-label="편집 분야" id="nav"></nav>
+    <section>
+      <div class="bar">
+        <h1 id="title"></h1>
+        <input id="search" type="search" placeholder="전체 항목 · 원본 검색" aria-label="전체 검색" />
+      </div>
+      <p id="hint"></p>
+      <div id="content"></div>
+    </section>
+  </main>
+  <footer>
+    <span role="status" id="status"></span><button id="save">초안 저장</button
+    ><button id="download" class="primary">반영 파일 만들기</button>
+  </footer>
+  <!--studio-->
+</html>

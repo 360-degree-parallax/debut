@@ -1,0 +1,28 @@
+/* 「멤버」의 관계: 왼쪽 24명, 오른쪽 단계 · 성격 조합. 가로 화면만 */
+.mbwho select{height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:22px;font-weight:700;max-width:140px}
+.cast{flex:none;width:216px;overflow:auto;padding:4px 8px 16px;border-right:1px solid var(--line)}
+.cast p{margin:12px 10px 4px;font-size:12px;font-weight:700;color:var(--mute)}
+.cast button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 10px;border-radius:10px}.cast button.on{background:var(--blue-bg)}
+.cast img,.heads img,.way img,.mbhead>img{flex:none;width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 0;background:#e4e8ee}.cast small{margin-left:auto;color:var(--mute)}
+.rlx .mbhead>img{width:44px;height:44px}.typepick{display:flex;align-items:center;gap:8px;margin:0 0 0 10px;font-size:13px;color:var(--sub);white-space:nowrap}
+.relbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}.relbar .seg{margin:0}.relbar .seg button,.relbar .btn{min-height:44px}.relbar .btn.on{background:var(--dark);color:#fff}
+.relnote{margin:10px 0;font-size:13px;line-height:20px;color:var(--sub)}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ladder>section,.pairs>section{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#f7f8fa;min-width:0}
+.ladder header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline}.ladder header b{font-size:17px}.ladder header span,.ladder h4{font-size:12.5px;font-weight:600;color:var(--mute)}.ladder h4{margin:4px 0 0}
+.ladder .same,.ladder .none{margin:0;min-height:44px;padding:11px 12px;border:1px dashed var(--line2);border-radius:10px;line-height:21px}.ladder .none{color:var(--mute)}.ladder .same small{display:block;color:var(--mute)}
+.relev{display:grid;gap:6px;padding:10px;border:1px solid var(--line2);border-radius:10px;background:#fff}.relev>button{display:grid;gap:2px;min-height:44px}.relev small{color:var(--mute)}.relev label{display:grid;gap:4px;margin:0;font-size:12px;color:var(--mute)}.relev select{width:100%;height:44px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;color:var(--ink)}
+.typerow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.typerow>div{padding:4px;border:1px solid var(--line2);border-radius:12px}.typerow>div .fdtext{border-color:transparent;background:none;padding:6px 8px;min-height:0}.typerow>div .fdtext:first-child{font-weight:800;font-size:15.5px;min-height:34px}.typerow>div .fdtext+.fdtext{font-size:13px;line-height:18px;color:var(--sub);min-height:44px}.typerow>div .fdtext:focus{background:#fff;color:var(--ink);border-color:var(--blue)}
+.typerow .on{background:var(--dark);color:#fff}.typerow>.on .fdtext+.fdtext:not(:focus){color:#d5d9df}
+.pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pairs>.open{grid-column:1/-1}
+.pairs>section>header{display:flex;align-items:center;gap:8px}.pairs header b{font-size:15.5px}.pairs header small{color:var(--mute)}.heads{display:flex;margin-left:auto}.heads img{width:30px;height:30px;margin-left:-8px;border:2px solid #f7f8fa}
+.pairs .tags{display:flex;flex-wrap:wrap;gap:5px}.pairs .tags i{font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:4px 7px;border-radius:6px;background:var(--blue-bg);color:#1d55d6}
+.rels{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}.rels button{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px;padding:0 11px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-weight:700;font-size:13.5px}.rels button small{color:var(--blue)}.rels button:disabled{background:none;border-style:dashed;cursor:default;color:var(--mute)}.rels button:disabled small{color:inherit;font-weight:500}.rels .on{background:var(--dark);color:#fff}.rels .on small{color:inherit}
+.scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px}.scenes article{display:grid;gap:8px;padding:12px;border-radius:12px;background:#fff}.pl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px}.pl>b{line-height:44px;font-size:13px}.pl label{display:grid;gap:2px;margin:0 0 6px}
+.relways{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.way{display:grid;gap:8px;padding:12px;border:1px solid var(--line2);border-radius:14px;align-content:start}.way header{display:flex;align-items:center;gap:8px;font-weight:800}
+@media (max-width:1240px){.mbfaces.items{display:none}}
+@media (min-width:1000px){.dbtabs:has(+.rlx) :is(.mbfaces,.mbwho){display:none}}
+@media (max-width:1240px){.typerow{grid-template-columns:repeat(3,minmax(0,1fr))}.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:999px){.cast{display:none}.rlx .mbhead{padding-inline:14px}.rlx .mbscroll{padding-inline:14px}.ladder{display:flex;overflow-x:auto;padding-bottom:8px}.ladder>section{flex:0 0 216px}.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.relnew{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px dashed var(--line2);border-radius:10px;font-weight:700;color:var(--blue)}.relnew svg{width:16px;height:16px}
+.ladder .fdtext:empty::before{content:attr(data-hint);color:var(--mute)}.ladder>section>.fd{margin:0}

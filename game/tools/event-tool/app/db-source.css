@@ -1,0 +1,19 @@
+.db.srx>.list{width:320px;flex:none;display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.srx .list .find{margin:10px 12px 8px}.srx .list .seg{margin:0 12px 8px;display:flex}.srx .list .seg button{flex:1;padding-inline:4px;white-space:nowrap}
+.srx .items button{min-height:44px;text-align:left}.srx .items i{width:auto;order:2}
+.srx .items small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.srx .detail{padding:16px 24px 48px}
+.srhead{position:sticky;top:-16px;margin:-16px -24px 8px;padding:16px 24px 10px;background:#fff;border-bottom:1px solid var(--line);z-index:1}
+.srhead h2{margin:0;font-size:18px}.srhead h2 small{margin-left:8px;font-size:13px;font-weight:500;color:var(--mute)}
+.srhead p{margin:4px 0 0;font-size:12px;line-height:18px;color:var(--mute);overflow-wrap:anywhere}
+.srx h4{margin:18px 0 4px;font-size:12px;line-height:18px;font-weight:700;color:var(--mute);overflow-wrap:anywhere}
+.srrow{display:grid;grid-template-columns:minmax(88px,160px) minmax(0,1fr) auto;gap:12px;align-items:start;padding:4px 8px;border-radius:8px;scroll-margin:120px}
+.srrow:hover{background:var(--soft)}.srrow.now{background:var(--blue-bg)}.srrow.at{box-shadow:0 0 0 2px var(--blue)}
+.srk{padding-top:9px;font-size:13px;line-height:20px;color:var(--sub);overflow-wrap:anywhere}
+.srv p{margin:0;min-height:38px;padding:8px 10px;border-radius:6px;font-size:14px;line-height:22px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+.srv p:hover{background:#fff;box-shadow:0 0 0 1px var(--line2)}.srv p:focus{outline:0;background:#fff;box-shadow:0 0 0 2px var(--blue)}
+.srv p.code{font-family:ui-monospace,Menlo,monospace;font-size:13px}.srv input{height:38px;width:140px}
+.srv small{display:block;padding:0 10px 6px;font-size:12px;line-height:18px;color:var(--mute);overflow-wrap:anywhere}
+.srnull{display:block;padding:9px 10px;font-size:13px;color:var(--faint)}
+.srn{display:flex;gap:4px;align-items:center;padding-top:7px}.srn .tag{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+@media (max-width:760px){.db.srx>.list{width:100%}.db.srx.show>.list{display:none}.db.srx:not(.show)>.detail{display:none}.srx .detail{padding-inline:14px}.srhead{margin-inline:-14px;padding-inline:14px}.srrow{grid-template-columns:1fr auto}.srk{grid-column:1/-1;padding:4px 0 0}}

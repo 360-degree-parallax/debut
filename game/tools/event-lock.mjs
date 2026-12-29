@@ -39,22 +39,24 @@ function repo(root) {
   return { raw, git, text, lines, blob };
 }
 
+/** event-apply.mjs가 고칠 수 있는 곳. 이벤트 맵에서 원본을 고치면 자료 밖의 파일도 바뀐다 */
+const MADE = ['game/data/', 'game/config/', 'game/src/', 'game/tools/event-tool/'];
 /** 자동 커밋인가. 작성자 이름은 누구나 적을 수 있어, 커밋이 지운 inbox 파일을 부모에 다시 넣어 같은 자료가 나오는지 본다 */
 async function auto(g, c) {
   const [name, mail, subject = ''] = g.text('show', '-s', '--format=%an%n%ae%n%s', c).split('\n');
   if (name !== BOT || mail !== MAIL || !subject.startsWith('이벤트 툴 · ')) return false;
   const rows = g.lines('diff-tree', '--no-commit-id', '-r', '--no-renames', '--name-status', c).map((l) => l.split('\t'));
-  if (!rows.every(([, f]) => f.startsWith('04-scenario/event-inbox/') || f.startsWith('game/data/'))) return false;
+  if (!rows.every(([, f]) => f.startsWith('04-scenario/event-inbox/') || MADE.some((d) => f.startsWith(d)))) return false;
   const used = rows.filter(([s, f]) => s === 'D' && f.startsWith('04-scenario/event-inbox/') && f.endsWith('.json')).map(([, f]) => f).sort();
   if (!used.length) return false;
   const tmp = mkdtempSync(join(tmpdir(), 'event-lock-'));
   try {
-    const tar = spawnSync('tar', ['-x', '-C', tmp], { input: g.git('archive', `${c}^`, 'game/data') });
+    const tar = spawnSync('tar', ['-x', '-C', tmp], { input: g.git('archive', `${c}^`, ...MADE.filter((d) => g.blob(`${c}^`, d.slice(0, -1)))) });
     if (tar.status !== 0) throw new Error(`tar: ${tar.stderr}`);
     for (const f of used) { mkdirSync(dirname(join(tmp, f)), { recursive: true }); writeFileSync(join(tmp, f), g.git('cat-file', 'blob', `${c}^:${f}`)); }
     const { apply } = await import('./event-apply.mjs');
     if (apply(tmp, used.map((f) => join(tmp, f))).failed.length) return false;
-    return rows.filter(([, f]) => f.startsWith('game/data/')).every(([s, f]) => s !== 'D' && g.git('cat-file', 'blob', `${c}:${f}`).equals(readFileSync(join(tmp, f))));
+    return rows.filter(([, f]) => MADE.some((d) => f.startsWith(d))).every(([s, f]) => s !== 'D' && g.git('cat-file', 'blob', `${c}:${f}`).equals(readFileSync(join(tmp, f))));
   } catch { return false; } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 

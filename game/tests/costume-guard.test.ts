@@ -1,11 +1,15 @@
+import live from '../config/studio-live.json';
 import { describe, expect, it } from 'vitest';
 import { shownCostumes, shownCostumesOf } from '../src/ui/costume-guard';
 import data from '../data/costume-products.json';
 
 describe('코스튬 노출 막이', () => {
-  it('상품 데이터가 비어 있는 동안 새 유료 상품은 하나도 안 나온다', () => {
+  it('기본 상품은 비어 있고 추가 승인 목록과 진열이 정확히 같다', () => {
     expect(data.products).toEqual([]);
-    expect(shownCostumes()).toEqual([]);
+    expect(shownCostumes(data.products)).toEqual([]);
+    const approved = (Object.values(live) as {kind:string; approved:boolean; artMatched:boolean}[]).filter(r=>r.kind==='product');
+    for(const r of approved) expect(r).toMatchObject({approved:true,artMatched:true});
+    expect(shownCostumes()).toEqual(approved);
   });
   it('상반신 그림이 대조되고 승인된 상품만 나온다', () => {
     const list = [

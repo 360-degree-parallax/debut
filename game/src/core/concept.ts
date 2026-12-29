@@ -1,3 +1,4 @@
+import conceptsJson from '../../data/concepts.json';
 import { note } from './story-mark';
 import { validAim } from './album-aim';
 import { startProduction } from './album-producing';
@@ -29,7 +30,8 @@ import {
 } from './team';
 import { render } from '../text/josa';
 
-const M = CONCEPT_DATA.meeting;
+// team과 서로 불러서, 어느 쪽이 먼저 열려도 되게 자료에서 바로 읽는다
+const M = (conceptsJson as unknown as typeof CONCEPT_DATA).meeting;
 const nm = (st: GameState, id: string | null | undefined) => (id ? st.members.find((m) => m.id === id)?.name ?? '' : '');
 const fillT = (t: string, v: Record<string, string>) => render(t, v) ?? t.replace(/\{[^}]*\}/g, '').trim();
 const pickBy = <X>(xs: X[], key: string): X => xs[hashStr(key) % xs.length]!;

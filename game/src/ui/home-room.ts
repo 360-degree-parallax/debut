@@ -7,10 +7,16 @@ import type {Rules} from '../core/config';
 import {SKILL_LABEL} from '../core/labels';
 import {draft,firstJoint,issue,weekNo} from '../core/studio';
 import {placeJoint} from '../core/first-week08';
+import {homeLine} from '../core/common-text';
 
 export const cast=['T01','T02','T03','T20'] as const;
 type Actor=typeof cast[number];
 export type Line=[Actor,string];
+/** 데이터베이스에서 그 인물에게 적은 말(data/home-lines.json)이 먼저. 없으면 첫 팀의 말, 그것도 없으면 말하지 않는다 */
+export function homeRemark(s:GameState,id:string,R:Rules):string|undefined{
+ const rel=s.rel.mgr[id],level=rel?stage(rel,R):0;
+ return homeLine(id,level)??remarks[id as Actor]?.[Math.min(level,2)];
+}
 type Exchange=[Actor,Actor,...[string,string][]];
 // 평소 / 함께 맞출 때 / 경쟁 / 골든 듀오. 순서는 첫 화자 기준.
 const pairs:Exchange[]=[
@@ -28,9 +34,7 @@ const remarks:Record<Actor,string[]>={
  T20:['가방 여기 둬도 돼요?','저 앞에서 한번 해 볼게요.','제 옆에 앉으실래요?']
 };
 export function solo(s:GameState,id:Actor,R:Rules):Line{
- const rel=s.rel.mgr[id];
- const level=rel?stage(rel,R):0;
- return [id,remarks[id][level>=2?2:level]!];
+ return [id,homeRemark(s,id,R)!];
 }
 export function exchange(s:GameState,index:number,R:Rules):Line[]{
  const [a,b,...versions]=pairs[index]!;

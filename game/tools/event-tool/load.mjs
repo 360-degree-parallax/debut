@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { applyPatch } from '../data-patch.mjs';
+import { ON, traceCode, traceData } from './trace.mjs';
 import { rolldown } from 'rolldown'; // vite에 딸려 온다
 
 export const GAME = resolve(import.meta.dirname, '../..');
@@ -12,7 +13,7 @@ export const src = (f) => read('src/' + f);
 const WHERE = new WeakMap();
 /** 툴에서 고쳐 저장한 수치. 툴의 글과 대본을 만드는 게임이 고친 값을 보게 같이 덮는다 */
 const PATCH = JSON.parse(read('data/event-db.json')).patch;
-const patched = (file, o) => { applyPatch(file, o, PATCH); return o; };
+const patched = (file, o) => { applyPatch(file, o, PATCH); return ON && !/^event-(db|days)\./.test(file) ? traceData(file, o) : o; };
 const mark = (o, file, path) => { if (o && typeof o === 'object') { WHERE.set(o, { file, path }); for (const k in o) mark(o[k], file, [...path, k]); } };
 export const data = (name) => { const o = patched(name + '.json', JSON.parse(read(`data/${name}.json`))); mark(o, name + '.json', []); return o; };
 /** 객체 o의 칸 k가 자료의 어디인지 → 「파일#칸|칸」 */
@@ -45,11 +46,12 @@ async function bundle() {
         if (s === 'none') return js('export default []');
         if (s.endsWith('/data/event-db.json')) return js(`export default ${JSON.stringify(EMPTY)}`);
         const file = /[\\/]data[\\/]([\w-]+\.json)$/.exec(s)?.[1];
-        return file && PATCH ? { code: JSON.stringify(patched(file, JSON.parse(readFileSync(s, 'utf8')))), moduleType: 'json' } : null;
+        return file && (PATCH || ON) ? { code: JSON.stringify(patched(file, JSON.parse(readFileSync(s, 'utf8')))), moduleType: 'json' } : null;
       },
       transform(code, file) {
+        if (ON && /\/src\/.*\.ts$/.test(file)) code = traceCode(file.split('/src/').at(-1), code);
         const names = file.includes('/src/core/') && HIDDEN[basename(file, '.ts')];
-        return names ? `${code}\nexport { ${names.split(' ').map((n) => `${n} as $${n}`).join(', ')} };` : null;
+        return names ? `${code}\nexport { ${names.split(' ').map((n) => `${n} as $${n}`).join(', ')} };` : ON ? code : null;
       },
     }],
   });

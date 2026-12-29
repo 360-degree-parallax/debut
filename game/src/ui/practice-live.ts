@@ -56,6 +56,20 @@ export function watched(people: string[], cue: (id: string) => Cue, has: Has = h
   const drawn = own.length ? own : people.filter((id) => cutSet(id, cue(id), has));
   return (drawn.length ? drawn : people).slice(0, 2);
 }
+/** 결과 그림이 없는 일정이 빌려 쓰는 비슷한 묶음(DEC-444). 병원 · 외출은 어울리는 그림이 없어 빌리지 않는다 */
+const LEND: Record<string, string[]> = { mock: ['live', 'rehearsal', 'dance'], live: ['rehearsal', 'mock', 'dance'], rehearsal: ['live', 'mock', 'vocal'], team: ['dance'] };
+/** 성공 · 실패 그림: 그 연습의 것 → 같은 사람이 같은 종목을 하는 다른 그림(DEC-444). 같은 연습에는 늘 같은 그림이 나온다 */
+export function resultArt(set: string, stage: 'good' | 'bad', has: Has = hasArt): string | undefined {
+  const own = practicePath(set, stage);
+  if (has(own)) return own;
+  const [, id, kind, no] = /^(T\d+)-([a-z]+)(\d\d)?$/.exec(set) ?? [];
+  if (!id || !kind) return undefined;
+  for (const k of LEND[kind] ?? (kind in FOCUS_SKILL ? [kind] : [])) {
+    const pool = [k, ...Array.from({ length: 12 }, (_, i) => k + String(i + 1).padStart(2, '0'))].map((x) => practicePath(`${id}-${x}`, stage)).filter((p) => has(p));
+    if (pool.length) return pool[Number(no ?? 0) % pool.length];
+  }
+  return undefined;
+}
 /** 그림의 차례. 성공 · 실패는 둘의 연습이 끝난 뒤에 */
 export function shotsOf(people: string[], cue: (id: string) => Cue, good: (id: string) => boolean | undefined, has: Has = hasArt): { before: Shot[]; after: Shot[] } {
   const before: Shot[] = [], after: Shot[] = [];
@@ -64,7 +78,8 @@ export function shotsOf(people: string[], cue: (id: string) => Cue, good: (id: s
     if (!set) { before.push({ who: id, stage: 'mid' }); continue; }
     before.push({ who: id, stage: 'mid', src: practicePath(set, 'mid') });
     const g = good(id), stage = g ? 'good' : 'bad';
-    if (g !== undefined && has(practicePath(set, stage))) after.push({ who: id, stage, src: practicePath(set, stage) });
+    const src = g === undefined ? undefined : resultArt(set, stage, has);
+    if (src) after.push({ who: id, stage, src });
   }
   return { before, after };
 }

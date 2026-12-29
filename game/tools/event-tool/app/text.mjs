@@ -1,6 +1,6 @@
 // 이름 · 지표 · 조건을 글로. STAT(지표 목록)은 statIndex()가 다시 만든다.
 import { comma, h, plain } from './dom.mjs';
-import { DATA, MEMBERS, NAME, WEEK, optsOf } from './data.mjs';
+import { DATA, MEMBERS, crew, NAME, WEEK, optsOf } from './data.mjs';
 import { DB, ui } from './state.mjs';
 import { EV } from './model.mjs';
 
@@ -9,7 +9,7 @@ const ROLE = { '': '', manager: '나', ceo: '대표', me: '이 멤버', all: '�
 const inFor = () => ui.page === '이벤트' && ui.view === 'list' && !!DB.events[ui.item]?.for;
 const isMember = (who) => !!NAME[who] || who === 'me';
 const firstWho = () => (inFor() ? 'me' : MEMBERS[0].id);
-const memberOpts = () => [...(inFor() ? [['me', '이 멤버']] : []), ...MEMBERS.map((m) => [m.id, m.name])];
+const memberOpts = () => [...(inFor() ? [['me', '이 멤버']] : []), ...crew(DB.events[ui.item]).map((m) => [m.id, m.name])];
 const nameOf = (who) => ROLE[who] ?? who;
 const KINDS = ['답', '본 이벤트', '지표', '랜덤', '한 일', '날짜', '상황'];
 const OPS = { '=': '넣기', '+': '더하기', '-': '빼기', '*': '곱하기', '/': '나누기', '%': '나머지' };
