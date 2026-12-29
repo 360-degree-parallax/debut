@@ -64,8 +64,8 @@ it('기존 질문을 보호하고 이사 얘기를 꺼낸 갈래만 다시 연�
   expect(x.chat!.threads.some(v=>v.vars.casual==='f06')).toBe(choice==='daily-0');
  }
 });
-it('첫 이틀·8주 밖에서는 시작하지 않고 실제 참여자에게만 일정 문자를 준다',()=>{
- for(const d of [0,1,56]){
+it('첫 이틀과 108주 뒤에는 시작하지 않고 실제 참여자에게만 일정 문자를 준다',()=>{
+ for(const d of [0,1,756]){
   const s=setup(d);pulseCasual(s);
   expect(s.chat!.threads.some(t=>t.vars.casual)).toBe(false);
  }
@@ -132,5 +132,37 @@ it('어제 못 답한 카메라 안부는 수리 소식으로 닫고 이미 답�
   const ends=ch.threads.filter(t=>t.vars.casual==='end:p01');
   expect(ends.length).toBe(mode==='missed'?1:0);
   if(ends.length)expect(casualOptions(s,'T01')).toBeUndefined();
+ }
+});
+
+it('8주가 지나도 못 나온 안부가 이어서 오고 답할 수 있다',()=>{
+ for(const d of [56,57,120,755]){
+  const s=setup(d);pulseCasual(s);
+  const got=s.chat!.threads.filter(t=>t.vars.casual);
+  expect(got.some(t=>t.room==='group')).toBe(true);
+  const dm=got.find(t=>t.room!=='group')!;
+  expect(answerCasual(s,dm.id,0)).toBe(true);
+ }
+ // 8주 안에 이미 온 안부는 다시 오지 않는다
+ const s=setup(60),kept=bank.find(r=>r.id==='g07')!;
+ for(const r of bank)if(r.id!=='g07')s.chat!.used['casual:'+r.id]=20;
+ pulseCasual(s);
+ expect(s.chat!.threads.filter(t=>t.vars.casual).map(t=>t.vars.casual)).toEqual([kept.id]);
+});
+it('데뷔 전이라야 맞는 두 안부는 데뷔한 뒤에 오지 않는다',()=>{
+ for(const [debutDay,want] of [[undefined,true],[90,true],[60,false]] as const){
+  const s=setup(60);
+  if(debutDay)s.company.debutDay=debutDay;
+  for(const r of bank)if(!['p08','p20'].includes(r.id))s.chat!.used['casual:'+r.id]=20;
+  pulseCasual(s);
+  expect(s.chat!.threads.some(t=>t.vars.casual)).toBe(want);
+ }
+});
+it('답할 LINK를 기다리는 전화는 안부를 막지 않고, 울리거나 통화 중이면 막는다',()=>{
+ for(const [status,waiting,want] of [['ring',true,true],['ring',false,false],['live',false,false]] as const){
+  const s=setup();
+  s.chat!.call={script:'lk:phone02',member:'T02',status,at:s.day*1440+600,node:0,lines:[],...(waiting?{waitingForLink:true}:{})} as never;
+  pulseCasual(s);
+  expect(s.chat!.threads.some(t=>t.vars.casual),status+waiting).toBe(want);
  }
 });

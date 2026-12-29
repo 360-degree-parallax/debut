@@ -56,7 +56,7 @@ for (const r of roots) {
 }
 // ── 먼저 온 안부 · 단톡 잡담
 const C = Object.fromEntries(casual.map((r) => [r.id, r])), under = (r) => r.aside ?? r.after, rootOf = (r) => { const p = under(r); return p && C[p] ? rootOf(C[p]) : r; };
-const evC = {}, HOUR = '10시';
+const evC = {}, HOUR = '10시', BEFORE = new Set(['p08', 'p20']); // 게임(link-casual.ts)의 before와 같다
 for (const r of casual) if (rootOf(r) === r) {
   const ev = 'CASUAL/' + r.id, g = r.room === 'group';
   const people = [...new Set(r.lines.map((l) => l[0]))].filter((x) => NAME[x]).sort();
@@ -64,8 +64,9 @@ for (const r of casual) if (rootOf(r) === r) {
   if (r.tasks) c.push(T(`그날 ${people.map((p) => given(p)).join(' · ')} ${tt(r.tasks)}`));
   if (r.close) c.push(T(`${given(r.room)} 신뢰도 48 이상`));
   if (r.after) { if (!home[r.after]) throw Error('안부 앞 이야기를 못 찾음: ' + r.after); else c.push(T(`“${cut(bank[r.after].options[0][0])}” 고른 지 ${r.days ?? 2}일 지남`, at(home[r.after], 'daily-0', r.after)), r.after.endsWith('-08') && home[r.room + '-09'] && N('그 뒷이야기를 아직 내가 먼저 안 물음', at(home[r.room + '-09'], null, r.room + '-09'))); }
+  if (BEFORE.has(r.id)) c.push(T('데뷔 전'));
   const kind = r.tasks ? (g ? '일한 날 단톡' : '일한 날 먼저 온 톡') : r.after ? '앞 이야기의 뒷말' : g ? '단톡 잡담' : r.close ? '먼저 온 안부 · 가까워진 뒤' : '먼저 온 안부';
-  const e = put({ id: ev, area: 'LINK', lane: g ? '단톡' : NAME[r.room], sub: kind, order: casual.indexOf(r), title: cut(r.lines[0][1], 28), kind: g ? '단톡' : 'LINK', when: r.tasks ? 'DAY 3~56, 일한 날 오후 1시쯤' : r.after ? 'DAY 3~56 저녁 7시쯤' : g ? 'DAY 3~56 아침 8시쯤이나 오후 5시쯤' : `DAY 3~56 아침 ${HOUR}쯤`, day: [2, 55], who: people, cond: all(c), beats: [], src: 'game/data/link-casual.json' });
+  const e = put({ id: ev, area: 'LINK', lane: g ? '단톡' : NAME[r.room], sub: kind, order: casual.indexOf(r), title: cut(r.lines[0][1], 28), kind: g ? '단톡' : 'LINK', when: r.tasks ? 'DAY 3부터 일한 날 오후 1시쯤' : r.after ? 'DAY 3부터 저녁 7시쯤' : g ? 'DAY 3부터 아침 8시쯤이나 오후 5시쯤' : `DAY 3부터 ${BEFORE.has(r.id) ? '데뷔 전까지 ' : ''}아침 ${HOUR}쯤`, day: [2, null], who: people, cond: all(c), beats: [], src: 'game/data/link-casual.json' });
   evC[r.id] = e; e._add = (x, wait, cond) => {
     const M = who(x.room);
     e.beats.push({ id: x.id, kind: x.room === 'group' ? '단톡' : 'LINK', wait, cond, lines: x.lines.map((l) => [who(l[0]), txt(l[1])]), ask: x.options?.map((o, i) => ({ id: String(i), label: txt(o[0]), lines: say(M, o[1]) })) });
