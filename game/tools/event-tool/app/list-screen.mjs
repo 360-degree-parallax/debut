@@ -17,7 +17,10 @@ import { paint } from './frame.mjs';
 import { eventPage } from './event-page.mjs';
 import { backToStat } from './database.mjs';
 import { openWriter } from './writer.mjs';
-import { ASKS, EMPTY_LF, LENS, SCHEDS, SUBS, TRIGS, active, allRows, clearAll, fillLf, filterRows, lf, sortRows, whenCell } from './list-data.mjs';
+import { board, boardOn, boardOrder, groupNow, groupPick, setMode } from './board.mjs';
+import { inGroup } from './list-groups.mjs';
+import { GRADES, qualityMark } from './quality.mjs';
+import { ASKS, EMPTY_LF, LENS, QKINDS, QS, SCHEDS, SUBS, TRIGS, active, allRows, clearAll, fillLf, filterRows, lf, sortRows, whenCell } from './list-data.mjs';
 
 const FEW = 100;
 /** 낮은 화면(폰 가로)은 머리줄을 낮추고, 종류 · 멤버 거르기도 「거르기」 안에 둔다. list.css의 같은 조건과 맞춘다 */
@@ -29,7 +32,7 @@ let HEAD_H = 36;
 /** [열쇠, 머리, 폭, 정렬 열쇠]. 채널 · 배치 · 때는 한 칸(mg)에 모아 보인다 */
 const COLS = [
   ['no', '번호', '56px', 'no'], ['ch', '종류', '', 'ch'], ['pc', '배치 유형', '', 'place'], ['wh', '때', '', 'when'], ['sc', '일정 · 기준', '108px'], ['nm', '제목', 'minmax(160px,2fr)', 'title'],
-  ['fa', '멤버', '88px', 'who'], ['co', '나오는 조건', 'minmax(110px,.6fr)'], ['fx', '바뀌는 수치', 'minmax(180px,.6fr)'], ['asks', '선택', '48px', 'asks'], ['lines', '원고', '48px', 'lines'], ['links', '연결', '48px', 'links'],
+  ['q', '퀄리티', '56px', 'q'], ['fa', '멤버', '88px', 'who'], ['co', '나오는 조건', 'minmax(110px,.6fr)'], ['fx', '바뀌는 수치', 'minmax(180px,.6fr)'], ['asks', '선택', '48px', 'asks'], ['lines', '원고', '48px', 'lines'], ['links', '연결', '48px', 'links'],
 ];
 const MERGED = new Set(['ch', 'pc', 'wh']);
 const NUMS = new Set(['asks', 'lines', 'links']);
@@ -39,7 +42,7 @@ const firstLine = (v) => { for (const p of v.pages ?? []) for (const c of p.list
 const offCols = () => new Set(ui.lcols ?? ['sc']);
 /** 켜 둔 열. side = 오른쪽 칸이 열렸거나 좁은 화면 */
 function columns(side) {
-  const off = offCols(), on = COLS.filter(([k]) => (k === 'nm' || !off.has(k)) && (!side || MERGED.has(k) || ['nm', 'fa', ...(tight() ? [] : ['fx'])].includes(k)));
+  const off = offCols(), on = COLS.filter(([k]) => (k === 'nm' || !off.has(k)) && (!side || MERGED.has(k) || ['nm', 'q', 'fa', ...(tight() || innerWidth <= 1100 && !low() ? [] : ['fx'])].includes(k)));
   const parts = on.filter(([k]) => MERGED.has(k));
   const list = on.filter(([k]) => !MERGED.has(k)).map((c) => (side && c[0] === 'fa' ? ['fa', '멤버', '68px', 'who'] : side && c[0] === 'nm' ? ['nm', '제목', 'minmax(96px,1fr)', 'title'] : side && c[0] === 'fx' ? ['fx', '바뀌는 수치', 'minmax(96px,.8fr)'] : c));
   return parts.length ? [['mg', parts, side ? '150px' : '192px'], ...list] : list;
@@ -48,13 +51,13 @@ const minOf = (w) => Number(/\d+/.exec(w)[0]);
 const minWidth = (cols) => cols.reduce((n, c) => n + minOf(c[2]), 0) + (cols.length - 1) * 8 + 20;
 /** 지금 보이는 차례(오른쪽 칸의 ‹ ›와 ↑↓) */
 let order = [];
-export const listOrder = () => order;
+export const listOrder = () => (boardOn() ? boardOrder() : order);
 
 const VIEWKEY = 'debut.tool.views';
 const savedViews = () => { try { const l = JSON.parse(localStorage.getItem(VIEWKEY)); return Array.isArray(l) ? l : []; } catch { return []; } };
 const keepViews = (l) => { try { localStorage.setItem(VIEWKEY, JSON.stringify(l)); } catch { toast('저장한 보기를 이 브라우저에 남기지 못했어요.'); } };
 
-function changed() { ui.peek = null; ui.scroll.list = 0; paint(); }
+function changed() { ui.peek = null; ui.scroll.list = 0; ui.scroll.bc = {}; ui.bmore = {}; paint(); }
 /** 누른 단추 아래에 여는 칸. 다시 그려도 열려 있다 */
 let pop = null;
 function togglePop(key) { pop = pop === key ? null : key; paint(); }
@@ -63,7 +66,7 @@ addEventListener('keydown', (ev) => {
   if (pop && ev.key === 'Escape') { ev.stopImmediatePropagation(); pop = null; paint(); return; }
   if (ui.page !== '이벤트' || ui.view !== 'list' || ui.detail || !ui.sel || !['ArrowUp', 'ArrowDown'].includes(ev.key)) return;
   if (ev.target.closest?.('input,select,textarea,[contenteditable],[role=separator],.lpop,dialog') || ev.altKey || ev.ctrlKey || ev.metaKey) return;
-  const i = order.indexOf(ui.sel), to = order[i + (ev.key === 'ArrowUp' ? -1 : 1)];
+  const order = listOrder(), i = order.indexOf(ui.sel), to = order[i + (ev.key === 'ArrowUp' ? -1 : 1)];
   if (i < 0 || !to) return;
   ev.preventDefault(); ui.reveal = true; openEvent(to);
 }, true);
@@ -93,12 +96,19 @@ function whoRow() {
   const f = ui.f;
   return h('div.lwho' + (f.who ? '.on' : ''), { role: 'group', 'aria-label': '멤버' }, MEMBER_IDS.map((id) => h('button', { 'aria-label': NAME[id], title: NAME[id], 'aria-pressed': String(f.who === id), onclick: () => { f.who = f.who === id ? '' : id; changed(); } }, h('img', { src: DATA.faces[id], alt: '' }))));
 }
+/** 퀄리티 등급마다 몇 편인지. 누르면 그것만 */
+let quals = new Map();
+function qualityRow() {
+  const l = lf();
+  if (!l.q && !quals.size) return null;
+  return h('div.lqual' + (l.q ? '.on' : ''), { role: 'group', 'aria-label': '퀄리티' }, Object.entries(GRADES).map(([g, t]) => h('button', { title: `${g} ${t}`, 'aria-pressed': String(l.q === g), onclick: () => { l.q = l.q === g ? '' : g; changed(); } }, h('span.qg.q-' + g, {}, g), h('small', {}, comma(quals.get(g) ?? 0)))));
+}
 const oldButton = () => (olds > 0 || lf().old) && h('button.btn.soft.oldbtn', { 'aria-pressed': String(lf().old), onclick: () => { lf().old = !lf().old; changed(); } }, lf().old ? '옛 저장 숨기기' : `옛 저장 ${comma(olds)} 보기`);
 function morePop() {
   const l = lf(), f = ui.f, set = (k) => (v) => { l[k] = v; changed(); };
   const check = (label, on, fn) => h('label.check', {}, h('input', { type: 'checkbox', checked: on, onchange() { fn(this.checked); changed(); } }), label);
   const places = h('div.chips.only', { role: 'group', 'aria-label': '배치 유형' }, [['', '전체'], ...Object.entries(TYPES)].map(([k, t]) => h('button' + (f.place === k ? '.on' : ''), { 'aria-pressed': String(f.place === k), onclick: () => { f.place = k; changed(); } }, t)));
-  return [short() && h('div.wide', {}, kindRow(), whoRow(), oldButton()), h('div.wide', {}, places), field('세부', howSelect()), fxFields(),
+  return [short() && h('div.wide', {}, !boardOn() && kindRow(), whoRow(), oldButton()), h('div.wide', {}, places), field('퀄리티', pick('퀄리티', l.q, [['', '모두'], ...QS], set('q'))), field('낮은 까닭', pick('낮은 까닭', l.qk, [['', '모두'], ...QKINDS], set('qk'))), field('세부', howSelect()), fxFields(),
     check('조건을 추가할 수 있는 이벤트', l.gate, (x) => { l.gate = x; }), field('일정 방식', pick('일정 방식', l.sched, [['', '모두'], ...SCHEDS.map((x) => [x, x])], set('sched'))),
     field('발생 기준', pick('발생 기준', l.trig, [['', '모두'], ...TRIGS.map((x) => [x, x])], set('trig'))),
     field('주차', pick('주차', String(l.wk), [['', '모두'], ...Array.from({ length: 108 }, (_, i) => [String(i + 1), `${i + 1}주`])], set('wk'))),
@@ -110,11 +120,11 @@ function morePop() {
 }
 function viewsPop() {
   const views = savedViews(), name = h('input', { type: 'text', 'aria-label': '보기 이름', placeholder: '보기 이름', maxLength: 24 });
-  const apply = (v) => { clearAll(); Object.assign(ui.f, v.f); ui.lf = fillLf(v.lf); ui.lsort = v.sort ?? ''; pop = null; changed(); };
+  const apply = (v) => { clearAll(); Object.assign(ui.f, v.f); ui.lf = fillLf(v.lf); ui.lsort = v.sort ?? ''; ui.lmode = v.mode ?? 'table'; /* 보드가 생기기 전에 저장한 것은 표였다 */ pop = null; changed(); };
   const save = () => {
     const n = name.value.trim(); if (!n) return name.focus();
     const f = Object.fromEntries(['how', 'place', 'ch', 'who', 'edit', 'week'].map((k) => [k, ui.f[k]]));
-    keepViews([...views.filter((v) => v.name !== n), { name: n, f, lf: { ...lf() }, sort: ui.lsort ?? '' }]); toast('보기를 저장했어요.'); paint();
+    keepViews([...views.filter((v) => v.name !== n), { name: n, f, lf: { ...lf() }, sort: ui.lsort ?? '', mode: boardOn() ? 'board' : 'table' }]); toast('보기를 저장했어요.'); paint();
   };
   name.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing) save(); });
   return [h('button.row1', { onclick: () => { clearAll(); ui.lf = { ...EMPTY_LF }; ui.lsort = ''; pop = null; changed(); } }, '전체'),
@@ -134,12 +144,13 @@ function popButton(key, label, on) {
 /** 「거르기」 안에만 있는 것 가운데 걸린 개수 */
 function moreCount() {
   const l = lf(), f = ui.f;
-  return ['gate', 'sched', 'trig', 'wk', 'spot', 'cs', 'asks', 'len', 'nocond', 'broken', 'noold', 'fx', 'sub'].filter((k) => l[k]).length + [f.edit, f.place, f.how].filter(Boolean).length;
+  return ['gate', 'sched', 'trig', 'wk', 'spot', 'cs', 'asks', 'len', 'q', 'qk', 'nocond', 'broken', 'noold', 'fx', 'sub'].filter((k) => l[k]).length + [f.edit, f.place, f.how].filter(Boolean).length;
 }
-const moreButton = () => { const n = short() ? active().length : moreCount(); return popButton('more', n ? `거르기 ${n}` : '거르기', !!n); };
-const filterRow = () => h('div.howrow', {}, kindRow(), whoRow(), moreButton(), oldButton());
+const moreButton = () => { const n = short() ? active().filter((x) => !boardOn() || x.key !== 'grp').length : moreCount(); return popButton('more', n ? `거르기 ${n}` : '거르기', !!n); };
+const filterRow = (pickGroup) => h('div.howrow', {}, boardOn() ? pickGroup : kindRow(), whoRow(), !boardOn() && qualityRow(), moreButton(), oldButton());
+const modeRow = () => h('div.seg.modes', { role: 'group', 'aria-label': '보기 방식' }, [['board', '보드'], ['table', '표']].map(([k, t]) => h('button' + (boardOn() === (k === 'board') ? '.on' : ''), { 'aria-pressed': String(boardOn() === (k === 'board')), onclick: () => { pop = null; setMode(k); } }, t)));
 function chipRow() {
-  const on = active(), l = lf();
+  const on = active().filter((x) => !boardOn() || x.key !== 'grp'), l = lf();
   if (!on.length) return null;
   return h('div.chiprow', {}, on.map((x) => h('button.fchip' + (x.key === 'week' ? '.weekchip' : ''), { 'aria-label': x.key === 'week' ? '주 거르기 풀기' : `${x.name} ${x.label} 거르기 풀기`, onclick: () => { x.clear(); changed(); } },
     x.key === 'week' ? (ui.f.week === 'none' ? '주가 없는 것만' : `${ui.f.week}주만`) : [h('small', {}, x.name), x.label], icon('x'))),
@@ -168,6 +179,7 @@ function cell(key, r, parts, side) {
     const mark = v.old ? '옛 저장' : !placed(v) && !fed.has(v.id) && '안 놓음', c = r.e.cat;
     return h('span.cnm', {}, h('b', { title: `${v.title}\n${v.when} · ${v.kind}` }, v.title), c && c !== 'main' && h('span.tag.br-' + c, {}, CATS[c]), v.for && h('span.tag.for', {}, `${v.for.length}명`), mark && h('span.tag' + (mark === '옛 저장' ? '' : '.k-지표'), {}, mark), !side && h('span.csay', { 'aria-hidden': 'true' }, firstLine(v)));
   }
+  if (key === 'q') return h('span.cq', {}, qualityMark(r.q));
   if (key === 'fa') return h('span', {}, faces(r));
   if (key === 'co') return condCell(r);
   if (key === 'fx') return h('span.cfx', {}, fxChips(v, 2));
@@ -219,21 +231,24 @@ export function listScreen(box) {
   const word = ui.q.trim().toLowerCase();
   // 찾는 말은 목록과 같은 색인으로(entries.passes의 글 색인)
   const match = (r) => !word || passes(r.e, {}, word);
-  const hits = sortRows(filterRows(all, match), ui.lsort);
+  // 보드는 묶음을 뺀 줄로 왼쪽 비율을 세고, 고른 묶음만 칸에 놓는다
+  const asBoard = boardOn(), base = asBoard && sortRows(filterRows(all, match, ui.f, { ...lf(), grp: '' }), ui.lsort);
+  const hits = asBoard ? base.filter((r) => inGroup(groupNow(), r) || r.id === ui.peek || r.id === ui.sel && ui.panel) : sortRows(filterRows(all, match), ui.lsort);
   // 종류 상자의 개수는 종류 거르기를 빼고 센다
   kinds = filterRows(all, match, { ...ui.f, ch: '' }).reduce((m, r) => m.set(r.e.ch, (m.get(r.e.ch) ?? 0) + 1), new Map());
+  quals = filterRows(all, match, ui.f, { ...lf(), q: '' }).reduce((m, r) => (r.q ? m.set(r.q.g, (m.get(r.q.g) ?? 0) + 1) : m), new Map());
   olds = filterRows(all, match, ui.f, { ...lf(), old: true }).filter((r) => r.v.old).length;
   const total = lf().old ? all.length : all.filter((r) => !r.v.old).length;
   order = hits.map((r) => r.id);
   // 다 보이는 열이 안 들어가면 좁은 표(가로로 밀지 않게)
   const side = innerWidth < 1000 || !!ui.panel || (!!box.clientWidth && box.clientWidth < minWidth(columns(false)) + 16);
-  const t = table(hits, side);
+  const wide = !low() && innerWidth >= 1000 && !ui.panel, t = asBoard ? board(base, hits, wide) : table(hits, side);
   const count = h('small', {}, `${comma(hits.length)}${hits.length < total ? ` / ${comma(total)}` : ''} · 읽기 예상 ${timeText(reading(hits.map((r) => r.e)))}`);
-  const list = h('div.list', {}, h('div.lhead', {}, h('h2', {}, '이벤트', count),
-    popButton('views', tight() ? '보기' : '저장된 보기'), !tight() && popButton('cols', '열'),
+  const list = h('div.list', {}, h('div.lhead', {}, h('h2' + (asBoard && low() ? '.hide' : ''), {}, '이벤트', count), asBoard && low() && groupPick(base),
+    popButton('views', tight() || low() && innerWidth < 760 ? '보기' : '저장된 보기'), !asBoard && !tight() && popButton('cols', '열'), modeRow(),
     h('button.btn.soft' + (ui.multi ? '.on' : ''), { 'aria-pressed': String(ui.multi), onclick: () => { if (ui.multi) return clearPicks(); ui.multi = true; paint(); } }, '여러 개'),
     short() && moreButton(),
-    h('button.btn.main', { onclick: () => openWriter({ day: ui.day }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트'))), short() ? null : filterRow(), chipRow(), t.ul);
+    h('button.btn.main', { onclick: () => openWriter({ day: ui.day }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트'))), short() ? asBoard && !low() && h('div.howrow', {}, groupPick(base)) : filterRow(!wide && asBoard && groupPick(base)), chipRow(), t.ul);
   const detail = h('div.detail', { tabIndex: -1 });
   const key = '이벤트' + ui.item;
   if (ui.detail) {

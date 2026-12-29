@@ -132,7 +132,7 @@ function infoText(d, st, weeks) {
 
 // ── 가기
 function toWeek(w) { setWeek(w); ui.scroll.week = 0; setView('week'); }
-function toList(f) { state().pop = ''; Object.assign(ui.f, f); ui.scroll.list = 0; setView('list'); }
+function toList(f) { state().pop = ''; Object.assign(ui.f, f); ui.lmode = 'table'; ui.scroll.list = 0; setView('list'); }
 
 // ── 그리기
 let box = null;

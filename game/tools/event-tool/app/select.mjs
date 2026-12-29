@@ -9,6 +9,7 @@ import { check, move, toMinute } from './time.mjs';
 import { bar, close, hooks, openPane, post } from './panel.mjs';
 import { avatar, sel } from './form.mjs';
 import { paint, paintRest } from './frame.mjs';
+import { gradeButtons, setQuality } from './quality.mjs';
 
 /** 하나 고르기: 여러 개 고른 것은 풀고 오른쪽 칸을 연다 */
 function openEvent(id) {
@@ -56,6 +57,7 @@ function showPicks() {
       hooks.pickDay && h('div.foot', {}, h('button.btn.main', { onclick: () => hooks.pickDay([...ui.picks]) }, '날 옮기기')),
       h('div.bulk', {}, h('h3', {}, '시간대와 시각'), h('div.row', {}, sel('바꿀 시간대', to.spot, [['', '시간대 그대로'], ...Object.entries(SPOTS)], (s) => { to.spot = s; }), time)),
       h('div.foot', {}, h('button.btn.line', { onclick: go }, '시간 바꾸기')),
+      h('h3', {}, '퀄리티'), gradeButtons(null, (g) => { if (setQuality(list.map((v) => v.id), g)) { toast(`${list.length}개를 ${g}로 매겼어요.`); paint(); } }),
       h('h3', {}, '고른 것'), list.slice(0, 30).map((v) => h('button.go', { onclick: () => { ui.picks.delete(v.id); showPicks(); paint(); }, title: '고른 것에서 빼기' }, avatar(v), h('span', {}, h('b', {}, v.title), h('small', {}, whyStuck(v) || v.when)))),
       list.length > 30 && h('p.none', {}, `${list.length - 30}개 더 있어요.`))] };
     return kept.kids;

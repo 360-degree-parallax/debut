@@ -31,7 +31,7 @@ const short = (sha) => sha?.slice(0, 8) ?? '확인 안 됨';
 const out = (url, cls, ...kids) => h('a' + cls, { href: url, target: '_blank', rel: 'noopener' }, ...kids);
 const pct = (n, max) => `width:${max ? Math.max(n ? 1 : 0, (n / max) * 100) : 0}%`;
 const mins = ({ min, max }) => { const a = Math.round(min / 60), b = Math.round(max / 60); return a === b ? `${b}분` : `${a}~${b}분`; };
-const toList = (f, more = {}) => { Object.assign(ui.f, { how: '', place: '', ch: '', who: '', week: '', edit: false }, f); Object.assign(ui, { lf: { ...EMPTY_LF, ...more }, q: '', sel: null, item: null, peek: null }); ui.scroll.list = 0; setView('list'); };
+const toList = (f, more = {}) => { Object.assign(ui.f, { how: '', place: '', ch: '', who: '', week: '', edit: false }, f); Object.assign(ui, { lf: { ...EMPTY_LF, ...more }, lmode: 'table', q: '', sel: null, item: null, peek: null }); ui.scroll.list = 0; setView('list'); };
 const toCheck = (tab = '') => { ui.check = tab; ui.rv = null; ui.scroll.check = 0; show('검수'); };
 
 // ── 거르기: 「조치 필요」와 로드맵에만 건다

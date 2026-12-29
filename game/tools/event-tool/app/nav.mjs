@@ -46,7 +46,7 @@ function reveal(id) {
 // 주소 = 화면(v) · 연 이벤트(e) · 대시보드 문제(i) · 데이터베이스 탭과 고른 것(d, o). 새 탭에서 그대로 열린다.
 // 거르기 · 정렬 · 스크롤 · 주차 · 날짜 · 고른 줄은 주소에 넣지 않고 방문 기록(state.c)에 담아 뒤로 갈 때 되돌린다.
 const PAGE = { dash: '대시보드', check: '검수', db: '데이터베이스' };
-const CTX = ['dash', 'check', 'cq', 'cmine', 'cfold', 'rv', 'rq', 'db', 'dbItem', 'dbq', 'dbf', 'srFile', 'srAt', 'setAt', 'setPage', 'mbView', 'relView', 'mbStat', 'f', 'q', 'lf', 'lsort', 'map', 'chip', 'item', 'sel', 'detail', 'peek', 'pick', 'scroll'];
+const CTX = ['dash', 'check', 'cq', 'cmine', 'cfold', 'rv', 'rq', 'db', 'dbItem', 'dbq', 'dbf', 'srFile', 'srAt', 'setAt', 'setPage', 'mbView', 'relView', 'mbStat', 'f', 'q', 'lf', 'lsort', 'lmode', 'bcols', 'bedit', 'btab', 'map', 'chip', 'item', 'sel', 'detail', 'peek', 'pick', 'scroll'];
 const here = () => {
   const v = ui.page === '이벤트' ? ui.view : ui.page === '검수' ? 'check' : ui.page === '대시보드' ? 'dash' : 'db';
   return { v, e: ui.paneId && EV.has(ui.paneId) ? ui.paneId : '', i: v === 'dash' && ui.dash?.id || '', db: v === 'db' ? ui.db : '', o: v === 'db' && ['멤버', '지표'].includes(ui.db) && ui.dbItem || '', d: ui.day };
