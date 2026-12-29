@@ -61,7 +61,7 @@ const josaI = (w) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '이' : '가'
 const WHO = { A: 0, B: 1 };
 function pairScene(p, i, a, b) {
   const who = (l) => (l.who in WHO ? [a, b][WHO[l.who]] : l.who === '나' ? '나' : '');
-  return h('article', {}, h('header', {}, textCell(PAIR, [i, 'title'], '장면 제목'), h('small', {}, p.place ?? ''), p.status !== undefined && ready(PAIR, [i, 'status'], p.id)), p.lines.map((l, k) => h('div.pl', {}, h('b', {}, who(l)), l.who in WHO ? h('div', {}, ['casual', 'polite'].map((f) => h('label', {}, h('small', {}, f === 'casual' ? '형일 때' : '동생일 때'), textCell(PAIR, [i, 'lines', k, f], `${who(l)} ${f === 'casual' ? '반말' : '해요체'}`)))) : textCell(PAIR, [i, 'lines', k, 'text'], l.who === '나' ? '내 말' : '지문'))));
+  return h('article', {}, h('header', {}, textCell(PAIR, [i, 'title'], '장면 제목'), h('small', {}, p.place ?? ''), p.status !== undefined && ready(PAIR, [i, 'status'], p.id)), p.lines.map((l, k) => h('div.pl', {}, h('b', {}, who(l)), l.who in WHO ? h('div', {}, ['casual', 'polite'].map((f) => h('label', {}, h('small', {}, f === 'casual' ? '동생·동갑에게' : '형에게'), textCell(PAIR, [i, 'lines', k, f], `${who(l)} ${f === 'casual' ? '반말' : '해요체'}`)))) : textCell(PAIR, [i, 'lines', k, 'text'], l.who === '나' ? '내 말' : '지문'))));
 }
 function team(m) {
   const all = types(), me = all.find((t) => t.id === typeOf(m.id)), pairs = src().json[PAIR], duo = src().json[DUO];
@@ -73,7 +73,7 @@ function team(m) {
       h('div.rels', {}, RELS.map((r) => { const n = list.filter(({ p }) => p.rel === r).length, on = open === r; return h('button' + (on ? '.on' : ''), { disabled: !n, 'aria-expanded': n ? String(on) : null, onclick: () => go({ relOpen: on ? null : `${t.id}|${r}` }) }, r, h('small', {}, n ? `${n}편` : '없음')); })),
       open && h('div.scenes', {}, list.filter(({ p }) => p.rel === open).map(({ p, i }) => pairScene(p, i, ko(a.name), a.id === b.id ? `${ko(b.name)} (동생)` : ko(b.name)))));
   };
-  return [h('div.typerow', {}, all.map((t) => h('div' + (t === me ? '.on' : ''), {}, control(fieldAt(TYPES, ['types', t.i, 'name'])), control(fieldAt(TYPES, ['types', t.i, 'does']))))), h('p.relnote', {}, `「${ko(me.name)}」 ${me.who.length}명이 같이 쓰는 글이에요. 첫 팀끼리는 전용 장면이 나오고, 이 글은 아직 게임에 나오지 않아요.`), h('div.pairs', {}, all.map(card))];
+  return [h('div.typerow', {}, all.map((t) => h('div' + (t === me ? '.on' : ''), {}, control(fieldAt(TYPES, ['types', t.i, 'name'])), control(fieldAt(TYPES, ['types', t.i, 'does']))))), h('p.relnote', {}, `「${ko(me.name)}」 ${me.who.length}명이 같이 쓰는 글이에요. 첫 팀끼리는 전용 장면이 나와요. 다른 짝은 관계와 일정이 맞으면 확정된 공통 장면이 나와요.`), h('div.pairs', {}, all.map(card))];
 }
 function calls(m) {
   const f = (p) => FIELDS.filter(p), others = CAST.filter((x) => x.first && x.id !== m.id);
