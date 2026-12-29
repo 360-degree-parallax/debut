@@ -212,10 +212,13 @@ try {
     const jointNight = async () => {
       p = await open('jointNight'); assert.equal((await save()).eve.act, 'joint');
       await (await eveRow()).click(); await ask('duo');
-      // 다른 톡 사이는 같은 톡의 말풍선 사이보다 넓다
-      const gaps = await p.locator('.lkx-room .chat-log .brow').evaluateAll((x) => x.flatMap((e) => { const a = e.previousElementSibling; return a?.matches('.brow') ? [[e.matches('.apart'), e.offsetTop - a.offsetTop - a.offsetHeight]] : []; }));
-      const far = gaps.filter((g) => g[0]).map((g) => g[1]), near = gaps.filter((g) => !g[0]).map((g) => g[1]);
-      assert.ok(far.length && near.length && Math.min(...far) >= Math.max(...near) + 8, '톡 사이 간격 ' + JSON.stringify(gaps));
+      // 다른 톡이 시작되는 자리에는 「오늘 21:00」처럼 날과 시각이 보인다
+      const marks = await p.locator('.lkx-room .chat-log .chat-date').allInnerTexts();
+      assert.ok(await p.locator('.lkx-room .chat-date.mid').count(), '톡 사이 시각이 없음');
+      for (const m of marks) assert.match(m, /^(오늘|어제|DAY \d+) \d{1,2}:\d\d$/);
+      assert.equal(marks.at(-1), '오늘 21:00'); assert.equal(new Set(marks).size, marks.length, '같은 시각이 두 번 ' + marks);
+      const [wide, tall] = await p.locator('.lkx-room .chat-date>span').last().evaluate((e) => [e.offsetWidth, e.offsetHeight]);
+      assert.ok(wide < 110 && tall < 32, `시각 칸이 벌어짐 ${wide}×${tall}`);
       await shot('09e-night-joint', '.lkx-answers'); await say('duo').click(); await done(); await shot('09f-night-joint-done');
     };
     if (process.env.ONLY === 'lesson') return lessonNight();

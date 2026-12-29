@@ -567,10 +567,13 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
           const fresh = !!line && line === live?.line;
           const d = Math.floor(b.at / 1440);
           const chip = !isNote(b) && b.at >= 0 && (i === 0 || Math.floor(out[i - 1]!.at / 1440) !== d);
+          // 다른 톡이 시작되면 날짜 표시와 같은 모양으로 그 시각을 넣음. 앞 톡과 같은 시각이면 살짝 띄우기만
+          const said = isNote(b) || chip ? undefined : all.slice(0, i).reverse().find((x) => !isNote(x));
+          const other = !!said && talkOf(said) !== talkOf(b), mark = other && b.at >= 0 && Math.floor(said!.at) !== Math.floor(b.at);
           const missed = isMissed(b);
           return (
             <Fragment key={b.key}>
-              {chip && <p class="chat-date"><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`}</span></p>}
+              {(chip || mark) && <p class={'chat-date' + (mark ? ' mid' : '')}><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`} <Clock min={b.at} /></span></p>}
               {pendingTicket&&b.key===ticketId+'#0'&&<span class="ticket-start" aria-hidden="true"/>}
               {sunThread&&b.key===ticketId+'#'+(sunThread.vars.follow?2:sunday.intro.length+2)&&<span class="ticket-reply" aria-hidden="true"/>}
               {b.key===pollId+'#0'&&<span class="lunch-start" aria-hidden="true"/>}
@@ -580,7 +583,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
                 <MissedCard s={s} member={room} redial={redialFor(b.thread!)} busy={redialBusy} />
                 <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span>
               </div> : b.meta===pollId ? <SaturdayPoll reading={seq.more} s={s} run={run} onVote={()=>setVotedHere(true)}/> :
-              <><BubbleView s={s} b={b} openShot={openAlbum} reactionOpen={reactionKey===b.key} onReaction={reactionControls(b)} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={!isMissed(all[i - 1]) && (chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from)} />
+              <><BubbleView s={s} b={b} openShot={openAlbum} reactionOpen={reactionKey===b.key} onReaction={reactionControls(b)} apart={other && !mark} timed={chip || mark} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={!isMissed(all[i - 1]) && (chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from)} />
               {b.inc && <AnswerMark s={s} inc={b.inc} room={room} />}
               {line?.fx && b.from === 'manager' && !(fresh && typing) && <ReplyMark s={s} room={room} fx={line.fx} live={fresh} numbers={readResultLines()} />}</>}
               {b.msg && choicesFor(b.key)}
@@ -657,6 +660,8 @@ function Answers({ note, children }: { note?: string; children: ComponentChildre
 }
 
 const isMissed = (b?: Bubble) => !!b && b.lineIndex === 0 && b.thread?.kind === 'call' && b.thread.id.endsWith(':missed');
+/** 같은 톡인지 가리는 값. 대화가 아닌 연락은 온 시각으로 나눔 */
+const talkOf = (b: Bubble) => b.thread?.id ?? 'm' + b.at;
 const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system' && !b.msg));
 
 /** 고른 답 말풍선의 바탕(멤버 색을 흰 글이 읽히게 짙게) */
@@ -684,7 +689,7 @@ function ChatAvatar({s,id,size}:{s:GameState;id:string;size:number}){
   return <Pfp link who={id} kind={kind} size={size}/>;
 }
 
-function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, onReaction, reactionOpen, openShot }: { openShot?: (id: string) => void; s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean; reactionOpen?: boolean; onReaction?: {toggle:()=>void; pick:(reaction:LinkLifeReaction)=>void} }) {
+function BubbleView({ s, b, apart, timed, prev, next, unread, typeIt, onTyped, face = true, onReaction, reactionOpen, openShot }: { openShot?: (id: string) => void; s: GameState; b: Bubble; /** 앞 말풍선과 다른 톡(시각 표시가 없을 때) */ apart?: boolean; /** 바로 위에 같은 시각이 보임 */ timed?: boolean; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean; reactionOpen?: boolean; onReaction?: {toggle:()=>void; pick:(reaction:LinkLifeReaction)=>void} }) {
   if(b.thread?.kind==='call'&&b.thread.status==='done'&&!b.thread.vars._redial){
     const t=b.thread;
     return <details class="ph-history"><summary><Clock min={t.at}/> 통화 기록　⌄</summary>
@@ -708,11 +713,8 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
   const who = mine ? '' : b.msg ? (isMember(s, b.from) ? roomName(s, b.from) : '알림') : b.meta && b.from === 'junk' ? b.meta : roomName(s, b.from);
   const head = !prev || isNote(prev) || prev.from !== b.from;
   const tail = !next || isNote(next) || next.from !== b.from;
-  // 바로 앞 말풍선과 다른 톡이면 살짝 띄움(대화가 아닌 연락은 온 시각으로 나눔)
-  const talkOf = (x: Bubble) => x.thread?.id ?? 'm' + x.at;
-  const apart = !!prev && !isNote(prev) && talkOf(prev) !== talkOf(b);
   const clock=b.thread?.id===pollId && b.meta==='lunch-reply'?10*60+32:b.at;
-  const time = tail ? <span class="t">{dayLabel(s, b.at)}<Clock min={clock} /></span> : null;
+  const time = tail && !timed ? <span class="t">{dayLabel(s, b.at)}<Clock min={clock} /></span> : null;
   return (
     <div class={`brow ${b.thread?.id===pollId?'lunch-line':''} ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${apart ? 'apart' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && (unread || time) && <span class="b-meta">{unread && <b class="b-unr" aria-label="상대가 아직 안 읽음">1</b>}{time}</span>}
