@@ -20,7 +20,7 @@ try {
   const errors = [], open = async (width, height) => {
     const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' }), p = await c.newPage();
     p.setDefaultTimeout(10000); p.on('pageerror', (e) => errors.push(`${width} ${e.message}`));
-    await p.goto(pathToFileURL(html).href); await p.waitForFunction(() => window.TOOL);
+    await p.goto(pathToFileURL(html).href + '#v=week'); await p.waitForFunction(() => window.TOOL);
     return { c, p, by: (name, role = 'button') => p.getByRole(role, { name, exact: true }), mine: () => p.evaluate(() => TOOL.mine), show: (ui) => p.evaluate((x) => { Object.assign(TOOL.ui, x); TOOL.show('데이터베이스'); }, ui), shot: (n) => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/set-${width}-${n}.png` }) };
   };
   const { c, p, by, mine, show, shot } = await open(1363, 800);

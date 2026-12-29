@@ -19,7 +19,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   // 그림은 재는 것과 상관없어 비워 둔다
   await page.route('http://tool.test/**', (r) => (new URL(r.request().url()).pathname === '/events.html' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: readFileSync(html) }) : r.fulfill({ status: 204 })));
-  await page.goto('http://tool.test/events.html'); await page.waitForFunction(() => window.TOOL);
+  await page.goto('http://tool.test/events.html#v=week'); await page.waitForFunction(() => window.TOOL);
   const had = await page.evaluate(() => TOOL.EV.size), add = Math.max(1, SIZE - had);
   await page.evaluate((add) => {
     const events = {}, days = {};

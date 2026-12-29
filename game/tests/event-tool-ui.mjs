@@ -22,7 +22,7 @@ const server = createServer((q, r) => {
   file ? r.writeHead(200, { 'content-type': TYPE[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file)) : r.writeHead(404).end();
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const url = `http://127.0.0.1:${server.address().port}/events.html`;
+const url = `http://127.0.0.1:${server.address().port}/events.html#v=week`;
 
 /** 「새 이벤트」 창: 집필 화면의 「기간 · 앞 이벤트로 시작」으로 연다 */
 const newBox = async (by) => { await by('새 이벤트').click(); await by('기간 · 앞 이벤트로 시작').click(); };
@@ -94,7 +94,7 @@ try {
   // ── 처음부터 끝까지
   const { c, p, shot, by, mine } = await open(1363, 800);
   const list = async (page = p) => { await page.getByRole('button', { name: '이벤트', exact: true }).click(); await page.getByRole('button', { name: '이벤트 목록', exact: true }).click(); };
-  assert.deepEqual(await p.locator('.top .tabs button').allTextContents(), ['이벤트', '데이터베이스', '검수']);
+  assert.deepEqual(await p.locator('.top .tabs button').allTextContents(), ['대시보드', '이벤트', '데이터베이스', '검수']);
   const views = await p.locator('.viewbar .vtabs button').allTextContents();
   assert.deepEqual(views, ['로드맵', '캘린더', '타임라인', '이벤트 목록', '플로우']);
   await by('플로우').click(); await shot('map');

@@ -18,7 +18,7 @@ const server = createServer((q, r) => {
   file ? r.writeHead(200, { 'content-type': TYPE[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file)) : r.writeHead(path === '/favicon.ico' ? 204 : 404).end();
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const url = `http://127.0.0.1:${server.address().port}/events.html`;
+const url = `http://127.0.0.1:${server.address().port}/events.html#v=week`;
 
 // 조건 분기 · 지표 바꾸기가 섞인 이벤트(2주 화)
 const BRANCH = { c: 'if', stat: 'vocal', who: 'T01', arms: [{ id: 'a1', min: 60 }, { id: 'a2' }] }, SET = { c: 'set', stat: 'vocal', who: 'T01', op: '+', a: 3 };

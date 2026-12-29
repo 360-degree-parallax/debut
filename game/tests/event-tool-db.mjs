@@ -29,7 +29,7 @@ try {
     p.on('pageerror', (e) => errors.push(`${width} ${e.message}`));
     p.on('console', (m) => m.type() === 'error' && errors.push(`${width} ${m.text()}`));
     if (saved) await c.addInitScript((x) => { if (!localStorage.getItem('debut.tool.2')) localStorage.setItem('debut.tool.2', x); }, saved);
-    await p.goto(`http://127.0.0.1:${server.address().port}/events.html`); await p.waitForFunction(() => window.TOOL);
+    await p.goto(`http://127.0.0.1:${server.address().port}/events.html#v=week`); await p.waitForFunction(() => window.TOOL);
     const by = (name, role = 'button') => p.getByRole(role, { name, exact: true });
     return { c, p, by, mine: () => p.evaluate(() => TOOL.mine), shot: (name) => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/db-${width}x${height}-${name}.png` }) };
   };

@@ -28,7 +28,7 @@ try {
     const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', deviceScaleFactor: process.env.SHOT ? 2 : 1 }), p = await c.newPage();
     await c.addInitScript((x) => { if (!localStorage.getItem('debut.tool.2')) localStorage.setItem('debut.tool.2', x); }, JSON.stringify({ events: { 'e.lv': NEW } }));
     p.setDefaultTimeout(15000); p.on('pageerror', (e) => errors.push(`${width} ${e.message}`));
-    const load = async () => { await p.goto(`http://127.0.0.1:${server.address().port}/events.html`); await p.waitForFunction(() => window.TOOL); };
+    const load = async () => { await p.goto(`http://127.0.0.1:${server.address().port}/events.html#v=week`); await p.waitForFunction(() => window.TOOL); };
     const show = (kind, id) => p.evaluate((x) => TOOL.openItem(...x), [kind, id]);
     const shot = (name) => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/level-${width}x${height}-${name}.png` });
     const cond = () => p.evaluate(() => TOOL.mine.events['e.lv'].cond);

@@ -1,4 +1,5 @@
 // 이벤트 목록의 줄과 거르기. 수치 글은 time.mjs readFx · db-count.mjs reader로만 읽는다.
+import { kindOf } from './dash-count.mjs';
 import { canAddCondition } from './list-can.mjs';
 import { plain } from './dom.mjs';
 import { DATA, MEMBERS, NAME, SPOTS, WEEK, deep, optsOf } from './data.mjs';
@@ -82,7 +83,7 @@ export function allRows() {
 }
 
 // ── 거르기. ui.f(다른 화면과 함께 씀: how · place · ch · who · week)와 ui.lf(목록만)
-export const EMPTY_LF = { gate: false, sub: '', sched: '', trig: '', spot: '', wk: '', cs: '', fx: '', fxWho: '', fxDir: '', asks: '', len: '', nocond: false, broken: false, noold: false, old: false, any: false };
+export const EMPTY_LF = { gate: false, kind: '', sub: '', sched: '', trig: '', spot: '', wk: '', cs: '', fx: '', fxWho: '', fxDir: '', asks: '', len: '', nocond: false, broken: false, noold: false, old: false, any: false };
 export const lf = () => (ui.lf ??= { ...EMPTY_LF });
 /** 낡은 자리에 남은 저장된 값이 모자라도 채운다 */
 export const fillLf = (x) => ({ ...EMPTY_LF, ...x });
@@ -98,6 +99,7 @@ export function active(f = ui.f, l = lf()) {
   if (f.who) add('who', '멤버', NAME[f.who], (r) => r.who.includes(f.who), F('who'));
   if (f.edit) add('edit', '옮길 수 있는 것', '만', (r) => r.e.t.edit, F('edit'));
   if (f.week) add('week', '주', f.week === 'none' ? '없는 것' : `${f.week}주`, (r) => (f.week === 'none' ? !r.v.old && !r.weeks.length : r.weeks.includes(f.week)), F('week'));
+  if (l.kind) add('kind', '제작 갈래', l.kind, (r) => kindOf(r.e) === l.kind, L('kind'));
   if (l.gate) add('gate', '조건 추가', '가능', (r) => canAddCondition(r.v), L('gate'));
   if (l.sched) add('sched', '일정 방식', l.sched, (r) => r.sched === l.sched, L('sched'));
   if (l.trig) add('trig', '발생 기준', l.trig, (r) => r.trig === l.trig, L('trig'));

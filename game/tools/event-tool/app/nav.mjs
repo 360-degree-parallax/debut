@@ -40,8 +40,8 @@ function reveal(id) {
 }
 
 // ── 주소와 뒤로 가기
-const PAGE = { check: '검수', db: '데이터베이스' };
-const here = () => ({ v: ui.page === '이벤트' ? ui.view : ui.page === '검수' ? 'check' : 'db', e: ui.paneId && EV.has(ui.paneId) ? ui.paneId : '', d: ui.day });
+const PAGE = { dash: '대시보드', check: '검수', db: '데이터베이스' };
+const here = () => ({ v: ui.page === '이벤트' ? ui.view : ui.page === '검수' ? 'check' : ui.page === '대시보드' ? 'dash' : 'db', e: ui.paneId && EV.has(ui.paneId) ? ui.paneId : '', d: ui.day });
 const hashOf = ({ v, e }) => `#v=${v}${e ? `&e=${encodeURIComponent(e)}` : ''}`;
 const linkTo = (id) => location.href.split('#')[0] + hashOf({ v: ui.view, e: id });
 let last = null, waiting = false;

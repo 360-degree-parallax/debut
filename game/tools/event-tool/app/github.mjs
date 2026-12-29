@@ -66,4 +66,4 @@ function sendLine(n) {
     rec.stage !== 'live' && h('button.btn.line', { onclick: () => checkSent(true) }, '상태 확인'));
 }
 
-export { checkSent, sendLine, sendState };
+export { REPO, checkSent, get, sendLine, sendState };

@@ -9,10 +9,11 @@ import { close, openPane, panel } from './panel.mjs';
 import { database } from './database.mjs';
 import { drawSave, play, toggleSave } from './changes.mjs';
 import { checkPage } from './check-page.mjs';
+import { dashPage } from './dash.mjs';
 import { dayStepper, filterButton, weekNav, weekStepper } from './weekbar.mjs';
 import { openWriter, painted } from './writer.mjs';
 
-const PAGES = ['이벤트', '데이터베이스', '검수'];
+const PAGES = ['대시보드', '이벤트', '데이터베이스', '검수'];
 const top = {};
 function frame() {
   const q = h('input', { type: 'search', placeholder: '이벤트를 찾아 보세요', 'aria-label': '이벤트 찾기' }), hits = h('div.hits', { hidden: true }), find = h('div.find', {}, icon('find'), q, hits);
@@ -61,16 +62,16 @@ function viewbar(bar) {
 /** 화면을 지금 상태로 다시 그린다. 초점과 보던 자리는 지킨다 */
 function paint() {
   const back = holdFocus(); syncTop(); applyLayout(); rail();
-  document.body.classList.toggle('norail', ui.page === '검수' || ui.page === '데이터베이스' || ui.page === '이벤트' && !view().nav && !TIMED.has(ui.view));
+  document.body.classList.toggle('norail', ui.page !== '이벤트' || !view().nav && !TIMED.has(ui.view));
   const bar = $('.viewbar'), box = $('.box'), key = ui.page === '이벤트' ? ui.view : ui.page;
   bar.hidden = ui.page !== '이벤트';
   if (!bar.hidden) viewbar(bar);
   if (box.dataset.for !== key) { box.replaceChildren(); box.dataset.for = key; }
-  if (ui.page === '이벤트') view().draw(box); else if (ui.page === '검수') checkPage(box); else database(box);
+  if (ui.page === '이벤트') view().draw(box); else if (ui.page === '검수') checkPage(box); else if (ui.page === '대시보드') dashPage(box); else database(box);
   panel(); back(); painted();
 }
 function holdFocus() {
-  const el = document.activeElement, box = el?.closest?.('.detail,.pane,.stage,.items,.rail,.viewbar,.checks'), name = (x) => x.tagName + '|' + (x.getAttribute('aria-label') ?? x.textContent);
+  const el = document.activeElement, box = el?.closest?.('.detail,.pane,.stage,.items,.rail,.viewbar,.checks,.ds'), name = (x) => x.tagName + '|' + (x.getAttribute('aria-label') ?? x.textContent);
   const cls = box && '.' + box.classList[0], n = box ? [...box.querySelectorAll(el.tagName)].filter((x) => name(x) === name(el)).indexOf(el) : 0, key = box && name(el);
   return () => {
     const want = ui.want !== null && $(`[data-at="${CSS.escape(ui.want)}"] :is(p,.cmd b)[contenteditable]`); ui.want = null;
