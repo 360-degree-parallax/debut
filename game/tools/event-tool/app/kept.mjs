@@ -3,7 +3,7 @@
 import { DATA } from './data.mjs';
 
 const TAG = DATA.branch && DATA.branch !== 'main' ? ':' + DATA.branch : ''; // 다른 가지에서 만든 것과 섞지 않는다
-export const KEYS = ['base', 'review', 'issues'].map((k) => `debut.tool.${k}${TAG}`);
+export const KEYS = ['base', 'review', 'issues', 'quality'].map((k) => `debut.tool.${k}${TAG}`);
 const keyOf = (name) => `debut.tool.${name}${TAG}`;
 export const getLocal = (name) => { try { return JSON.parse(localStorage.getItem(keyOf(name))); } catch { return null; } };
 /** 못 남기면 false */

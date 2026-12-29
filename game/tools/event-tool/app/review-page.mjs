@@ -9,6 +9,7 @@ import { openItem } from './database.mjs';
 import { findings } from './check-page.mjs';
 import { UKEYS, UNITS, diff, unitsOf } from './units.mjs';
 import { approve, okOf, reload as reReview, reviewer, reviews, setReviewer, unapprove, unitState } from './review.mjs';
+import { reload as reQuality } from './quality.mjs';
 import { ackEvent, changed, reload as reBase, since } from './since.mjs';
 import { reload as reIssues, request } from './dash-issues.mjs';
 import { KEYS, allTexts, getText, putTexts } from './kept.mjs';
@@ -64,7 +65,7 @@ async function open(f) {
   if (x?.kind !== 'debut-manage' || !Array.isArray(x.text)) return toast('검수 기록 파일이 아니에요. 다른 파일을 골라 주세요.');
   const was = KEYS.map((k) => localStorage.getItem(k)), put = (l) => KEYS.forEach((k, i) => (l[i] === null || l[i] === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, l[i])));
   try { put(KEYS.map((k) => (typeof x.local?.[k] === 'string' ? x.local[k] : null))); } catch { put(was); return toast('이 브라우저의 저장 칸이 꽉 차서 가져오지 못했어요.'); }
-  await putTexts(x.text); texts.clear(); reReview(); reBase(); reIssues(); paint();
+  await putTexts(x.text); texts.clear(); reReview(); reQuality(); reBase(); reIssues(); paint();
   toast('기록을 가져왔어요. 이 기기에 있던 기록은 바뀌었어요.');
 }
 const FOLD = 100;
