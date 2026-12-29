@@ -67,7 +67,10 @@ try {
     await p.evaluate(() => { location.hash = 'v=db'; }); await p.locator('.dbtabs .tabs button', { hasText: '멤버' }).click();
     const [who, art, head] = await Promise.all(['.mbwho select', '.mbart', '.mbhead h2'].map((s) => p.locator(s).boundingBox()));
     assert.ok(who.y + who.height <= art.y && art.y + art.height <= head.y && art.height < 200 && head.y + head.height < height * .65, '멤버: 고르기 → 그림 → 이름');
-    await p.evaluate(() => { location.hash = 'v=list'; }); await p.locator('.lt .lhead').waitFor();
+    await p.evaluate(() => { location.hash = 'v=list'; }); await p.locator('.lt .bd').waitFor();
+    // 보드(위에서 봤다)에서 표로 바꿔 표의 겹침 · 넘침도 본다
+    await p.getByRole('button', { name: '표', exact: true }).click(); await p.locator('.lr').first().waitFor();
+    { const r = await p.evaluate(look); if (r.over > 0 || r.hits.length || r.small.length) bad.push([`${width} 표`, r]); }
     assert.equal(await p.locator('.lt .lhead > *').evaluateAll((l) => new Set(l.map((e) => { const r = e.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2 / 12); })).size), 1, '목록 머리 한 줄');
     assert.ok((await p.locator('.vrows').boundingBox()).y < 220, '첫 이벤트가 화면 위쪽에서 시작한다');
   }));

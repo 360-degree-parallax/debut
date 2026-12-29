@@ -1,5 +1,9 @@
 # DEBUT 본편 마일스톤
 
+2026-12-29 · Claude · `claude/wizardly-faraday-mjef6x` · 이벤트 목록에 등급 보드(제작 도구). 플레이 영향 없음. M1~5 판정과 합계 유지. 다음 검수는 실제 태블릿에서 끌어 놓기. 이 PR이 병합될 때 적용.
+
+2026-12-29 · Claude · `claude/wizardly-faraday-mjef6x` · 이벤트 툴에 글 퀄리티 등급(제작 도구). 플레이는 그대로다. M1~5 판정과 합계 유지. 다음 검수는 일정 뒤에 오는 FOLLOW 7편을 고친 뒤의 첫 주 LINK. 이 PR이 병합될 때 적용.
+
 2026-12-29 · Claude · `claude/week-multi-goal` · [#494](https://github.com/360-degree-parallax/debut/pull/494) · 월요일 목표 두 개까지 고르기와 집중할 멤버 화면([DEC-446](06-decisions/decision-log.md)) · 영향 매주 월요일 HOME, 금요일 마무리의 목표 결과, 첫 주 월요일 안내 · M1~5 판정과 합계 유지(실기기 검수 전). 다음 검수는 목표 두 개를 고른 주를 금요일까지 보내 둘 다 결과에 남는지. 이 PR이 병합될 때 적용.
 
 2026-12-29 · Claude · `claude/level-condition` · 이벤트 맵에 레벨 조건 연결(제작 도구). 지금 레벨 조건을 쓰는 이벤트는 0개라 플레이는 그대로다. M1~5 판정과 합계 유지. 다음 검수는 레벨 조건을 넣은 첫 이벤트의 실제 발생. [#493](https://github.com/360-degree-parallax/debut/pull/493) · 이 PR이 병합될 때 적용.
@@ -26,9 +30,11 @@
 
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · LINK 방의 다른 톡 사이에 날과 시각을 넣음 · 영향 LINK 전체 · 다음 검수 실제 폰. 체크와 구간 판정은 유지.
 
-2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 밤의 「숙소」 창을 LINK에 합침([DEC-454](06-decisions/decision-log.md)) · 영향 M1~M2 평일 밤 · 다음 검수 실제 폰에서 합동 연습을 한 밤. 체크와 구간 판정은 유지.
+2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 밤의 「숙소」 창을 LINK에 합침([DEC-455](06-decisions/decision-log.md)) · 영향 M1~M2 평일 밤 · 다음 검수 실제 폰에서 합동 연습을 한 밤. 체크와 구간 판정은 유지.
 
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 「지나온 길」 첫 주 사진 벽의 잘림과 중복 그림 수정 · 영향 M1 첫 주 TEAM 화면 · 다음 검수 실제 폰에서 첫 주 화면. 체크와 구간 판정은 유지.
+
+2026-12-29 · Claude · `card-art-26` · 연습 그림 17장과 두 사람 월~금 카드 2장을 넣음([DEC-454](06-decisions/decision-log.md)) · 영향 하루 시작 뒤의 연습 화면과 월요일 카드 · 다음 검수 568×320에서 두 얼굴이 모두 보이는지. 체크와 구간 판정은 유지.
 
 2026-12-29 · Claude · `card-art-25` · 연습 그림 28장과 두 사람 월~금 카드 7장을 넣음([DEC-453](06-decisions/decision-log.md)) · 영향 하루 시작 뒤의 연습 화면과 월요일 카드 · 다음 검수 568×320에서 두 얼굴이 모두 보이는지. 체크와 구간 판정은 유지.
 

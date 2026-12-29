@@ -32,7 +32,8 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, env: { ...process.env, LC_ALL: 'C.UTF-8' } }); // 한글 파일 이름
   const errors = [];
   const open = async (width, height, more = {}) => {
-    const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', ...more }), p = await c.newPage();
+    const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', ...more }); await c.addInitScript(() => { localStorage['debut.tool.lmode'] ??= 'table'; }); // 표를 보는 시험. 보드는 event-tool-board.mjs
+    const p = await c.newPage();
     p.setDefaultTimeout(8000);
     p.on('pageerror', (e) => errors.push(`${width} ${e.message}`));
     p.on('console', (m) => m.type() === 'error' && errors.push(`${width} ${m.text()} ${m.location().url}`));

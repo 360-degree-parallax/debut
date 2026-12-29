@@ -10,14 +10,18 @@ import { entries } from './entries.mjs';
 import { cast, measure, weeksOf } from './stats.mjs';
 import { readFx, toTime, chName } from './time.mjs';
 import { reader } from './db-count.mjs';
+import { groupName, inGroup } from './list-groups.mjs';
+import { GRADES, KINDS, qualityOf, version as qver } from './quality.mjs';
 
 export const SCHEDS = ['날짜 지정', '기간 지정', '선행 이벤트 연동', '날짜 없음'];
 export const TRIGS = ['시각', '시간대', '기간', '조건', '선택', '행동'];
 export const ASKS = [['0', '답 없음'], ['1', '답 1번'], ['2', '답 2번 이상']];
 export const LENS = [['s', '대사 10줄 이하'], ['m', '11~40줄'], ['l', '41줄 이상']];
+export const QS = [...Object.entries(GRADES).map(([g, t]) => [g, `${g} ${t}`]), ['low', 'C · D'], ['stale', '글이 바뀌어 다시 볼 것'], ['none', '등급 없음']];
+export const QKINDS = Object.entries(KINDS);
 export const SUBS = ['메인', '기간', '조건', '날짜 고정', '주기 고정', '선택 연계', '행동 연계'];
 
-let rev = -1, rd = null, cached = [];
+let rev = '', rd = null, cached = [];
 const facts = new WeakMap();
 /** 「잘되면 그 멤버 체력 +15」 → 칩. 멤버가 한 명뿐이면 「그 멤버」와 이름은 뺀다. 숫자가 아닌 글은 없다 */
 function chipOf(f, one) {
@@ -66,8 +70,9 @@ export function whenCell(t, v) {
 }
 /** 모든 이벤트의 줄. 바뀌었을 때만 다시 만든다 */
 export function allRows() {
-  if (rev === REV) return cached;
-  rev = REV;
+  const key = REV + '.' + qver();
+  if (rev === key) return cached;
+  rev = key;
   rd = reader([...STAT.values()], MEMBERS);
   const R = window.FLOW?.refs(), broken = new Set((R?.broken ?? []).map((b) => b.id));
   cached = entries().map((e) => {
@@ -77,13 +82,13 @@ export function allRows() {
     const p = e.place, sched = p.type === 'chain' ? SCHEDS[2] : t.day === null ? SCHEDS[3] : (t.until ?? t.day) > t.day ? SCHEDS[1] : SCHEDS[0];
     const trig = p.type === 'chain' ? (p.sub === '선택 연계' ? '선택' : p.sub === '행동 연계' ? '행동' : '') : t.minute !== null ? '시각' : t.spot ? '시간대' : sched === SCHEDS[1] ? '기간' : f.cond ? '조건' : '';
     const links = R ? new Set([...(R.out.get(v.id) ?? []).map((x) => x.to), ...(R.inn.get(v.id) ?? []).map((x) => x.from)]).size : 0;
-    return { id: v.id, e, v, sched, trig, spot: t.spot, weeks: weeksOf(e), sub: p.sub, links, broken: broken.has(v.id), ...f };
+    return { id: v.id, e, v, sched, trig, spot: t.spot, weeks: weeksOf(e), sub: p.sub, links, broken: broken.has(v.id), q: qualityOf(v.id), ...f };
   });
   return cached;
 }
 
 // ── 거르기. ui.f(다른 화면과 함께 씀: how · place · ch · who · week)와 ui.lf(목록만)
-export const EMPTY_LF = { gate: false, kind: '', sub: '', sched: '', trig: '', spot: '', wk: '', cs: '', fx: '', fxWho: '', fxDir: '', asks: '', len: '', nocond: false, broken: false, noold: false, old: false, any: false };
+export const EMPTY_LF = { gate: false, kind: '', sub: '', sched: '', trig: '', spot: '', wk: '', cs: '', fx: '', fxWho: '', fxDir: '', asks: '', len: '', q: '', qk: '', grp: '', nocond: false, broken: false, noold: false, old: false, any: false };
 export const lf = () => (ui.lf ??= { ...EMPTY_LF });
 /** 낡은 자리에 남은 저장된 값이 모자라도 채운다 */
 export const fillLf = (x) => ({ ...EMPTY_LF, ...x });
@@ -110,14 +115,17 @@ export function active(f = ui.f, l = lf()) {
     (r) => r.groups.some((g) => g.moves.some((m) => m.stat === l.fx && (!l.fxWho || m.who?.includes(l.fxWho)) && (!l.fxDir || m.dir === l.fxDir))), () => { l.fx = l.fxWho = l.fxDir = ''; });
   if (l.asks) add('asks', '답', ASKS.find((x) => x[0] === l.asks)[1], (r) => (l.asks === '2' ? r.asks >= 2 : r.asks === +l.asks), L('asks'));
   if (l.len) add('len', '원고', LENS.find((x) => x[0] === l.len)[1], (r) => bandOk(l.len, r.lines), L('len'));
+  if (l.q) add('q', '퀄리티', QS.find((x) => x[0] === l.q)[1], (r) => (l.q === 'none' ? !r.q : l.q === 'stale' ? !!r.q?.stale : l.q === 'low' ? 'CD'.includes(r.q?.g ?? '-') : r.q?.g === l.q), L('q'));
+  if (l.qk) add('qk', '낮은 까닭', KINDS[l.qk], (r) => !!r.q?.kinds.includes(l.qk), L('qk'));
+  if (l.grp && l.grp !== 'all') add('grp', '묶음', groupName(l.grp), (r) => inGroup(l.grp, r), L('grp'));
   if (l.nocond) add('nocond', '조건', '없음', (r) => !r.cond, L('nocond'));
   if (l.broken) add('broken', '연결', '끊김', (r) => r.broken, L('broken'));
   if (l.noold) add('noold', '옛 저장 전용', '빼기', (r) => !r.v.old, L('noold'));
   return out;
 }
-/** 모두 맞음 · 하나라도. 「옛 저장 전용 빼기」 · 찾는 말 · 잠깐 보는 것은 늘 따로 */
+/** 모두 맞음 · 하나라도. 「옛 저장 전용 빼기」 · 묶음 · 찾는 말 · 잠깐 보는 것은 늘 따로 */
 export function filterRows(list, match, f = ui.f, l = lf()) {
-  const on = active(f, l), own = on.filter((x) => x.key === 'noold' || x.key === 'week'), rest = on.filter((x) => !own.includes(x));
+  const on = active(f, l), own = on.filter((x) => ['noold', 'week', 'grp'].includes(x.key)), rest = on.filter((x) => !own.includes(x));
   // 옛 저장 전용은 「옛 저장 n 보기」를 눌러야 보인다(고른 것은 늘 보인다)
   return list.filter((r) => r.id === ui.peek || (l.old || !r.v.old || r.id === ui.sel) && own.every((x) => x.test(r)) && (!rest.length || rest[l.any ? 'some' : 'every']((x) => x.test(r))) && match(r));
 }
@@ -125,6 +133,8 @@ export function clearAll() { for (const x of active()) x.clear(); }
 
 // ── 정렬
 const NO = 1e9;
+/** 낮은 것부터. 등급이 없으면 맨 뒤 */
+const qrank = (r) => (r.q ? 'DCBAS'.indexOf(r.q.g) : 9);
 export const SORTS = {
   no: (a, b) => (DATA.codes[a.v.id] ?? 1e9) - (DATA.codes[b.v.id] ?? 1e9),
   when: (a, b) => (a.e.t.day ?? NO) - (b.e.t.day ?? NO) || (a.e.t.minute ?? NO) - (b.e.t.minute ?? NO),
@@ -134,6 +144,7 @@ export const SORTS = {
   asks: (a, b) => a.asks - b.asks,
   lines: (a, b) => a.lines - b.lines,
   links: (a, b) => a.links - b.links,
+  q: (a, b) => qrank(a) - qrank(b),
   who: (a, b) => a.who.join().localeCompare(b.who.join()),
 };
 /** ''이면 지금까지의 차례(새로 만든 것 먼저). 내림은 '-열' */
