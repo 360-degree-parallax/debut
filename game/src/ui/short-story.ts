@@ -43,6 +43,8 @@ for(const n of [70,86,87]){
 export function storyPages(id:string,main:VnLine[],choice:VnLine[],reply:VnLine[],end:VnLine[],short:boolean,
  /** 이벤트 관리자로 고친 장면이면 고치기 전 줄 수. 새로 넣은 줄은 줄이지 않는다 */
  size:{main?:number;reply?:number;end?:number}={}){
+ // 첫날 이벤트맵 개정판은 생략할 상황까지 편집된 완성 원고다.
+ if (size.main !== undefined && main.some(l=>l.was !== undefined) && /^d1\.(pro-a|pro-b|door|call|meet|name|named|leave)$/.test(id)) short=false;
  const source:VnLine[]=[],indices:number[]=[];
  let offset=0;
  for(const [part,lines] of [['main',main],['choice',choice],['reply',reply],['end',end]] as const){

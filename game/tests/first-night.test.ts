@@ -11,7 +11,7 @@ it('첫 개인톡은 한 줄에서 시작하고 연락처 추가 안내가 보�
   expect(saved).toBeGreaterThan(0);
   expect(nightFrame(dm,1).shown).toEqual(dm.lines.slice(0,1));
   expect(nightFrame(dm,saved)).toMatchObject({title:'알 수 없는 번호',incoming:false});
-  expect(nightFrame(dm,saved+1)).toMatchObject({title:'안준희',incoming:true});
+  expect(nightFrame(dm,saved+1)).toMatchObject({title:'안준희',incoming:false,pending:{who:'manager'}});
   for(let i=1;i<=dm.lines.length;i++){
     const f=nightFrame(dm,i);
     expect(f.last).toBe(i===dm.lines.length);
