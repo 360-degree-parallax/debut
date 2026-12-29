@@ -32,7 +32,7 @@ function wears() {
   return [h('h2', {}, '옷'), now('data/wardrobe.json', ['open']) === false && h('p.setnote.warn', {}, '의상 화면은 지금 게임에서 닫아 두었어요. 고친 글은 다시 열 때 나와요.'),
     MEMBERS.map((m) => section(m.name, '', h('div.wears', {}, Object.keys(WEAR).map((k) => {
       const mine = l.filter((f) => f.sec === m.id), name = mine.find((f) => f.short === k), need = mine.find((f) => f.short === k + ':need'), a = m.about.art, pic = k === 'base' ? a.base : k === 'home' ? a.home[0]?.[1] : null;
-      return name && h('article', {}, pic ? h('img', { src: pic, alt: '' }) : h('span.nopic', {}, '그림 없음'), h('div', {}, cell(name, WEAR[k]), need && cell(need, '받는 방법')));
+      return name && h('article' + (pic ? '' : '.bare'), {}, pic && h('img', { src: pic, alt: '' }), h('div', {}, cell(name, WEAR[k]), need && cell(need, '받는 방법')));
     }))))];
 }
 const labels = () => [h('h2', {}, '옷장 화면의 글'), cells(of('의상', '화면 글'))];

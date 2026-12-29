@@ -25,7 +25,7 @@ const CARD_H = 44, GAP = 4, FIRST = 420, LATE = 1320;
 /** 한 줄의 넷째 칸부터 개수로 묶는다 · 「있는 구간만」에서 빈 한 시간의 폭 · 이벤트 없는 새벽의 폭 · 띠와 깃발 글자 줄 */
 const MAXL = 4, EMPTY_W = 20, DAWN_W = 44, UNDER = 16;
 /** 낮은 폰 가로는 흐름과 목록을 하나씩 */
-const phone = () => innerHeight < 560;
+const phone = () => innerHeight < 560 || innerWidth <= 640;
 /** 시간대 띠의 시작. time.mjs의 spotFor가 분을 시간대로 가르는 자리와 같다 */
 const BANDS = [['morning', FIRST], ['start', 600], ['noon', 660], ['end', 900], ['night', 1080]];
 const WEEKEND = [['morning', FIRST], ['night', 1080]];
@@ -409,7 +409,8 @@ function wires(grid, items) {
 /** 위 = 흐름, 아래 = 목록. 낮은 화면에서는 v.pane 하나만 */
 function draw(box) {
   const day = ui.day, v = view(), t0 = performance.now(), one = phone(), pref = flowPref();
-  const flowOn = one ? v.pane === 'flow' : !pref.shut, listOn = !one || v.pane === 'list';
+  // 같은 이벤트가 위아래로 두 번 보이지 않게, 목록은 펴기 전에는 접어 둔다(흐름을 접었으면 목록만)
+  const flowOn = one ? v.pane === 'flow' : !pref.shut, listOn = one ? v.pane === 'list' : !!pref.shut || !!pref.list, footOnly = !one && !listOn;
   const focused = document.activeElement?.closest?.('.dcard,.tv-row')?.dataset.id, was = $('.tv-scroll', box);
   if (was) v.ttop = was.scrollTop;
   if (wideDay !== day) {
@@ -426,14 +427,15 @@ function draw(box) {
     if (list.loose.some((e) => e.v.id === sel)) v.foot = true;
   }
   const table = drawTable({
-    day, v, data: list, forks: dayForks, forked, checks, tags, key: rowKey, openParent, goDay, editTime, why: fixedWhy, lockIcon: () => pic('lock'),
+    day, v, data: list, only: footOnly, forks: dayForks, forked, checks, tags, key: rowKey, openParent, goDay, editTime, why: fixedWhy, lockIcon: () => pic('lock'),
     blur: (id) => { if (pend?.id === id) setTimeout(() => { if (document.activeElement?.dataset?.id !== id) flush(); }, 0); },
   });
   const main = h('div.dmain'), root = h('div.dayv' + (narrow() ? '.small' : '') + (one ? '.one' : ''));
   root.append(...[summaryBar({ v, data: list, all: allCh }), table.alarms, flowOn && main].filter(Boolean));
   const tools = toolRow(v, one, pref, main, root);
   if (tools) root.append(tools);
-  if (listOn) root.append(table.el);
+  if (footOnly) table.el.classList.add('only');
+  if (listOn || footOnly) root.append(table.el);
   box.replaceChildren(root);
   geo = null;
   const extra = flowOn ? flow(main, root, { day, v, got, forked, checks, tags }) : null;
@@ -480,7 +482,7 @@ function toolRow(v, one, pref, main, root) {
     h('button.ib', { 'aria-label': '눈금 크게', disabled: i >= ZOOMS.length - 1, onclick: () => setZoom(ZOOMS[i + 1][0]) }, '+'),
     h('button.btn.soft' + (v.zoom === 0 ? '.on' : ''), { 'aria-pressed': String(v.zoom === 0), onclick: () => setZoom(0) }, '하루 맞춤'));
   const size = (px) => { const max = root.clientHeight - 200, to = Math.round(Math.min(Math.max(96, max), Math.max(96, px))); main.style.height = `${to}px`; return to; };
-  const grip = !one && !shut && h('div.dgrip', {
+  const grip = !one && !shut && pref.list && h('div.dgrip', {
     role: 'separator', tabIndex: 0, 'aria-orientation': 'horizontal', 'aria-label': '흐름 높이 바꾸기', title: '끌어서 높이를 바꿔요',
     onkeydown: (ev) => { if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return; ev.preventDefault(); keepFlow({ h: size(main.offsetHeight + (ev.key === 'ArrowUp' ? -24 : 24)) }); },
     onpointerdown: (ev) => {
@@ -494,7 +496,8 @@ function toolRow(v, one, pref, main, root) {
   return h('div.dtools', {}, !shut && zoom,
     !shut && h('span.dj', {}, h('button.btn.soft' + (v.busy || v.order ? '.on' : ''), { 'aria-expanded': String(menuOpen), 'aria-label': '보기 설정', onclick: () => { menuOpen = !menuOpen; jumpOpen = false; paint(); } }, icon('grip'), '보기'), menuOpen && menu()),
     grip || h('span.sp'),
-    !one && h('button.btn.soft.dshut', { 'aria-expanded': String(!shut), onclick: () => { keepFlow({ shut: !shut }); paint(); } }, chevron(shut ? 'down' : 'up'), shut ? '흐름 펴기' : '흐름 접기'));
+    !one && h('button.btn.soft.dshut', { 'aria-expanded': String(!shut), onclick: () => { keepFlow({ shut: !shut }); paint(); } }, chevron(shut ? 'down' : 'up'), shut ? '흐름 펴기' : '흐름 접기'),
+    !one && !shut && h('button.btn.soft.dlist', { 'aria-expanded': String(!!pref.list), onclick: () => { keepFlow({ list: !pref.list }); paint(); } }, chevron(pref.list ? 'down' : 'up'), pref.list ? '목록 접기' : '목록 펴기'));
 }
 /** 흐름을 main에 그린다. 돌려주는 것의 place()는 화면에 붙은 뒤 보던 자리를 되살린다 */
 function flow(main, root, { day, v, got, forked, checks, tags }) {
@@ -582,7 +585,8 @@ function flow(main, root, { day, v, got, forked, checks, tags }) {
   return {
     place(focused) {
       // 높이: 고른 값, 없으면 내용만큼(화면의 40% 안)
-      if (!phone()) main.style.height = `${Math.round(flowPref().h ? Math.min(flowPref().h, Math.max(96, root.clientHeight - 200)) : Math.min(grid.scrollHeight + 2, root.clientHeight * 0.4))}px`;
+      if (root.querySelector('.tv.only>.tv-foot.open')) main.style.height = `${grid.scrollHeight + 2}px`;
+      else if (!phone() && flowPref().list) main.style.height = `${Math.round(flowPref().h ? Math.min(flowPref().h, Math.max(96, root.clientHeight - 200)) : Math.min(grid.scrollHeight + 2, root.clientHeight * 0.4))}px`;
       wires(grid, at);
       // 보던 자리. 눈금을 바꾸면 가운데 시각을 지킨다
       if (zoomTo !== null) { sc.scrollLeft = x(zoomTo) - geo.viewW() / 2; if (step !== 0) v.left = inv(sc.scrollLeft); zoomTo = null; }

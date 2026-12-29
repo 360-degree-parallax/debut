@@ -53,6 +53,11 @@ try {
     await p.goto(url); await p.waitForFunction(() => window.TOOL);
     await toDay(p, 8);
     if (height < 560) await p.getByRole('group', { name: '보기 방식' }).getByRole('button', { name: '목록' }).click();
+    else {
+      // 같은 이벤트가 흐름과 목록에 두 번 보이지 않게 처음에는 접혀 있다
+      assert.equal(await p.locator('.tv-row:visible').count(), 0); assert.ok(await p.locator('.dcard:visible').count() > 0);
+      await p.getByRole('button', { name: '목록 펴기' }).click(); assert.ok(await p.locator('.tv-row:visible').count() > 0);
+    }
     return { c, p };
   };
   const toDay = (p, day) => p.evaluate((d) => { Object.assign(TOOL.ui, { day: d, week: Math.floor(d / 7) + 1 }); TOOL.setView('day'); }, day);

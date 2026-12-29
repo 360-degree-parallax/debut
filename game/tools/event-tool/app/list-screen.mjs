@@ -6,7 +6,7 @@ import { DATA, codeOf, MEMBERS, NAME, SPOTS } from './data.mjs';
 import { ui } from './state.mjs';
 import { fed } from './model.mjs';
 import { placed } from './seat.mjs';
-import { STAT } from './text.mjs';
+import { STAT, readable } from './text.mjs';
 import { CATS, MEMBER_IDS, passes } from './entries.mjs';
 import { TYPES } from './place.mjs';
 import { placeBadge } from './badge.mjs';
@@ -21,20 +21,25 @@ import { ASKS, EMPTY_LF, LENS, SCHEDS, SUBS, TRIGS, active, allRows, clearAll, f
 
 const FEW = 100;
 /** 낮은 화면(폰 가로)은 머리줄을 낮추고, 종류 · 멤버 거르기도 「거르기」 안에 둔다. list.css의 같은 조건과 맞춘다 */
-const short = () => innerHeight <= 480;
+const low = () => innerHeight <= 480;
+const tight = () => innerWidth <= 640 && !low();
+const short = () => low() || tight();
 const ROW_H = 44;
 let HEAD_H = 36;
 /** [열쇠, 머리, 폭, 정렬 열쇠]. 채널 · 배치 · 때는 한 칸(mg)에 모아 보인다 */
 const COLS = [
-  ['no', '번호', '56px', 'no'], ['ch', '종류', '', 'ch'], ['pc', '배치 유형', '', 'place'], ['wh', '때', '', 'when'], ['sc', '일정 · 기준', '108px'], ['nm', '제목', 'minmax(160px,1.3fr)', 'title'],
-  ['fa', '멤버', '88px', 'who'], ['co', '나오는 조건', 'minmax(110px,.8fr)'], ['fx', '바뀌는 수치', 'minmax(180px,1fr)'], ['asks', '선택', '40px', 'asks'], ['lines', '원고', '40px', 'lines'], ['links', '연결', '40px', 'links'],
+  ['no', '번호', '56px', 'no'], ['ch', '종류', '', 'ch'], ['pc', '배치 유형', '', 'place'], ['wh', '때', '', 'when'], ['sc', '일정 · 기준', '108px'], ['nm', '제목', 'minmax(160px,2fr)', 'title'],
+  ['fa', '멤버', '88px', 'who'], ['co', '나오는 조건', 'minmax(110px,.6fr)'], ['fx', '바뀌는 수치', 'minmax(180px,.6fr)'], ['asks', '선택', '48px', 'asks'], ['lines', '원고', '48px', 'lines'], ['links', '연결', '48px', 'links'],
 ];
 const MERGED = new Set(['ch', 'pc', 'wh']);
+const NUMS = new Set(['asks', 'lines', 'links']);
+/** 제목 뒤 빈 자리에 흐리게 보일 첫 대사 */
+const firstLine = (v) => { for (const p of v.pages ?? []) for (const c of p.list) if (c.c === 'say' && !c.gone && c.text) return readable(c.text).replace(/\s+/g, ' ').slice(0, 80); return ''; };
 /** 처음에는 「일정 · 기준」을 접어 둔다(거르기에는 그대로 있다) */
 const offCols = () => new Set(ui.lcols ?? ['sc']);
 /** 켜 둔 열. side = 오른쪽 칸이 열렸거나 좁은 화면 */
 function columns(side) {
-  const off = offCols(), on = COLS.filter(([k]) => (k === 'nm' || !off.has(k)) && (!side || MERGED.has(k) || ['nm', 'fa', 'fx'].includes(k)));
+  const off = offCols(), on = COLS.filter(([k]) => (k === 'nm' || !off.has(k)) && (!side || MERGED.has(k) || ['nm', 'fa', ...(tight() ? [] : ['fx'])].includes(k)));
   const parts = on.filter(([k]) => MERGED.has(k));
   const list = on.filter(([k]) => !MERGED.has(k)).map((c) => (side && c[0] === 'fa' ? ['fa', '멤버', '68px', 'who'] : side && c[0] === 'nm' ? ['nm', '제목', 'minmax(96px,1fr)', 'title'] : side && c[0] === 'fx' ? ['fx', '바뀌는 수치', 'minmax(96px,.8fr)'] : c));
   return parts.length ? [['mg', parts, side ? '150px' : '192px'], ...list] : list;
@@ -154,14 +159,14 @@ function condCell(r) {
   const grades = gradesOf(r.v, r.e.t.day ?? undefined);
   return h('span.cco', { title: r.cond || null }, grades.map((g) => h('span.tv-grade', {}, STAT.get(g.stat)?.name ?? g.stat, h('span.gbox', {}, g.grade))), r.plainCond && h('span.condbox', {}, r.plainCond));
 }
-function cell(key, r, parts) {
+function cell(key, r, parts, side) {
   const v = r.v, p = r.e.place;
   if (key === 'no') return h('span.num.no', {}, codeOf(v.id) || '새로');
   if (key === 'mg') return merged(r, parts);
   if (key === 'sc') return h('span.csc', { title: p.type === 'free' && p.why ? p.why : null }, [r.sched, r.trig].filter(Boolean).join(' · '));
   if (key === 'nm') {
     const mark = v.old ? '옛 저장' : !placed(v) && !fed.has(v.id) && '안 놓음', c = r.e.cat;
-    return h('span.cnm', {}, h('b', { title: `${v.title}\n${v.when} · ${v.kind}` }, v.title), c && c !== 'main' && h('span.tag.br-' + c, {}, CATS[c]), v.for && h('span.tag.for', {}, `${v.for.length}명`), mark && h('span.tag' + (mark === '옛 저장' ? '' : '.k-지표'), {}, mark));
+    return h('span.cnm', {}, h('b', { title: `${v.title}\n${v.when} · ${v.kind}` }, v.title), c && c !== 'main' && h('span.tag.br-' + c, {}, CATS[c]), v.for && h('span.tag.for', {}, `${v.for.length}명`), mark && h('span.tag' + (mark === '옛 저장' ? '' : '.k-지표'), {}, mark), !side && h('span.csay', { 'aria-hidden': 'true' }, firstLine(v)));
   }
   if (key === 'fa') return h('span', {}, faces(r));
   if (key === 'co') return condCell(r);
@@ -170,24 +175,24 @@ function cell(key, r, parts) {
 }
 
 function table(hits, side) {
-  HEAD_H = short() ? 28 : 36;
+  HEAD_H = low() ? 28 : 36;
   const cols = columns(side);
   const ul = h('div.items'), inner = h('div.vrows.many'), sort = ui.lsort ?? '';
   const grid = cols.map((c) => c[2]).join(' '), minw = minWidth(cols);
   ul.style.setProperty('--cols', grid); ul.style.setProperty('--minw', minw + 'px');
   // 줄(.items button)과 섞이지 않게 button 요소를 쓰지 않는다
-  const th = (t, sk) => {
+  const th = (t, sk, num = '') => {
     if (!sk) return h('span.th', {}, t);
     const dir = sort === sk ? '▲' : sort === '-' + sk ? '▼' : '';
     const turn = () => { ui.lsort = sort === sk ? '-' + sk : sort === '-' + sk ? '' : sk; ui.scroll.list = 0; paint(); };
-    return h('div.th.sort' + (dir ? '.on' : ''), { role: 'button', tabIndex: 0, 'aria-label': `${t} 차례로 정렬${dir ? (dir === '▲' ? ', 지금 올림차례' : ', 지금 내림차례') : ''}`, onclick: turn, onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); turn(); } } }, t, dir && h('i', {}, dir));
+    return h('div.th.sort' + num + (dir ? '.on' : ''), { role: 'button', tabIndex: 0, 'aria-label': `${t} 차례로 정렬${dir ? (dir === '▲' ? ', 지금 올림차례' : ', 지금 내림차례') : ''}`, onclick: turn, onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); turn(); } } }, t, dir && h('i', {}, dir));
   };
-  const head = h('div.thead', {}, cols.map(([k, t, , sk]) => (k === 'mg' ? h('span.thmg', {}, t.map(([, label, , s2]) => th(label === '배치 유형' ? '배치' : label, s2))) : th(t, sk))));
+  const head = h('div.thead', {}, cols.map(([k, t, , sk]) => (k === 'mg' ? h('span.thmg', {}, t.map(([, label, , s2]) => th(label === '배치 유형' ? '배치' : label, s2))) : th(t, sk, NUMS.has(k) ? '.r' : ''))));
   const ids = hits.map((r) => r.id);
   const row = (r, i) => {
     const on = r.id === ui.item, picked = ui.picks.has(r.id), marking = ui.multi || ui.picks.size;
     return h('button.lr' + (on ? '.on' : '') + (picked ? '.picked' : ''), { style: `top:${i * ROW_H}px`, 'aria-current': on ? 'true' : null, 'aria-pressed': marking ? String(picked) : null, onclick: (ev) => choose(ev, r.id, ids) },
-      cols.map(([k, parts], c) => (c === 0 && marking ? h('span.first', {}, h('i', {}, picked ? '✓' : '○'), cell(k, r, parts)) : cell(k, r, parts))));
+      cols.map(([k, parts], c) => (c === 0 && marking ? h('span.first', {}, h('i', {}, picked ? '✓' : '○'), cell(k, r, parts, side)) : cell(k, r, parts, side))));
   };
   let drawn = '';
   const draw = (scrolled) => {
@@ -225,10 +230,10 @@ export function listScreen(box) {
   const t = table(hits, side);
   const count = h('small', {}, `${comma(hits.length)}${hits.length < total ? ` / ${comma(total)}` : ''} · 읽기 예상 ${timeText(reading(hits.map((r) => r.e)))}`);
   const list = h('div.list', {}, h('div.lhead', {}, h('h2', {}, '이벤트', count),
-    popButton('views', '저장된 보기'), popButton('cols', '열'),
+    popButton('views', tight() ? '보기' : '저장된 보기'), !tight() && popButton('cols', '열'),
     h('button.btn.soft' + (ui.multi ? '.on' : ''), { 'aria-pressed': String(ui.multi), onclick: () => { if (ui.multi) return clearPicks(); ui.multi = true; paint(); } }, '여러 개'),
     short() && moreButton(),
-    h('button.btn.main', { onclick: () => openWriter({ day: ui.day }) }, icon('plus'), '새 이벤트')), short() ? null : filterRow(), chipRow(), t.ul);
+    h('button.btn.main', { onclick: () => openWriter({ day: ui.day }), 'aria-label': '새 이벤트' }, icon('plus'), h('span.long', {}, '새 이벤트'))), short() ? null : filterRow(), chipRow(), t.ul);
   const detail = h('div.detail', { tabIndex: -1 });
   const key = '이벤트' + ui.item;
   if (ui.detail) {

@@ -1,4 +1,4 @@
-.top .find input{padding-right:62px}.allkey{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-width:44px;height:44px;padding:0 6px;border-radius:16px;font-size:11px;font-weight:700;color:var(--sub)}.allkey:hover{color:var(--blue)}
+.top .find input{padding-right:62px}.allkey{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-width:44px;height:44px;padding:0 6px;border-radius:16px;font-size:12px;font-weight:700;color:var(--sub)}.allkey:hover{color:var(--blue)}
 .pal{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:min(9vh,72px) 16px 16px;background:rgba(17,31,49,.32)}
 .pal-box{display:flex;flex-direction:column;width:min(720px,100%);max-height:100%;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 16px 48px rgba(17,31,49,.28)}
 .pal-top{display:flex;align-items:center;gap:8px;flex:none;padding:6px 6px 6px 16px;border-bottom:1px solid var(--line2)}.pal-top>.i{width:20px;height:20px;color:var(--mute)}.pal-top input{flex:1;min-width:0;height:44px;font-size:16px;background:none;outline:0}

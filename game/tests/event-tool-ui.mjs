@@ -99,12 +99,11 @@ try {
   assert.deepEqual(views, ['로드맵', '캘린더', '타임라인', '이벤트 목록', '플로우']);
   await by('플로우').click(); await shot('map');
   /** 오른쪽 칸에서 고치는 화면으로 */
-  const editor = async () => { // 목록의 오른쪽 칸은 바로, 다른 보기는 「내용 고치기」를 펼쳐서
-    const open = p.locator('.pane .open-edit'), fold = p.locator('.pane summary', { hasText: '내용 고치기' });
+  const editor = async () => { // 어느 화면에서 열어도 「크게 보기」 한 곳
+    const open = p.locator('.pane .open-edit');
     const write = p.locator('.pane button.write'); // 툴에서 만든 이벤트는 「글 쓰기」에서 고치는 화면으로 간다
     await open.or(write).first().waitFor({ state: 'attached' });
     if (!(await open.count())) { await write.click(); await p.locator('.writer').getByRole('button', { name: '조건 · 수치 고치기' }).click(); return; }
-    if (await fold.count() && !(await open.isVisible())) await fold.click();
     await open.click();
   };
   await by('데이터베이스').click(); await by('지표').click(); await by('새 지표').click();
@@ -592,14 +591,14 @@ try {
     assert.equal((await mine()).events['e.b'].cmds[2].stat, 'balance');
     assert.deepEqual(await p.evaluate(() => TOOL.problems().filter((x) => !x.soft)), []);
     // 「같음」은 같은 min · max로 저장하고, 다시 열면 숫자 하나로 보인다. 나누기 · 나머지 안내, 곱하기 0.5
-    const cond = p.locator('.wide > .why + .adds');
+    const cond = p.locator('.wide .eset > .why + .adds');
     await cond.getByRole('button', { name: '＋ 지표' }).click(); await p.locator('.mini').getByLabel('견주기').selectOption('eq'); await p.locator('.mini').getByRole('button', { name: '넣기' }).click();
     assert.deepEqual((await mine()).events['e.b'].cond, { stat: 'rapport', who: 'T01', min: 50, max: 50 });
     await p.reload(); await p.waitForFunction(() => window.TOOL); await p.evaluate(() => TOOL.openItem('이벤트', 'e.b'));
-    assert.equal(await p.locator('.wide > .why').first().locator('span:not(.tag)').textContent(), '표승재 신뢰도 50');
+    assert.equal(await p.locator('.wide .eset > .why').first().locator('span:not(.tag)').textContent(), '표승재 신뢰도 50');
     await cond.getByRole('button', { name: '＋ 지표' }).click(); await p.locator('.mini').getByLabel('견주기').selectOption('ne'); await p.locator('.mini').getByRole('button', { name: '넣기' }).click();
     assert.deepEqual((await mine()).events['e.b'].cond.all[1], { stat: 'rapport', who: 'T01', min: 50, max: 50, not: true });
-    assert.equal(await p.locator('.wide > .why').first().locator('span:not(.tag)').nth(1).textContent(), '표승재 신뢰도가 50이 아니면');
+    assert.equal(await p.locator('.wide .eset > .why').first().locator('span:not(.tag)').nth(1).textContent(), '표승재 신뢰도가 50이 아니면');
     const row = p.locator('.cmds > .cmd');
     for (const [op, hint] of [['/', '나머지는 버려요. 10 ÷ 6 = 1'], ['%', '나누고 남은 수예요. 10 ÷ 6이면 4']]) {
       await row.getByLabel('계산').selectOption(op); await row.getByLabel('값의 종류').selectOption('num'); assert.equal(await row.locator('.hint').textContent(), hint);
@@ -645,13 +644,13 @@ try {
     assert.equal(await every.locator('.hint').textContent(), '멤버마다 따로 뽑아요.');
     await every.getByLabel('계산').selectOption('+'); await every.getByLabel('값의 종류').selectOption('num'); await every.getByLabel('값', { exact: true }).fill('2'); await p.keyboard.press('Tab');
     assert.deepEqual((await f()).cmds[2], { c: 'set', stat: 'chemi', who: 'all', op: '+', a: 2 }); assert.deepEqual(await hard(), []);
-    await p.locator('.wide > .why + .adds').getByRole('button', { name: '＋ 지표' }).click(); assert.ok(!(await p.locator('.mini').getByLabel('누구').textContent()).includes('모든 멤버')); await p.locator('.mini').getByRole('button', { name: '그만두기' }).click();
+    await p.locator('.wide .eset > .why + .adds').getByRole('button', { name: '＋ 지표' }).click(); assert.ok(!(await p.locator('.mini').getByLabel('누구').textContent()).includes('모든 멤버')); await p.locator('.mini').getByRole('button', { name: '그만두기' }).click();
     // 「이 멤버」를 쓰는 동안에는 「한 번만」으로 못 바꾼다
     await by('한 번만').click();
     assert.match(await p.locator('.toast').textContent(), /말하는 사람 · 지표 바꾸기/); assert.equal((await f()).for.length, 4);
     // 보통 이벤트의 조건: 아무나 봤으면 · 멤버별
     await p.evaluate(() => TOOL.openItem('이벤트', 'e.n'));
-    const cond = p.locator('.wide > .why + .adds');
+    const cond = p.locator('.wide .eset > .why + .adds');
     for (const who of ['|', 'T01|']) {
       await cond.getByRole('button', { name: '＋ 본 이벤트' }).click(); await p.getByLabel('어느 이벤트', { exact: true }).fill('연습 뒤 한마디'); await p.locator('.hits button').first().click();
       assert.deepEqual((await p.getByLabel('누가 봤는지').locator('option').allTextContents()).slice(0, 2), ['아무나 봤으면', '표승재가 봤으면']);
@@ -702,7 +701,7 @@ try {
     const { c, p, by, mine } = await open(1363, 800);
     await p.evaluate(() => localStorage.setItem('debut.tool.2', JSON.stringify({ events: { 'e.c': { title: '보컬을 견주는 날', kind: '장면', who: [], cmds: [{ c: 'say', who: '', text: '연습이 끝났다.' }] } } })));
     await p.reload(); await p.waitForFunction(() => window.TOOL); await p.evaluate(() => TOOL.openItem('이벤트', 'e.c'));
-    const add = p.locator('.wide > .why + .adds'), mini = p.locator('.mini'), put = () => mini.getByRole('button', { name: '넣기' }).click();
+    const add = p.locator('.wide .eset > .why + .adds'), mini = p.locator('.mini'), put = () => mini.getByRole('button', { name: '넣기' }).click();
     await add.getByRole('button', { name: '＋ 지표' }).click(); await mini.getByLabel('지표', { exact: true }).selectOption('vocal');
     assert.equal(await mini.getByLabel('상대', { exact: true }).inputValue(), 'num');
     await mini.getByLabel('상대', { exact: true }).selectOption('stat');
@@ -712,7 +711,7 @@ try {
     if (process.env.SHOT) { await mini.evaluate((x) => x.scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${process.env.SHOT}/compare-form.png` }); }
     await put();
     assert.deepEqual((await mine()).events['e.c'].cond, { stat: 'vocal', who: 'T01', cmp: '>', to: { stat: 'vocal', who: 'T03' } });
-    assert.equal(await p.locator('.wide > .why').first().locator('span:not(.tag)').textContent(), '표승재 보컬이 남도하 보컬보다 높으면');
+    assert.equal(await p.locator('.wide .eset > .why').first().locator('span:not(.tag)').textContent(), '표승재 보컬이 남도하 보컬보다 높으면');
     assert.deepEqual(await p.evaluate(() => TOOL.problems().filter((x) => !x.soft)), []);
     if (process.env.SHOT) { await p.screenshot({ path: `${process.env.SHOT}/compare-saved.png` }); }
     await by('데이터베이스').click(); await by('지표').click(); await p.locator('.items button', { hasText: '보컬' }).first().click();
@@ -743,7 +742,7 @@ try {
     // 전체 맵이 화면에 다 들어오는 크기에서는 확대 단추가 가지를 가리지 않는다
     if (h > 480) assert.deepEqual(await p.evaluate(() => { const z = document.querySelector('.zoom').getBoundingClientRect(); return [...document.querySelectorAll('.world .n')].filter((n) => { const r = [...(n.matches('.cloud') ? n.children : [n])]; return r.some((x) => { const b = x.getBoundingClientRect(); return b.right > z.left && b.left < z.right && b.bottom > z.top && b.top < z.bottom; }); }).map((n) => n.textContent.slice(0, 20)); }), [], `${w}x${h} 확대 단추`);
     await p.evaluate((x) => TOOL.go(x), free); await look('read');
-    { const d = p.locator('.pane details', { hasText: '내용 고치기' }); await d.locator('summary').click(); await d.locator('.open-edit').click(); } await look('old');
+    assert.equal(await p.locator('.pane .open-edit').count(), 1, '크게 보기는 한 곳에만'); await p.locator('.pane .open-edit').click(); await look('old');
     await p.evaluate(() => TOOL.toMap('전체')); await by('이벤트 목록').click(); await look('list');
     // 여러 개 고르기 · 검수 · 탐색 칸
     await by('여러 개').click(); await p.locator('.items button').nth(1).click(); await look('bulk');

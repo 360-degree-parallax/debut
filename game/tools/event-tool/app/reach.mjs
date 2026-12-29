@@ -10,14 +10,14 @@ export const gradeCell = (c, week) => weeks(c)?.[week]?.[grades.indexOf(c.grade)
 export function gradeHint(c, week) {
   const row = weeks(c)?.[week], cell = gradeCell(c,week);
   if (c.who === 'me') return '멤버마다 그 주의 기준을 써요. 멤버 탭에서 값을 확인하세요.';
-  return cell ? `${cell[0]} 이상 · ${cell[1]}/${row[0]}판 (${(100*cell[1]/row[0]).toFixed(1)}%)` : '이 주에는 대체값을 써요.';
+  return cell ? `${cell[0]} 이상 · ${cell[1]}/${row[0]}판 (${(100*cell[1]/row[0]).toFixed(1)}%)` : '이 주에는 정해 둔 값을 써요.';
 }
 
 export function reachTable(who, stat) {
   const rows = weeks({who,stat});
   if (!rows) return false;
   return h('details.mbday', {}, h('summary', {}, '주차별 난이도 기준 · S~D'),
-    h('small', {}, '8가지 플레이 방식으로 96판을 진행했어요. 매주 마지막에 팀에 남은 멤버만 세요. 기준이 없거나 25주부터는 대체값을 써요.'),
+    h('small', {}, '8가지 플레이 방식으로 96판을 진행했어요. 매주 마지막에 팀에 남은 멤버만 세요. 기준이 없거나 25주부터는 정해 둔 값을 써요.'),
     rows.map((row,i) => h('div.cmd', {}, h('b', {}, (i+1)+'주'),
       grades.map((grade,j) => h('span', {}, grade+' '+(row[j+1] ? row[j+1][0]+' 이상 · '+(row[j+1][1]*100/row[0]).toFixed(1)+'%' : '—'))))));
 }

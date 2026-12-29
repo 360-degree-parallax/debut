@@ -10,13 +10,13 @@ body:not(.narrow):has(.box[data-for=day]) :is(.rail,.split.l,.top .tonav){displa
 .dhead,.drow{display:flex}
 .dhead{position:sticky;z-index:8;background:#fff}
 .dhead.stages{top:0;height:24px}
-.dhead.ruler{top:24px;height:20px;border-bottom:1px solid var(--line2);font-size:11px;color:var(--mute)}
+.dhead.ruler{top:24px;height:20px;border-bottom:1px solid var(--line2);font-size:12px;color:var(--mute)}
 .dhead .lab,.drow .lab{position:sticky;left:0;z-index:6;background:#fff;width:var(--lab);flex:none;box-sizing:border-box}
 .dhead .none,.drow .none{position:sticky;right:0;z-index:6;width:var(--none);flex:none;box-sizing:border-box;align-self:stretch;border-left:1px solid var(--line);background:#fbfcfd}
 .stages .none{font-size:12px;padding:4px 8px;white-space:nowrap}
 .dhead .track,.drow .track{position:relative;width:var(--w);flex:none}
 .stages .track span{position:absolute;top:2px;bottom:0;border-left:2px solid var(--line2);padding-left:6px;font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;box-sizing:border-box}
-.stages .track span.tight{padding-left:1px;font-size:9px;letter-spacing:-.04em}
+.stages .track span.tight{padding-left:1px;font-size:12px;letter-spacing:-.04em}
 .stages .track span.dawn{padding-left:4px;color:var(--mute);border-left:0;background:var(--soft)}
 .ruler .track span{position:absolute;top:2px;padding-left:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .drow{border-bottom:1px solid var(--line)}
@@ -36,13 +36,13 @@ body:not(.narrow):has(.box[data-for=day]) :is(.rail,.split.l,.top .tonav){displa
 .dcard.text,.dcard.chain{cursor:pointer}
 .dcard.moving{opacity:.4;cursor:grabbing}
 .dayv .follow{outline:2px dashed var(--blue);outline-offset:-2px}
-.dcard .dt{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:44px;height:44px;margin-block:-2px;padding:0 3px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--sub);background:none}
+.dcard .dt{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:44px;height:44px;margin-block:-2px;padding:0 3px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--sub);background:none}
 .dcard button.dt:hover{text-decoration:underline}
 .dcard .dt svg.i{width:12px;height:12px}
 .dcard .tt{flex:1 1 0;min-width:24px;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;color:var(--ink)}
-.dcard .place{flex:none;font-size:10px;line-height:15px;padding:0 4px}
+.dcard .place{flex:none;font-size:12px;line-height:15px;padding:0 4px}
 .dcard .place .tip{right:auto;left:0}
-.clashtag{flex:none;font-size:10px;font-weight:700;color:#b3261e}
+.clashtag{flex:none;font-size:12px;font-weight:700;color:#b3261e}
 .clashtag.info{color:var(--orange)}
 .clashtag.old{color:var(--mute);font-weight:500}
 .clashtag.fork{color:var(--violet)}
@@ -64,7 +64,7 @@ body:not(.narrow):has(.box[data-for=day]) :is(.rail,.split.l,.top .tonav){displa
 .prow{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 8px;border-radius:8px}
 .prow:hover{background:var(--soft)}
 .prow .tt{flex:1;min-width:0;font-weight:600;font-size:13px}
-.prow small{font-size:11px;color:var(--mute);max-width:40%}
+.prow small{font-size:12px;color:var(--mute);max-width:40%}
 .dpl .kid .upl{display:block;min-height:44px;padding:0 8px 0 20px;font-size:12px;color:var(--violet)}
 .dnote{flex:none;display:flex;gap:10px;align-items:flex-start;max-height:64px;overflow:auto;padding:0 4px 0 12px;background:var(--orange-bg);color:var(--orange)}
 .dnote svg{align-self:center}
@@ -89,8 +89,8 @@ body:not(.narrow):has(.box[data-for=day]) :is(.rail,.split.l,.top .tonav){displa
 @media (max-width:999px){
 .dj>.week{font-size:15px}
 .djump{position:fixed;top:104px;max-height:calc(100vh - 112px);overflow:auto}
-.drow .lab{padding-left:6px;gap:4px;font-size:11px}
-.drow .chip{padding:0 4px;font-size:11px}
+.drow .lab{padding-left:6px;gap:4px;font-size:12px}
+.drow .chip{padding:0 4px;font-size:12px}
 .viewbar:has(.zseg.modes) .modes button{min-width:44px;padding:0 6px;font-size:13px}
 }
 /* 흐름과 목록 사이: 눈금 · 보기 · 높이 끌기 · 접기 */
@@ -110,8 +110,8 @@ body:not(.narrow):has(.box[data-for=day]) :is(.rail,.split.l,.top .tonav){displa
 .dtime input{width:84px;height:44px;box-sizing:border-box;padding:0 8px;border:1px solid var(--line2);border-radius:10px;font-weight:700;color:var(--ink)}
 .dtime .btn,.dtime .ib{height:44px;min-width:44px}
 .dtime p{width:100%;margin:0;font-size:12px;font-weight:700;color:var(--blue)}
-.dwin{position:absolute;z-index:1;height:13px;box-sizing:border-box;border-top:3px solid color-mix(in srgb,var(--k) 45%,#fff);font-style:normal;font-size:9px;line-height:10px;color:var(--mute);white-space:nowrap;overflow:hidden;pointer-events:none}
-.dflag{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:3px;height:14px;padding:0 6px 0 2px;border-left:2px solid var(--orange);background:var(--orange-bg);color:var(--orange);font-size:10px;font-weight:700;white-space:nowrap;pointer-events:none}
+.dwin{position:absolute;z-index:1;height:13px;box-sizing:border-box;border-top:3px solid color-mix(in srgb,var(--k) 45%,#fff);font-style:normal;font-size:12px;line-height:10px;color:var(--mute);white-space:nowrap;overflow:hidden;pointer-events:none}
+.dflag{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:3px;height:14px;padding:0 6px 0 2px;border-left:2px solid var(--orange);background:var(--orange-bg);color:var(--orange);font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
 .dflag svg.i{width:10px;height:10px}
 /* 발생 기준: 점 = 그 시각에 시작, 빈 고리 = 단계에 들어가면 */
 .dcard.exact::before,.dcard.ring::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-5px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--k);box-shadow:0 0 0 2px #fff}
@@ -163,7 +163,7 @@ body:not(.narrow):has(.box[data-for=day]) :is(.rail,.split.l,.top .tonav){displa
 .tv-scroll{flex:1;min-height:40%;overflow:auto;overscroll-behavior:contain}
 .tv-head,.tv-row,.tv-card{display:grid;grid-template-columns:60px 92px minmax(150px,1fr) minmax(190px,1.2fr) 96px 72px;column-gap:8px;align-items:center;padding:0 10px}
 .tv-head{position:sticky;top:0;z-index:3;height:28px;background:#fbfcfd;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden}
-.tv-head small{font-size:10px}
+.tv-head small{font-size:12px}
 .tv-row{position:relative;min-height:44px;box-sizing:border-box;padding-block:2px;border-bottom:1px solid var(--line);border-left:4px solid var(--dark);cursor:pointer;font-size:13px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .c-edge-LINK{border-left-color:var(--blue)}.c-edge-PULSE{border-left-color:var(--violet)}.c-edge-POST{border-left-color:var(--orange)}.c-edge-활동{border-left-color:var(--teal)}
 .tv-row:hover{background:var(--soft)}
@@ -171,14 +171,14 @@ body:not(.narrow):has(.box[data-for=day]) :is(.rail,.split.l,.top .tonav){displa
 .tv-row.blocked{background:#fdecea;border-left-color:#b3261e;box-shadow:inset 0 0 0 1px #b3261e}
 .tv-ch{display:flex}
 .tv-type{display:inline-flex;align-items:center;gap:4px}
-.tv-type small{font-size:11px;color:var(--mute)}
-.tv-time{display:flex;flex-direction:column;white-space:nowrap;font-variant-numeric:tabular-nums}.tv-time .ref{font-size:12px;color:var(--mute)}.tv-time .due{font-size:11px;color:var(--orange)}
+.tv-type small{font-size:12px;color:var(--mute)}
+.tv-time{display:flex;flex-direction:column;white-space:nowrap;font-variant-numeric:tabular-nums}.tv-time .ref{font-size:12px;color:var(--mute)}.tv-time .due{font-size:12px;color:var(--orange)}
 .tv-band{padding:3px 14px;border-bottom:1px solid var(--line);background:var(--soft);font-size:12px;font-weight:700;color:var(--sub)}
-.tv-count{display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:6px;font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute);white-space:nowrap}
+.tv-count{display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:6px;font-variant-numeric:tabular-nums;font-size:12px;color:var(--mute);white-space:nowrap}
 .tv-lines{font-size:13px;color:var(--ink)}.tv-lines::after{content:"줄"}
-.tv-grade{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--sub)}
-.tv-grade .gbox{width:20px;height:20px;border-radius:5px;font-size:11px}
-.tv-cond{min-width:0;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-grade{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--sub)}
+.tv-grade .gbox{width:20px;height:20px;border-radius:5px;font-size:12px}
+.tv-cond{min-width:0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tv-n:empty,.tv-next:empty{display:none}
 .tv-title{display:flex;align-items:center;column-gap:6px;min-width:0;padding-left:calc(var(--depth,0) * 18px);white-space:nowrap}
 .tv-title>b{flex:0 1 auto;min-width:4em;overflow:hidden;text-overflow:ellipsis}
@@ -189,13 +189,13 @@ body:not(.narrow):has(.box[data-for=day]) :is(.rail,.split.l,.top .tonav){displa
 .tv-tbtn:hover{text-decoration:underline}
 .tv-why.bad{color:#b3261e;font-weight:700}
 .tv-row.chain .tv-title>b::before{content:"↳ ";color:var(--violet)}
-.tv-why{font-size:11px;font-weight:700;color:var(--orange)}.tv-why.old{color:var(--mute);font-weight:500}
-.tv-fork{font-size:11px;font-weight:700;color:var(--violet)}
+.tv-why{font-size:12px;font-weight:700;color:var(--orange)}.tv-why.old{color:var(--mute);font-weight:500}
+.tv-fork{font-size:12px;font-weight:700;color:var(--violet)}
 .tv-from{flex:1 1 0;min-width:44px;height:44px;margin:-2px 0;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;line-height:44px;font-size:12px;color:var(--violet);text-decoration:underline}
 .tv-fx{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;white-space:nowrap}
 .tv-fx>*{flex:none}
 .tv-fx>.tv-cond{flex:1 1 0}
-.fxc{display:inline-block;padding:1px 7px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid transparent}
+.fxc{display:inline-block;padding:1px 7px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid transparent}
 .fxc small{font-weight:500}
 .fxc.good{background:#e5f6ee;color:#0b7a4b}.fxc.bad{background:#fdecea;color:#b3261e}.fxc.mgr,.fxc.more2{background:var(--soft);color:var(--sub)}
 .fxc.maybe{background:#fff;border:1px dashed currentColor}
@@ -224,7 +224,7 @@ body:not(.narrow):has(.box[data-for=day]) :is(.rail,.split.l,.top .tonav){displa
 .tv-card{width:100%;min-height:48px;padding-block:4px;border-bottom:1px solid var(--line);border-left:4px solid var(--line2);background:#fff;text-align:left;font-size:13px}
 .tv-card:hover{background:var(--soft)}
 .tv-more{margin:4px 12px;font-size:12px;color:var(--mute)}
-.verdict{font-size:11px;font-weight:700}.verdict small{font-weight:500}.verdict.yes{color:#0b7a4b}.verdict.no{color:#b3261e}.verdict.check{color:var(--orange)}
+.verdict{font-size:12px;font-weight:700}.verdict small{font-weight:500}.verdict.yes{color:#0b7a4b}.verdict.no{color:#b3261e}.verdict.check{color:var(--orange)}
 .tv-facts{margin:10px 0}.tv-facts p{margin:4px 0}.tv-facts .k{color:var(--mute)}
 .tv-facts h3 small{font-weight:500;color:var(--mute)}
 .tv-facts .tv-from{display:flex;margin:0}
@@ -245,3 +245,16 @@ body:not(.narrow):has(.box[data-for=day]) :is(.rail,.split.l,.top .tonav){displa
 .tv-when dd{margin:0;display:flex;flex-direction:column;gap:2px}
 .tv-when p{margin:6px 0 0;color:var(--mute)}
 .dayv.small .dcard .dt svg{display:none}
+/* 목록을 접었을 때: 아래에는 흐름에 없는 「나올 수 있는 이벤트」만 남는다 */
+.dayv:has(.tv.only) .dmain{flex:1 1 0;min-height:0}.tv.only{flex:0 1 auto}.tv.only .tv-scroll{display:none}
+.dayv:has(.tv.only>.tv-foot.open) .dmain{flex:0 1 auto;max-height:60%}.tv.only:has(>.tv-foot.open){flex:1 1 0}.tv.only>.tv-foot.open{flex:1;max-height:none}
+/* 세로로 든 폰: 한 이벤트를 두 줄로. 제목 옆에 다른 글을 두지 않는다 */
+@media (max-width:640px) and (min-height:481px){
+.djump,.dmenu{top:200px;max-height:calc(100vh - 212px)}
+.tv-row,.tv-card{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ch title who" "time fx count";row-gap:0;padding-block:6px}
+.tv-row:has(.tv-fx:empty) .tv-title,.tv-card:has(.tv-fx:empty) .tv-title{grid-row:auto}
+.tv-title{overflow:hidden}.tv-title>b{flex:1 1 auto}.tv-fx{max-height:none}
+.dtools{gap:4px;padding:0 4px;overflow-x:auto;scrollbar-width:none}.dtools>*{flex:none}.dzoom b{min-width:36px}
+}
+@media (max-width:640px) and (min-height:481px){.tv-title .tv-why:not(.bad),.tv-title .tv-from{display:none}.tv-foot .tv-more,.tv-foot button{white-space:nowrap}}
+@media (max-width:640px) and (min-height:481px){.tv-row .tv-lock,.tv-card .tv-lock{margin-inline:0 -10px}}

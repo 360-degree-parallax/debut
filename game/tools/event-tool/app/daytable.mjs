@@ -295,7 +295,7 @@ export function drawTable(ctx) {
 
   // 아래: 나올 수 있는 것
   // 접힌 한 줄로 시작하고, 펼치면 위 표와 같은 줄 모양
-  const open = !!v.foot;
+  const open = v.foot ?? (!!ctx.only && loose.length > 0);
   const card = (e) => h('button.tv-card', { 'data-id': e.v.id, onclick: (ev) => { if (!ev.target.closest('.place')) openEvent(e.v.id); } },
     h('span.tv-ch', {}, chTag(e.ch)), h('span.tv-time', {}, timeText2(e)),
     h('span.tv-title', {}, h('b', {}, e.v.title), e.place.type !== 'free' && h('span.tv-type', {}, placeBadge(e.v), e.place.sub && h('small', {}, e.place.sub))),
