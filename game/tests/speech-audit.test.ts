@@ -41,7 +41,7 @@ it('연습 기록과 다시 읽기는 원본의 발화 시점을 유지한다',(
   const s=story();
   const text=(id:string)=>tutView(s,R,tutScene(id)!).lines.map(l=>l.text).join(' ');
   expect(text('b.mirror')).toContain('여기서 형 다 보여요.');
-  expect(text('d1.meet')).toContain('승재 형도 인사드려야죠.');
+  expect(text('d1.meet')).toContain('승재 형, 그분 아직 저한테는 인사도 안 하셨어요.');
   expect(text('d1.meet')).not.toContain('승재야, 너도');
   expect(secondPracticeLog(s,0).map(l=>l.text).join(' ')).toMatch(/저 지금 형 안 보고 했어요.*어떻게 알아요/);
   expect(cameraLog(s,0,'no').map(l=>l.text)).toContain('아, 형 들어오니까 되게 좁네요.');
