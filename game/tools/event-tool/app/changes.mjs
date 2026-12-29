@@ -72,9 +72,10 @@ async function sendLink() {
   const zip = await gzip(json);
   return whole(zip).length <= LIMIT ? { way: 'zip', url: whole(zip) } : { way: 'copy', url: head, text: json };
 }
-function copyText(t) {
+/** 됐는지를 돌려준다 */
+async function copyText(t) {
   const old = () => { const a = h('textarea', { value: t, style: 'position:fixed;opacity:0' }); document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; };
-  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).catch(old); else old();
+  try { await navigator.clipboard.writeText(t); return true; } catch { return old(); }
 }
 // ── 저장 단추와 그 아래 창. 상태 · 바뀐 것 · 올리기를 한곳에서 본다
 let btn = null, said = null, pop = null, found = [], counted = null, later = 0, from = '', ready = null;

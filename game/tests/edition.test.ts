@@ -135,3 +135,16 @@ describe('유료판 화면 저장', () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe('무료 8주의 끝(평가 결과까지)', () => {
+  it('평가 날 저장을 다시 열어도 결과가 남고, 다음 주만 구매가 필요하다', () => {
+    const s = planned(49), w = newWallet();
+    s.day = rel.freeThroughDay; s.checkpoint.done = true;
+    const back = deserialize(serialize(s));
+    expect(back.day).toBe(55);
+    expect(back.checkpoint).toEqual(s.checkpoint);
+    expect(needsPurchase(back.day, w, rel)).toBe(false);
+    expect(needsPurchase(back.day + 1, w, rel)).toBe(true);
+    expect(needsPurchase(back.day + 1, full(), rel)).toBe(false);
+  });
+});
