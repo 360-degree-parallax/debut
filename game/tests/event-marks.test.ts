@@ -118,7 +118,7 @@ function answerAll(s: GameState) {
   deliverDm(s, { leftAt: s.day, dueAt: s.day + 1 }, R); // 앱을 나갔다 온 셈: 둘째 주 단톡의 뒷얘기가 온다
 }
 function walk(until = 56, start = (s: GameState) => s): GameState {
-  n = 4; // 답을 돌려 고르는 첫 차례. 여덟 주에 모든 종류가 한 번은 나오는 차례로 둔다
+  n = 5; // 답을 돌려 고르는 첫 차례. 여덟 주에 모든 종류가 한 번은 나오는 차례로 둔다
   const s = start(monday());
   for (let g = 0; g < until * 8 && s.day < until; g++) {
     answerAll(s);

@@ -28,7 +28,10 @@ try{
     return s;
   };
   const many=['d1.pro-a','d1.door','d1.call','d1.meet','d2.office','d2.practice','d3.files','d4.pulse','d5.fan'].map((id,i)=>({id,day:i*3}));
-  saves={first:serialize(make([{id:'d1.pro-a',day:0},{id:'d1.pro-b',day:0}],3)),weeks:serialize(make(many,32))};
+  // 첫 주 초반: 두 장면의 새 그림이 똑같고(넷 연습) 첫 연습 칸까지 셋. 폭이 넘쳐 첫 칸이 조각으로 남던 상태
+  const early=make([{id:'d1.pro-a',day:0},{id:'d3.none',day:1}],1);
+  early.firstTakes=Object.fromEntries(early.members.map(m=>[m.id,{promotions:[],practice:{day:1,minute:600,task:'train_vocal',event:'x'}}]));
+  saves={early:serialize(early),first:serialize(make([{id:'d1.pro-a',day:0},{id:'d1.pro-b',day:0}],3)),weeks:serialize(make(many,32))};
 }finally{await ssr.close()}
 
 const server=await createServer({server:{host:'127.0.0.1',port:5197}});
@@ -65,6 +68,11 @@ try{
         return out;
       });
       assert.deepEqual(await check(),[],width+' '+name+' 벽');
+      if(name==='early'){
+        const wall=await g.locator('.rw-scroll').evaluate(e=>({over:e.scrollWidth-e.clientWidth,n:e.querySelectorAll('.rw-col:not(.rw-tail) .rw-tile').length,art:[...e.querySelectorAll('.rw-tile>img')].map(i=>i.getAttribute('src'))}));
+        assert.equal(wall.n,3);assert(wall.over<=1,width+' 셋 이하인데 옆으로 넘침 '+wall.over);
+        assert.equal(new Set(wall.art).size,wall.art.length,width+' 같은 그림이 두 번 '+wall.art);
+      }
       // 못 본 장면: 화면 글 · DOM에 id가 없음
       const seen=new Set(JSON.parse(await p.evaluate(()=>localStorage.getItem('debut-save'))).book.seen.map(x=>x.id));
       assert(seen.size>0);
