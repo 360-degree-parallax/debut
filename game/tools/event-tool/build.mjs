@@ -2,6 +2,7 @@
 //   node tools/event-tool/build.mjs                 ../play/events.html을 만든다. build-play가 play/를 비우므로 그 뒤에 부른다
 //   … --out 파일   --branch 이름(저장할 가지, 처음 값 main)
 //   … --check      만들지 않고 검사만: 겹친 id, 끊어진 조건, 빈 글, 옛 목록에서 빠진 이벤트, 툴이 모르는 새 자료 파일
+//   … --grade 파일  { id: [등급, [까닭], 메모] }를 quality.json에 적는다
 //   … --index 파일  { id: 제목 }만 쓴다
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -27,10 +28,12 @@ import { codeTexts, jsonFiles, pack, source, text } from './source.mjs';
 import talk from './talk.mjs';
 import { CODES, codeProblems, numbered } from './codes.mjs';
 import { cast, commonProblems, fieldProblems, fields } from './fields.mjs';
+import { grade, graded, qualityProblems, shown, sumOf } from './quality.mjs';
 
 export const events = [...main, ...talk, ...after, ...post];
 /** 다듬기 전의 글. 원본 자리는 이것으로 정한다 */
 const RAW = events.map((e) => ({ id: e.id, src: e.src, lines: saysOf(e).map(String) }));
+const SUMS = new Map(events.map((e) => [e.id, sumOf(e)])), book = graded();
 const byId = new Map(events.map((e) => [e.id, e])), mine = new Set(main), sceneOf = (id) => id.startsWith('TUT/');
 const asks = (b) => b.ask ?? [], linesOf = (b) => [...b.lines, ...asks(b).flatMap((o) => o.lines ?? []), ...(b.after ?? [])];
 const conds = (e) => [e.cond, ...e.beats.flatMap((b) => [b.cond, ...asks(b).map((o) => o.cond)])];
@@ -115,7 +118,7 @@ const FIXED = { 'LINK/d2-first': '첫날 밤에 이어서 와요.', 'CALL/cards'
 // 꼬리표를 걷고 수치 표를 만든다
 const { vals, src } = peelAll(events, new Set([...stats.map((s) => s.id), 'boss', 'combi', 'crack', 'cash']));
 const codes = JSON.parse(read(CODES)), everyId = [...events.map((e) => e.id), ...Object.keys(db.events)];
-export const DATA = { codes, fields: fields(), cast: cast(), outfits: about.outfits, events, vals, src, files: used, stats, members, faces: Object.fromEntries([...cast().all.filter((m) => !m.first).map((m) => [m.id, `roster/pixel/portrait/${m.id}.webp`]), ...IDS.map((id) => [id, `art/link-team/${id}.webp`])]), arts, pics, moods, db, days, lock, gate, move: MOVE, range: RANGE, notes: [linkMove, pulseMove].flatMap(({ NOTES, ASK = [] }) => Object.entries(NOTES).map(([k, text]) => [KINDS[k] ?? [k], text, ASK.includes(k)])), deaf: DEAF, branch: 'main', road: { checks: rules.opening.checkpoints.value.map(({ day, name, debut }) => ({ day, name, debut: !!debut })), freeThroughDay: rules.release.freeThroughDay.value } };
+export const DATA = { codes, quality: shown(book, SUMS), fields: fields(), cast: cast(), outfits: about.outfits, events, vals, src, files: used, stats, members, faces: Object.fromEntries([...cast().all.filter((m) => !m.first).map((m) => [m.id, `roster/pixel/portrait/${m.id}.webp`]), ...IDS.map((id) => [id, `art/link-team/${id}.webp`])]), arts, pics, moods, db, days, lock, gate, move: MOVE, range: RANGE, notes: [linkMove, pulseMove].flatMap(({ NOTES, ASK = [] }) => Object.entries(NOTES).map(([k, text]) => [KINDS[k] ?? [k], text, ASK.includes(k)])), deaf: DEAF, branch: 'main', road: { checks: rules.opening.checkpoints.value.map(({ day, name, debut }) => ({ day, name, debut: !!debut })), freeThroughDay: rules.release.freeThroughDay.value } };
 
 /** 글이 툴에 하나도 안 나오는 자료: 화면 글 · 설정 · 그림과 소리의 이름. 새 자료 파일은 추출기가 읽게 하거나, 이벤트가 아니면 여기에 적는다 */
 const OTHER = new Set(`activity-art album-board ambience bank-art bgm costume-products day-running day-title desk dialogue-art empty-preview eval-art exit-art expression-alias fan-archive feed-ui first-cast fx-ui goal-art hints home-a home-day home-lines home-night home-sun link-voice me-room meeting-scene member-art member-colors member-types name-phone naming notebook-notes notebook-pages notebook-ui offer-card oneliners open-up pair-common poster practice-live practice-notes pulse-aliases pulse-bonus pulse-follows pulse-ids record-shop rel-fx-ui relmap roster-profile roster-seeds scene-map scene-stand sfx sound-ui start-ui studio-map week-swap-ui week-goals-ui week-lead-art studio-week-ui talk-rewards talk-ui team-record today track-names turn-ui vn-art voice-clips wardrobe week-art week-extra win-art`.split(' ').map((f) => f + '.json'));
@@ -163,7 +166,7 @@ export function problems() {
   for (const id of Object.keys(JSON.parse(readFileSync(join(GAME, '../04-scenario/event-types.json'), 'utf8')).byId)) if (!seen.has(id)) bad(id, '옛 이벤트 목록에 있었는데 빠짐');
   for (const id of Object.keys(FIXED)) if (!seen.has(id)) bad(id, '잠근 이벤트가 없음');
   const shown = new Set(); for (const [t, at] of found) if (t.length > 7 && texts.has(t)) for (const f of Object.keys(at)) shown.add(f);
-  out.push(...about.problems, ...codeProblems(codes, everyId));
+  out.push(...about.problems, ...codeProblems(codes, everyId), ...qualityProblems(book, (id) => SUMS.has(id)));
   for (const f of files) if (!shown.has(f) && !OTHER.has(f)) bad('game/data/' + f, '툴이 모르는 자료. 이벤트 글이면 추출기에서 읽고, 아니면 build.mjs의 OTHER에 적기');
   out.push(...fieldProblems(DATA.fields), ...commonProblems());
   return out;
@@ -196,6 +199,7 @@ async function run(args) {
   const arg = (k) => { const i = args.indexOf(k); return i < 0 ? undefined : args[i + 1]; };
   const write = (file, text) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); return file; };
   if (args.includes('--codes')) { const was = read(CODES), now = numbered(was, everyId); if (now !== was) writeFileSync(join(GAME, CODES), now); return console.log(`새 번호 ${Object.keys(JSON.parse(now)).length - Object.keys(JSON.parse(was)).length}개`); }
+  if (args.includes('--grade')) return console.log(`퀄리티 ${grade(JSON.parse(readFileSync(resolve(arg('--grade')), 'utf8')), SUMS)}편`);
   if (args.includes('--check')) {
     const bad = [...problems(), ...mismatches()], { src, count } = origin();
     const leaves = (v) => (v && typeof v === 'object' ? Object.values(v).reduce((n, x) => n + leaves(x), 0) : 1);

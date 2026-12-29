@@ -22,6 +22,7 @@ import { listOrder } from './list-screen.mjs';
 import { measure, reading, timeText } from './stats.mjs';
 import { openEvent } from './select.mjs';
 import { openWriter } from './writer.mjs';
+import { qualityBox } from './quality.mjs';
 import { chevron } from './move.mjs';
 import { entries, entry, followersOf, passes, placeFor } from './entries.mjs';
 import { placeBadge } from './badge.mjs';
@@ -88,6 +89,7 @@ function post(v) {
       h('div.pacts', {}, v.own ? h('button.btn.main.blue.write', { onclick: () => openWriter({ id: v.id }) }, icon('edit'), '글 쓰기') : h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '크게 보기'),
         v.own && writing && h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, '크게 보기'),
         h('button.btn.main.here', { onclick: () => (v.own ? playReal(v.id) : play()), title: v.own ? '조건과 앞의 답을 맞춰 주지 않고 게임에서 열어요' : null }, icon('play'), '여기서 테스트')),
+      qualityBox(v.id),
       fold('start', '시작할 곳', startAt(v)),
       spanLine(v),
       onView('week') && hooks.weekDetail ? hooks.weekDetail(v, () => placing(v)) : seat,
