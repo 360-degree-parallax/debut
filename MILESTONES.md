@@ -1,6 +1,6 @@
 # DEBUT 본편 마일스톤
 
-2026-12-29 · Codex · [#504](https://github.com/360-degree-parallax/debut/pull/504) · [관계 공통 장면 84편 검수](09-handoff/DEBUT-pair-review.md) · 팀원 관계 글 검수만 진행. 원본과 노출 조건 변경 없음. M1~5 판정과 합계 유지. 다음은 이벤트맵에서 첫 팀 말높이와 전용 장면 우선순위 확인.
+2026-12-29 · Codex · [#504](https://github.com/360-degree-parallax/debut/pull/504) · [관계 공통 장면 84편 검수](09-handoff/DEBUT-pair-review.md) · [말높이 검사 276쌍](09-handoff/DEBUT-voice.md) 중 나이 확정 6쌍, 미정 270쌍 · 팀원 관계 글 검수만 진행. 원본과 노출 조건 변경 없음. M1~5 판정과 합계 유지. 다음은 이벤트맵에서 첫 팀 말높이와 전용 장면 우선순위 확인.
 
 2026-12-29 · Claude · `claude/week-multi-goal` · [#494](https://github.com/360-degree-parallax/debut/pull/494) · 월요일 목표 두 개까지 고르기와 집중할 멤버 화면([DEC-446](06-decisions/decision-log.md)) · 영향 매주 월요일 HOME, 금요일 마무리의 목표 결과, 첫 주 월요일 안내 · M1~5 판정과 합계 유지(실기기 검수 전). 다음 검수는 목표 두 개를 고른 주를 금요일까지 보내 둘 다 결과에 남는지. 이 PR이 병합될 때 적용.
 
