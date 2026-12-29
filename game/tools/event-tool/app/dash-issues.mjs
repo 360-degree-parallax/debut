@@ -1,5 +1,5 @@
 // 대시보드의 「조치 필요」: 검수 결과 · 셈 · 그림 목록 · 사람이 적은 것(dash-notes.json)을 한 목록으로. 같은 원인은 한 줄로 묶는다.
-// 한 문제 = 고칠 일 하나 = { id, no 작업 번호, g 등급, area, weeks, who, ev 영향받는 이벤트 모두, title, where, effect, want 기대 동작, sure 확인된 원인, guess 추정, fix, hit, metric, src, test, way, ask, judge 내가 정할 일, tie }
+// 한 문제 = 고칠 일 하나 = { id, no 작업 번호, g 등급, area, weeks, who, ev 영향받는 이벤트 모두, title, where, effect, want 기대 동작, sure 확인된 원인, guess 추정, fix, hit, metric, src, test, way, ask, judge 내가 정할 일, job 할 일의 갈래(JOBS), count 한 건으로 묶은 대상 { all, left }, old 이전 버전에서 잰 결과 { at, sha, cmd }, tie }
 // tie: 'cause' = 원인이 하나로 확인됨, 'look' = 같은 증상끼리 모음(원인은 다를 수 있음).
 // 사람이 적은 것(담당 · 보고 · 커밋 · 나중에 · 의도된 동작)은 이 브라우저에만 남고, 근거가 달라지면 「의도된 동작」이 풀린다.
 import { DATA, MEMBERS, NAME, optsOf } from './data.mjs';
@@ -19,7 +19,7 @@ export const GRADES = { P0: 'P0 긴급', P1: 'P1 수정 필요', P2: 'P2 검토 
 export const AREAS = ['원고', '시스템', '밸런스', '에셋', '기획'];
 /** 등급마다의 표시. 색만으로 나누지 않는다 */
 export const SIGN = { P0: '■', P1: '▲', P2: '●', P3: '○' };
-const TITLE = (id) => EV.get(id)?.title ?? id, CHECK = 'node tools/event-tool/build.mjs --check';
+const TITLE = (id) => EV.get(id)?.title ?? id, CHECK = 'node tools/event-tool/build.mjs --check', LIFE = 'node tools/event-tool/play108/run.mjs --out <폴더>';
 
 let sums = { rev: -1 };
 export const sum = () => (sums.rev === REV ? sums.v : (sums = { rev: REV, v: tally(entries(), MEMBERS.map((m) => m.id)) }).v);
@@ -57,14 +57,16 @@ function make() {
   const long = t.runs.filter((r) => r.n > D.notes.long);
   if (long.length) put({ id: 'long', judge: true, tie: 'look', want: `선택 없이 이어지는 글이 ${D.notes.long.toLocaleString('ko')}자를 넘지 않아요.`, g: 'P2', area: '원고', ...about(long.map((r) => r.id)), ev: long.map((r) => r.id), title: `「${long[0].title}」에서 선택 없이 ${long[0].n.toLocaleString('ko')}자를 읽어요`, where: `${D.notes.long.toLocaleString('ko')}자가 넘는 곳 ${long.length}개`, effect: '오래 읽는 동안 고를 것이 없어요.', sure: long.map((r) => `「${r.title}」 ${r.n.toLocaleString('ko')}자`).join('\n'), fix: '중간에 답을 넣거나 장면을 나눠요. 의도한 길이면 의도된 동작으로 처리해요.', hit: '그 장면의 흐름과 이어 읽기 저장 위치', metric: '연속 읽기', test: 'node tests/tutorial-flow.mjs', ask: ['승인된 문장은 바꾸지 말고 나눌 자리만 제안한다.', '이어 읽기 저장이 그대로 되는지 확인한다.'] });
   // 초안 · 그림
-  if (D.drafts) put({ id: 'drafts', judge: true, tie: 'cause', want: '승인한 장면이 조건에 맞춰 게임에 나와요.', g: 'P1', area: '원고', title: `팀원 관계 공통 장면 ${D.drafts}편이 게임에 안 나와요`, where: '팀원 관계 공통 장면 · 성격 6종', effect: '써 둔 팀원 장면을 플레이어가 볼 수 없어요.', sure: `${D.drafts}편이 「초안」이에요. 게임은 초안을 내보내지 않아요.`, fix: '초안을 검수해 승인하고 나오는 때를 정해요.', hit: '팀원 24명의 관계 장면', metric: '작성 → 게임 연결', src: 'game/data/pair-common.json', way: 'data', test: CHECK, ask: ['승인된 것과 초안을 나눈다. 승인 기록이 없으면 초안으로 둔다.', '게임에 잇는 데 필요한 조건과 발생 시점을 제안한다.', '전용 장면은 바꾸지 않는다.'] });
+  if (D.drafts) put({ id: 'drafts', job: 'text', count: { all: D.pairs, left: D.drafts }, tie: 'cause', want: '장면마다 승인하거나 고칠 곳이 적혀 있어요.', g: 'P2', area: '원고', title: `팀원 관계 원고 · ${D.pairs}편 가운데 ${D.drafts}편 검수 남음`, where: '팀원 관계 공통 장면 · 성격 6종', effect: '승인하기 전에는 게임에 나오지 않아요. 지금 플레이에는 영향이 없어요.', sure: `${D.drafts}편이 「초안」이에요. 게임은 초안을 내보내지 않아요.`, fix: '초안을 읽고 승인하거나 고칠 곳을 적어요.', hit: '팀원 24명의 관계 장면', metric: '원고 검수', src: 'game/data/pair-common.json', way: 'data', test: CHECK, ask: ['승인된 것과 초안을 나눈다. 승인 기록이 없으면 초안으로 둔다.', '반말 · 해요체를 둘 다 읽고 말하는 순서 · 이름 · 조사를 본다.', '전용 장면은 바꾸지 않는다.'] });
   const told = new Set(D.notes.issues.flatMap((x) => x.ev ?? []).map(TITLE)); // 사람이 따로 적은 이벤트의 그림은 두 번 올리지 않는다
   const art = (state, x) => { const l = (D.cg?.open ?? []).filter((r) => state.includes(r.state) && !told.has(r.name)); if (l.length) put({ id: 'cg-' + state[0], area: '에셋', way: 'cg', tie: 'look', want: '쓰는 그림은 장면에 이어지고, 안 쓰는 그림은 보관으로 옮겨져 있어요.', judge: state[0] === '기획 확인', who: [...new Set(l.flatMap((r) => r.who))], where: l.slice(0, 3).map((r) => r.name).join(' · ') + (l.length > 3 ? ` 외 ${l.length - 3}장` : ''), sure: l.map((r) => `${r.name}${r.note ? `: ${r.note}` : ''}`).join('\n'), hit: `그림 ${l.length}장`, metric: '에셋', src: '04-scenario/cg_index.py', test: 'python3 04-scenario/cg-page.py --check', ...x(l.length) }); };
   art(['기획 확인'], (n) => ({ g: 'P2', title: `그림 ${n}장은 공개 여부가 안 정해졌어요`, effect: '그림을 만들지 정할 수 없어 원고만 남아 있어요.', fix: '한 장씩 공개 · 보류로 정해요.', ask: ['원고와 공개 조건을 한 표로 정리한다.', '결정 전에는 그림을 만들지 않는다.'] }));
   art(['미연결', '미연동'], (n) => ({ g: 'P3', title: `쓰는 곳을 못 찾은 그림이 ${n}장이에요`, effect: '플레이에는 영향이 없어요.', guess: '이름을 만들어 부르는 그림이면 실제로는 쓰고 있을 수 있어요.', fix: '쓸 장면에 잇거나 보관으로 옮겨요.', ask: ['부르는 곳이 정말 없는지 확인한다.', '지우기 전에 물어본다.'] }));
-  art(['파일 누락'], (n) => ({ g: 'P3', title: `그림 파일이 없는 자리가 ${n}곳이에요`, effect: '그림 없이 글만 나와요.', guess: '일부러 뺀 그림일 수 있어요.', fix: '새 그림을 넣거나, 일부러 뺐으면 의도된 동작으로 처리해요.', ask: ['뺀 까닭을 결정 기록에서 확인한다.', '정해지지 않았으면 그대로 둔다.'] }));
+  art(['파일 누락'], (n) => ({ job: 'make', g: 'P3', title: `그림 파일이 없는 자리가 ${n}곳이에요`, effect: '그림 없이 글만 나와요.', guess: '일부러 뺀 그림일 수 있어요.', fix: '새 그림을 넣거나, 일부러 뺐으면 의도된 동작으로 처리해요.', ask: ['뺀 까닭을 결정 기록에서 확인한다.', '정해지지 않았으면 그대로 둔다.'] }));
   // 밸런스: 자동 플레이로 잰 기록
-  for (const [name, first] of D.notes.balance.rows) if (first === 0) put({ id: 'bal-' + hash(name), judge: true, want: '의도한 난도라면 그렇게 적혀 있고, 아니면 첫 평가를 넘는 판이 있어요.', g: 'P2', area: '밸런스', weeks: [4], way: 'calc', title: `${name}로 하면 첫 월말 평가를 한 번도 못 넘어요`, where: '4주 첫 월말 평가', effect: '이 방식으로 하는 플레이어는 첫 평가에서 떨어질 가능성이 커요.', sure: `${D.notes.balance.at} 자동 플레이에서 ${D.notes.balance.runs}판 가운데 첫 시도 통과가 0판이었어요.`, guess: '그 뒤 규칙이 바뀌어 지금은 다를 수 있어요. 지금 버전은 미측정이에요.', fix: '지금 버전으로 다시 재고, 의도한 난도인지 정해요.', hit: '평가 기준, 업무 보상, 데뷔 시점', metric: '월말 평가 통과율', src: D.notes.balance.src, test: 'tests/grade-sim.ts · 방식마다 12판', ask: ['지금 main에서 같은 방식 · 같은 판 수로 다시 잰다.', '의도한 난도인지 묻고, 수치는 먼저 바꾸지 않는다.'] });
+  const B = D.notes.balance, old = B.fresh ? null : { at: B.at, sha: B.sha, cmd: B.cmd };
+  for (const [name, first] of B.rows) if (first === 0) put({ id: 'bal-' + hash(name), judge: true, old, want: '의도한 난도라면 그렇게 적혀 있고, 아니면 첫 평가를 넘는 판이 있어요.', g: 'P2', area: '밸런스', weeks: [4], way: 'calc', title: `${name}로 하면 첫 월말 평가를 한 번도 못 넘어요`, where: '4주 첫 월말 평가', effect: '이 방식으로 하는 플레이어는 첫 평가에서 떨어질 가능성이 커요.', sure: `${B.at} 자동 플레이에서 ${B.runs}판 가운데 첫 시도 통과가 0판이었어요.`, guess: old ? '그 뒤 규칙이 바뀌어 지금은 다를 수 있어요. 지금 버전은 미측정이에요.' : '', fix: old ? '지금 버전으로 다시 재고, 의도한 난도인지 정해요.' : '의도한 난도인지 정해요.', hit: '평가 기준, 업무 보상, 데뷔 시점', metric: '월말 평가 통과율', src: B.src, test: B.cmd, ask: ['의도한 난도인지 묻고, 수치는 먼저 바꾸지 않는다.'] });
+  if (D.life?.fresh === false) put({ id: 'life-old', old: { at: D.life.v.at.slice(0, 10), sha: D.life.v.sha, cmd: LIFE }, tie: 'cause', want: '지금 버전으로 잰 기록이에요.', g: 'P3', area: '밸런스', title: `${D.life.v.runs}판 자동 플레이 기록이 이전 버전이에요`, where: '생활 콘텐츠', effect: '「생활 콘텐츠」의 수가 지금 게임과 다를 수 있어요.', sure: `${D.life.v.sha.slice(0, 8)}에서 잰 뒤 게임 코드나 자료가 바뀌었어요.`, fix: '지금 버전으로 다시 재요.', hit: '생활 콘텐츠의 모든 수', metric: '108주 자동 플레이', src: 'game/tools/event-tool/dash-108.json', way: 'code', test: LIFE, ask: ['같은 시드로 다시 잰다.', '앞뒤가 달라진 까닭을 적는다.'] });
   // 사람이 적은 것. 조건이 풀리면 저절로 빠진다
   for (const { open, ...x } of D.notes.issues) {
     if (open.noAsk && (!EV.has(open.noAsk) || optsOf(EV.get(open.noAsk)).length)) continue;
@@ -142,6 +144,12 @@ export function settle() {
     }
   }
   if (turned) { n++; putLocal('issues', log); }
+}
+/** 무엇을 할 차례인가. 심각도(P0~P3)와는 따로 센다: 급해도 정해야 하는 일이면 「기획 결정」이다 */
+export const JOBS = { fix: '긴급 수정', decide: '기획 결정', text: '원고 검수', make: '신규 제작', again: '재검증' };
+export function jobOf(x) {
+  const step = stepOf(x.id);
+  return step === '재발' ? 'fix' : x.old || step === '수정 완료' || step === '검증 중' ? 'again' : x.job ?? (x.judge ? 'decide' : 'fix');
 }
 /** 새로 발견 · 진행 · 나중에 · 의도된 동작 */
 export function stageOf(x) {
