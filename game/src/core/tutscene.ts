@@ -404,6 +404,14 @@ export function sceneScript(st: GameState, sc: TutScene): TutScene {
   if(weekly(st))sc=beatCopy(st,beat,adaptWeekly(st,sc,tutScene('d2.practice')!));
   }
   const script = { ...sc, lines: spoken(sc.id, sc.lines)!, ...(sc.choice ? { choice: { ...sc.choice, options: sc.choice.options.map((o) => ({ ...o, ...(o.lines ? { lines: spoken(sc.id, o.lines) } : {}) })) } } : {}), ...(sc.after ? { after: spoken(sc.id, sc.after) } : {}) };
+  // 이벤트맵과 게임에서 같은 조건부 지문을 사용한다. 기록이 없는 날은 둘 다 숨긴다.
+  if (script.id === 'd1.night') {
+    const { ok, bad } = tutorialJson.record.day0;
+    script.lines = script.lines.flatMap(l => l.rec === 'day0' ? [
+      { who: '', text: ok, when: 'j0ok' },
+      { who: '', text: bad, when: 'j0&!j0ok' },
+    ] : [l]);
+  }
   return applyEdits(script);
 }
 const AXIS = [['c', 'chemi'], ['r', 'rapport'], ['g', 'guard']] as const;
@@ -416,7 +424,8 @@ export function choiceRow(sc: TutScene, o: TutOpt): string {
 }
 function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
   sc=sceneScript(st,sc);
-  const out = { rec: false };
+  const out = { rec: sc.id === 'd1.night' && sc.lines.some(l =>
+    (l.when === 'j0ok' || l.when === 'j0&!j0ok') && tutCond(st, R, l.when)) };
   const ch = sc.choice;
   const saved = ch ? tutFlags(st)[`c:${sc.id}.${ch.id}`] ?? null : null;
   const picked = saved && !tutSeen(st, sc.id) && !ch!.options.some((o) => o.id === saved) ? null : saved; // 읽던 중에 없어진 답은 다시 고른다
@@ -685,7 +694,10 @@ function saveIntroThread(st: GameState, v: TutView, at=absNow(st)): void {
     if(chat.call?.status==='ring')chat.call.at=Math.max(chat.call.at,at);
   }
   const picked = v.choice?.options.find(o => o.id === v.choice?.picked);
-  const lines: ChatLine[] = [...v.lines, ...(picked ? [{ who: 'manager', text: picked.label }, ...picked.lines] : []), ...v.after]
+  // 초대 뒤에 따로 온 준희의 답장은 개인 대화에만 보관한다.
+  const aside = group ? v.lines.find(l => l.who === 'T20' && l.n === (v.size?.lines ?? 0) - 1) : undefined;
+  if (aside) chat.threads.find(t => t.id === 'intro:d1.dm')?.lines.push({ from: aside.who, at, text: aside.text });
+  const lines: ChatLine[] = [...v.lines.filter(l => l !== aside), ...(picked ? [{ who: 'manager', text: picked.label }, ...picked.lines] : []), ...v.after]
     .filter(l => l.who)
     .map(l => ({ from: l.who, at, text: l.text, ...(l.who === 'system' ? { kind: 'note' as const } : {}) }));
   chat.threads.push({
