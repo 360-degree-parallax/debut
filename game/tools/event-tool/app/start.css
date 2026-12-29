@@ -1,0 +1,6 @@
+/* 「시작할 곳」 */
+.st-go{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;width:100%;min-height:56px;padding:8px 0;text-align:left;border-bottom:1px solid var(--line)}
+.st-go:not([disabled]):hover{background:var(--soft)}.st-go b{font-size:15px;line-height:22px}.st-go small{grid-column:1/-1;font-size:13px;line-height:18px;color:var(--mute)}
+.st-kept{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.st-kept small{font-size:13px;line-height:18px;color:var(--mute);overflow-wrap:anywhere}
+.st-kept .bad{color:#b3261e}.st-kept .old{color:var(--orange)}.st-kept>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-kept .btn{height:44px}
+.st-rest summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}

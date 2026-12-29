@@ -17,6 +17,7 @@ import { NUMS, ackAll, ackEvent, ackIssue, changed, nums, since } from './since.
 import { reviews } from './review.mjs';
 import { UNITS } from './units.mjs';
 import { lifePage, lifePane } from './life.mjs';
+import { auditPage } from './dash-audit.mjs';
 import { deployed, git, gitFailed, jobState, readGit } from './dash-git.mjs';
 
 const D = DATA.dash, FREE = D.free === null ? null : Math.floor(D.free / 7) + 1;
@@ -41,10 +42,10 @@ const open = () => issues().filter((x) => fits(x) && ['new', 'sent'].includes(st
 function filters() {
   const s = st(), sel = (key, label, opts) => h('select', { 'aria-label': label, onchange: (ev) => set({ [key]: ev.target.value }) }, opts.map(([v, t]) => h('option', { value: v, selected: s[key] === v }, t)));
   const on = s.wk || s.who || s.area || s.g, mine = changes().length;
-  return h('div.ds-filters', {}, h('div.ds-seg.ds-tabs', { role: 'group', 'aria-label': '대시보드 보기' }, [['today', '오늘 확인'], ['all', '전체 현황'], ['life', '생활 콘텐츠']].map(([k, t]) => h('button' + (s.tab === k && !s.all ? '.on' : ''), { 'aria-pressed': String(s.tab === k && !s.all), onclick: () => { ui.scroll.dash = 0; set({ tab: k, all: false, id: null, week: null }); } }, t))),
-    ...(s.tab === 'life' && !s.all ? [] : [sel('wk', '기간', RANGES()), sel('who', '멤버', [['', '모든 멤버'], ...MEMBERS.map((m) => [m.id, m.name])]), sel('area', '분야', [['', '모든 분야'], ...AREAS.map((a) => [a, a])]), sel('g', '등급', [['', '모든 등급'], ...Object.entries(GRADES)]),
+  return h('div.ds-filters', {}, h('div.ds-seg.ds-tabs', { role: 'group', 'aria-label': '대시보드 보기' }, [['today', '오늘 확인'], ['all', '전체 현황'], ['life', '생활 콘텐츠'], ['audit', '대조']].map(([k, t]) => h('button' + (s.tab === k && !s.all ? '.on' : ''), { 'aria-pressed': String(s.tab === k && !s.all), onclick: () => { ui.scroll.dash = 0; set({ tab: k, all: false, id: null, week: null }); } }, t))),
+    ...((s.tab === 'life' || s.tab === 'audit') && !s.all ? [] : [sel('wk', '기간', RANGES()), sel('who', '멤버', [['', '모든 멤버'], ...MEMBERS.map((m) => [m.id, m.name])]), sel('area', '분야', [['', '모든 분야'], ...AREAS.map((a) => [a, a])]), sel('g', '등급', [['', '모든 등급'], ...Object.entries(GRADES)]),
     on && h('button.btn.soft', { onclick: () => set({ wk: '', who: '', area: '', g: '' }) }, '거르기 풀기')]),
-    h('p', {}, on && s.tab !== 'life' ? `${[RANGES().find((x) => x[0] === s.wk && s.wk)?.[1], NAME[s.who], s.area, GRADES[s.g]].filter(Boolean).join(' · ')}만 · ` : '', mine ? `내 변경 ${mine}개를 넣어 계산 · ` : '', `마지막 반영본 ${short(D.sha)}${D.at ? ` · ${kst(D.at)}` : ''}`));
+    h('p', {}, on && s.tab !== 'life' && s.tab !== 'audit' ? `${[RANGES().find((x) => x[0] === s.wk && s.wk)?.[1], NAME[s.who], s.area, GRADES[s.g]].filter(Boolean).join(' · ')}만 · ` : '', mine ? `내 변경 ${mine}개를 넣어 계산 · ` : '', `마지막 반영본 ${short(D.sha)}${D.at ? ` · ${kst(D.at)}` : ''}`));
 }
 
 // ── 위 숫자
@@ -296,7 +297,7 @@ const KIT = { st, set, sect, table, tr, link, na, kst };
 function dashPage(box) {
   settle();
   const s = st(), pane = s.id && issues().find((y) => y.id === s.id), over = s.id && !pane && solved().find((y) => y.id === s.id), was = $('.ds-pane', box), top = was?.dataset.k === KEY(s) ? was.scrollTop : 0;
-  const body = s.all ? inbox() : s.tab === 'today' ? today() : s.tab === 'life' ? lifePage(KIT) : [cards(), h('div.ds-cols', {}, h('div', {}, road(), progress()), h('div', {}, todo(), checks())), daily(), h('div.ds-two', {}, density(), members(), balance(), links(), assets(), recent(), left(), asked())];
+  const body = s.all ? inbox() : s.tab === 'today' ? today() : s.tab === 'life' ? lifePage(KIT) : s.tab === 'audit' ? auditPage(KIT) : [cards(), h('div.ds-cols', {}, h('div', {}, road(), progress()), h('div', {}, todo(), checks())), daily(), h('div.ds-two', {}, density(), members(), balance(), links(), assets(), recent(), left(), asked())];
   const page = h('div.ds', { onscroll: () => { ui.scroll.dash = page.scrollTop; } }, filters(), h('main', {}, body));
   const life = !pane && !over && !s.week && !s.all && s.tab === 'life' && lifePane(KIT), side = pane ? issuePane(pane) : over ? donePane(over) : s.week ? weekPane(s.week) : life;
   box.replaceChildren(page, ...(side ? [h('aside.ds-pane', { 'aria-label': pane || over ? '문제 상세' : '주차 상세', 'data-k': KEY(s) }, side)] : []));

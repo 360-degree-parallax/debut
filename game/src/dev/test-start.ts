@@ -19,7 +19,8 @@ import { firstWeekend } from '../core/first-week08';
 import { forceIncident, incidentDef } from '../core/incidents';
 import { beginDaily } from '../core/link-daily';
 import { allEvents, send } from '../core/link-events';
-import { CORE_SKILLS, type GameState } from '../core/model';
+import { CORE_SKILLS, SAVE_VERSION, type GameState } from '../core/model';
+import { deserialize } from '../core/save';
 import { choices, postChecks, releasePersonal, stories, waiting } from '../core/personal-pulse';
 import { publishDue } from '../core/project-release';
 import { Rng } from '../core/rng';
@@ -42,7 +43,7 @@ type Line = [who: string, text: string, only?: string, ...rest: unknown[]];
 /** 툴의 자료(events.html) 한 개. 아직 바로 못 여는 종류를 읽는 데만 쓴다 */
 export interface ToolEvent {
   id: string; title: string; day?: [number, number | null];
-  beats: { id: string; wait?: string; lines?: Line[]; ask?: { id: string; label: string; lines?: Line[] }[]; after?: Line[] }[];
+  beats: { id: string; wait?: string; lines?: Line[]; ask?: { id: string; label: string; lines?: Line[]; fx?: string[] }[]; after?: Line[] }[];
 }
 export interface Start {
   /** 없으면 저장 없이 새 판(프롤로그) */
@@ -373,8 +374,19 @@ function reading(ev: ToolEvent, answers: Answers): Start {
   return { s, read: true };
 }
 
+/** 보관한 상태를 그대로. 못 여는 판이면 까닭을 던진다(화면이 이벤트 앞에서 다시 연다) */
+function restored(save: string, room?: string): Start {
+  let version: unknown;
+  try { version = (JSON.parse(save) as { version?: unknown }).version; } catch { /* 아래에서 알린다 */ }
+  if (typeof version !== 'number') throw new Error('보관한 상태가 깨져 있어요');
+  if (version > SAVE_VERSION) throw new Error(`더 새 게임(저장 ${version}판)에서 보관한 상태예요`);
+  try { return { s: deserialize(save), ...(room ? { room } : {}) }; } catch { throw new Error(`저장 ${version}판은 이 게임(${SAVE_VERSION}판)에서 이어 열 수 없어요`); }
+}
+
 /** 바로 열 수 있으면 연다. 못 열고 툴의 글도 없으면 null(글을 받아 다시 부른다) */
-export function prepare({ id, answers = [], mode, day }: TestPlay, ev?: ToolEvent): Start | null {
+export function prepare({ id, answers = [], mode, day, save, room }: TestPlay, ev?: ToolEvent): Start | null {
+  if (mode === 'kept') return restored(save ?? '', room);
+  if (mode === 'week' && day !== undefined) return { s: day >= 84 ? place(debuted(), day, 'morning') : day ? near(day, 'morning', []) : monday() };
   if (!id) return { s: null };
   if (mode === 'real' && isEvent(id)) return real(id, day);
   moved = isEvent(id) ? undefined : DB.marks[id + '#main']?.at?.day;

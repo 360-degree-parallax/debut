@@ -4,6 +4,8 @@ import days from '../data/event-days.json';
 import { act, R } from '../src/game';
 import { fix } from '../src/dev/mine';
 import { prepare } from '../src/dev/test-start';
+import { compare, compareEvent, sameAsk } from '../src/dev/branches';
+import { SAVE_VERSION } from '../src/core/model';
 import { monday } from '../src/dev/saves';
 import { isEvent, ready, type Place } from '../src/core/event-run';
 import { currentResponse } from '../src/core/fandom-response';
@@ -144,4 +146,35 @@ it('발생 테스트(mode: real)는 조건 · 앞의 답을 맞춰 주지 않고
   delete table['e.t2'];
   expect(real('e.t2', 30).s!.day).toBe(30); // 놓인 날이 없으면 넘겨받은 날
   DB.events['e.t2']!.cond = { ev: 'e.never' };
+});
+
+it('답마다 비교는 같은 상태를 답마다 새로 복제한다 — 갈래가 섞이지 않고, 차례를 바꿔도 결과가 같다', () => {
+  for (const id of ['INC/sick', 'TUT/w08', 'LINK/l02', 'CHAT/calls/call_homesick', 'DAILY/D1']) {
+    const { s, room } = start(id), before = serialize(s!), one = compare(s!, room), two = compare(s!, room);
+    if (typeof one === 'string' || typeof two === 'string') throw new Error(`${id} ${String(one)}`);
+    expect(serialize(s!), id).toBe(before);
+    expect(one, id).toEqual(two);
+    expect(one.rows.length, id).toBeGreaterThan(1);
+    expect(one.rows.filter((r) => r.error), id).toEqual([]);
+    // 답마다의 결과는 그 답 하나만 고른 저장이다
+    for (const row of one.rows) expect(importSave(row.save!).ok, id).toBe(true);
+    expect(new Set(one.rows.map((r) => r.save)).size, id).toBe(one.rows.length);
+  }
+});
+
+it('다른 화면의 답을 이 이벤트의 것으로 적지 않고, 게임으로 못 여는 것은 원고의 수치만 읽는다', () => {
+  const ev = { id: 'BUZZ/1', title: '팬 글', beats: [{ id: 'main', lines: [['표승재', '안녕'] as [string, string]], ask: [{ id: 'a', label: '응', lines: [], fx: ['표승재 호감도 +2'] }, { id: 'b', label: '아니', lines: [] }] }] };
+  const { got, read: only } = compareEvent({ id: 'BUZZ/1', answers: [] } as never, ev);
+  if (typeof got === 'string') throw new Error(got);
+  expect(only).toBe(true);
+  expect(got.rows.map((r) => [r.label, r.told, r.changes])).toEqual([['응', ['표승재 호감도 +2'], []], ['아니', [], []]]);
+  expect(sameAsk(got, { ...ev, beats: [{ id: 'main', lines: [], ask: [{ id: 'z', label: '전혀 다른 말', lines: [] }] }] })).toBe(false);
+});
+
+it('보관한 상태는 그대로 열리고, 못 여는 판은 까닭을 말한다. 주차부터는 그 주 월요일이다', () => {
+  const s = start('INC/sick').s!, save = serialize(s);
+  expect(serialize(prepare({ id: 'INC/sick', answers: [], mode: 'kept', save })!.s!)).toBe(save);
+  expect(() => prepare({ id: 'x', answers: [], mode: 'kept', save: JSON.stringify({ version: SAVE_VERSION + 1 }) })).toThrow('더 새 게임');
+  expect(() => prepare({ id: 'x', answers: [], mode: 'kept', save: '{잘림' })).toThrow('깨져');
+  for (const day of [0, 21, 98]) { const w = prepare({ id: 'x', answers: [], mode: 'week', day })!.s!; expect([w.day, w.phase]).toEqual([day, 'morning']); }
 });

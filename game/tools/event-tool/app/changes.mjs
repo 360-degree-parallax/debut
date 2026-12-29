@@ -18,6 +18,7 @@ import { fileTitle, openSource } from './db-source.mjs';
 import { fieldAt, fieldTroubles } from './fields.mjs';
 import { openField } from './db-set.mjs';
 import { checkSent, sendLine, sendState } from './github.mjs';
+import { getLocal } from './kept.mjs';
 
 // ── 내 변경 · 파일 · GitHub · 테스트 플레이
 /** 고친 원래 수치: 이벤트 이름과 답, 바뀌기 전 → 뒤 */
@@ -165,8 +166,9 @@ function toggleSave() {
 }
 /** 지금 고른 이벤트 */
 const current = () => (ui.page !== '이벤트' ? '' : (ui.view === 'list' ? ui.item : ui.sel) ?? '');
+
 function openTest(sent, data) {
-  try { localStorage.setItem('debut-test', JSON.stringify({ id: sent, ...data, mine })); } catch { return toast('저장 칸이 꽉 차서 테스트 플레이를 못 열어요. 위의 저장 단추에서 파일로 받아 두고 줄여 주세요.'); }
+  try { localStorage.setItem('debut-test', JSON.stringify({ id: sent, sha: DATA.dash?.sha, ...(data.mode === 'compare' && { prev: getLocal('compare')?.[sent] }), ...data, mine })); } catch { return toast('저장 칸이 꽉 차서 테스트 플레이를 못 열어요. 위의 저장 단추에서 파일로 받아 두고 줄여 주세요.'); }
   window.open('./?test=' + encodeURIComponent(sent), '_blank'); // 누른 자리에서 바로 열어야 팝업 차단에 안 걸린다
 }
 /** 발생 테스트: 조건과 앞의 답을 맞춰 주지 않는다. day는 놓인 날이 없을 때만 쓰인다. 새로 만든 이벤트만 된다 */
@@ -176,10 +178,11 @@ function playReal(id) {
 }
 /** 고른 이벤트가 나오려면 있어야 하는 답과 본 이벤트 */
 function needs(c) { if (!c) return []; if (c.all) return c.all.flatMap(needs); if (c.any) return needs(c.any[0]); const f = link(c); return !f || c.not ? [] : [{ ev: f.ev, ...(f.m ? { m: f.m } : {}), ...(f.beat ? { beat: f.beat } : {}), ...(f.ans === undefined ? {} : { ans: f.ans }) }]; }
-function play() {
-  const id = current(), v = EV.get(id), as = v?.for && playAs(v), sent = as ? `${id}@${as}` : id;
+/** mode: 없으면 이벤트 직전, 'choice' = 고르기 앞, 'compare' = 답마다 비교 */
+function play(id = current(), mode) {
+  const  v = EV.get(id), as = v?.for && playAs(v), sent = as ? `${id}@${as}` : id;
   const answers = v ? [...needs(v.cond), ...needs(v.add)].map(({ ev, m, ...a }) => { const to = EV.get(ev)?.for; return { ...a, ev: to ? `${ev}@${m ?? (to.includes(as) ? as : to[0])}` : ev }; }) : [];
-  openTest(sent, { answers });
+  openTest(sent, { answers, mode });
 }
 
 /** 플로우의 「이 답으로 테스트」: target을 열되 pick(이벤트 · 대목 · 답)은 고른 것으로 하고, 나머지 앞 조건은 play()처럼 맞춘다 */
@@ -188,4 +191,4 @@ function playPick(target, pick) {
   openTest(as ? `${target}@${as}` : target, { answers: [pick, ...rest] });
 }
 
-export { changeRow, changes, copyText, drawSave, play, playPick, playReal, problems, sendLink, toggleSave, whereId };
+export { changeRow, changes, copyText, drawSave, openTest, play, playPick, playReal, problems, sendLink, toggleSave, whereId };

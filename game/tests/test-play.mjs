@@ -154,7 +154,7 @@ try {
 
   await make(release, 'release');
   const files = ['index.html', ...readdirSync(join(release, 'assets')).filter((f) => f.endsWith('.js')).map((f) => 'assets/' + f)];
-  for (const f of files) assert.doesNotMatch(readFileSync(join(release, f), 'utf8'), /debut-test|__debutTest|테스트 플레이|읽기만 돼요|발생 기록/, f);
+  for (const f of files) assert.doesNotMatch(readFileSync(join(release, f), 'utf8'), /debut-test|__debutTest|테스트 플레이|읽기만 돼요|발생 기록|답마다 비교|상태 보관/, f);
   console.log('테스트 플레이: 통과');
 } finally {
   await browser?.close(); server.close(); rmSync(temp, { recursive: true, force: true });

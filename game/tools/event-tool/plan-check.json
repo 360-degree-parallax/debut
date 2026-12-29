@@ -1,0 +1,29 @@
+{
+  "_about": "대시보드 「기획 대조」가 견줄 것. at = config/rules.json의 자리(#뒤는 값 안의 자리), as = 읽는 단위, docs.find의 첫 괄호가 문서에 적힌 값, dec = 최신 결정, ask = 사용자가 정할 것.",
+  "rows": [
+    { "group": "무료 구간", "name": "무료로 하는 마지막 주", "at": "release.freeThroughDay", "as": "week", "dec": "DEC-359", "docs": [
+      { "file": "08-spec/systems/paid-release.md", "find": "(\\d+)주차 둘째 월말 평가 결과까지 무료" }, { "file": "05-validation/weekly-prologue.md", "find": "지금 무료 구간은 (\\d+)주차" },
+      { "file": "09-handoff/seen-moments/README.md", "find": "무료 구간 첫 (\\d+)주" }, { "file": "game/docs/event-tool/dashboard/README.md", "find": "무료 구간은 (\\d+)주" }, { "file": "04-scenario/week01-08-cg.md", "find": "무료 1~(\\d+)주차" }] },
+    { "group": "가격", "name": "정가", "at": "release.price", "as": "won", "dec": "DEC-190", "docs": [{ "file": "08-spec/systems/paid-release.md", "find": "정가 ([\\d,]+)원" }] },
+    { "group": "가격", "name": "출시 할인가", "at": "release.launchPrice", "as": "won", "dec": "DEC-190", "docs": [{ "file": "08-spec/systems/paid-release.md", "find": "출시 할인 ([\\d,]+)원" }] },
+    { "group": "평가 기준", "name": "첫 월말 평가", "at": "opening.checkpoints#0.target", "as": "score", "dec": "DEC-421", "ask": "DEC-421에는 2,350점으로 적혀 있어요. 2026-12-27에 2,200점으로 내린 값은 문서와 게임에만 있고 결정 기록이 없어요. 2,200점으로 확정할지 정해 주세요.", "docs": [{ "file": "game/docs/first-exam-training.md", "find": "첫 월말만 [\\d,]+점에서 ([\\d,]+)점" }, { "file": "08-spec/systems/con-05-opening.md", "find": "첫 월말 ([\\d,]+)점" }] },
+    { "group": "평가 기준", "name": "둘째 월말 평가", "at": "opening.checkpoints#1.target", "as": "score", "dec": "DEC-421", "docs": [{ "file": "game/docs/first-exam-training.md", "find": "둘째 월말 ([\\d,]+)점" }, { "file": "08-spec/systems/con-05-opening.md", "find": "둘째 월말 ([\\d,]+)점" }] },
+    { "group": "평가 기준", "name": "데뷔 평가", "at": "opening.checkpoints#2.target", "as": "score", "dec": "DEC-421", "docs": [{ "file": "game/docs/first-exam-training.md", "find": "데뷔 평가 ([\\d,]+)점" }, { "file": "08-spec/systems/con-05-opening.md", "find": "본업 평균\\(데뷔조 4명\\)이 ([\\d,]+)점" }] },
+    { "group": "평가 기준", "name": "데뷔 평가의 인기(내부 단위)", "at": "opening.debutStage#popularity", "dec": "DEC-421", "docs": [{ "file": "08-spec/systems/con-05-opening.md", "find": "인기 기준 이상 — \\*\\*(\\d+)\\*\\*" }] },
+    { "group": "평가 기준", "name": "연장마다 내리는 인기 기준", "at": "opening.debutStage#ease", "dec": "DEC-421", "docs": [{ "file": "08-spec/systems/con-05-opening.md", "find": "인기 기준 −(\\d+)\\(최대" }] },
+    { "group": "훈련 보정", "name": "9~12주차 보정이 열리는 연습 일수", "at": "opening.debutTraining#days", "docs": [{ "file": "game/docs/debut-training.md", "find": "^1\\. (\\d+)일을 채우면" }] },
+    { "group": "훈련 보정", "name": "그 뒤 하루마다 내리는 기준(점)", "at": "opening.debutTraining#perDay", "docs": [{ "file": "game/docs/debut-training.md", "find": "하루당 (\\d+)점" }] },
+    { "group": "첫 주 해금", "name": "일정 카드가 열리는 날(0 = DAY 1)", "at": "opening.unlocksFixed4#queue", "dec": "DEC-114", "docs": [{ "file": "08-spec/systems/con-05-opening.md", "find": "unlocksFixed4`\\(일정 (\\d+)" }] },
+    { "group": "첫 주 해금", "name": "업무 방식이 열리는 날", "at": "opening.unlocksFixed4#approach", "dec": "DEC-114", "docs": [{ "file": "08-spec/systems/con-05-opening.md", "find": "unlocksFixed4`\\([^)]*방식 (\\d+)" }] },
+    { "group": "첫 주 해금", "name": "LINK가 열리는 날", "at": "opening.unlocksFixed4#link", "dec": "DEC-114", "docs": [{ "file": "08-spec/systems/con-05-opening.md", "find": "unlocksFixed4`\\([^)]*LINK (\\d+)" }] },
+    { "group": "첫 주 해금", "name": "사건이 나오는 날", "at": "opening.unlocksFixed4#incident", "dec": "DEC-114", "docs": [{ "file": "08-spec/systems/con-05-opening.md", "find": "unlocksFixed4`\\([^)]*사건 (\\d+)" }] },
+    { "group": "첫 주 해금", "name": "단톡이 열리는 날", "at": "opening.unlocksFixed4#social", "dec": "DEC-114", "docs": [{ "file": "08-spec/systems/con-05-opening.md", "find": "unlocksFixed4`\\([^)]*단톡 (\\d+)" }] },
+    { "group": "멤버 시작값", "name": "데뷔조 인원", "at": "opening.debutTeamSizeFixed4", "dec": "DEC-116", "docs": [{ "file": "08-spec/systems/con-05-opening.md", "find": "고정 4인 · 데뷔조 (\\d+)명" }] },
+    { "group": "멤버 시작값", "name": "표승재 보컬", "at": "opening.fixed4Start#T01.vocal", "dec": "DEC-416" },
+    { "group": "멤버 시작값", "name": "진태건 댄스", "at": "opening.fixed4Start#T02.dance", "dec": "DEC-416" },
+    { "group": "멤버 시작값", "name": "남도하 매력", "at": "opening.fixed4Start#T03.allure", "dec": "DEC-416" },
+    { "group": "멤버 시작값", "name": "안준희 랩", "at": "opening.fixed4Start#T20.rap", "dec": "DEC-416" },
+    { "group": "보상", "name": "먼저 나간 멤버의 의욕", "at": "opening.evalFirst#motivation", "dec": "DEC-205", "docs": [{ "file": "08-spec/systems/con-05-opening.md", "find": "먼저 나간 멤버는 의욕 \\+(\\d+)" }] },
+    { "group": "보상", "name": "첫 주 배우기의 팔로워", "at": "opening.lights#fans", "dec": "DEC-214" }
+  ]
+}

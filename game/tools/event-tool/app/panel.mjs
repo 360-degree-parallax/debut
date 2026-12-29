@@ -15,6 +15,7 @@ import { CLOCK, offHours, toMinute } from './time.mjs';
 import { applyLayout } from './layout.mjs';
 import { onView } from './views.mjs';
 import { changeRow, changes, play, playReal } from './changes.mjs';
+import { onKeep, startAt } from './start.mjs';
 import { goView, linkTo, noWay, syncUrl } from './nav.mjs';
 import { eventPage } from './event-page.mjs';
 import { listOrder } from './list-screen.mjs';
@@ -87,6 +88,7 @@ function post(v) {
       h('div.pacts', {}, v.own ? h('button.btn.main.blue.write', { onclick: () => openWriter({ id: v.id }) }, icon('edit'), '글 쓰기') : h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '크게 보기'),
         v.own && writing && h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, '크게 보기'),
         h('button.btn.main.here', { onclick: () => (v.own ? playReal(v.id) : play()), title: v.own ? '조건과 앞의 답을 맞춰 주지 않고 게임에서 열어요' : null }, icon('play'), '여기서 테스트')),
+      fold('start', '시작할 곳', startAt(v)),
       spanLine(v),
       onView('week') && hooks.weekDetail ? hooks.weekDetail(v, () => placing(v)) : seat,
       hooks.facts?.(v),
@@ -102,6 +104,7 @@ function post(v) {
       h('div.idrow', {}, h('code', {}, v.id), h('button.btn.soft', { onclick: () => copy(v.id, 'ID를 복사했어요.') }, 'ID 복사'), h('button.btn.soft', { onclick: () => copy(linkTo(v.id), '주소를 복사했어요.') }, '주소 복사')),
       ways(v))];
 }
+onKeep(() => { if (ui.paneId) panel(); });
 function copy(text, done) { navigator.clipboard?.writeText(text).then(() => toast(done), () => toast(text)); }
 /** 칸 아래: 다른 보기의 이 이벤트 자리로 */
 function ways(v) {

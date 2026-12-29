@@ -1,5 +1,6 @@
 # DEBUT 검수·결함 대장
 
+- 2026-12-29 · Claude · `claude/event-map-phase3`(병합 때 적용) · 결함: 현행 문서에 지난 값이 남음. `con-05-opening.md` §2-4의 본업 기준 52와 연장마다 인기 −3, `seen-moments/README.md`의 「첫 구매 화면 바로 앞이 첫 월말」(4주차 무료 때의 안내). 지금 게임 값(3,000점 · −6 · 8주차)으로 고치고, 다시 어긋나면 `tests/event-tool-audit.test.ts`가 멈춘다.
 - 2026-12-29 · Claude · `claude/event-map-optimize-3`(병합 때 적용) · 결함: 배포한 이벤트맵이 하얗게 비고 새로 고쳐도 그대로임(`val is not a function`). 재현: 대시보드 주소(`#v=dash`)로 바로 들어와 「전체 현황」을 누르고 새로 고침. 빠진 값을 처음 값으로 채우게 고쳤다. 검사: `tests/event-tool-dash.mjs`. 배포본 재확인은 남음.
 - 2026-12-29 · Claude · `claude/event-map-optimize-3`(병합 때 적용) · 결함: 이벤트맵을 세로로 든 폰에서 보면 캘린더 · 타임라인 · 플로우의 윗줄 단추와 타임라인 목록의 글자가 겹치고 멤버 이름과 값이 화면 밖으로 잘림. 재현: 390×844에서 세 보기와 데이터베이스 「멤버」 열기. 두 줄로 나누고 그림을 위로 옮겼다. 검사: `tests/event-tool-narrow.mjs`(390×844 · 360×740 · 1363×800에서 겹침 · 넘침 · 12px). 실물 휴대폰 확인은 남음.
 - 2026-12-29 · Claude · `claude/casual-after-debut`(병합 때 적용) · 결함: 배포한 이벤트맵 「생활 콘텐츠」에 지금 자료로 잰 결과인데도 「이전 버전 결과」가 뜸. 배포마다 다시 만드는 `reach.json`이 지문에 들어간 것이 원인이라 뺐다. 검사: `tests/event-tool-life.test.ts`. 배포본 재확인은 남음.
