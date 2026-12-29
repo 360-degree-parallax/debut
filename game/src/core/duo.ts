@@ -2,6 +2,10 @@ import {restAfterBroadcast} from './daily-rhythm';
 import {duoDays,unlocked} from './career-scenes';
 import {talkDay} from './daily-rhythm';
 import content from '../../data/duo.json';
+import roster from '../../data/roster-seeds.json';
+import {pairKey} from './model';
+import {pairType} from './relations';
+import {pairScene} from './common-text';
 import {weekday} from './calendar';
 import type {GameState, SkillId, TaskOrder} from './model';
 import type {Rules} from './config';
@@ -15,11 +19,16 @@ export interface DuoScene {
   rewards:{member:string;skill:SkillId;amount:'practice'|'apply'}[];
 }
 export type DuoEntry = {
+  common?:DuoScene;
   id:string; day:number; event:string; discovered?:string;
   gains:{member:string;skill:SkillId;before:number;regular:number;bonus:number}[];
 };
 export const scenes=content as DuoScene[];
 export const sceneById=(id:string)=>scenes.find(x=>x.id===id)!;
+export const recordedScene=(entry:Pick<DuoEntry,'id'|'common'>)=>entry.common??sceneById(entry.id);
+export function pendingDuo(scene:DuoScene,day:number,uid:string){
+  return scene.id.startsWith('PC-')?{id:scene.id,day,uid,common:scene}:{id:scene.id,day,uid};
+}
 type Job=Pick<TaskOrder,'task'|'members'>;
 const cast=['T01','T02','T03','T20'];
 const training=['practice_group','train_team4','train_open','song_rehearsal','train_drill'];
@@ -37,7 +46,37 @@ const due=(s:GameState,id:string)=>when(s,id,unlocked(s,duoDays[id]));
 // A preview never consumes random numbers or marks a scene watched.
 export function planDuo(s:GameState,jobs:Job[],R:Rules){
   if(jobs.some(j=>j.task==='care_leave'))return;
-  return chooseDuo(s,jobs.map(location),R);
+  const contexts=jobs.map(location);
+  return chooseDuo(s,contexts,R)??planCommon(s,jobs,contexts,R);
+}
+
+const dedicated=new Set(scenes.map(d=>pairKey(...d.pair)));
+const places:Record<string,string>={'연습실':'practice','대기실':'field','이동':'drive','편의점':'outing'};
+// 첫 팀 전용 원고와 같은 날·주간 한도를 쓴다. 같은 짝의 같은 장면은 한 번만.
+function planCommon(s:GameState,jobs:Job[],contexts:string[][],R:Rules){
+  if(!s.opening?.flow||s.day<R.duo.startDay||restAfterBroadcast(s)||
+    (s.calendar?weekday(s.day,s.calendar):s.day%7)>=5||s.duo?.some(e=>e.day===s.day))return;
+  const week=Math.floor(s.day/7),log=s.duo??[];
+  const cap=[0,1,3].includes(week)?1:R.duo.trainingWeekly;
+  if(new Set(log.filter(e=>Math.floor(e.day/7)===week).map(e=>e.event)).size>=cap||
+    (s.firstWeek08&&week===1&&(s.day===7||s.day===R.studio.recordingDay)))return;
+  const members=s.members.map(m=>({id:m.id,name:m.name,age:m.age??roster.members.find(x=>x.id===m.id)?.age??null}))
+    .sort((a,b)=>a.id.localeCompare(b.id));
+  for(const [index,job] of jobs.entries()){
+    if(!contexts[index]?.length)continue;
+    const present=members.filter(m=>!job.members.length||job.members.includes(m.id));
+    for(const [i,a] of present.entries())for(const b of present.slice(i+1)){
+      const key=pairKey(a.id,b.id),rel=s.rel.pairs[key];
+      if(dedicated.has(key)||!rel)continue;
+      const picked=pairScene(a,b,pairType(rel,s,R),0);
+      if(!picked)continue;
+      const context=places[picked.place??''],id=picked.id+'@'+key;
+      if(!context||!contexts[index]!.includes(context)||log.some(e=>e.id===id)||!open(s,picked.id))continue;
+      const scene:DuoScene={id,title:picked.title,pair:picked.pair,place:picked.place!,context,
+        after:null,tag:'일상',rewards:[],lines:picked.lines.map(l=>[l.who,l.text])};
+      return {scene,index};
+    }
+  }
 }
 
 function chooseDuo(s:GameState,contexts:string[][],R:Rules){
@@ -112,8 +151,8 @@ export function attachDuo(s:GameState,uid:string,ev:GameEvent,R:Rules){
   const pending=s.studio?.duo;
   if(!pending||pending.uid!==uid||pending.day!==s.day||s.processed.includes(ev.id)||
     s.duo?.some(x=>x.day===s.day||x.id===pending.id))return;
-  const scene=sceneById(pending.id);
-  if(!scene||!due(s,scene.id)||!scene.pair.every(id=>s.members.some(m=>m.id===id)))return;
+  const scene=recordedScene(pending);
+  if(!scene||(!pending.common&&!due(s,scene.id))||!scene.pair.every(id=>s.members.some(m=>m.id===id)))return;
   if(scene.after&&!s.duo?.some(e=>e.id===scene.after))return;
   if(scene.id==='태05'&&!canContinue(s,R))return;
   recordSet(s,scene,ev,R);
@@ -126,6 +165,7 @@ function recordSet(s:GameState,scene:DuoScene,ev:GameEvent,R:Rules){
 
 function recordScene(s:GameState,scene:DuoScene,ev:GameEvent,R:Rules){
   const entry:DuoEntry={id:scene.id,event:ev.id,day:s.day,gains:[]};
+  if(scene.id.startsWith('PC-'))entry.common=scene;
   for(const {member,skill,amount} of scene.rewards){
     const m=s.members.find(x=>x.id===member)!;
     const before=m.skills[skill];

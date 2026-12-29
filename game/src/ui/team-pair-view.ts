@@ -1,6 +1,6 @@
 // TEAM 「두 사람 상세」(DEC-369)가 읽는 값. 상태를 읽기만 한다. 말은 실제 발견 기록(s.duo의 discovered)과 실제 장면 줄만 씀.
 import DATA from '../../data/team-pair.json';
-import { sceneById, type DuoEntry, type DuoScene } from '../core/duo';
+import { recordedScene, type DuoEntry, type DuoScene } from '../core/duo';
 import { pastScenes } from '../core/book-pages';
 import { tutScene, tutView } from '../core/tutscene';
 import { R } from '../game';
@@ -24,7 +24,7 @@ export const placeRoom = (place: string, shoot = false): string => ROOM_ART[
 export const duoRoom = (d: DuoScene): string => placeRoom(d.place, d.context === 'photo' || d.context === 'field');
 
 const pairEntries = (s: GameState, a: string, b: string): DuoEntry[] =>
-  (s.duo ?? []).filter((e) => { const p = sceneById(e.id)?.pair as string[] | undefined; return !!p && p.includes(a) && p.includes(b); });
+  (s.duo ?? []).filter((e) => { const p = recordedScene(e)?.pair as string[] | undefined; return !!p && p.includes(a) && p.includes(b); });
 
 export interface PairWord { from: string; to: string; tag: string; quote: string }
 /** 발견한 말. 보는 쪽 = 장면의 pair[0](core/duo.ts의 rivalry from → to와 같음). 발견하지 않은 쪽은 없음. 여러 번이면 가장 나중 것 */
@@ -34,7 +34,7 @@ export function pairWords(s: GameState, a: string, b: string): Record<string, Pa
   const quotes = DATA.quotes as Record<string, { scene: string; text: string }>;
   for (const e of seen) {
     if (!e.discovered) continue;
-    const scene = sceneById(e.id), [from, to] = scene.pair;
+    const scene = recordedScene(e), [from, to] = scene.pair;
     const q = quotes[`${from}|${to}|${e.discovered}`];
     const quote = q && seen.some((x) => x.id === q.scene) ? q.text
       : scene.lines.filter(([k]) => SPEAKER[k] === from).at(-1)?.[1] ?? '';
@@ -56,7 +56,7 @@ export function pairMoments(s: GameState, a: string, b: string): PairMoment[] {
     return text ? [[id, text]] : [];
   }));
   const duo: PairMoment[] = pairEntries(s, a, b).map((e) => {
-    const scene = sceneById(e.id);
+    const scene = recordedScene(e);
     return { id: e.id, kind: 'duo', day: e.day, title: scene.title, image: pictures[e.id] ?? duoRoom(scene),
       lines: last(scene.lines.map(([k, text]) => ({ who: SPEAKER[k] ?? k, text }))) };
   });
