@@ -1,11 +1,14 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-29 · Codex · `codex/member-types` · [#489](https://github.com/360-degree-parallax/debut/pull/489) · 이 PR이 병합될 때 적용. 팀원끼리의 공통 장면 원고 0 → 84편(지문 191줄, 대사 187줄 × 반말 · 해요체), 성격 6종 · 24명 배정. 모두 초안이고 게임 노출 0편. 전용 장면 40편과 그림 수는 그대로다.
+
 2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 배치 자료 셋을 한 표로 합치고 이벤트 툴이 이벤트 2,707개를 한 목록으로 보인다. 원고 · 그림 수는 그대로다.
 
 2026-12-27 · Codex · codex/predebut-retention · 데뷔 전 이탈 상담의 기존 답변 판정만 조정했다. 선택지·원고·그림 수는 그대로다.
 
 2026-12-27 · Codex · codex/debut-training-goals · 팀 운영의 데뷔 평가 안내에 연습 일수와 차감 점수를 반영했다. 대화·이미지 수는 유지한다.
 
+2026-12-28 · Claude · `card-art-18` · ([DEC-444](06-decisions/decision-log.md)) · 그림 수는 그대로(월~금 카드 100장, 연습 382장). 빈 자리에서 기존 그림을 함께 씀. 새 원고 없음.
 2026-12-28 · Claude · `card-art-17` · ([DEC-443](06-decisions/decision-log.md)) · 월~금 카드 그림 96 → 100장, 연습 그림 381 → 382장, 고른 그림 모음 935 → 940장. 새 원고 없음.
 
 2026-12-28 · Claude · `card-art-16` · ([DEC-442](06-decisions/decision-log.md)) · 월~금 카드 그림 92 → 96장, 연습 그림 376 → 381장, 고른 그림 모음 926 → 935장. 새 원고 없음.

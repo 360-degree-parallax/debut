@@ -2,7 +2,7 @@
 import { chName } from './time.mjs';
 import { reading, timeText } from './stats.mjs';
 import { $, comma, h, icon, toast } from './dom.mjs';
-import { DATA, MEMBERS, NAME, SPOTS } from './data.mjs';
+import { DATA, codeOf, MEMBERS, NAME, SPOTS } from './data.mjs';
 import { ui } from './state.mjs';
 import { fed } from './model.mjs';
 import { placed } from './seat.mjs';
@@ -26,7 +26,7 @@ const ROW_H = 44;
 let HEAD_H = 36;
 /** [열쇠, 머리, 폭, 정렬 열쇠]. 채널 · 배치 · 때는 한 칸(mg)에 모아 보인다 */
 const COLS = [
-  ['ch', '종류', '', 'ch'], ['pc', '배치 유형', '', 'place'], ['wh', '때', '', 'when'], ['sc', '일정 · 기준', '108px'], ['nm', '제목', 'minmax(160px,1.3fr)', 'title'],
+  ['no', '번호', '56px', 'no'], ['ch', '종류', '', 'ch'], ['pc', '배치 유형', '', 'place'], ['wh', '때', '', 'when'], ['sc', '일정 · 기준', '108px'], ['nm', '제목', 'minmax(160px,1.3fr)', 'title'],
   ['fa', '멤버', '88px', 'who'], ['co', '나오는 조건', 'minmax(110px,.8fr)'], ['fx', '바뀌는 수치', 'minmax(180px,1fr)'], ['asks', '선택', '40px', 'asks'], ['lines', '원고', '40px', 'lines'], ['links', '연결', '40px', 'links'],
 ];
 const MERGED = new Set(['ch', 'pc', 'wh']);
@@ -156,6 +156,7 @@ function condCell(r) {
 }
 function cell(key, r, parts) {
   const v = r.v, p = r.e.place;
+  if (key === 'no') return h('span.num.no', {}, codeOf(v.id) || '새로');
   if (key === 'mg') return merged(r, parts);
   if (key === 'sc') return h('span.csc', { title: p.type === 'free' && p.why ? p.why : null }, [r.sched, r.trig].filter(Boolean).join(' · '));
   if (key === 'nm') {

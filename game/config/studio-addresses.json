@@ -1,0 +1,50 @@
+{
+  "T01>T02": {
+    "direct": "",
+    "group": ""
+  },
+  "T01>T03": {
+    "direct": "",
+    "group": ""
+  },
+  "T01>T20": {
+    "direct": "",
+    "group": ""
+  },
+  "T02>T01": {
+    "direct": "",
+    "group": ""
+  },
+  "T02>T03": {
+    "direct": "",
+    "group": ""
+  },
+  "T02>T20": {
+    "direct": "",
+    "group": ""
+  },
+  "T03>T01": {
+    "direct": "",
+    "group": ""
+  },
+  "T03>T02": {
+    "direct": "",
+    "group": ""
+  },
+  "T03>T20": {
+    "direct": "",
+    "group": ""
+  },
+  "T20>T01": {
+    "direct": "",
+    "group": ""
+  },
+  "T20>T02": {
+    "direct": "",
+    "group": ""
+  },
+  "T20>T03": {
+    "direct": "",
+    "group": ""
+  }
+}

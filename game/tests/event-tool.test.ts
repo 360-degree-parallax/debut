@@ -41,7 +41,7 @@ it('겹친 id · 끊어진 조건 · 빈 글 · 빠진 이벤트가 없다', () 
 });
 
 it('한 파일로 열린다: 자료의 글이 화면 코드를 끊지 않는다', () => {
-  expect(parts).toHaveLength(5); // 자료 하나, 코드 하나
+  expect(parts).toHaveLength(7); // 이벤트 자료 하나, 원본 하나, 코드 하나
   expect(made.html).toContain(made.script); // 묶은 화면 코드가 통째로 들어간다
   expect(made.script).toContain('window.TOOL');
   expect(made.styles[0]).toBe('app.css');

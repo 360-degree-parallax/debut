@@ -1,5 +1,5 @@
 // 목록 · 찾기 · 검수가 같이 쓰는 색인: 이벤트마다 { v, t(언제), cat(갈래), ch(채널) }. index()가 돈 뒤에 처음 부를 때만 다시 만든다.
-import { DATA, MEMBERS, NAME, deep, sceneOf } from './data.mjs';
+import { DATA, codeOf, MEMBERS, NAME, deep, sceneOf } from './data.mjs';
 import { EV, REV } from './model.mjs';
 import { atOf, lockText } from './seat.mjs';
 import { DB, ui } from './state.mjs';
@@ -40,6 +40,6 @@ function hay(v) {
 const MEMBER_IDS = MEMBERS.map((m) => m.id);
 /** 목록의 거르기. f = { how, ch, who, edit } */
 // peek = 거르기에 안 걸려도 잠깐 보이는 것
-const passes = (e, f, word) => e.v.id === ui.peek || ((!f.week || (f.week === 'none' ? !e.v.old && !weeksOf(e).length : weeksOf(e).includes(f.week))) && (!f.how || e.cat === f.how) && (!f.place || e.place.type === f.place) && (!f.ch || e.ch === f.ch) && (!f.who || cast(e.v).named.includes(f.who)) && (!f.edit || e.t.edit) && (!word || hay(e.v).includes(word)));
+const passes = (e, f, word) => e.v.id === ui.peek || ((!f.week || (f.week === 'none' ? !e.v.old && !weeksOf(e).length : weeksOf(e).includes(f.week))) && (!f.how || e.cat === f.how) && (!f.place || e.place.type === f.place) && (!f.ch || e.ch === f.ch) && (!f.who || cast(e.v).named.includes(f.who)) && (!f.edit || e.t.edit) && (!word || hay(e.v).includes(word) || codeOf(e.v.id).toLowerCase().includes(word)));
 
 export { CATS, MEMBER_IDS, entries, entry, followersOf, passes, placeFor, reviewList };

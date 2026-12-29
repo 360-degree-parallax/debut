@@ -1,6 +1,6 @@
 // 가로 새 장면 그림(scene-focus.ts): 표의 파일이 모두 있고 1216×832이며, 자리 계산이 칸 모양에 맞는지.
 import { describe, expect, it } from 'vitest';
-import { dayArt, dayPair, dayPart, isScene, SCENE_FOCUS, SCENE_H, SCENE_W, scenePos } from '../src/ui/scene-focus';
+import { dayArt, dayKin, dayPair, dayPart, isScene, SCENE_FOCUS, SCENE_H, SCENE_W, scenePos } from '../src/ui/scene-focus';
 import { VN_FACE_UP } from '../src/ui/vn-face-up';
 import { pictureRatio } from '../src/ui/vn-picture';
 
@@ -64,6 +64,16 @@ describe('월~금 카드의 그림(DEC-419)', () => {
     expect(dayPair('free', four, 1)).toBe('art/day/free-T01-T03.webp');
     expect(dayPair('free', four, 2)).toBeUndefined(); // 한 사람 그림 차례
     expect(dayPair('letter', four, 1)).toBeUndefined(); // 둘을 그린 그림이 없는 일
+  });
+  it('그림이 없는 날은 비슷한 활동에서 같은 사람들의 그림을 빌린다(DEC-444)', () => {
+    const four = ['T20', 'T01', 'T02', 'T03'];
+    expect(dayKin('escort', ['T20', 'T01'], four)).toBe('art/day/free-T01-T20.webp');
+    expect(dayKin('lesson', ['T03', 'T20'], four)).toBe('art/day/studio-T03-T20.webp');
+    expect(dayKin('leave', ['T01'], four)).toBe('art/day/free-T01.webp');
+    expect(dayKin('photo', ['T03', 'T20'], four)).toBeUndefined(); // 어울리는 그림이 없으면 다른 사람 그림을 쓰지 않음
+    expect(dayKin('rehearsal', four, four)).toBe('art/day/live-T02-T03.webp');
+    expect(dayKin('open', ['T04', 'T05', 'T06'], ['T04', 'T05', 'T06'])).toBeUndefined(); // 팀에 없는 사람의 그림은 안 씀
+    expect(dayKin('모르는 일', ['T01'], four)).toBeUndefined();
   });
   it('폴더의 그림은 모두 표에 있음', () => {
     for (const p of Object.keys(files).filter(p => p.includes('/art/day/'))) expect(isScene(p.replace('../public/', ''))).toBe(true);

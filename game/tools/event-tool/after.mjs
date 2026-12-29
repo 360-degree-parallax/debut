@@ -188,7 +188,7 @@ const TEAMFX = (d) => d.family === '대표 지시' ? [{ id: 'leader', kind: 'LIN
 const PC = data('project-casting'), PF = data('project-field'), PR = data('project-release'), PN = data('project-fandom'), FR = data('fandom-response'), CFG = rules.notebook.personalSettlement.value.casting;
 const JOB = { advert: '광고', acting: '연기', editing: '편집', lyrics: '작사', music: '작곡' }, AXIS = { T01: '표승재' };
 const REPLY = (m, k) => `REPLY/${m}/${k}`;
-const NEXT_JOB = (/' (끝나고 다음 일정도[^']*)'/.exec(code('core/personal-settlement.ts')) ?? (() => { throw Error('다음 일정 글이 바뀜'); })())[1];
+const NEXT_JOB = (/\(hit\?'\s*([^']+)'/.exec(code('core/personal-settlement.ts')) ?? (() => { throw Error('다음 일정 글이 바뀜'); })())[1];
 for (const w of ['광고 계약 방식', '>단건<', "'전속'"]) if (!code('ui/Review.tsx').includes(w)) throw Error('광고 계약 글이 바뀜: ' + w);
 const RENEW = /renew\?'([^']{30,})'/.exec(code('ui/Review.tsx'))[1];
 function jobs() {
@@ -444,8 +444,9 @@ const SDA = data('stage-day'), SU = SDA.ui, SDR = AR.stageDay;
   }
   // 섭외 메일에서 날짜를 고를 때(Review.tsx OfferCard)
   const RV = code('ui/Review.tsx'), rv1 = (w) => { if (!RV.includes(w)) throw Error('섭외 화면 글이 바뀜: ' + w); return w; };
+  const HARD = /'fixed'\s*\?\s*'([^']+)'[^']*'comeback_live'\s*\?\s*'([^']+)'[^']*'comeback_prep'\s*\?\s*'([^']+)'\s*:\s*'([^']+)'/.exec(RV)?.slice(1); if (!HARD) throw Error('섭외 화면에서 겹치는 까닭을 못 찾음');
   put({ id: 'SOLO/conflict', ...act('개인 활동', '일정이 겹칠 때'), title: '개인 활동 날이 다른 일정과 겹칠 때', kind: '업무', when: '섭외 메일에서 참여일을 고를 때', who: IDS, src: 'game/src/ui/Review.tsx', cond: any(Object.entries(JOB).map(([j, n]) => T(`${n} 섭외가 와 있음`, at(`JOB/${j}/cast`, null, 'offer')))), beats: [
-    { id: 'hard', cond: T('고른 날에 공연 · 컴백 준비 · 활동기 · 고정 방송 · 다른 개인 활동이 있음'), lines: [...['고정 방송', '컴백 활동', '컴백 준비', '기존 개인 일정'].map((r) => ['', `${rv1(r)}과 겹쳐요. ${rv1('다른 참여일을 선택해 주세요.')}`.replace('컴백 준비과', '컴백 준비와'), `${r} 때문일 때`]), ['', rv1('제작진이 제시한 날짜가 모두 찼어요.'), '옮길 날이 없을 때']], ask: [{ id: 'move', label: '○○로 변경', fx: ['비어 있는 다른 참여일로 옮김'], cond: T('비어 있는 다른 참여일이 있음') }, { id: 'cancel', label: rv1('이 배정 취소') }] },
+    { id: 'hard', cond: T('고른 날에 공연 · 컴백 준비 · 활동기 · 고정 방송 · 다른 개인 활동이 있음'), lines: [...HARD.map((r) => ['', `${r}과 겹쳐요. ${rv1('다른 참여일을 선택해 주세요.')}`.replace('컴백 준비과', '컴백 준비와'), `${r} 때문일 때`]), ['', rv1('제작진이 제시한 날짜가 모두 찼어요.'), '옮길 날이 없을 때']], ask: [{ id: 'move', label: '○○로 변경', fx: ['비어 있는 다른 참여일로 옮김'], cond: T('비어 있는 다른 참여일이 있음') }, { id: 'cancel', label: rv1('이 배정 취소') }] },
     { id: 'free', cond: T('고른 날에 그 멤버의 자유 연습이 있음'), lines: sys('○○의 ' + rv1('자유 연습이 잡혀 있어요. 다른 멤버의 연습은 그대로 진행돼요.')), ask: [{ id: 'swap', label: rv1(' 연습 대신 참여 확정').trim(), fx: ['그 멤버만 연습 대신 개인 활동을 감'] }, { id: 'keep', label: rv1('기존 연습 유지') }] }] });
 }
 
