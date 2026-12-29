@@ -9,7 +9,7 @@ export { growthAmount };
 import { shapeDuo } from './duo-practice';
 import type { GameEvent } from './events';
 import { chance, rollCheck, type CheckSpec } from './judge';
-import { meetsNeed, needText, skillLevel } from './manager';
+import { SKILL_NAME, meetsNeed, needText, skillLevel } from './manager';
 import type { GameState, Grade, Roll, SkillId, TaskOrder } from './model';
 import type { Rng } from './rng';
 import { taskFamiliarity, type Familiar } from './raising';
@@ -91,7 +91,7 @@ export function approachLock(st: GameState, a: Approach, R: Rules): string {
 }
 
 export function checkSpec(t: TaskDef, a: Approach, members: string[]): CheckSpec {
-  return { skill: t.skill, apt: t.apt, mod: a.mod, members };
+  return { ...(t.id==='pr_fan'?{broadcast:a.id}:{}), skill: t.skill, apt: t.apt, mod: a.mod, members };
 }
 
 // 첫날(DAY 1)과 둘째 날(DAY 2, 2026-12-13 Codex 확정 원고)에 안내를 따라간 네 명의 합동만 보장. 일반 카드와 같은 성공 효과·비용을 적용한다(시간 · 체력 · 성장 · 기록은 정상 성공 한 번).
@@ -141,6 +141,19 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   if (!force && guaranteed && !special && !source?.nocheck) rng.int(1, 100);
   // 고정 메뉴는 판정 없이 성공(난수를 쓰지 않음 — 결과 카드에 주사위도 없음)
   const roll: Roll = def.nocheck || force ? { target: 100, roll: 0, grade: force ?? 'success', skill: null } : rollCheck(st, checkSpec(def, appr, order.members), rng, R);
+  if(roll.review){
+    const safer=def.approaches.filter(a=>approachOpen(st,a,R)).map(a=>({
+      label:a.label, target:chance(st,checkSpec(def,a,order.members),R)
+    })).sort((a,b)=>b.target-a.target)[0];
+    if(def.id==='pr_fan'){
+      roll.review.push('멤버 소통 수치와 체력은 직접 판정하지 않아요.');
+      if(!def.fail['group.fandom'] && !appr.always?.['group.fandom'])
+        roll.review.push('실패·대실패는 팬덤 대신 여론에 영향을 줘요.');
+    }
+    roll.review.push(safer && safer.target>roll.target ?
+      '같은 조건에서 '+safer.label+' 선택 시 '+safer.target+'%' :
+      '매니저 '+(SKILL_NAME[def.skill]??def.skill)+' 등급을 높이면 판정에 유리해요.');
+  }
   const good = roll.grade === 'great' || roll.grade === 'success';
   const scale = R.gradeScale[roll.grade] * (appr.scale ?? 1);
   const id = `d${st.day}:${order.task}.${order.approach}:${order.members.join('+')}:${order.uid}`;

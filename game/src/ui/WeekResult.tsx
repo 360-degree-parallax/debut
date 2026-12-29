@@ -108,7 +108,10 @@ export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}
           <span>{items.length?items.map(x=><em key={x.label} class={x.d<0?'wk-down':''}>{x.label} {x.step&&<><Grade g={x.step[0]}/> → <Grade g={x.step[1]}/> </>}<b>{signed(x.d)}</b></em>):<em>변화 없음</em>}</span></li>)}</ul>
         {open&&<><p class="wk-log-head">날짜별 기록 {cards.length}건</p>
           <ol class="wk-log">{cards.map(c=><li key={c.id}>
-            <small>{DAYS[c.day%7]} {c.minute<13*60?'오전':'오후'}</small><span>{c.title}</span>
+            <small>{DAYS[c.day%7]} {c.minute<13*60?'오전':'오후'}</small><span>{c.title}{c.roll?.review&&<details style={{whiteSpace:'normal',lineHeight:1.5}}>
+              <summary style={{cursor:'pointer'}}>판정과 후속 조치</summary>
+              {c.roll.review.map((line,i)=><div key={i}>{line}</div>)}
+            </details>}</span>
             <b class={c.roll&&!failed(c)?'wk-good':''}>{c.roll?GRADE_NAME[c.roll.grade]:'완료'}</b></li>)}</ol></>}
       </div>
     </div>

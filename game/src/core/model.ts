@@ -35,6 +35,7 @@ export const SPEECHES: SpeechId[] = ['formal', 'direct', 'express', 'play'];
 export type PotentialSize = '작음' | '보통' | '큼' | '아주 큼';
 
 export interface Member {
+  broadcast?: { source:string; until:number; phase:'quiet'|'practice'|'talk'|'ready'|'overcome' };
   // 훈련 카드 추천 순위를 위한 값. 실력 상한과 분리.
   practiceTargets?: Record<SkillId,number>;
   progress?: import('./member-level').Progress;
@@ -146,7 +147,9 @@ export interface Message {
 
 /** 판정 기록(DEC-073: 성공률 · 주사위를 보여 줌). */
 export type Grade = 'great' | 'success' | 'fail' | 'botch';
-export interface Roll { target: number; roll: number; grade: Grade; skill: string | null }
+export interface Roll {
+  review?: string[];
+  target: number; roll: number; grade: Grade; skill: string | null }
 
 /** 화면에 보일 변화(관계 숫자는 넣지 않음). */
 /** from = 바뀌기 전 값(멤버 실력만 — 실력은 보이는 값, DEC-100 P0-4 이전 → 이후). */
@@ -277,6 +280,7 @@ export interface BookState {
 }
 
 export interface GameState {
+  broadcastPrepUntil?: number;
   formerLevels?: Record<string,{skills:Member['skills'];progress:import('./member-level').Progress}>;
   teamOps?:import('./life/shared').Book;
   filmBook?:import('./free-eight').FilmBook;

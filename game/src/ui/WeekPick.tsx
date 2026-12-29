@@ -1,5 +1,6 @@
+import {broadcastStatus,currentBroadcast} from '../core/broadcast';
 // 활동 고르기(DEC-196): 탭 · 큰 그림 카드 · 오른쪽에 고른 활동의 변화와 멤버별 능력 · 점수 · 등급.
-// 숫자는 「평소대로 했을 때」(성공 가정, core/week-preview.ts). 성장 한계 · 성공 확률은 내지 않는다.
+// 숫자는 「평소대로 했을 때」(성공 가정, core/week-preview.ts). 팬 방송 판정은 현재 상태 기준 별도 표시.
 import {gradeLabel} from './practice-result';
 import {useMemo,useState} from 'preact/hooks';
 import {R,F} from '../game';
@@ -7,7 +8,7 @@ import type {GameState} from '../core/model';
 import type {StudioState,Job} from '../core/studio';
 import {BLOCKS,actArt,actOf,assignBlock,blockOptions,blockView,careWho,clearBlock,halfViews,type PickOpts} from '../core/week-blocks';
 import {bundle} from '../core/week-grid';
-import {taskDef} from '../core/tasks';
+import {taskDef,taskChance} from '../core/tasks';
 import {Grade,PxFace} from './pixel';
 import {previewBefore,previewWeek} from '../core/week-preview';
 import {CareSide} from './CarePick';
@@ -87,7 +88,9 @@ export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset,whole}:
   const care=tab===5&&pick?.act.care?pick.act:undefined;
   const base=halves[1]!.fixed&&!halves[0]!.fixed?'am':'pm';
   const real:Span=care?care.id==='leave'?'day':half??base:span;
-  const opts:PickOpts={...(real==='day'?{}:{half:real}),...(care?{who:who[care.care!]}:{})};
+  const [talkPick,setTalkPick]=useState<string[]>();
+  const asked=halves.some(h=>h.act==='talk')?undefined:s.members.find(m=>currentBroadcast(m,s.day)?.phase==='talk');
+  const opts:PickOpts={...(real==='day'?{}:{half:real}),...(care?{who:care.id==='talk'&&asked?(talkPick??[asked.id]):who[care.care!]}:{})};
   const careError=care?assignBlock(s,w,R,b,care.id,undefined,undefined,undefined,opts).error:'';
   const stamina=Object.fromEntries((real==='pm'?rested.pm:rested.am).members.map(m=>[m.id,m.state.stamina]));
   const [note,setNote]=useState('');
@@ -124,19 +127,20 @@ export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset,whole}:
         {best===o.act.id&&<mark>가장 많이 올라요</mark>}
       </button>})}</div>}
       <div class="wkd-side wb-art" key={pick?.act.id}>
-        {care?<CareSide s={s} w={w} b={b} act={care} opts={opts} stamina={stamina} choose={ids=>{setError('');setWho({...who,[ids.length]:ids})}}/>:<><h3>{pick?.act.name}</h3>
+        {care?<CareSide s={s} w={w} b={b} act={care} opts={opts} stamina={stamina} choose={ids=>{setError('');if(care.id==='talk'&&asked)setTalkPick(ids);else setWho({...who,[ids.length]:ids})}}/>:<><h3>{pick?.act.name}</h3>
         {pick?.error?<p class="wb-why">{pick.error}</p>:<>
           <div class="wkd-stats">{stats.map(x=><button key={x.label} onClick={()=>setHelp(!help)}><span>{x.label}</span><b class={'tone-'+x.tone}>{x.value}</b></button>)}
             {risky(pick?.job??null)&&<p class="wkd-risk">실패하면 여론 하락</p>}</div>
           {help&&<p class="wkd-help" role="status">평소대로(성공) 했을 때 이 칸에서 바뀌는 값이에요. 앞 요일 일정이 반영돼요. 대성공 · 실패면 달라져요.</p>}
           <ul class="wkd-rows">{d&&s.members.map(m=>{const r=memberRow(d,m.id);
+            const fan=pick?.job&&bundle(pick.job).find(j=>j.task==='pr_fan'&&j.members.includes(m.id));
             const from=r&&gradeLabel(r.from),to=r&&gradeLabel(r.to);
             const stamina=Math.round((d.after.members.find(x=>x.id===m.id)?.stamina??0)-(d.before.members.find(x=>x.id===m.id)?.stamina??0));
             return <li key={m.id} class={r&&!r.core&&cat<2?'is-extra':''} style={{'--c':colorOf(m.id)}}>
               <PxFace id={m.id}/>
-              <p><b>{m.name.slice(1)}</b><small>{r?r.label+(r.core?'':' · 평가 제외'):'체력'}</small></p>
+              <p><b>{m.name.slice(1)}</b><small>{fan?'현재 성공 '+taskChance(s,fan,R)+'%':r?r.label+(r.core?'':' · 평가 제외'):'체력'}</small></p>
               <u>{r?signed(r.by):stamina?signed(stamina):'—'}</u>
-              <span class="wkd-grade">{r&&(from===to?<Grade g={from!}/>:<><Grade g={from!}/> → <Grade g={to!}/></>)}</span>
+              <span class="wkd-grade">{fan&&broadcastStatus(m,s.day)?broadcastStatus(m,s.day).split(' · ').at(-1):r&&(from===to?<Grade g={from!}/>:<><Grade g={from!}/> → <Grade g={to!}/></>)}</span>
             </li>})}</ul>
         </>}
         </>}

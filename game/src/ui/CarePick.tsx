@@ -38,7 +38,7 @@ export function CareSide({s,w,b,act,opts,choose,stamina}:{s:GameState;w:StudioSt
     <h3>{act.name}</h3>
     <div class="wkc-who" role="group" aria-label={act.name+' 함께할 멤버'}>{s.members.map(m=>{const v=Math.round(stamina[m.id]??m.state.stamina);
       return <button key={m.id} aria-pressed={who.includes(m.id)} disabled={fixed&&!who.includes(m.id)} aria-label={m.name+' '+UI.stamina+' '+v} onClick={()=>press(m.id)}>
-        <PxFace id={m.id}/><span>{given(s,m.id)}</span><em class={v<LOW?'is-low':''}>{v}</em></button>})}</div>
+        <PxFace id={m.id}/><span>{given(s,m.id)}</span><em class={v<LOW?'is-low':''}>{act.id==='talk'&&m.broadcast?.phase==='talk'&&s.day<=m.broadcast.until?'희망':v}</em></button>})}</div>
     {r.error?<p class="wb-why" role="alert">{r.error}</p>:<>
       <p class="wkc-gain">{act.id==='clinic'||act.id==='leave'
         ?<>{say(T.stamina,{이름:names[0]??''})} <b>{Math.round(stamina[who[0]!]??0)} → {to(who[0]!)}</b></>
