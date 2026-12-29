@@ -152,14 +152,17 @@ try {
       const text = await p.locator('main.tabbed').innerText(); for (const [, n, d] of text.matchAll(/DAY (\d+) \((.)\)/g)) assert.equal(d, '월화수목금토일'[(n - 1) % 7], `DAY ${n} (${d})`);
       await shot('05-mail');
       // 5 · 8 · 16 월요일: 고른 것은 새로고침해도 그대로, 요일 칸과 고르기 화면의 값이 같다
-      p = await open('monday'); await p.locator('.gw-tile[data-goal=rest]').click(); await p.locator('[data-pick-go]').click();
-      await p.locator('[data-day="1"] button').click(); await p.locator('[data-day-act][aria-pressed=false]').first().click(); await p.locator('[data-day-done]').click(); await p.locator('[data-lead=T20]').click();
+      p = await open('monday'); const only = async (id) => { const t = (g) => p.locator(`.gw-tile[data-goal=${g}]`), on = (await p.locator('.gw-text').getAttribute('data-on')).split(','); for (const g of on.slice(1)) if (g !== id) await t(g).click(); if (on.includes(id)) { if (on.length > 1 && on[0] !== id) await t(on[0]).click(); return; } await t(id).click(); await t(on[0]).click(); };
+      await only('rest');
+      await p.locator('[data-day="1"] button').click(); await p.locator('[data-day-act][aria-pressed=false]').first().click(); await p.locator('[data-day-done]').click();
       const acts = () => p.locator('[data-day]').evaluateAll((x) => x.map((e) => e.dataset.act).join()), was = await acts();
-      assert.match(await p.locator('.gw-text.is-week [data-fact=stamina]').innerText(), /\d+ → \d+/); await shot('06-week');
-      await page.reload(); await frame(); await p.locator('.gw[data-page=week]').waitFor(); assert.equal(await acts(), was, '새로고침하면 바꾼 요일이 사라짐');
+      assert.match(await p.locator('.gw-text [data-fact=stamina]').innerText(), /\d+ → \d+/); await shot('06-week');
+      await p.locator('[data-pick-go]').click(); await p.locator('[data-lead=T20]').click(); await shot('06b-lead');
+      await page.reload(); await frame(); await p.locator('.gw[data-page=lead]').waitFor();
       assert.equal(await p.locator('[data-lead=T20]').getAttribute('aria-pressed'), 'true');
-      await p.locator('.gw-back').click(); await p.locator('.gw-tile[data-goal=song]').click(); await p.locator('.gw-tile[data-goal=rest]').click(); await p.locator('[data-pick-go]').click(); assert.equal(await acts(), was, '다른 카드에 다녀오면 바꾼 요일이 사라짐');
-      const cell = await p.locator('[data-day="3"]').innerText(); assert.match(cell, /(멘탈|체력|의욕|지출)\s*[+−]/); await p.locator('[data-day="3"] button').click();
+      await p.locator('.gw-back').click(); assert.equal(await acts(), was, '새로고침하면 바꾼 요일이 사라짐');
+      await only('song'); await only('rest'); assert.equal(await acts(), was, '다른 카드에 다녀오면 바꾼 요일이 사라짐');
+      const cell = await p.locator('[data-day="3"] button').getAttribute('aria-label'); assert.match(cell, /(멘탈|체력|의욕|지출)\s*[+−]/); await p.locator('[data-day="3"] button').click();
       while (!await p.locator('[data-day-all]').count()) await p.locator('[data-day-next]').click(); await p.locator('[data-day-all]').click(); await p.locator('.wkd-stats').waitFor(); const stats = await p.locator('.wkd-stats').innerText();
       for (const [, label, v] of cell.matchAll(/(멘탈|체력|의욕|지출)\s*([+−][\d,]+(?:만원)?)/g)) assert.ok(stats.includes(label) && stats.includes(v), `${label} ${v} 없음: ${stats}`);
       await shot('07-week-all');

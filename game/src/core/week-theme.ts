@@ -5,7 +5,7 @@ import type {GameState} from './model';
 import {pairKey} from './model';
 import type {Rules,Fixture} from './config';
 import {draft,proposals,issue,external,type Job,type StudioState} from './studio';
-import {chooseMission,missionById,missionPending,missionPool} from './mission-flow';
+import {chooseMission,goalIds,missionById,missionPending,missionPool} from './mission-flow';
 import {missions,reached} from './weekly-missions';
 import {ACTS,assignBlock,actFor,actOf,blockView,halfViews,practiceFocus,BLOCKS,FOCUS_LABEL,FOCUS_SKILL,type Focus,type PickOpts} from './week-blocks';
 import {dayStart} from './week-recommend';
@@ -19,8 +19,10 @@ import {confirmWeek} from './week-plan';
 import {evalClock,todayGoal} from './today';
 import {choosePractice} from './member-practice';
 import {choosePair} from './pair-practice';
+import {previewWeek} from './week-preview';
 import {render} from '../text/josa';
 import DATA from '../../data/week-themes.json';
+import GOALS_TEXT from '../../data/week-goals-ui.json';
 
 export const THEME_TEXT=DATA.ui;
 type Rec=Pick<Fixture,'dailyRecovery'>;
@@ -44,6 +46,8 @@ export const sceneOf=(act:string)=>((DATA.scene as unknown as Record<string,[str
 export const themeTitle=(id:string):string=>goalOf(id)?.name??missionById(id)?.name??'';
 export const themeLine=(id:string):string=>goalOf(id)?.name?goalOf(id)!.done:missionById(id)?.condition??'';
 export const currentCard=(w?:StudioState|null)=>w?.mission?.cards?.find(c=>c.id===w.mission!.selected);
+/** 이번 주에 고른 카드 모두(둘까지). 첫째가 대표 */
+export const currentCards=(w?:StudioState|null):ThemeCard[]=>goalIds(w?.mission).flatMap(id=>w!.mission!.cards?.find(c=>c.id===id)??[]);
 /** 지금 이 목표를 내세우는 까닭. 따로 없으면 '' */
 export const whyText=(c:ThemeCard)=>c.why==='plain'?'':render((DATA.reason as Record<string,string>)[c.why]!,c.vars??{})??'';
 
@@ -139,6 +143,55 @@ function routePlan(s:GameState,w:StudioState,R:Rules,F:Rec,c:Pick<ThemeCard,'id'
   const peak=planPeak(c.id,next,R);
   return {next,ok:!!g&&asked&&peak>=0,peak,days:planDays(s,next,R)};
 }
+// ── 목표 두 개를 한 주에 ─────────────────────────────────────
+export const GOAL_MAX=2;
+/** 고른 순서와 상관없이 늘 같은 차례. 넷이 찍는 날은 대표 목표로 판정하므로(studio.recordStudio) 「합동 영상」이 앞 */
+export const orderGoals=(cards:readonly ThemeCard[],ids:readonly string[]):ThemeCard[]=>
+  cards.filter(c=>ids.includes(c.id)).sort((a,b)=>Number(b.id==='group-video')-Number(a.id==='group-video'));
+/** 그날의 오전 · 오후를 다른 주간표에서 그대로 가져온다 */
+function takeDay(w:StudioState,from:StudioState,d:number):StudioState{
+  const next=structuredClone(w);
+  if(w.day===w.week*7+d){next.jobs=structuredClone(from.jobs);return next}
+  delete next.calendar[d];if(next.afternoons)delete next.afternoons[d];
+  if(from.calendar[d])next.calendar[d]=structuredClone(from.calendar[d]!);
+  if(from.afternoons?.[d])(next.afternoons??={})[d]=structuredClone(from.afternoons[d]!);
+  return next;
+}
+/** 섞은 주가 실제로 넣을 수 있는 주인가: 옮긴 날의 편성 검사 · 한 주 레슨 수와 돈 · 같은 제안을 두 번 쓰지 않기 */
+function sound(s:GameState,w:StudioState,R:Rules,moved:readonly number[]):boolean{
+  const all=[0,1,2,3,4].flatMap(d=>dayJobs(w,d)),offers=all.flatMap(j=>j.card??[]),lessons=all.filter(j=>j.task==='lesson_ext').length;
+  if(new Set(offers).size<offers.length||lessons>lessonsLeft(s,R)||lessons&&s.company.balance-lessonSpend(w,R)<LOW(R))return false;
+  return moved.every(d=>{
+    const day=w.week*7+d,at={...s,day,minute:day===s.day?s.minute:R.dayStartMinute,hand:s.hand&&{...s.hand,day}} as GameState;
+    return !issue(at,{...w,day,jobs:dayJobs(w,d)},R);
+  });
+}
+/** 멤버의 부탁으로 온 목표는 그 부탁한 연습까지 들어 있어야 한다 */
+const asked=(w:StudioState,c:ThemeCard)=>!c.ask||[0,1,2,3,4].some(d=>dayJobs(w,d).flatMap(bundle).some(j=>focusOf(j.approach)===c.ask!.focus&&
+  (c.ask!.with?!!j.duoSync&&[...j.members,j.duoSync.with].includes(c.ask!.who)&&[...j.members,j.duoSync.with].includes(c.ask!.with):j.task==='train_solo'&&j.members.includes(c.ask!.who))));
+export interface GoalsPlan extends GoalPlan{/** 목표마다 이루어지는 날(list 차례) */peaks:number[]}
+/** 고른 목표를 모두 이루는 월~금. 하나면 goalPlan 그대로, 둘이면 두 추천을 요일마다 섞어 지치지 않고 실력이 가장 오르는 쪽. 함께 넣을 수 없으면 ok=false */
+export function goalsPlan(s:GameState,w:StudioState,R:Rules,F:Rec,list:readonly ThemeCard[]):GoalsPlan{
+  const [a,b]=list as [ThemeCard,ThemeCard?],one=goalPlan(s,w,R,F,a);
+  if(!b)return {...one,peaks:[one.peak]};
+  const routes=(c:ThemeCard):GoalPlan[]=>[goalPlan(s,w,R,F,c),...(goalOf(c.id)?.alt&&w.week?[routePlan(s,w,R,F,c,goalOf(c.id)!.alt)]:[])].filter(p=>p.ok);
+  // 제안이 들어와야 하는 목표(2주차 「외부 일정」)는 월요일에 날을 정하지 못한다. 하나만 고를 때처럼 막지 않고 나머지 목표의 일정으로 채운다
+  const other=goalPlan(s,w,R,F,b);
+  if(!one.ok||!other.ok){const p=one.ok||!other.ok?one:other,peaks=[a,b].map(c=>planPeak(c.id,p.next,R));return {...p,ok:true,peak:Math.max(...peaks),peaks}}
+  let best:{next:StudioState;peaks:number[];tired:boolean;score:number}|undefined;
+  const A=routes(a),B=routes(b);
+  for(const p of A)for(const q of B){
+    if(best)break; // 기본 추천끼리 되면 다른 길은 보지 않는다
+    const free=[0,1,2,3,4].filter(d=>!p.days[d]!.fixed&&!p.days[d]!.past&&JSON.stringify(dayJobs(p.next,d))!==JSON.stringify(dayJobs(q.next,d)));
+    for(let mask=0;mask<1<<free.length;mask++){
+      const moved=free.filter((_,i)=>mask>>i&1),next=moved.reduce((x,d)=>takeDay(x,q.next,d),p.next),peaks=[planPeak(a.id,next,R),planPeak(b.id,next,R)];
+      if(peaks.some(x=>x<0)||!asked(next,a)||!asked(next,b)||!sound(s,next,R,moved))continue;
+      const v=previewWeek(s,next,R,F),tired=v.blocks.some(x=>x?.after.members.some(m=>m.stamina<R.studio.lowStamina)),score=v.after.average;
+      if(!best||Number(tired)<Number(best.tired)||tired===best.tired&&score>best.score)best={next,peaks,tired,score};
+    }
+  }
+  return best?{next:best.next,ok:true,peak:Math.max(...best.peaks),peaks:best.peaks,days:planDays(s,best.next,R)}:{...one,ok:false,peaks:[one.peak,-1]};
+}
 /** 월요일에 요일 하나를 다른 활동으로 바꾼 것(하루 전체). 확정할 때 같은 순서로 다시 넣는다 */
 export interface DayEdit{b:number;id:string;duo?:DuoPlan;focus?:Record<string,Focus>;opts?:PickOpts}
 const put=(s:GameState,w:StudioState,R:Rules,F:Rec,e:DayEdit,day=dayStart(s,w,R,F,e.b))=>{
@@ -174,7 +227,8 @@ export const lessonsLeft=(s:GameState,R:Rules)=>Math.max(0,R.support.lesson.perW
 const dayName=(day:number)=>'월화수목금토일'[day%7]+'요일';
 /** 앞에서부터 내세울 까닭이 있는 후보. 모두 이미 화면에 보이는 사실만 쓴다. */
 function reasons(s:GameState,w:StudioState,R:Rules,feasible:ReadonlySet<string>):ThemeCard[]{
-  const out:ThemeCard[]=[],last=s.goalLog?.at(-1),prev=last?.week===w.week-1?last:undefined;
+  // 지난주 목표가 둘이면 못 이룬 쪽을 먼저 잇는다
+  const out:ThemeCard[]=[],week=(s.goalLog??[]).filter(g=>g.week===w.week-1),prev=week.find(g=>g.state!=='done')??week.at(-1);
   // ① 다가오는 평가
   const goal=todayGoal(s,R),clock=evalClock(s,R,goal);
   const lackPop=goal.pop!=null&&goal.popTarget!=null&&goal.pop<goal.popTarget;
@@ -230,8 +284,8 @@ export function prepareThemes(s:GameState,R:Rules,F:Rec):void{
     // 까닭이 있는 것끼리도 계열이 겹치지 않게 먼저 고르고, 남는 자리는 이번 주 후보(추첨) → 나머지 순서
     for(const c of why)if(cards.length<CARD_MAX)add(c,true);
     const open=m.slate.ids.filter(id=>!m.blocked.includes(id)),rest=[...open,...R.weekDaily.goalPick,...missions.map(x=>x.id)];
-    const before=s.goalLog?.at(-1)?.id;
-    for(const id of rest)if(cards.length<CARD_MAX&&id!==before)add({id,why:'plain'},true);
+    const last=s.goalLog?.at(-1)?.week,before=(s.goalLog??[]).filter(g=>g.week===last).map(g=>g.id);
+    for(const id of rest)if(cards.length<CARD_MAX&&!before.includes(id))add({id,why:'plain'},true);
     for(const c of why)if(cards.length<CARD_MAX)add(c);
     for(const id of rest)if(cards.length<CARD_MAX)add({id,why:'plain'});
   }
@@ -241,17 +295,20 @@ export function prepareThemes(s:GameState,R:Rules,F:Rec):void{
 export const themesOpen=(s:GameState,w:StudioState)=>!!w.mission?.cards?.length&&(!w.mission.selected||!!w.mission.editing)&&!w.plan&&!w.receipts.length&&
   s.day%7===0&&s.phase==='morning'&&!w.mission.intro;
 /** 목표를 정하고 추천 일정을 채운다. go면 이어서 한 주를 확정한다(이야기가 붙은 목표는 이야기를 본 뒤 goTheme). */
-export function startTheme(s:GameState,R:Rules,F:Rec,id:string,go:boolean,lead?:string,edits:readonly DayEdit[]=[]):string{
-  const w=draft(s,R),c=w.mission?.cards?.find(x=>x.id===id);
-  if(!c||!themesOpen(s,w))return '일정이 바뀌었어요. 다시 확인해 주세요.';
-  const next=editWeek(s,goalPlan(s,w,R,F,c).next,R,F,edits);
+export function startTheme(s:GameState,R:Rules,F:Rec,ids:string|readonly string[],go:boolean,lead?:string,edits:readonly DayEdit[]=[]):string{
+  const w=draft(s,R),want=typeof ids==='string'?[ids]:ids,list=orderGoals(w.mission?.cards??[],want),[c,also]=list;
+  if(!c||list.length!==new Set(want).size||!themesOpen(s,w))return '일정이 바뀌었어요. 다시 확인해 주세요.';
+  const plan=goalsPlan(s,w,R,F,list);
+  if(list.length>GOAL_MAX||also&&(!plan.ok||w.mission!.blocked.includes(also.id)))return GOALS_TEXT.clash;
+  const next=editWeek(s,plan.next,R,F,edits);
   s.studio=w;
-  if(!chooseMission(s,id,R))return THEME_TEXT.none;
+  if(!chooseMission(s,c.id,R))return THEME_TEXT.none;
+  if(also){s.studio!.mission!.also=also.id;if(also.id==='song')s.studio!.groupOnly=w.mission!.groupOnly}
   const x=draft(s,R);
   x.jobs=next.jobs;x.calendar=next.calendar;x.afternoons=next.afternoons;
   s.studio=withLead(s,x,lead);
-  if(c.ask?.with)choosePair(s,x);
-  else if(c.ask)BLOCKS.some((_,b)=>{choosePractice(s,x,b);return !!s.memberPractice?.offer?.choice});
+  if(list.some(c=>c.ask?.with))choosePair(s,x);
+  if(list.some(c=>c.ask&&!c.ask.with))BLOCKS.some((_,b)=>{choosePractice(s,x,b);return !!s.memberPractice?.offer?.choice});
   if(go)x.mission!.go=true;
   return '';
 }

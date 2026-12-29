@@ -4,7 +4,7 @@ export interface Rect{x:number;y:number;w:number;h:number}
 export interface Poster{w:number;fade:number;/** 어두운 막이 바뀌는 높이 */veil:[number,number,number,number]}
 export interface Stage{
   k:number;w:number;h:number;narrow:boolean;
-  pick:{poster:Poster;/** 글이 시작하는 높이 = 얼굴이 내려올 수 있는 끝 */text:number;tiles:(n:number)=>Rect[]};
+  pick:{poster:Poster;/** 글이 시작하는 높이 = 얼굴이 내려올 수 있는 끝 */text:number;tiles:(n:number)=>Rect[];/** 월~금 한 줄 */strip:Rect};
   week:{poster:Poster;x:number;day:(i:number)=>Rect;/** 하루 카드 안에서 글이 시작하는 높이 */label:number;bar:number};
 }
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v)),mix=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -13,15 +13,15 @@ export function stageOf(boxW:number,boxH:number):Stage{
   const k=Math.max(1,Math.min(boxW/844,boxH/349)),w=boxW/k,h=boxH/k;
   const t=clamp((w-720)/124,0,1),wide=Math.max(0,w-844),tall=Math.max(0,h-349);
   // ① 카드 고르기
-  const pw=mix(452,540,t)+wide*.62,tw=mix(222,248,t)+wide*.3,text=h-196;
+  const pw=mix(452,540,t)+wide*.62,tw=mix(252,258,t)+wide*.3,strip:Rect={x:SIDE,y:h-62,w:w-SIDE*2-mix(166,176,t),h:50},text=h-218;
   const tiles=(n:number):Rect[]=>{
-    const gap=n>2?9:14,top=n>2?54:70,room=h-top-(n>2?56:70),th=Math.min(n>2?150:172,(room-gap*(n-1))/n),y=top+(room-th*n-gap*(n-1))/2;
+    const top=54,gap=n>3?7:10,room=strip.y-10-top,th=Math.min(n>2?96:112,(room-gap*(n-1))/n),y=top+(room-th*n-gap*(n-1))/2;
     return Array.from({length:n},(_,i)=>({x:w-SIDE-tw,y:y+i*(th+gap),w:tw,h:th}));
   };
   // ② 주간 일정
   const x=mix(194,246,t)+wide*.14,gap=mix(8,11,t),cw=(w-SIDE-x-gap*4)/5,grow=Math.min(tall,Math.max(0,cw*1.95-204)),ch=204+grow+Math.min(0,h-349),y=56+(tall-grow)*.4;
   return {k,w,h,narrow:t<.6,
-    pick:{poster:{w:pw,fade:mix(112,130,t),veil:[84,h-250,h-170,h-70]},text,tiles},
+    pick:{poster:{w:pw,fade:mix(112,130,t),veil:[84,h-250,h-170,h-70]},text,tiles,strip},
     week:{poster:{w:x-34,fade:mix(78,96,t),veil:[60,h-226,h-150,h]},x,day:i=>({x:x+i*(cw+gap),y,w:cw,h:ch}),label:ch-93,bar:Math.min(mix(348,396,t)+wide*.3,460)}};
 }
 /** 요일 바꾸기의 자리: 위에서부터 요일 줄 · 분류 줄 · 카드 다섯 장. 아랫줄은 주간 일정과 같다 */

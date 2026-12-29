@@ -7,7 +7,7 @@ import {ACTS,actFor,actOf,assignBlock,blockOptions,blockView,halfViews,type Focu
 import type {DuoPlan} from './duo-practice';
 import {keepToday} from './week-plan';
 import {morningOpen} from './morning-detail';
-import {currentCard,goalOf,lessonsLeft,tokenAct} from './week-theme';
+import {currentCards,goalOf,lessonsLeft,tokenAct} from './week-theme';
 import {withLead} from './week-lead';
 import {timetable,type Half} from './week-grid';
 
@@ -69,9 +69,9 @@ export function swapOptions(s:GameState,R:Rules,half:Half):SwapOption[]{
   const out:SwapOption[]=[],seen=new Set<string>();
   const add=(kind:SwapKind,ids:readonly string[])=>{for(const id of ids){if(seen.has(id))continue;const o=tryOne(kind,id);if(o){out.push(o);seen.add(id);return}}};
   if(first)add('rec',[first]);
-  const g=goalOf(currentCard(w)?.id),cat=actOf(first??'')?.cat;
+  const routes=currentCards(w).flatMap(c=>goalOf(c.id)?.route.flat()??[]),cat=actOf(first??'')?.cat;
   const same=ACTS.filter(a=>a.cat===cat&&!a.care).map(a=>a.id);
-  add('other',[...new Set((g?.route.flat()??[]).map(tokenAct))].filter(x=>x!=='*'&&x!=='dorm'&&x!=='trip'&&x!==now).concat(now===first?[]:[now],same,['practice','joint']));
+  add('other',[...new Set(routes.map(tokenAct))].filter(x=>x!=='*'&&x!=='dorm'&&x!=='trip'&&x!==now).concat(now===first?[]:[now],same,['practice','joint']));
   // 넷이 함께하는 날은 함께 쉬기를, 그 밖에는 따로 쉬기를 먼저(DEC-394)
   add('ease',cat===1?['dorm','free']:['free','dorm']);
   // 직접 고른 활동도 목록에 보이게

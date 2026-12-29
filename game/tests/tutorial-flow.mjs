@@ -75,23 +75,21 @@ try {
   const guide=id=>game.locator('.coach[data-guide="'+id+'"]').waitFor();
   await guide('goal');
   const tiles=await game.locator('.gw-tile').count();
-  assert.ok(tiles===2||tiles===3,'목표 카드 '+(tiles+1));
-  // 다른 목표를 눌러 바꿨다가 되돌림
+  assert.ok(tiles===3||tiles===4,'목표 카드 '+tiles);
+  // 다른 목표를 함께 켰다가 끔
   const goal=()=>game.locator('.gw-text').getAttribute('data-on');
   const firstGoal=await goal();
   assert.equal(firstGoal,'group-video');
-  await tap('.gw-tile');
-  assert.notEqual(await goal(),firstGoal);
-  await tap('.gw-tile[data-goal="'+firstGoal+'"]');
+  await tap('.gw-tile[data-goal=song]');
+  assert.equal(await goal(),'group-video,song');
+  await tap('.gw-tile[data-goal=song]');
   assert.equal(await goal(),firstGoal);
-  await tap('[data-pick-go]');
   await guide('day');
   const acts=()=>game.locator('.gw-days > li').evaluateAll(l=>l.map(x=>x.dataset.act));
-  assert.deepEqual(await game.locator('.gw-when').allTextContents(),['월','화','수','목','금']);
-  assert.equal(await game.locator('[data-lead]').count(),4); // 집중해서 키울 멤버 네 명
+  assert.deepEqual(await game.locator('.gw-cell b').allTextContents(),['월','화','수','목','금']);
   const planned=await acts();
   assert.equal(planned.length,5);
-  await tap('[data-day="1"] button.gw-day');
+  await tap('[data-day="1"] button.gw-cell');
   await guide('swap');
   await tap('[data-day-act][aria-pressed=false]');
   const changed=await acts();
@@ -102,8 +100,12 @@ try {
   // 다른 탭에 다녀와도 짠 주가 그대로
   await game.locator('.mtabs button',{hasText:'TEAM'}).tap();
   await game.locator('.mtabs button',{hasText:'HOME'}).tap();
-  await game.locator('.gw[data-page=week]').waitFor();
+  await game.locator('.gw[data-page=cards]').waitFor();
   assert.deepEqual(await acts(),changed);
+  // 다음 화면: 집중해서 키울 멤버 네 명
+  await tap('[data-pick-go]');
+  await game.locator('.gw[data-page=lead]').waitFor();
+  assert.equal(await game.locator('[data-lead]').count(),4);
   await tap('[data-lead="T20"]');
   assert.equal(await game.locator('[data-lead="T20"]').getAttribute('aria-pressed'),'true');
   await tap('[data-start]');

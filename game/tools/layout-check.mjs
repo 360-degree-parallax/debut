@@ -553,19 +553,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.gw[data-page=cards]').waitFor();
   await guide('goal');
   if(await page.locator('.mtabs button:disabled, .tutorial-lock:visible, .coach-skip:visible, .fw.tut:visible').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
-  const goals = await page.locator('.gw-tile').count() + 1;
+  const goals = await page.locator('.gw-tile').count();
   if (goals < 3 || goals > 4) errs.push('첫 주 목표 카드 수 ' + goals);
   await page.locator('.gw-text').click(); // 안내 닫기
   await rec('첫날 본편 HOME');
   await inView('첫 주 목표', '[data-pick-go]');
-  await page.locator('[data-pick-go]').click();
   await guide('day');
-  const weekdays = await page.locator('.gw-days > li').evaluateAll(cards => cards.map(card => [card.dataset.day, card.querySelector('.gw-when')?.textContent?.trim(), !!card.querySelector('button.gw-day')]));
+  const weekdays = await page.locator('.gw-days > li').evaluateAll(cards => cards.map(card => [card.dataset.day, card.querySelector('.gw-cell b')?.textContent?.trim(), !!card.querySelector('button.gw-cell')]));
   if (weekdays.length !== 5 || weekdays.some(([day, label, open], i) => day !== String(i) || label !== '월화수목금'[i] || !open)) errs.push('첫 주 주간표는 월요일부터 금요일까지 순서대로, 모두 바꿀 수 있어야 함');
-  if (await page.locator('[data-lead]').count() !== 4) errs.push('첫 주 집중해서 키울 멤버 네 명이 안 보임');
   let swaps = 0;
   for (let day = 0; day < 5; day++) {
-    await page.locator(`[data-day="${day}"] button.gw-day`).click();
+    await page.locator(`[data-day="${day}"] button.gw-cell`).click();
     await page.locator('[data-day-act]').first().waitFor();
     if (!day) await guide('swap');
     if (await page.locator('[data-day-act]').count() >= 2 && await page.locator('[data-day-act][aria-pressed=true]').count() === 1) swaps++;
@@ -582,6 +580,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   if (swaps !== 5) errs.push('첫 주 요일 다섯 날 바꾸기 불가 ' + swaps);
   await rec('첫 주 월~금 일정');
+  await page.locator('.gw-text').click(); // 안내 닫기
+  await page.locator('[data-pick-go]').click();
+  await page.locator('.gw[data-page=lead]').waitFor();
+  if (await page.locator('[data-lead]').count() !== 4) errs.push('첫 주 집중해서 키울 멤버 네 명이 안 보임');
+  await rec('첫 주 집중할 멤버');
   await inView('첫 주 일정 확정', '[data-start]');
   await toSunHome(page, page, 0); // 아래는 이름을 지은 판에서 이어 본다
   // ── DEC-128 훈련만 하는 판 막기(새 저장): 홈 목표 줄(인기 기준) · 인기 부족 평가 · 대표 경고 톡 · 돈 되는 일 카드 · 지루함 톡 ──
