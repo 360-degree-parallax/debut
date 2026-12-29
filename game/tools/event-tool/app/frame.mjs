@@ -4,6 +4,7 @@ import { next, past, redo, ui, undo } from './state.mjs';
 import { onView, setView, view, views } from './views.mjs';
 import { applyLayout, makeHandles, narrow, toggle } from './layout.mjs';
 import { hitList } from './search.mjs';
+import { MAC, openPalette } from './palette.mjs';
 import { home, render } from './map.mjs';
 import { close, openPane, panel } from './panel.mjs';
 import { database } from './database.mjs';
@@ -16,10 +17,10 @@ import { openWriter, painted } from './writer.mjs';
 const PAGES = ['대시보드', '이벤트', '데이터베이스', '검수'];
 const top = {};
 function frame() {
-  const q = h('input', { type: 'search', placeholder: '이벤트를 찾아 보세요', 'aria-label': '이벤트 찾기' }), hits = h('div.hits', { hidden: true }), find = h('div.find', {}, icon('find'), q, hits);
+  const q = h('input', { type: 'search', placeholder: '이벤트를 찾아 보세요', 'aria-label': '이벤트 찾기' }), hits = h('div.hits', { hidden: true }), find = h('div.find', {}, icon('find'), q, h('button.allkey', { 'aria-label': '모두에서 찾기', title: '멤버 · 지표 · 대사 · 작업까지 모두에서 찾기', onclick: () => openPalette(onView('list') ? '' : q.value) }, MAC ? '⌘K' : 'Ctrl K'), hits);
   const shut = () => { if (!onView('list')) q.value = ''; hits.hidden = true; head.classList.remove('finding'); };
   const find_ = () => {
-    if (onView('list')) { hits.hidden = true; if (ui.q !== q.value) { Object.assign(ui, { q: q.value, detail: false, peek: null }); ui.scroll.list = 0; paint(); } return; }
+    if (onView('list')) { hits.hidden = true; if (ui.q !== q.value) { Object.assign(ui, { q: q.value, detail: false, peek: null }); ui.scroll.list = 0; paintRest(); } return; }
     hits.hidden = !q.value.trim(); if (hits.hidden) return;
     hits.replaceChildren(...hitList(q.value, shut));
   };
@@ -30,7 +31,7 @@ function frame() {
   Object.assign(top, {
     q,
     nav: iconBtn('menu', '탐색 칸', () => toggle('l'), 'btn.sq.tonav'), side: iconBtn('side', '속성 칸', () => toggle('r'), 'btn.sq.toside'),
-    tabs: PAGES.map((p) => h('button', { onclick: () => show(p) }, p)), find: iconBtn('find', '이벤트 찾기', () => { head.classList.add('finding'); q.focus(); }, 'btn.sq.tofind'),
+    tabs: PAGES.map((p) => h('button', { onclick: () => show(p) }, p)), find: iconBtn('find', '이벤트 찾기', () => { if (!onView('list')) return openPalette(); head.classList.add('finding'); q.focus(); }, 'btn.sq.tofind'),
     undo: iconBtn('undo', '되돌리기', undo, 'btn.sq'), redo: iconBtn('redo', '다시 하기', redo, 'btn.sq'), said: h('span.savesr', { role: 'status' }),
     save: h('button.btn.savebtn', { onclick: toggleSave, 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }),
   });
@@ -48,7 +49,7 @@ function syncTop() {
 function rail() {
   const r = $('.rail'); r.setAttribute('aria-label', ui.page); r.replaceChildren();
   if (ui.page === '이벤트') (view().nav ?? (TIMED.has(ui.view) ? weekNav : null))?.(r);
-  r.scrollTop = ui.scroll['nav' + ui.page] ?? 0;
+  if (r.childElementCount) r.scrollTop = ui.scroll['nav' + ui.page] ?? 0; // 빈 칸에 적으면 자리 계산만 한 번 더 한다
 }
 const TIMED = new Set(['week', 'day']);
 /** 보기 줄: 보기 탭 | 가운데(주 · 날 이동) | 오른쪽(거르기 · 새 이벤트). 보기가 bar(mid, end)를 주면 가운데 · 오른쪽을 그것이 채운다 */
@@ -60,7 +61,10 @@ function viewbar(bar) {
   bar.replaceChildren(h('div.vtabs', { role: 'group', 'aria-label': '보기' }, views.map((x) => h('button' + (x.id === ui.view ? '.on' : ''), { 'data-v': x.id, 'aria-pressed': String(x.id === ui.view), onclick: () => (x.id !== ui.view || x.id === 'list') && setView(x.id) }, x.name))), mid, end);
 }
 /** 화면을 지금 상태로 다시 그린다. 초점과 보던 자리는 지킨다 */
-function paint() {
+function paint() { draw(true); }
+/** 속성 칸은 그대로 두고 나머지만: 방금 openPane이 그렸거나(이벤트 열기), 칸과 상관없는 것(목록 검색)이 바뀌었을 때 */
+function paintRest() { draw(false); }
+function draw(side) {
   const back = holdFocus(); syncTop(); applyLayout(); rail();
   document.body.classList.toggle('norail', ui.page !== '이벤트' || !view().nav && !TIMED.has(ui.view));
   const bar = $('.viewbar'), box = $('.box'), key = ui.page === '이벤트' ? ui.view : ui.page;
@@ -68,7 +72,7 @@ function paint() {
   if (!bar.hidden) viewbar(bar);
   if (box.dataset.for !== key) { box.replaceChildren(); box.dataset.for = key; }
   if (ui.page === '이벤트') view().draw(box); else if (ui.page === '검수') checkPage(box); else if (ui.page === '대시보드') dashPage(box); else database(box);
-  panel(); back(); painted();
+  if (side) panel(); back(); painted();
 }
 function holdFocus() {
   const el = document.activeElement, box = el?.closest?.('.detail,.pane,.stage,.items,.rail,.viewbar,.checks,.ds'), name = (x) => x.tagName + '|' + (x.getAttribute('aria-label') ?? x.textContent);
@@ -107,4 +111,4 @@ addEventListener('resize', () => {
   if (ui.map === '전체' && !ui.sel) home(); else render();
 });
 
-export { frame, paint, repaint, show, syncTop };
+export { frame, paint, paintRest, repaint, show, syncTop };

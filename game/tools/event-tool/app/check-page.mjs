@@ -8,11 +8,12 @@ import { EV, REV, statRefs } from './model.mjs';
 import { rowOf } from './seat.mjs';
 import { clashes, offHours } from './time.mjs';
 import { entries, entry, reviewList } from './entries.mjs';
-import { problems, whereId } from './changes.mjs';
+import { changes, problems, whereId } from './changes.mjs';
 import { go } from './map.mjs';
 import { paint } from './frame.mjs';
 import { openWriter } from './writer.mjs';
 import { copyText } from './changes.mjs';
+import { scope } from './scope.mjs';
 import { RTABS, reviewPage, rlist } from './review-page.mjs';
 
 const GROUPS = { error: '오류', note: '알림', clash: '시간 충돌', link: '연결', review: '검토 목록' };
@@ -129,12 +130,20 @@ function block(xs) {
 const asText = (blocks) => blocks.map((xs) => [`- ${level(xs[0])} · ${xs[0].ids.map((id) => `${id} 「${title(id)}」`).join(', ') || '이벤트 밖'}`, ...xs.map((x) => `  - ${x.group === 'review' ? x.text.slice(x.text.indexOf(' · ') + 3) : x.text}`)].join('\n')).join('\n');
 const copy = async (blocks) => toast(await copyText(`# [DEBUT 검수] ${blocks.length}건\n\n${asText(blocks)}\n`) ? `${blocks.length}건을 복사했어요.` : '복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요.');
 const FOLD = 100;
+/** 내 변경이 번지는 곳. 확실하지 않은 것이 섞이면 전체를 본다 */
+function scopeBox(sc, near) {
+  const n = sc.ids.size;
+  return h('div.fscope', {}, h('label', {}, h('input', { type: 'checkbox', checked: near, disabled: sc.all, onchange: (ev) => { ui.cmine = ev.target.checked; ui.cfold = FOLD; ui.scroll.check = 0; paint(); } }), h('b', {}, '내 변경과 이어진 것만')),
+    h('span', {}, sc.all ? '전체에 영향을 주는 변경이 있어 모두 확인해야 해요.' : `이벤트 ${n.toLocaleString('ko')}개를 다시 보면 돼요. 올릴 때는 전체를 검사해요.`),
+    h('details', { open: !!ui.cwhy, ontoggle: (ev) => { ui.cwhy = ev.target.open; } }, h('summary', {}, `까닭 ${sc.rows.length}`), h('ul', {}, sc.rows.slice(0, 40).map((r) => h('li', {}, h('b', {}, r.name), ` → ${r.note}`, h('small', {}, r.all ? ' 전체' : ` 이벤트 ${r.ids.length}개`))))));
+}
 function checkPage(box) {
-  const inner = !!RTABS[ui.check], all = findings(), count = (k) => all.filter((x) => x.group === k).length;
+  const sc = changes().length ? scope() : null, near = !!sc && !!ui.cmine && !sc.all, mineOnly = (l) => (near ? l.filter((x) => !x.ids.length || x.ids.some((id) => sc.ids.has(id))) : l);
+  const inner = !!RTABS[ui.check], all = mineOnly(findings()), count = (k) => all.filter((x) => x.group === k).length;
   const g = GROUPS[ui.check] ? ui.check : URGENT.find(count) ?? 'error', list = all.filter((x) => x.group === g), word = (ui.cq ?? '').trim().toLowerCase(), every = grouped(list), rows = word ? every.filter((xs) => xs.some((x) => (x.text + ' ' + x.ids.map((id) => id + ' ' + title(id)).join(' ')).toLowerCase().includes(word))) : every, cut = ui.cfold ?? FOLD;
   const tabs = h('div.ftabs', { role: 'group', 'aria-label': '검수 갈래' }, Object.entries(GROUPS).map(([k, name]) => h('button' + (k === g && !inner ? '.on' : '') + (count(k) ? '.has.f-' + k : ''), { 'aria-pressed': String(k === g && !inner), onclick: () => { ui.check = k; ui.cfold = FOLD; ui.scroll.check = 0; paint(); } }, `${name} ${count(k)}`)));
   const page = h('div.checks.g-' + g, { onscroll: () => { ui.scroll.check = page.scrollTop; } },
-    all.length ? [h('p.fsay', {}, SAY[g]), every.length > 0 && h('div.ftools', {}, h('input', { type: 'search', value: ui.cq ?? '', placeholder: '이벤트 · 내용', 'aria-label': '검수 결과 찾기', onchange: (ev) => { ui.cq = ev.target.value; ui.cfold = FOLD; paint(); } }), h('span', {}, rows.length > cut ? `${rows.length}건 가운데 ${cut}건 보는 중` : `${rows.length}건`), h('button.btn.line.ds-s', { disabled: !rows.length, onclick: () => copy(rows) }, `결과 ${rows.length}건 모두 복사`)),
+    sc && scopeBox(sc, near), all.length ? [h('p.fsay', {}, SAY[g]), every.length > 0 && h('div.ftools', {}, h('input', { type: 'search', value: ui.cq ?? '', placeholder: '이벤트 · 내용', 'aria-label': '검수 결과 찾기', onchange: (ev) => { ui.cq = ev.target.value; ui.cfold = FOLD; paint(); } }), h('span', {}, rows.length > cut ? `${rows.length}건 가운데 ${cut}건 보는 중` : `${rows.length}건`), h('button.btn.line.ds-s', { disabled: !rows.length, onclick: () => copy(rows) }, `결과 ${rows.length}건 모두 복사`)),
       rows.slice(0, cut).map(block), rows.length > cut && h('button.btn.line.ds-more', { onclick: () => { ui.cfold = cut + FOLD; paint(); } }, `더 보기 · ${rows.length - cut}건 남음`), !list.length && h('p.fnone', {}, '없어요.')] : h('p.fnone.ok', {}, '저장할 수 있어요'));
   const rtabs = h('div.ftabs.rtabs', { role: 'group', 'aria-label': '내용 검수' }, Object.entries(RTABS).map(([k, name]) => h('button' + (k === ui.check ? '.on' : ''), { 'aria-pressed': String(k === ui.check), onclick: () => { ui.check = k; ui.rv = null; ui.scroll.rlist = 0; paint(); } }, `${name} `, h('b', {}, rlist(k).length.toLocaleString('ko')))));
   box.replaceChildren(h('div.fchk', {}, h('nav.fnav', {}, h('h2', {}, '검수'), tabs, h('h3', {}, '내용 검수'), rtabs), inner ? reviewPage() : page));
