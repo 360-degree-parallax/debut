@@ -13,7 +13,8 @@ if (!process.argv[2]) execFileSync(process.execPath, ['tools/event-tool/build.mj
 const body = readFileSync(html), errors = [];
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, env: { ...process.env, LC_ALL: 'C.UTF-8' } });
 const open = async (width, height, edit = (b) => b) => {
-  const p = await (await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })).newPage(); p.setDefaultTimeout(8000);
+  const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' }); await c.addInitScript(() => { localStorage['debut.tool.lmode'] ??= 'table'; }); // 표를 보는 시험. 보드는 event-tool-board.mjs
+  const p = await c.newPage(); p.setDefaultTimeout(8000);
   p.on('pageerror', (e) => errors.push(`${width} ${e.message}`));
   await p.route('**/*', (r) => (new URL(r.request().url()).pathname === '/events.html' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: edit(body) }) : r.fulfill({ status: 204 })));
   await p.goto('http://localhost:9/events.html#v=list'); await p.waitForFunction(() => window.TOOL); await p.locator('.lr').first().waitFor();

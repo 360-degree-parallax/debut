@@ -23,6 +23,7 @@ import { measure, reading, timeText } from './stats.mjs';
 import { openEvent } from './select.mjs';
 import { openWriter } from './writer.mjs';
 import { qualityBox } from './quality.mjs';
+import { editButton, reader, reads } from './board.mjs';
 import { chevron } from './move.mjs';
 import { entries, entry, followersOf, passes, placeFor } from './entries.mjs';
 import { placeBadge } from './badge.mjs';
@@ -82,7 +83,8 @@ function post(v) {
   const side = (name, dir, label) => { const to = at < 0 ? null : ids[at + dir]; return h('button.ib', { 'aria-label': label, title: label, disabled: !to, onclick: () => openEvent(to) }, chevron(name)); };
   // 시간 요약이 있으면 못 옮기는 까닭은 거기 한 번만
   const head = hooks.head?.(v), put = placing(v), seat = head && put?.classList?.contains('lock') ? null : put;
-  return [bar(spotLine(v), side('left', -1, '앞 이벤트'), side('right', 1, '뒤 이벤트')),
+  if (reads(v)) return [bar(spotLine(v), side('left', -1, '앞 이벤트'), side('right', 1, '뒤 이벤트')), reader(v, h('button.btn.soft.here', { onclick: () => play() }, icon('play'), '여기서 테스트'), fold('start', '시작할 곳', startAt(v)))];
+  return [bar(spotLine(v), editButton(v), side('left', -1, '앞 이벤트'), side('right', 1, '뒤 이벤트')),
     h('article.post', {}, h('h2', {}, v.title), head, h('div.by', {}, avatar(v), h('span', {}, h('b', {}, (v.who ?? []).map(nameOf).join(' · ') || v.kind), h('small', {}, [codeOf(v.id), v.when, v.kind].filter(Boolean).join(' · '))), placeBadge(v, true)),
       e && h('p.none.readtime', {}, `읽기 예상 ${timeText(reading([e]))} · 대사 ${measure(v).max.l || written(v.pages)}개`),
       // 어느 화면에서 열어도 할 일은 여기 한 줄에

@@ -10,6 +10,7 @@ import { entries } from './entries.mjs';
 import { cast, measure, weeksOf } from './stats.mjs';
 import { readFx, toTime, chName } from './time.mjs';
 import { reader } from './db-count.mjs';
+import { groupName, inGroup } from './list-groups.mjs';
 import { GRADES, KINDS, qualityOf, version as qver } from './quality.mjs';
 
 export const SCHEDS = ['날짜 지정', '기간 지정', '선행 이벤트 연동', '날짜 없음'];
@@ -87,7 +88,7 @@ export function allRows() {
 }
 
 // ── 거르기. ui.f(다른 화면과 함께 씀: how · place · ch · who · week)와 ui.lf(목록만)
-export const EMPTY_LF = { gate: false, kind: '', sub: '', sched: '', trig: '', spot: '', wk: '', cs: '', fx: '', fxWho: '', fxDir: '', asks: '', len: '', q: '', qk: '', nocond: false, broken: false, noold: false, old: false, any: false };
+export const EMPTY_LF = { gate: false, kind: '', sub: '', sched: '', trig: '', spot: '', wk: '', cs: '', fx: '', fxWho: '', fxDir: '', asks: '', len: '', q: '', qk: '', grp: '', nocond: false, broken: false, noold: false, old: false, any: false };
 export const lf = () => (ui.lf ??= { ...EMPTY_LF });
 /** 낡은 자리에 남은 저장된 값이 모자라도 채운다 */
 export const fillLf = (x) => ({ ...EMPTY_LF, ...x });
@@ -116,14 +117,15 @@ export function active(f = ui.f, l = lf()) {
   if (l.len) add('len', '원고', LENS.find((x) => x[0] === l.len)[1], (r) => bandOk(l.len, r.lines), L('len'));
   if (l.q) add('q', '퀄리티', QS.find((x) => x[0] === l.q)[1], (r) => (l.q === 'none' ? !r.q : l.q === 'stale' ? !!r.q?.stale : l.q === 'low' ? 'CD'.includes(r.q?.g ?? '-') : r.q?.g === l.q), L('q'));
   if (l.qk) add('qk', '낮은 까닭', KINDS[l.qk], (r) => !!r.q?.kinds.includes(l.qk), L('qk'));
+  if (l.grp && l.grp !== 'all') add('grp', '묶음', groupName(l.grp), (r) => inGroup(l.grp, r), L('grp'));
   if (l.nocond) add('nocond', '조건', '없음', (r) => !r.cond, L('nocond'));
   if (l.broken) add('broken', '연결', '끊김', (r) => r.broken, L('broken'));
   if (l.noold) add('noold', '옛 저장 전용', '빼기', (r) => !r.v.old, L('noold'));
   return out;
 }
-/** 모두 맞음 · 하나라도. 「옛 저장 전용 빼기」 · 찾는 말 · 잠깐 보는 것은 늘 따로 */
+/** 모두 맞음 · 하나라도. 「옛 저장 전용 빼기」 · 묶음 · 찾는 말 · 잠깐 보는 것은 늘 따로 */
 export function filterRows(list, match, f = ui.f, l = lf()) {
-  const on = active(f, l), own = on.filter((x) => x.key === 'noold' || x.key === 'week'), rest = on.filter((x) => !own.includes(x));
+  const on = active(f, l), own = on.filter((x) => ['noold', 'week', 'grp'].includes(x.key)), rest = on.filter((x) => !own.includes(x));
   // 옛 저장 전용은 「옛 저장 n 보기」를 눌러야 보인다(고른 것은 늘 보인다)
   return list.filter((r) => r.id === ui.peek || (l.old || !r.v.old || r.id === ui.sel) && own.every((x) => x.test(r)) && (!rest.length || rest[l.any ? 'some' : 'every']((x) => x.test(r))) && match(r));
 }

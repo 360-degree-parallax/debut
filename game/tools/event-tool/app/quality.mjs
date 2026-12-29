@@ -28,6 +28,15 @@ export function setQuality(ids, g) {
   if (!putLocal('quality', own)) { own = was; toast('이 브라우저의 저장 칸이 꽉 차서 등급을 남기지 못했어요.'); return false; }
   n++; return true;
 }
+/** 지금 매긴 것을 기억해 두고, 부르면 그때로 되돌린다 */
+export function keepQuality(ids) {
+  const was = ids.map((id) => [id, own[id]]);
+  return () => {
+    const now = { ...own }; for (const [id, x] of was) if (x) own[id] = x; else delete own[id];
+    if (!putLocal('quality', own)) { own = now; toast('이 브라우저의 저장 칸이 꽉 차서 되돌리지 못했어요.'); return false; }
+    n++; return true;
+  };
+}
 export const qualityMark = (q) => q && h('span.qg.q-' + q.g + (q.stale ? '.old' : ''), { title: `퀄리티 ${q.g} · ${GRADES[q.g]}${q.stale ? ' · 매긴 뒤 글이 바뀌었어요' : ''}` }, q.g);
 /** 등급 고르는 단추 다섯 */
 export const gradeButtons = (now, on) => h('div.qbtns', { role: 'group', 'aria-label': '퀄리티 등급' }, Object.entries(GRADES).map(([g, t]) => h('button' + (g === now ? '.on' : ''), { 'aria-pressed': String(g === now), 'aria-label': `${g} ${t}`, title: t, onclick: () => on(g) }, h('span.qg.q-' + g, {}, g))));

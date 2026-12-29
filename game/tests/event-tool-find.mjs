@@ -14,7 +14,8 @@ const url = 'http://localhost:9/events.html', body = readFileSync(html);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, env: { ...process.env, LC_ALL: 'C.UTF-8' } });
 const errors = [];
 const open = async (width, height, hash = '') => {
-  const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] }), p = await c.newPage(); p.setDefaultTimeout(8000);
+  const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] }); await c.addInitScript(() => { localStorage['debut.tool.lmode'] ??= 'table'; }); // 표를 보는 시험. 보드는 event-tool-board.mjs
+  const p = await c.newPage(); p.setDefaultTimeout(8000);
   p.on('pageerror', (e) => { errors.push(`${width} ${e.message}`); console.error(e.stack.slice(0, 600)); });
   await p.route('**/*', (r) => (new URL(r.request().url()).pathname === '/events.html' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body }) : r.fulfill({ status: 204 })));
   await p.goto(url + hash); await p.waitForFunction(() => window.TOOL);

@@ -160,7 +160,7 @@ function values(m) {
 
 // ── 아래 줄
 function foot(m) {
-  const events = () => { ui.q = ''; lf().old = true; /* 단추의 수는 옛 저장까지 센 것 */ Object.assign(ui, { page: '이벤트', view: 'list', f: { how: '', place: '', ch: '', who: m.id, edit: false }, peek: null, detail: false }); ui.picks.clear(); paint(); };
+  const events = () => { ui.q = ''; lf().old = true; /* 단추의 수는 옛 저장까지 센 것 */ Object.assign(ui, { page: '이벤트', view: 'list', lmode: 'table', f: { how: '', place: '', ch: '', who: m.id, edit: false }, peek: null, detail: false }); ui.picks.clear(); paint(); };
   const all = () => { const stat = ui.mbStat ?? 'rapport'; ui.dbSel = { ...ui.dbSel, 멤버: m.id }; ui.dbf = { ...ui.dbf, who: m.id, dir: '', place: '', week: '', amount: '', need: '' }; openItem('지표', stat); };
   return h('footer.mbfoot', {}, h('button.btn.line.mball', { onclick: all }, '지표에서 모두 보기'), h('button.btn.main', { onclick: events }, `${m.name} 이벤트 ${comma(eventCount(m.id))}`, icon('next')));
 }

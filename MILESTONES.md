@@ -1,6 +1,6 @@
 # DEBUT 본편 마일스톤
 
-2026-12-29 · Claude · `claude/wizardly-faraday-mjef6x` · 이벤트 목록 화면 시안 3개(제작 도구). 플레이 영향 없음. M1~5 판정과 합계 유지. 다음은 고른 안의 구현과 화면 검사.
+2026-12-29 · Claude · `claude/wizardly-faraday-mjef6x` · 이벤트 목록에 등급 보드(제작 도구). 플레이 영향 없음. M1~5 판정과 합계 유지. 다음 검수는 실제 태블릿에서 끌어 놓기. 이 PR이 병합될 때 적용.
 
 2026-12-29 · Claude · `claude/wizardly-faraday-mjef6x` · 이벤트 툴에 글 퀄리티 등급(제작 도구). 플레이는 그대로다. M1~5 판정과 합계 유지. 다음 검수는 일정 뒤에 오는 FOLLOW 7편을 고친 뒤의 첫 주 LINK. 이 PR이 병합될 때 적용.
 
