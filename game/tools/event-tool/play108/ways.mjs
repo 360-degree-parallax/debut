@@ -12,6 +12,9 @@ export const WAYS = {
   reply: { ...base, name: 'LINK 적극 답변', how: '일반과 같고, 답할 수 있는 LINK에 모두 답함', reply: 1 },
   quiet: { ...base, name: 'LINK 최소 답변', how: '일반과 같고, 답해야 하루가 끝나는 LINK에만 답함', reply: 0 },
 };
+/** 108주 평균에는 넣지 않는 실험용 방식: 월말 · 데뷔 평가가 현장 일 위주로도 되는지 본다 */
+export const TRIALS = { field: { ...base, offer: 0.9, name: '현장 중심 월말', how: '주말을 뺀 닷새를 모두 외부 일과 콘텐츠로 채움', goals: WAYS.work.goals, acts: ACTS.work, swap: 5 } };
+export const ANY = { ...WAYS, ...TRIALS };
 /** 체력이 이보다 낮은 멤버가 있으면 어느 방식이든 회복 목표와 쉬는 활동을 먼저 고른다 */
 export const TIRED = 35;
 export const SEEDS = Array.from({ length: 100 }, (_, i) => 1001 + i * 37);

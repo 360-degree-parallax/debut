@@ -1,5 +1,6 @@
 // 한 판을 끝까지 돌리며 플레이어에게 닿은 것을 한 번씩만 적는다.
-import { SEEDS, TIRED, WAYS } from './ways.mjs';
+import { ANY as WAYS, SEEDS, TIRED } from './ways.mjs';
+import { ears } from './ears.mjs';
 
 export const DAYS = 756;
 /** 접점 갈래. 순서가 곧 표의 열이다 */
@@ -82,16 +83,18 @@ const size = (lines) => lines.reduce((n, l) => n + (l.text?.length ?? 0), 0);
  * 돌려주는 rows 한 줄 = [날, 분, 갈래, 글 열쇠, 멤버들, 줄 수, 글자 수, 답(0 없음 · 1 안 답함 · 2 답함), 끝(0·1), 반복(0·1), 메인(0·1), 방]
  * hits = 게임이 남긴 이벤트 흔적 { id: [나온 날 수, 처음 날, 마지막 날] }
  */
-export function run(M, P, catalog, way, seed, until = DAYS, { record = true } = {}) {
+export function run(M, P, catalog, way, seed, until = DAYS, { record = true, marks = null } = {}) {
   M = { ...M, WAY: guide };
   const game = P.newGame(M, seed, 'rand'); game.d.way = way; game.d.seed = seed;
-  const found = new Map(), used = new Set(), start = Date.now(), days = []; const hits = {}; let noted = [], last = '', debut = null, left = [];
+  const found = new Map(), used = new Set(), start = Date.now(), days = []; const hits = {}; let noted = [], last = '', heardAt = '', debut = null, left = [];
   const put = (id, make) => { let x = found.get(id); if (!x) { x = make(); if (!x) return null; x.again = used.has(x.key) ? 1 : 0; used.add(x.key); found.set(id, x); } return x; };
+  const heard = record && marks ? ears(marks) : null; // 게임이 본 기록을 안 남기는 원고는 저장에 남은 글로 찾는다
   const say = (text) => '#' + hash(text.replace(NAMES, '○')).toString(36); // 이름만 바뀐 글은 같은 글로 본다
   const see = (s) => {
     const now = s.day * 1440 + s.minute, sig = s.day + s.phase + s.minute;
     if (sig !== last) { last = sig; M.SER.retainSeries(s); M.RUN.deliverEvents(s, M.G.R); M.QUEUE.syncContacts(s); }
     if (!record) return;
+    if (heard && sig !== heardAt) { heardAt = sig; heard.listen(s, now); }
     for (const t of s.chat?.threads ?? []) {
       if (t.room === 'junk' || t.heldForReply || t.kind === 'call' || t.at > now || t.tpl.startsWith('first-')) continue;
       const ask = t.status === 'wait' || t.chosen.length > 0 || !!t.vars.casual && Math.floor(t.at / 1440) === s.day && !!M.CASUAL.casualOptions(s, t.room)?.some((o) => o.thread === t.id);
@@ -133,6 +136,6 @@ export function run(M, P, catalog, way, seed, until = DAYS, { record = true } = 
   globalThis.__noted = undefined;
   const rows = [...found.values()].map((x) => [x.day, x.min, x.ch, x.key, x.who.join(' '), x.n, x.c, x.ask, x.done, x.again, x.main, x.room]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const { s } = game, over = out.problems.length ? '멈춤' : s.day >= until ? '끝까지' : '일찍 끝남';
-  return { way, seed, end: s.day, state: over, why: out.problems.slice(-2), debut, members: left, ms: Date.now() - start, tally: out.n, hits, days, rows, save: hash(M.SAVE.serialize(Object.assign(s, { lastReal: 0 }))) };
+  return { way, seed, end: s.day, state: over, why: out.problems.slice(-2), debut, members: left, ms: Date.now() - start, tally: out.n, hits, taps: heard?.found ?? {}, evals: (s.opening?.evals ?? []).map((e) => ({ ...e, seen: undefined })), days, rows, save: hash(M.SAVE.serialize(Object.assign(s, { lastReal: 0 }))) };
 }
 export { SEEDS };
