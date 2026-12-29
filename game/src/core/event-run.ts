@@ -10,7 +10,7 @@ import { RULES, type Rules } from './config';
 import { feedOpen, postEvent } from './feed';
 import { savedName } from './link-status';
 import type { GameState } from './model';
-import { applySets, DB, eventOf, lastBond, read, storyOf, type EventDef, type FxGauge, type Opt, type Say } from './stat';
+import { applySets, DB, eventOf, exact, lastBond, read, storyOf, type EventDef, type FxGauge, type Opt, type Say } from './stat';
 import { mail } from './story-inbox';
 import { check, has, note } from './story-mark';
 import { given } from './talk';
@@ -146,7 +146,7 @@ function push(s: GameState, R: Rules, run: Run): void {
     }
     if (c.c === 'say' && check(s, c.only)) run.log.push(row(s, c));
     if (c.c === 'set') applySets(s, R, [c], '');
-    const v = c.c === 'if' && c.stat ? Math.round(read(s, c.who!, c.stat) ?? NaN) : NaN;
+    const v = c.c === 'if' && c.stat ? exact(c.stat, read(s, c.who!, c.stat) ?? NaN) : NaN;
     const go = c.c === 'if' ? c.arms.find((a) => a.if ? check(s, a.if) : a.min === undefined || v >= a.min)?.go : undefined;
     if (go) jump(s, R, run, go);
     else run.at++;

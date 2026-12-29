@@ -71,10 +71,10 @@ function howSelect() {
   const opts = [['', '세부 전체'], ...SUBS.map((s) => [Object.keys(CATS).find((k) => CATS[k] === s) ?? 'sub:' + s, s])];
   return pick('세부', now, opts, (v) => { f.how = v.startsWith('sub:') ? '' : v; l.sub = v.startsWith('sub:') ? v.slice(4) : ''; changed(); });
 }
-const statOpts = (first) => [['', first], ...[...STAT.values()].map((s) => [s.id, s.name])];
+const statOpts = (first, ok = () => true) => [['', first], ...[...STAT.values()].filter(ok).map((s) => [s.id, s.name])];
 function fxFields() {
   const l = lf();
-  return [field('바뀌는 지표', pick('바꾸는 지표', l.fx, statOpts('고르지 않음'), (v) => { l.fx = v; if (!v) l.fxWho = l.fxDir = ''; changed(); })),
+  return [field('바뀌는 지표', pick('바꾸는 지표', l.fx, statOpts('고르지 않음', (s) => !s.cond), (v) => { l.fx = v; if (!v) l.fxWho = l.fxDir = ''; changed(); })),
     field('누구', pick('바꾸는 지표의 누구', l.fxWho, [['', '누구든'], ...MEMBERS.map((m) => [m.id, m.name])], (v) => { l.fxWho = v; changed(); })),
     field('어느 쪽', pick('올림 내림', l.fxDir, [['', '올림 · 내림'], ['up', '올림'], ['down', '내림']], (v) => { l.fxDir = v; changed(); }))];
 }

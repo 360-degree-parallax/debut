@@ -14,7 +14,7 @@ import { paint } from './frame.mjs';
 import { openPane } from './panel.mjs';
 import { dropStat, limit, openItem, putStart } from './database.mjs';
 import { editForm, formPanel } from './db-new.mjs';
-import { GROUPS, MADE, gap, groupOf, scan, tone, totals } from './db-count.mjs';
+import { GROUPS, LEVEL, MADE, gap, groupOf, scan, tone, totals } from './db-count.mjs';
 
 // ── 셈(이벤트가 바뀔 때만 다시)
 /** 툴로 넣은 것의 자리: statRefs()가 넘기는 조건 · 효과 객체 → 그 이벤트의 어디인가 */
@@ -59,12 +59,12 @@ function counts() {
 
 // ── 목록
 const hit = (s) => !ui.dbq.trim() || (s.name + (s.desc ?? '')).toLowerCase().includes(ui.dbq.trim().toLowerCase());
-const ordered = () => [...GROUPS, MADE].map((g) => [g, [...STAT.values()].filter((s) => groupOf(s) === g && (!ui.dbf.own || s.own) && hit(s))]).filter(([, l]) => l.length);
+const ordered = () => [...GROUPS, LEVEL, MADE].map((g) => [g, [...STAT.values()].filter((s) => groupOf(s) === g && (!ui.dbf.own || s.own) && hit(s))]).filter(([, l]) => l.length);
 function list() {
   const map = counts(), own_ = [...STAT.values()].filter((s) => s.own).length;
   const items = h('div.items', { onscroll: () => { ui.scroll.dbList = items.scrollTop; } });
   const fill = () => items.replaceChildren(...ordered().flatMap(([g, l]) => [h('div.gh', { 'data-group': g }, h('span', {}, g), h('span', {}, String(l.length))),
-    ...l.map((s) => { const t = totals(map.get(s.id)); return h('button' + (s.id === ui.dbItem ? '.on' : ''), { 'data-id': s.id, 'aria-current': s.id === ui.dbItem ? 'true' : null, onclick: () => pick(s.id) }, h('b', {}, s.name), h('small', {}, `조건 ${comma(t.see)} · 변경 ${comma(t.up)}`)); })]),
+    ...l.map((s) => { const t = totals(map.get(s.id)); return h('button' + (s.id === ui.dbItem ? '.on' : ''), { 'data-id': s.id, 'aria-current': s.id === ui.dbItem ? 'true' : null, onclick: () => pick(s.id) }, h('b', {}, s.name), h('small', {}, s.cond ? `조건 ${comma(t.see)} · 읽기만` : `조건 ${comma(t.see)} · 변경 ${comma(t.up)}`)); })]),
     ...(ordered().length ? [] : [h('p.none', {}, ui.dbf.own && !own_ ? '직접 만든 지표가 아직 없어요.' : '찾는 것이 없어요.')]));
   const q = h('input', { type: 'search', placeholder: '지표 찾기', 'aria-label': '지표 찾기', value: ui.dbq, oninput: () => { ui.dbq = q.value; items.scrollTop = ui.scroll.dbList = 0; fill(); } });
   const chip = (own__, text) => h('button' + (!!ui.dbf.own === own__ ? '.on' : ''), { 'aria-pressed': String(!!ui.dbf.own === own__), onclick: () => { ui.dbf.own = own__; ui.scroll.dbList = 0; paint(); } }, text);
@@ -79,6 +79,7 @@ function pick(id) {
 
 // ── 처음 값
 function starts(s) {
+  if (s.cond) return h('div.starts', {}, h('div.st1', {}, h('b', {}, '새 게임'), h('span.fixed', {}, `${s.init} · 읽기만`)));
   const flag = s.type === 'flag', step = s.id === 'balance' ? {} : { min: s.min, max: s.max };
   if (s.who === 'member') return h('div.starts', { role: 'group', 'aria-label': '멤버마다 처음 값' }, MEMBERS.map((m) => {
     const now = startOf(s.id, m.id), was = BASE.start[m.id]?.[s.id] ?? m.start?.[s.id] ?? s.init ?? 0, label = `${m.name} 처음 값`;
@@ -202,7 +203,7 @@ function detail(s) {
       s.desc && h('p', {}, s.desc),
       s.own && h('div.acts', {}, h('button.btn.soft', { onclick: () => editForm(s.id) }, icon('edit'), '고치기'), h('button.btn.soft', { onclick: () => dropStat(s.id) }, icon('trash'), '지우기'))), starts(s)),
     h('div.sum', {}, h('span', {}, '값 변경 ', h('b', {}, `${comma(t.up)}곳`), ` (이벤트 ${comma(t.upEvents)})`), h('span', {}, '발생 조건 ', h('b', {}, `${comma(t.see)}개`), ` (이벤트 ${comma(t.seeEvents)})`),
-      days > 0 && h('span', {}, `그날의 멤버 ${comma(days)}`), h('span.end', {}, '새 게임부터 적용')),
+      days > 0 && h('span', {}, `그날의 멤버 ${comma(days)}`), h('span.end', {}, s.cond ? '조건에서만 써요' : '새 게임부터 적용')),
     h('p.note', {}, '게임 자료에 적힌 조건과 숫자 효과만 셌어요.'),
     filters(s, box),
     h('div.cols2' + (f.kind ? '.one' : ''), {}, f.kind !== 'up' && seeCol(s, see), f.kind !== 'see' && upCol(s, up)),

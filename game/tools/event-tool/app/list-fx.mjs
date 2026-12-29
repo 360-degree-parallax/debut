@@ -15,7 +15,7 @@ export function fxLimit(stat, n) {
 }
 const kindOf = (who) => (who === 'manager' || who === 'team' ? who : 'member');
 const statsOf = (who) => {
-  const list = [...STAT.values()].filter((s) => s.who === kindOf(who) && !isFlag(s.id));
+  const list = [...STAT.values()].filter((s) => s.who === kindOf(who) && !isFlag(s.id) && !s.cond);
   return [...list.filter((s) => FIRST.includes(s.id)).sort((a, b) => FIRST.indexOf(a.id) - FIRST.indexOf(b.id)), ...list.filter((s) => !FIRST.includes(s.id))];
 };
 /** 게임에 있던 답에 많이 쓰인 값 셋 */

@@ -7,7 +7,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFi
 import { dirname, join, resolve } from 'node:path';
 import { rolldown } from 'rolldown'; // vite에 딸려 온다
 import after from './after.mjs';
-import { LOCK, DEAF } from './check-db.mjs';
+import { LEVELS, LOCK, DEAF } from './check-db.mjs';
 import { KINDS, MOVE } from './move/index.mjs';
 import * as linkMove from './move/link.mjs';
 import * as pulseMove from './move/pulse.mjs';
@@ -84,18 +84,23 @@ for (const e of events) {
 // ── 나머지 자료
 const { labels, stat } = core, init = (who, id) => stat.read(base, who, id), db = data('event-db'), days = data('event-days').scenes;
 const list = (group, who, names, more) => Object.entries(names).map(([id, name]) => ({ id, name, who, type: 'num', min: 0, max: 100, init: who === 'member' ? null : init(who, id), group, ...more }));
+const LEVEL_DESC = {
+  memberLevel: '하루를 마칠 때, 실력 합이 지금까지의 최고보다 오른 만큼 올라요.',
+  memberXp: '다음 레벨까지 쌓인 값이에요. 100이 차면 레벨이 오르고, 최고 레벨에서는 늘 0이에요.',
+  teamLevel: '레벨이 높은 네 명의 평균이에요. 네 명이 안 되면 모두의 평균이에요. 소수까지 그대로 견줘서 39.75는 「40 이상」에 맞지 않아요.',
+};
 const stats = [
   ...list('관계', 'member', labels.REL_LABEL), ...list('컨디션', 'member', labels.STATE_LABEL), ...list('실력', 'member', labels.SKILL_LABEL), ...list('그룹', 'team', { popularity: '인기', fandom: '팬덤', opinion: '여론' }),
   ...list('매니저 기술', 'manager', SKILL, { max: null }), ...list('매니저 자질', 'manager', APT), ...list('회사', 'company', { balance: '돈' }, { min: null, max: null }),
+  // 조건에서만 읽는 값(cond). 처음 값은 새 게임의 값
+  ...Object.entries(LEVELS).map(([id, d]) => ({ id, ...d, type: 'num', init: init(d.who === 'team' ? 'team' : IDS[0], id), group: '레벨', cond: true, desc: LEVEL_DESC[id] })),
 ];
-const row = (file, id) => data(file).members.find((m) => m.id === id);
 const members = IDS.map((id) => {
-  const { hometown, height, likes } = row('roster-profile', id);
-  return { id, name: NAME[id], age: row('roster-seeds', id).age, home: hometown, tall: height, like: likes.join(' · '), start: Object.fromEntries(stats.filter((s) => s.who === 'member').map((s) => [s.id, init(id, s.id)])) };
+  return { id, name: NAME[id], start: Object.fromEntries(stats.filter((s) => s.who === 'member' && !s.cond).map((s) => [s.id, init(id, s.id)])) };
 });
-// 멤버 화면의 고정 설정(member-data.mjs)
+// 화면에는 그림만 싣는다. 고칠 수 없는 프로필 · 바이블 글은 원본 검사에만 쓴다(member-data.mjs)
 const about = memberSettings();
-for (const m of members) m.about = about.members[m.id];
+for (const m of members) m.about = { art: about.members[m.id].art };
 /** 배경마다 하나씩: [장면 그림의 열쇠, 배경 이름] */
 const { backgrounds } = data('dialogue-art'), arts = Object.entries(data('vn-art').scenes).sort(([a], [b]) => b.startsWith('tut/') - a.startsWith('tut/')).filter(([, v], i, all) => backgrounds[v.bg] && all.findIndex(([, x]) => x.bg === v.bg) === i).map(([k, v]) => [k, backgrounds[v.bg].name]);
 /** 장소 → 게임이 쓰는 배경 그림. 밤 그림이 따로 있으면 둘째 칸 */

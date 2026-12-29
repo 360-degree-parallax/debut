@@ -5,11 +5,13 @@
 import { statHow } from './refs.mjs';
 
 export const GROUPS = ['관계', '컨디션', '퍼포먼스', '활동 능력', '경영', '팀 · 팬덤', '매니저'];
+/** 조건에서만 읽는 묶음. 직접 만드는 지표의 분류로는 못 고른다 */
+export const LEVEL = '레벨';
 /** 「직접 만든 것」의 묶음 이름 */
 export const MADE = '직접 만든 것';
 const PERFORM = ['vocal', 'dance', 'rap', 'stage'];
 const OLDGROUP = { 관계: '관계', 컨디션: '컨디션', 그룹: '팀 · 팬덤', 회사: '경영', '매니저 기술': '매니저', '매니저 자질': '매니저' };
-export const groupOf = (s) => (s.own ? MADE : s.group === '실력' ? (PERFORM.includes(s.id) ? '퍼포먼스' : '활동 능력') : OLDGROUP[s.group] ?? '매니저');
+export const groupOf = (s) => (s.own ? MADE : s.cond ? LEVEL : s.group === '실력' ? (PERFORM.includes(s.id) ? '퍼포먼스' : '활동 능력') : OLDGROUP[s.group] ?? '매니저');
 /** 올라가면 나쁜 지표 */
 const LOWER = new Set(['guard']);
 /** 좋아지면 1, 나빠지면 -1, 모르면 0 */

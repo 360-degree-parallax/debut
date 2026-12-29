@@ -85,9 +85,9 @@ export function cast() {
   const texts = codeTexts(HOME, code).map((x, i) => ({ ...x, i })).filter((x) => x.start > from && x.start < to), ids = [...code.slice(from, to).matchAll(/^\s*(T\d\d):\[/gm)].map((m) => m[1]);
   if (!ids.length || texts.length !== ids.length * 3) throw Error('home-room.ts의 홈 말(remarks)을 인물마다 셋으로 읽지 못함');
   ids.forEach((id, i) => { say[id] = texts.slice(i * 3, i * 3 + 3).map((x) => x.i); });
-  const profile = data('roster-profile').members, miss = people.filter((m) => !(m.id in first.members)).map((m) => m.name);
+  const miss = people.filter((m) => !(m.id in first.members)).map((m) => m.name);
   if (miss.length) throw Error(`member-types.json에 성격이 없는 인물: ${miss.join(', ')}`);
-  return { home: HOME, say, types: first.status !== '초안', all: people.map((m) => { const p = profile.find((x) => x.id === m.id) ?? {}; return { id: m.id, name: m.name, age: m.age, first: ids.includes(m.id), hometown: p.hometown, concept: p.concept, likes: p.likes, dislikes: p.dislikes, hobbies: p.hobbies, specialty: p.specialty }; }) };
+  return { home: HOME, say, types: first.status !== '초안', all: people.map((m) => ({ id: m.id, name: m.name, first: ids.includes(m.id) })) };
 }
 
 const RELS = ['골든 듀오', '소울메이트', '라이벌', '비즈니스'];

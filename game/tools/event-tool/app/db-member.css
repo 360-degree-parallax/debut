@@ -15,22 +15,9 @@
 .mbmain{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .mbhead{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:8px 24px 6px}
 .mbhead h2{margin:0;font-size:26px;line-height:32px}
-.mbhead>span{font-size:14px;font-weight:700;color:var(--sub)}
-.mbhead em{font-style:normal;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;background:var(--soft)}
 .mbhead .seg{margin:0 0 0 auto}
 .mbhead .seg button{height:40px;min-height:44px}
 .mbscroll{position:relative;flex:1;min-height:0;overflow:auto;padding:0 24px 12px;container-type:inline-size}
-.mbone{margin:0 0 8px;font-size:15px;font-weight:600}
-.mbcols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 24px;align-items:start}
-.mbcols>div{display:grid;gap:12px}
-.mbcols h4{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 3px;padding-bottom:3px;border-bottom:2px solid var(--line2);font-size:13px}
-.mbcols h4 small{font-size:11px;font-weight:500;color:var(--mute)}
-.mbcols dl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 8px;margin:0;font-size:13px;line-height:19px}
-.mbcols .mbwide dl{grid-template-columns:80px minmax(0,1fr)}
-.mbcols dt{color:var(--mute);font-weight:600}
-.mbcols dd{margin:0;overflow-wrap:anywhere}
-.mbcols p{margin:0;font-size:13px;line-height:19px}
-@container (max-width:620px){.mbcols{grid-template-columns:minmax(0,1fr);gap:12px}}
 .mbhint{margin:0 0 4px;font-size:12px;color:var(--mute)}
 .mbrow{border-bottom:1px solid var(--line)}
 .mbrow.on{border-bottom:2px solid var(--ink)}
@@ -71,17 +58,11 @@
 .mbday{grid-column:1/-1}
 .mbday summary{min-height:44px;display:list-item;align-content:center;font-size:12px;font-weight:700;cursor:pointer}
 .mbfoot{flex:none;display:flex;align-items:center;gap:12px;min-height:60px;padding:4px 24px;border-top:1px solid var(--line2);box-sizing:border-box}
-.mbbar{flex:1;max-width:72px;min-width:44px;min-height:48px;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
-.mbbar span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 4px;font-size:12px;font-weight:600}
-.mbbar b{font-size:13px}
-.mbbar i{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--soft);overflow:hidden}
-.mbbar u{display:block;height:100%;background:#59616e}
 .mbfoot .btn{min-height:44px;padding:0 12px;font-size:13px}
 .mbfoot .mball{margin-left:auto}
 .mbfoot .btn svg{width:16px;height:16px}
 @media (min-width:1000px) and (max-width:1199px){
   .mbfoot{gap:8px;padding-inline:16px}
-  .mbbar:nth-of-type(n+4){display:none}
 }
 @media (max-width:999px){
   .mbfaces.items{gap:2px}
@@ -95,12 +76,8 @@
   .mbex button{flex:none;min-width:48px}
   .mbhead{padding:4px 10px;gap:0 8px}
   .mbhead h2{font-size:18px;line-height:24px}
-  .mbhead>span{font-size:12px}
-  .mbhead em{display:none}
   .mbscroll{padding:0 10px 8px}
-  .mbone{font-size:13px}
   .mbfoot{gap:6px;padding:2px 10px;min-height:52px}
-  .mbbar:nth-of-type(n+4){display:none}
   .mbfoot .btn{padding:0 8px;font-size:12px}
   .mbpre{flex-wrap:wrap}
 }
