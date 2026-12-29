@@ -1,7 +1,8 @@
+import roster from '../../data/roster-seeds.json';
 import { memberImg, useMemberScreen, type ArtScreen } from './member-art';
 import {pairKey,type GameState} from '../core/model';
 import type {Job} from '../core/studio';
-import {planDuo,sceneById,type DuoEntry,type DuoScene} from '../core/duo';
+import {planDuo,recordedScene,type DuoEntry,type DuoScene} from '../core/duo';
 import {RULES} from '../core/config';
 import {SKILL_LABEL} from '../core/labels';
 import {gradeOfScore} from '../core/grade';
@@ -11,7 +12,7 @@ import './duo.css';
 import { openPair, pairDoorOpen } from './pair-door';
 import { ROOM_ART, faceArt, standArt } from './new-art';
 
-const names:Record<string,string>={T01:'승재',T02:'태건',T03:'도하',T20:'준희',나:'나'};
+const names:Record<string,string>={...Object.fromEntries(roster.members.map(m=>[m.id,m.name.slice(1)])),T01:'승재',T02:'태건',T03:'도하',T20:'준희',나:'나'};
 const speaker:Record<string,string>={승:'T01',태:'T02',도:'T03',준:'T20',나:'나'};
 const img=(id:string,body=false)=>portraitUrl(body?standArt(id):faceArt(id));
 const duoImg=(id:string,body:boolean,screen:ArtScreen|undefined)=>memberImg(img(id,body),body?'chest':'face',{screen});
@@ -22,7 +23,7 @@ function Lines({scene}:{scene:DuoScene}){
   const screen=useMemberScreen();
   return <div class="duo-lines" tabIndex={0} aria-label={scene.title}>
     {scene.lines.map(([k,line],i)=>{
-      const id=speaker[k];
+      const id=speaker[k]??(names[k]?k:undefined);
       return id?<div key={i} class="duo-say">{id!=='나'&&<img {...duoImg(id,false,screen)} alt=""/>}
         <div><b>{names[id]}</b>{line}</div></div>:<p key={i}>{line}</p>;
     })}
@@ -63,7 +64,7 @@ function Gains({entry}:{entry:DuoEntry}){
   })}</>;
 }
 function RecordLine({entry}:{entry:DuoEntry}){
-  const scene=sceneById(entry.id);
+  const scene=recordedScene(entry);
   return <details class="duo duo-record">
     <summary>
       <span class="duo-title"><small>DAY {entry.day+1}　·　{scene.place}</small><strong>{scene.title}</strong></span>
@@ -77,14 +78,14 @@ export function DuoResult({s,event}:{s:GameState;event?:string}){
 }
 /** 상세의 「이 장면 다시 보기」: 수첩 기록과 같은 모양(두 사람 · 오른 실력 · 대사). 상태를 바꾸지 않음 */
 export function DuoScript({entry}:{entry:DuoEntry}){
-  const scene=sceneById(entry.id);
+  const scene=recordedScene(entry);
   return <div class="duo duo-record">
     <span class="duo-title"><small>DAY {entry.day+1}　·　{scene.place}</small><strong>{scene.title}</strong></span>
     <Pair scene={scene}/><Gains entry={entry}/><Lines scene={scene}/>
   </div>;
 }
 function Result({s,entry}:{s:GameState;entry:DuoEntry}){
-  const scene=sceneById(entry.id);
+  const scene=recordedScene(entry);
   const [a,b]=scene.pair;
   return <div class="duo duo-result">
     <Pair scene={scene}/>
@@ -95,12 +96,12 @@ function Result({s,entry}:{s:GameState;entry:DuoEntry}){
   </div>;
 }
 export function DuoBook({s,focus,pair}:{s:GameState;focus:string|null;pair?:string[]}){
-  const items=s.duo?.filter(e=>(!focus||sceneById(e.id).pair.includes(focus))&&(!pair||pair.every(id=>sceneById(e.id).pair.includes(id as 'T01')))).reverse();
+  const items=s.duo?.filter(e=>(!focus||recordedScene(e).pair.includes(focus))&&(!pair||pair.every(id=>recordedScene(e).pair.includes(id as 'T01')))).reverse();
   if(!items?.length)return null;
   return <section class="duo-book">
     {items.filter(e=>e.discovered).map(e=>{
-      const scene=sceneById(e.id);
-      const evidence=items.filter(x=>x.day<=e.day&&sceneById(x.id).tag===e.discovered&&sceneById(x.id).pair.join()===scene.pair.join());
+      const scene=recordedScene(e);
+      const evidence=items.filter(x=>x.day<=e.day&&recordedScene(x).tag===e.discovered&&recordedScene(x).pair.join()===scene.pair.join());
       return <details class="duo duo-tag" key={e.id}>
         <summary><Pair scene={scene}/><span class="duo-found">{e.discovered}</span></summary>
         <small>DAY {e.day+1}에 발견한 관계</small>

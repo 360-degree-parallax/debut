@@ -1,5 +1,5 @@
 import { originalMin } from './original-min';
-import {planDuo} from './duo';
+import {planDuo,pendingDuo} from './duo';
 import {firstWeekend,postLock} from './first-week08';
 import {reservedDays} from './post-state';
 // 하루 업무 카드(DEC-078, 08-spec/systems/con-05-task-cards.md → DEC-101 개편). 화면 · 브라우저 API를 쓰지 않는다.
@@ -777,7 +777,7 @@ export function startHandDay(st: GameState, R: Rules): boolean {
   const drill=st.queue.find(q=>q.task===R.opening.drill.task);
   if(drill&&st.studio&&drillOn(st)&&!st.queue.some(q=>q.task==='care_leave')){
     const pair=planDuo(st,[drill],R);
-    if(pair)st.studio.duo={day:st.day,id:pair.scene.id,uid:drill.uid};
+    if(pair)st.studio.duo=pendingDuo(pair.scene,st.day,drill.uid);
   }
   startRun(st);
   return true;

@@ -1,0 +1,12 @@
+/* 퀄리티 등급: 목록의 글자 상자와 오른쪽 칸의 등급 고르기 */
+.qg{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;font-size:13px;font-weight:800;line-height:1}
+.q-S{background:#dcf3e4;color:#11643a}.q-A{background:#e2edff;color:#1c4fbf}.q-B{background:#eceef1;color:#434b57}.q-C{background:#ffe9cc;color:#874c00}.q-D{background:#ffe0dd;color:#a32018}
+.qg.old{box-shadow:inset 0 0 0 1.5px currentColor;background:#fff}
+.lt .cq{display:grid;place-items:center start}
+.qbox{margin:12px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.qhead>span{color:var(--sub);font-size:14px}
+.qbtns{display:flex}.qbtns button{width:44px;height:44px;display:grid;place-items:center;border-radius:8px}
+.qbtns button.on{box-shadow:inset 0 0 0 2px var(--blue)}.qbtns:has(.on) button:not(.on) .qg{opacity:.5}
+.qwhy{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0}.qwhy p{flex-basis:100%;margin:0;color:var(--sub);font-size:14px;line-height:20px}.qwhy .btn{min-height:44px}
+.lqual{display:flex}.lqual button{display:flex;align-items:center;gap:4px;min-width:44px;height:44px;padding:0 5px;border-radius:8px}.lqual small{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.lqual.on button[aria-pressed=false]{opacity:.4}.lqual button[aria-pressed=true] .qg{box-shadow:0 0 0 2px var(--blue)}

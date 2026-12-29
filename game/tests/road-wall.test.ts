@@ -4,7 +4,7 @@ import { newGame } from '../src/core/setup';
 import { RULES, TEST_FIXTURE } from '../src/core/config';
 import { markSeen } from '../src/core/replay';
 import { TS } from '../src/core/tutscene';
-import { layoutWall, naturalWidth, spreadImages, homeWeek, WALL_H, WIDE_COL } from '../src/ui/road-wall-view';
+import { layoutWall, wallArt, naturalWidth, spreadImages, homeWeek, WALL_H, WIDE_COL } from '../src/ui/road-wall-view';
 import { wallTiles, weekLeftovers, leftoversFor } from '../src/ui/road-wall-items';
 
 const state = (seen: [string, number][]) => {
@@ -41,6 +41,15 @@ describe('사진 벽 배치', () => {
   it('옆 칸과 같은 그림은 다른 후보로', () => {
     const out = spreadImages([{ image: 'a' }, { image: 'b' }, { image: 'a', others: ['a', 'c'] }]);
     expect(out.map((x) => x.image)).toEqual(['a', 'b', 'c']);
+  });
+  it('같은 넷의 2:1 · 네모 그림은 같은 그림으로 보고, 후보가 없으면 그림 대신 옆 칸과 다른 밑그림', () => {
+    const four = 'art/stand/four-practice.webp', sq = 'art/stand/sq-practice.webp';
+    const out = spreadImages([{ image: four }, { image: sq, others: [sq, four] }, { cover: 'p' }], ['p', 'q']);
+    expect(out[0]!.image).toBe(four);
+    expect(out[1]).toMatchObject({ image: undefined, cover: 'q' });
+    expect(wallArt(four, 1)).toBe(four);
+    expect(wallArt(four, 3)).toBe(sq);
+    expect(wallArt(four, 9)).toBe(four);
   });
   it('사진이 없는 주의 것은 가장 가까운 앞 주로', () => {
     const spans = [{ from: 2, to: 2 }, { from: 5, to: 6 }];
