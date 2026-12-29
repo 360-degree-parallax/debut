@@ -195,21 +195,3 @@
 .gw-bar.is-plain .is-off>*{opacity:1}
 @media (prefers-reduced-motion:no-preference){.gw-poster>div:nth-child(2){animation:gw-in .32s ease-out}}
 @keyframes gw-in{from{opacity:0}}
-
-
-/* 저녁 반응 */
-.wrap.app .df dialog.ev-sheet{width:min(92%,560px)}
-.wrap.app .ev-sheet header b{font-size:18px}
-.wrap.app .ev-sheet header small{margin-left:8px;font-size:14px;font-weight:600;color:#cfc3e6}
-.ev-talk{display:grid;gap:6px;justify-items:start}
-.wrap.app .ev-talk p{margin:0;font-size:16px;line-height:1.45;word-break:keep-all}
-.wrap.app .ev-talk .ev-who{display:flex;align-items:center;gap:8px;font-size:15px}
-.wrap.app .ev-talk .ev-line{max-width:82%;padding:8px 12px;border-radius:6px;background:#2a1d55}
-.wrap.app .ev-talk .ev-line.is-me{justify-self:end;background:#4d2c96}
-.wrap.app .ev-talk .ev-to{justify-self:center;margin-top:4px;font-size:15px;font-weight:700;color:var(--fl-mint)}
-.ev-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.wrap.app .arc dialog.ev-sheet.sun-sheet .ev-picks button{min-height:48px;width:100%;padding:0 10px;border:0;border-radius:0;background:var(--px-btn-main);color:#fff;font-size:16px;font-weight:700}
-
-/* 창 안의 흰 구역 재질(.wrap.app section)을 쓰지 않음 */
-.wrap.app .ev-sheet .ev-talk p,.wrap.app .ev-sheet .ev-talk b{color:#fff;text-shadow:none}
-.wrap.app .ev-sheet .ev-talk .ev-to{color:var(--fl-mint)}

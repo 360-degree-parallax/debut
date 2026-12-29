@@ -24,11 +24,15 @@ import DATA from '../../data/week-themes.json';
 
 type Rec=Pick<Fixture,'dailyRecovery'>;
 const E=DATA.eve,T=DATA.ui;
-export const EVE_TEXT={place:E.place};
 type Line={ask:string[]}&Partial<Record<string,string|string[]>>;
 const LINES=E.lines as unknown as Record<string,Record<string,Line>>;
 const CHOICE=E.choice as Record<string,{act:string;label:string}[]>;
-export type Place='link'|'dorm'|'pulse'|'post'|'talk'|'private';
+export type Place='link'|'pulse'|'private';
+/** 반응을 보는 곳. 숙소 · 연습실 앞(자료의 dorm · talk)에서 멤버가 하는 말은 따로 창을 띄우지 않고 그 멤버의 LINK로 온다 */
+export const evePlace=(act:string):Place=>{
+  const at=(E.routes as Record<string,string>)[act];
+  return at==='pulse'?at:at==='link'||at==='dorm'||at==='talk'?'link':'private';
+};
 /** 저장되는 밤 한 번. chat = LINK에 남긴 대화, pick = 고른 답(한 번만) */
 export interface Eve{day:number;act:string;who?:string;with?:string;focus?:Focus;chat?:string;pick?:number;/** 답이 들어간 날(이번 주 요일 번호) */to?:number}
 /** 들어갈 날이 정해진 답. 그날 아침에 한 번 쓰고 지운다. */
@@ -86,7 +90,7 @@ const put=(s:GameState,w:StudioState,R:Rules,d:number,x:Omit<Wish,'day'|'from'>)
 
 export interface EveView{
   place:Place;act:string;name:string;who?:string;with?:string;lines:string[];
-  /** 대사가 아직 없어 실제 결과만 보임 */plain:boolean;
+  /** 대사가 아직 없어 실제 결과만 보임 */plain:boolean;/** 반응이 된 PULSE 글 */post?:string;
   options:{act:string;label:string;day?:number;/** 드는 돈 */cost?:number}[];pick?:number;reply?:string;/** 고른 답이 들어간 날의 한 줄 */to?:string;
 }
 const speakerOf=(s:GameState,w:StudioState,x:NonNullable<ReturnType<typeof todayAct>>):{who?:string;with?:string;focus?:Focus}=>{
@@ -109,20 +113,26 @@ export function eveNight(s:GameState,R:Rules,F:Rec=TEST_FIXTURE):void{
   if(!x||!open(s,'EVE/'+x.act))return;
   const eve:Eve={day:s.day,act:x.act,...speakerOf(s,w,x)};
   w.eve=eve;
-  if((E.routes as Record<string,string>)[x.act]!=='link')note(s,R,'EVE/'+x.act,undefined,eve.who);
-  if((E.routes as Record<string,string>)[x.act]!=='link'||!eve.who||!LINES[x.act]?.[eve.who])return;
-  const ch=ensureChat(s),mine=ch.threads.find(t=>Math.floor(t.at/1440)===s.day&&/^(pair|practice):/.test(t.tpl)&&(t.room===eve.who||t.room===eve.with));
+  // 답을 고르는 LINK는 답할 때 적는다
+  if(evePlace(x.act)!=='link'||!CHOICE[x.act])note(s,R,'EVE/'+x.act,undefined,eve.who);
+  eveLink(s,R,F);
+}
+/** 밤 반응을 그 멤버의 LINK 대화로 보낸다. 묻는 말이 없는 반응은 읽기만 하는 톡이라 답을 기다리지 않는다(eve.chat 없음). */
+export function eveLink(s:GameState,R:Rules,F:Rec=TEST_FIXTURE):void{
+  const eve=s.studio?.eve;
+  if(!eve||eve.chat||evePlace(eve.act)!=='link'||!eve.who||!LINES[eve.act]?.[eve.who])return;
+  const ch=ensureChat(s),asks=!!CHOICE[eve.act],mine=(eve.act==='duo'||eve.act==='lesson')&&ch.threads.find(t=>Math.floor(t.at/1440)===s.day&&/^(pair|practice):/.test(t.tpl)&&(t.room===eve.who||t.room===eve.with));
   if(mine){
     if(mine.room!==eve.who){eve.with=eve.who;eve.who=mine.room}
     eve.chat=mine.id;return;
   }
   // 답을 넣을 날이 없으면 묻는 연락도 보내지 않는다
-  if(!eveView(s,R,F)?.options.length)return;
-  const at=Math.max(absNow(s),s.day*1440+21*60),tpl='eve:'+x.act;
+  if(asks&&!eveView(s,R,F)?.options.length)return;
+  const at=Math.max(absNow(s),s.day*1440+21*60),tpl='eve:'+eve.act;
   const t={id:`c${s.day}.${ch.seq++}:${tpl}`,kind:'member',room:eve.who,tpl,members:[eve.who],at,
     lines:ask(s,eve).map(text=>({at,from:eve.who!,text})),turn:-1,status:'read',read:false,chosen:[],vars:{}} as ChatThread;
   prepareEve(s,t,eve.with,eve.focus);
-  ch.threads.push(t);eve.chat=t.id;
+  ch.threads.push(t);if(asks)eve.chat=t.id;
 }
 const vars=(s:GameState,e:Eve)=>({상대:e.who&&e.with?palName(s,e.who,e.with):'',종목:e.focus?FOCUS_LABEL[e.focus]:'연습'});
 const ask=(s:GameState,e:Eve)=>(e.who&&LINES[e.act]?.[e.who]?.ask||[]).map(t=>render(t,vars(s,e))).filter((t):t is string=>!!t);
@@ -137,8 +147,9 @@ export function eveView(s:GameState,R:Rules,F:Rec):EveView|null{
   if(e.chat&&queued(s,'link:'+e.chat))return null;
   const x=todayAct(s,w,R);
   if(!x)return null;
-  const place=((E.routes as Record<string,string>)[e.act]??'private') as Place;
-  let lines=place==='pulse'?published(s):place==='private'?[]:ask(s,e);
+  const place=evePlace(e.act),posts=place==='pulse'?published(s):[];
+  // 묻지 않는 톡은 LINK에만 있고 밤 목록에는 읽지 않은 톡으로 보인다
+  let lines=place==='pulse'?posts.map(p=>p.text):place==='link'&&CHOICE[e.act]?ask(s,e):[];
   if(e.chat){const t=s.chat?.threads.find(t=>t.id===e.chat);if(t&&(t.vars.story||t.vars.variant||!t.tpl.startsWith('eve:')))lines=t.lines.filter(l=>l.from===e.who).map(l=>l.text)}
   const row=lines.length?CHOICE[e.act]??[]:[];
   // 고를 길이 둘일 때만 묻는다. 넣을 날이 없으면 묻는 말도 보이지 않는다(이미 온 LINK는 읽기만)
@@ -157,13 +168,13 @@ export function eveView(s:GameState,R:Rules,F:Rec):EveView|null{
   const picked=e.pick===undefined?undefined:row[e.pick];
   const reply=picked&&e.who?LINES[e.act]?.[e.who]?.[picked.act] as string|undefined:undefined;
   const to=picked?.act&&e.to!==undefined?render(e.to===s.day%7+1?T.tomorrow:T.later,{날:'월화수목금'[e.to]!,활동:actOf(picked.act)?.name??''})??'':'';
-  return {place,act:e.act,name:x.name,who:plain?undefined:e.who,with:e.with,lines,plain,options,
+  return {place,act:e.act,name:x.name,who:plain?undefined:e.who,with:e.with,lines,plain,options,...(posts[0]?{post:posts.at(-1)!.id}:{}),
     ...(e.pick!==undefined?{pick:e.pick,reply:reply?onDay(s,render(reply,vars(s,e))??'',e.to):'',to}:{})};
 }
 /** 오늘 끝낸 그 일 때문에 실제로 올라온 팬 글만. 공개된 것이 없으면 반응도 없다 */
 const published=(s:GameState)=>{
   const ids=new Set(s.studio?.receipts.filter(r=>r.day===s.day).map(r=>r.id)),from=new Set(s.feed?.signals.filter(x=>x.src?.kind==='task'&&ids.has(x.src.id)).map(x=>x.id));
-  return (s.feed?.posts??[]).filter(p=>p.kind==='fan'&&!p.rx?.pending&&!!p.text&&!!p.sigId&&from.has(p.sigId)).slice(-2).map(p=>p.text);
+  return (s.feed?.posts??[]).filter(p=>p.kind==='fan'&&!p.rx?.pending&&!!p.text&&!!p.sigId&&from.has(p.sigId)).slice(-2);
 };
 
 /** 답을 고른다. 하룻밤에 한 번이고, 되돌리거나 다시 고를 수 없다. */

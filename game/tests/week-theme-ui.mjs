@@ -1,5 +1,5 @@
 // DEC-338 주간 운영: 월요일 카드 고르기 → 주간 일정 → 시작 → 아침 바꾸기 → 밤 반응 두 답 → 다음 날 아침 → 금요일 결과 → 지나온 길을 가로 여섯 크기에서 확인.
-// 실행(game/에서): node tests/week-theme-ui.mjs   (LAYOUT_SHOTS=폴더 를 주면 화면을 남김. SIZE=720x406,844x390 이면 그 크기만, ONLY=monday면 월요일 두 화면만, ONLY=lesson이면 밤 레슨 답만. 전체는 셋으로 나눠 동시에 돌리면 빠름)
+// 실행(game/에서): node tests/week-theme-ui.mjs   (LAYOUT_SHOTS=폴더 를 주면 화면을 남김. SIZE=720x406,844x390 이면 그 크기만, ONLY=monday면 월요일 두 화면만, ONLY=lesson이면 밤 레슨 답만, ONLY=joint면 밤 합동 연습 답만. 전체는 셋으로 나눠 동시에 돌리면 빠름)
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -97,6 +97,8 @@ try {
     next(night(s)); out.rooms = serialize(s);
     const ln = structuredClone(s); const e2 = swapToday(ln, R, 'lesson'); if (e2) throw new Error(e2);
     out.lessonNight = serialize(night(ln));
+    const jn = structuredClone(s); const e3 = swapToday(jn, R, 'joint'); if (e3) throw new Error(e3);
+    out.jointNight = serialize(night(jn));
     night(s); out.night = serialize(s);
     for (const to of ['joint', 'duo']) {
       const x = structuredClone(s); const e = answerEve(x, R, F, to); if (e) throw new Error(e);
@@ -206,7 +208,13 @@ try {
       await ask('lesson'); await shot('09c-night-lesson-link', '.lkx-answers'); await say('lesson').click();
       await done(); await shot('09d-night-lesson-done');
     };
+    // 넷이 연습한 밤의 물음도 숙소 창 없이 그 멤버의 LINK에서 답한다
+    const jointNight = async () => {
+      p = await open('jointNight'); assert.equal((await save()).eve.act, 'joint');
+      await (await eveRow()).click(); await ask('duo'); await shot('09e-night-joint', '.lkx-answers'); await say('duo').click(); await done(); await shot('09f-night-joint-done');
+    };
     if (process.env.ONLY === 'lesson') return lessonNight();
+    if (process.env.ONLY === 'joint') return jointNight();
     // ① 목표 고르기: 모두 옆에 펴 두고 둘까지 켠다. 하나는 늘 켜져 있다
     p = await open('week2'); await p.locator('.gw').waitFor();
     assert.equal(await p.locator('.gw').getAttribute('data-goals'), '4'); assert.equal(await p.locator('.gw-tile').count(), 4);
@@ -282,6 +290,7 @@ try {
     await other.click(); assert.equal(await p.locator('[data-pupil][aria-checked=true]').getAttribute('data-pupil'), who);
     p = await open('rooms'); await p.locator('[data-morning]').waitFor(); await shot('08-morning-rooms', '[data-morning]');
     await lessonNight();
+    await jointNight();
     p = await open('night'); await p.locator('.nm-todo').waitFor(); await shot('09-night');
     await (await eveRow()).click(); await ask('joint'); await shot('10-night-ask', '.lkx-answers');
     for (const to of ['joint', 'duo']) {
