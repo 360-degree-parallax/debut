@@ -193,7 +193,7 @@ try {
     assert.deepEqual(await look(), [], `${w}×${h}`);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/dash-${w}.png` });
     await p.getByRole('button', { name: '전체 현황', exact: true }).click(); assert.deepEqual(await look(), [], `${w}×${h} 전체 현황`);
-    await p.getByRole('button', { name: '오늘 확인', exact: true }).click(); await sec('기획 결정').locator('.ds-go').first().click(); assert.deepEqual(await look(), [], `${w}×${h} 상세`);
+    await p.getByRole('button', { name: '오늘 확인', exact: true }).click(); await sec((await p.evaluate(() => TOOL.issues().some((x) => TOOL.jobOf(x) === 'decide'))) ? '기획 결정' : '재검증').locator('.ds-go').first().click(); assert.deepEqual(await look(), [], `${w}×${h} 상세`);
     const box = await p.locator('.ds-main').boundingBox(); assert.ok(box && box.width > 200);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/dash-${w}-pane.png` });
     // 검수: 단추 줄이 화면 맨 아래에 붙고 넘치지 않는다

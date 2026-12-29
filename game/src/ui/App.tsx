@@ -184,6 +184,8 @@ export const fmtDay = (s: GameState, d: number) => `DAY ${d + 1} (${WEEK[weekday
 export { fmtMan } from './num';
 /** 움직임 줄이기 설정이면 연출 없이 바로. */
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** 화면을 덮는 이야기 장면이 열려 있나 */
+const storyOpen = (s: GameState) => !!pendingLife(s) || !!pendingActivity(s) || pendingScene(s);
 /** 이미 보여 준 결과 카드(새로 생긴 카드만 주사위 연출). */
 const seen = new Set<string>();
 // 아래 탭 다섯(홈 A · POST 통합 인계, 2026-12-13): HOME · LINK · PULSE · POST · TEAM. 옛 수첩은 TEAM 안으로 옮김(DEC-201). 각 탭은 그 서비스의 첫 화면.
@@ -309,7 +311,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   useEffect(() => {
     const s = st.current;
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
-    if (!FREEZE && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
+    if (!FREEZE && s.phase === 'running' && s.lastReal && !storyOpen(s) && !ringing(s) && !(useHandMode(s) && pendingWork(s))) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s,beforeReply(s,gameMin));
     }
@@ -325,7 +327,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       };
     }
     const id = setInterval(() => {
-      if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || sceneHeld() || storeFront.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안 · STORE를 보는 동안은 시계를 멈춤
+      if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || sceneHeld() || storyFront.current || storeFront.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안 · STORE를 보는 동안은 시계를 멈춤
       const wallet = getWallet();
       const rate = speed !== 1 ? speed : canChooseSpeed(wallet, release(), WR) ? wallet.speed ?? 1 : 1;
       acc += (250 * rate) / (R.realMsPerGameHour / 60);
@@ -340,6 +342,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
 
   // STORE는 하단 여섯째 탭(무료판). 지금은 코스튬 상점뿐이고 닫으면 원래 서비스로 돌아감.
   const storeOrigin = useRef<Tab>('today');
+  const storyFront = useRef(false); // 이야기 장면을 읽거나 전화를 받는 동안에도 시계를 멈춤(뒤에서 일정이 돌거나 전화가 끼어들지 않게)
+  const storyFirst = useRef(false); // 지금 보이는 창이 이야기 장면인가
   const storeFront = useRef(false); // STORE를 보는 동안 게임 시계는 멈춤(진입 전과 같은 시각으로 돌아오게)
   const openStore = () => {
     if (tabRef.current !== 'store') storeOrigin.current = tabRef.current;
@@ -533,6 +537,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const gig = s.concert?.plan;
   const concertDay = !!gig && gig.day === s.day && !gig.live && gig.rescue !== 'cancel';
   const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || placeDone || urgent || pendingLife(s) || pendingActivity(s) || pendingScene(s) || concertDay || isBlocked());
+  storyFront.current = storyOpen(s) || !!fieldModal || pick?.modal === 'call';
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) || pendingScene(s) ? <ActivityOverlay s={s} run={run} /> : null;
   // DEC-122 ①: 아침 창이 떠 있는 동안 지난주 요청 결과를 그 창 위에 한 줄로. 창이 닫히면 「봤음」(카드 판 띠도 같이 접힘)
   // DEC-205: 전체 화면인 월말 평가 위에는 띄우지 않음(다음 아침 창에서 보임)
@@ -587,7 +592,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     return inc.status === 'open' ? <GoPlace key={inc.uid} inc={inc} tab={tab} go={goPlace} /> : null;
   };
   const article = placeChannel === 'news' && placeInc ? s.inbox.find((m) => m.incident === placeInc.uid)?.id : undefined;
+  // 읽던 이야기 장면은 전화가 와도 끝까지 두고, 전화는 그다음에 띄운다
+  const keepStory = !!lifeAct && storyFirst.current && pick?.modal === 'call';
+  storyFirst.current = !!lifeAct && (keepStory || !pick?.modal && !urgent);
   const fixedModal = !pick ? null
+    : keepStory ? lifeAct
     : pick.modal === 'incident' && urgent ? placeView(urgent)
     : pick.modal === 'call' ? <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />
     : pick.modal === 'evaluation' ? <EvalScene s={s} run={run} />
