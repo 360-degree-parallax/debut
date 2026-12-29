@@ -19,11 +19,16 @@ function areas(files) {
 }
 const who = (ref) => (ref.startsWith('claude/') ? 'Claude' : ref.startsWith('codex/') ? 'Codex' : '확인 안 됨');
 async function load() {
-  const [runs, closed, open] = await Promise.all([get('/actions/runs?branch=main&event=push&per_page=30'), get('/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=12'), get('/pulls?state=open&base=main&per_page=5')]);
+  const [runs, closed, open, commits] = await Promise.all([get('/actions/runs?branch=main&event=push&per_page=30'), get('/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=30'), get('/pulls?state=open&base=main&per_page=30'), get('/commits?sha=main&per_page=50')]);
   const was = new Map((kept?.merged ?? []).map((p) => [p.no, p]));
   const merged = await Promise.all((closed ?? []).filter((p) => p.merged_at).sort((a, b) => day(b.merged_at) - day(a.merged_at)).slice(0, 6).map(async (p) => was.get(p.number) ?? { no: p.number, title: p.title, who: who(p.head.ref), at: p.merged_at, area: areas(((await get(`/pulls/${p.number}/files?per_page=100`)) ?? []).map((f) => f.filename)) }));
-  const stuck = (await Promise.all((open ?? []).map((p) => get(`/pulls/${p.number}`)))).filter((p) => p?.mergeable === false).map((p) => ({ no: p.number, title: p.title }));
-  return { at: Date.now(), merged, stuck, runs: (runs?.workflow_runs ?? []).map((r) => ({ job: r.path.split('/').at(-1).split('@')[0], sha: r.head_sha, state: r.status === 'completed' ? r.conclusion : 'running', at: r.updated_at, made: r.head_commit?.timestamp ?? r.created_at, url: r.html_url })) };
+  const stuck = (await Promise.all((open ?? []).slice(0, 5).map((p) => get(`/pulls/${p.number}`)))).filter((p) => p?.mergeable === false).map((p) => ({ no: p.number, title: p.title }));
+  // 작업 번호가 적힌 PR과 커밋
+  const refs = {}, see = (text, x) => { for (const no of new Set(String(text).match(/\b(EVT|TXT|BAL|AST|SYS|UX)-[0-9a-z]{6}\b/g))) (refs[no] ??= []).push(x); };
+  for (const p of open ?? []) see(`${p.title}\n${p.body}\n${p.head?.ref}`, { kind: 'open', text: `PR #${p.number}`, at: p.created_at, url: p.html_url });
+  for (const p of closed ?? []) if (p.merged_at) see(`${p.title}\n${p.body}`, { kind: 'merged', text: `PR #${p.number}`, sha: p.merge_commit_sha, at: p.merged_at, url: p.html_url });
+  for (const c of commits ?? []) see(c.commit.message, { kind: 'commit', text: c.sha.slice(0, 8), sha: c.sha, at: c.commit.committer.date, url: c.html_url });
+  return { at: Date.now(), refs, merged, stuck, runs: (runs?.workflow_runs ?? []).map((r) => ({ job: r.path.split('/').at(-1).split('@')[0], sha: r.head_sha, state: r.status === 'completed' ? r.conclusion : 'running', at: r.updated_at, made: r.head_commit?.timestamp ?? r.created_at, url: r.html_url })) };
 }
 export const git = () => kept;
 export const gitFailed = () => failed > 0;
