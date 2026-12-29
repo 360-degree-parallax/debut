@@ -1,0 +1,31 @@
+{
+  "days": 7,
+  "pressure": 5,
+  "ready": 4,
+  "benefit": 5,
+  "cost": 3,
+  "mental": 40,
+  "policy": {
+    "broadcast": {
+      "cover": 1,
+      "review": 2,
+      "line": 0
+    },
+    "stage": {
+      "cover": 1,
+      "review": 2,
+      "line": 0
+    },
+    "practice": {
+      "comfort": 1,
+      "cause": 3,
+      "retry": 2,
+      "line": 0
+    },
+    "conflict": {
+      "mediate": 3,
+      "each": 1,
+      "line": 0
+    }
+  }
+}

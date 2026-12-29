@@ -1,3 +1,4 @@
+import {policyFor,policyName} from './recovery';
 import {pulseCasual} from './link-casual';
 import { dailyChoices, dailyKey, dailyText, dailyReplies, settleDaily, beginDaily, finishDaily } from './link-daily';
 import {queued,syncContacts} from './contact-queue';
@@ -698,6 +699,10 @@ export function availableReplies(st:GameState,t:ChatThread):{id:string;label:str
     const d = CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length]!;
     list.push({ id: 'line', label: t.tpl === LEGACY_LINK ? TUT.link.decline : d.label, line: true });
   }
+  if(t.vars._policyTask)for(const item of list){
+    const type=policyFor(t.vars._policyTask,item.id);
+    if(type!==undefined)item.label+=' · 팀 방침 '+policyName(type);
+  }
   return list;
 }
 const fill = (st: GameState, s: string, vars: Record<string, string>) => render(s, { 그룹: st.group.name, 회사: st.company.name, ...vars }) ?? s.replace(/\{[^}]*\}/g, '');
@@ -857,6 +862,11 @@ function applyReply(st: GameState, threadId: string, optId: string, R: Rules): b
   const idx = turn.replies.findIndex((r, i) => (r.id ?? `r${i}`) === optId);
   const r: Reply = idx >= 0 ? turn.replies[idx]! : CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length]!;
   t.chosen.push(optId);
+  const policy=t.vars._policyTask?policyFor(t.vars._policyTask,optId):undefined;
+  if(policy!==undefined){
+    st.teamPolicy={type:policy,day:st.day,source:t.vars._fu??t.id};
+    o.label=fill(st,r.label,t.vars);
+  }
   t.lines.push({ at, from: 'manager', text: o.label });
   const who = t.kind === 'outsider' ? null : t.members[0] ?? null;
   const from = who ?? t.room;

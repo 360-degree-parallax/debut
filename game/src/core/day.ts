@@ -1,3 +1,4 @@
+import {recoveryStep} from './recovery';
 import {afterBroadcast} from './broadcast';
 import { settleLevels } from './member-level';
 import {lifeNight as operationsNight} from './life/index'
@@ -177,7 +178,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   attachDuo(st,res.order.uid,res.event,R);
   recoveryGrowth(st, res, R);
   applyEvent(st, res.event, R);
-  const response=afterBroadcast(st,res,R);
+  const response=[...afterBroadcast(st,res,R),...recoveryStep(st,res)];
   if(response.length) (res.roll.review??=[]).push(...response);
   duoDone(st, R, res.order); // DEC-210 호흡
   recordPractice(st, res.order, res.event.id, R); // 멤버가 고른 연습(T1): 끝낸 연습만

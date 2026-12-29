@@ -1,3 +1,5 @@
+import {reaction} from './recovery';
+import settings from '../../config/recovery.json';
 import type {GameState,Member} from './model';
 import type {Rules} from './config';
 import type {TaskResult} from './tasks';
@@ -39,12 +41,9 @@ export function afterBroadcast(s:GameState,r:TaskResult,R:Rules) {
     const response=!!follow && follow.sourceEventId===m.broadcast?.source;
     if(!members.includes(m.id) && !response) continue;
     const b=currentBroadcast(m,s.day);
-    const until=s.day+Math.max(7,R.followup.card.mustDays+R.followup.dm.waitDays);
+    const until=s.day+settings.days;
     if(task==='pr_fan' && approach==='live' && r.roll.grade==='botch'){
-      const {swing,talk,grit}=m.temper;
-      const phase=m.state.mental<R.bandEdges.mid || swing>Math.max(talk,grit)
-        ? 'quiet' : grit>talk ? 'practice' : 'talk';
-      m.broadcast={source:r.event.id,until,phase};
+      m.broadcast={source:r.event.id,until,phase:reaction(m)};
     }else if(b && b.phase!=='overcome' && good){
       const preferred=(task==='care_talk' && b.phase==='talk') ||
         (task==='train_variety' && approach==='camera' && b.phase==='practice') ||

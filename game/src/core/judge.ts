@@ -1,3 +1,4 @@
+import {adjustment} from './recovery';
 // 판정: 기술 단계 + 자질 (+ 관계) → 성공 가능성(%) · d100 · 4단계. 식은 가안, 공개는 DEC-073.
 import type { Rules } from './config';
 import { broadcastEffect } from './broadcast';
@@ -5,7 +6,7 @@ import { skillLevel, SKILL_NAME, APT_NAME } from './manager';
 import type { GameState, Grade, Roll } from './model';
 import type { Rng } from './rng';
 
-export interface CheckSpec { broadcast?:string; skill: string | null; apt?: string; mod?: number; members?: string[] }
+export interface CheckSpec { partner?:string; task?:string; broadcast?:string; skill: string | null; apt?: string; mod?: number; members?: string[] }
 
 function factors(st:GameState,c:CheckSpec,R:Rules) {
   const J=R.judge;
@@ -20,6 +21,12 @@ function factors(st:GameState,c:CheckSpec,R:Rules) {
       if(fx.personal) parts.push(['방송 경험',fx.personal]);
       if(fx.team) parts.push(['팀 준비',fx.team]);
     }
+  }
+  if(c.task){
+    const {team,personal}=c.partner?adjustment(st,'train_joint',[...(c.members??[]),c.partner])
+      :adjustment(st,c.task,c.members??[]);
+    if(team)parts.push(['팀 방침',team]);
+    if(personal)parts.push(['후속 준비',personal]);
   }
   const total=parts.reduce((sum,[,by])=>sum+by,0);
   const target=Math.round(Math.max(J.min,Math.min(J.max,total)));

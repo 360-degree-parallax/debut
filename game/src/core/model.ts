@@ -35,6 +35,7 @@ export const SPEECHES: SpeechId[] = ['formal', 'direct', 'express', 'play'];
 export type PotentialSize = '작음' | '보통' | '큼' | '아주 큼';
 
 export interface Member {
+  recovery?: Partial<Record<import('./recovery').Domain,import('./recovery').Trace>>;
   broadcast?: { source:string; until:number; phase:'quiet'|'practice'|'talk'|'ready'|'overcome' };
   // 훈련 카드 추천 순위를 위한 값. 실력 상한과 분리.
   practiceTargets?: Record<SkillId,number>;
@@ -280,6 +281,7 @@ export interface BookState {
 }
 
 export interface GameState {
+  teamPolicy?: import('./recovery').Policy;
   broadcastPrepUntil?: number;
   formerLevels?: Record<string,{skills:Member['skills'];progress:import('./member-level').Progress}>;
   teamOps?:import('./life/shared').Book;

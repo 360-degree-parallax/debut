@@ -9,7 +9,7 @@ const CH = '00-bible/02-character.md', VO = '00-bible/06-voices.md', PF = 'data/
 const clean = (s) => s.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
 /** 제목 아래, 같거나 높은 다음 제목까지 */
 function section(src, head) {
-  const lines = src.split('\n'), at = lines.findIndex((l) => l === head || l.startsWith(head + ' '));
+  const lines = src.split(/\r?\n/), at = lines.findIndex((l) => l === head || l.startsWith(head + ' '));
   if (at < 0) throw new Error(`제목 「${head}」이 없음`);
   const level = head.indexOf(' '), end = lines.findIndex((l, i) => i > at && /^#+ /.test(l) && l.indexOf(' ') <= level);
   return lines.slice(at, end < 0 ? undefined : end).join('\n');

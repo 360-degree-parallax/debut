@@ -1,3 +1,4 @@
+import {adjustment} from './recovery';
 import { rivalLevel } from './member-level';
 import { note } from './story-mark';
 import {closeYear} from './career-history';
@@ -452,7 +453,8 @@ export function stageChance(st: GameState, R: Rules, meta: ActMeta = {}): number
   if (meta.prerec) t += S.prerecMod;
   if (meta.showcase) t += S.showcaseMod;
   if (a?.comeback != null) t += levelRule(planFor(st, a.comeback)?.budget?.level, R).stage; // DEC-129 ② 제작 예산: 이번 컴백 무대 성공 가산(기본 0)
-  return Math.round(Math.max(S.min, Math.min(S.max, t)));
+  const fx=adjustment(st,'act_live',[]);
+  return Math.round(Math.max(S.min, Math.min(S.max, t+fx.team+fx.personal)));
 }
 
 /** 업무 하나 판정(day.ts가 부름). 무대 업무는 멤버 판정, 그 밖은 평소 판정 + 활동 기록. */
@@ -470,6 +472,11 @@ export function resolveOrder(st: GameState, order: TaskOrder, minute: number, rn
   const target = stageChance(st, R, meta);
   const r = force ? 0 : rng.int(1, 100);
   const roll: Roll = { target, roll: r, grade: force ?? gradeOf(target, r, R), skill: null };
+  if(roll.grade==='fail'||roll.grade==='botch'){
+    const fx=adjustment(st,order.task,[]);
+    roll.review=['단체 무대 · 성공 기준 '+target+' 이하 · 추첨 '+r,
+      '팀 방침 '+fx.team+'%p · 멤버 준비 평균 '+Number(fx.personal.toFixed(2))+'%p'];
+  }
   const good = roll.grade === 'great' || roll.grade === 'success';
   const id = `d${st.day}:${order.task}.${appr.id}:${order.members.join('+')}:${order.uid}`;
   const base = { id, day: st.day, minute, kind: order.task };

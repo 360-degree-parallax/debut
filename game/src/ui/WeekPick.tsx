@@ -1,4 +1,5 @@
-import {broadcastStatus,currentBroadcast} from '../core/broadcast';
+import {policyName,policyInfo,wantsTalk} from '../core/recovery';
+import {broadcastStatus} from '../core/broadcast';
 // 활동 고르기(DEC-196): 탭 · 큰 그림 카드 · 오른쪽에 고른 활동의 변화와 멤버별 능력 · 점수 · 등급.
 // 숫자는 「평소대로 했을 때」(성공 가정, core/week-preview.ts). 팬 방송 판정은 현재 상태 기준 별도 표시.
 import {gradeLabel} from './practice-result';
@@ -89,7 +90,7 @@ export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset,whole}:
   const base=halves[1]!.fixed&&!halves[0]!.fixed?'am':'pm';
   const real:Span=care?care.id==='leave'?'day':half??base:span;
   const [talkPick,setTalkPick]=useState<string[]>();
-  const asked=halves.some(h=>h.act==='talk')?undefined:s.members.find(m=>currentBroadcast(m,s.day)?.phase==='talk');
+  const asked=halves.some(h=>h.act==='talk')?undefined:s.members.find(m=>wantsTalk(m,s.day));
   const opts:PickOpts={...(real==='day'?{}:{half:real}),...(care?{who:care.id==='talk'&&asked?(talkPick??[asked.id]):who[care.care!]}:{})};
   const careError=care?assignBlock(s,w,R,b,care.id,undefined,undefined,undefined,opts).error:'';
   const stamina=Object.fromEntries((real==='pm'?rested.pm:rested.am).members.map(m=>[m.id,m.state.stamina]));
@@ -127,11 +128,11 @@ export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset,whole}:
         {best===o.act.id&&<mark>가장 많이 올라요</mark>}
       </button>})}</div>}
       <div class="wkd-side wb-art" key={pick?.act.id}>
-        {care?<CareSide s={s} w={w} b={b} act={care} opts={opts} stamina={stamina} choose={ids=>{setError('');if(care.id==='talk'&&asked)setTalkPick(ids);else setWho({...who,[ids.length]:ids})}}/>:<><h3>{pick?.act.name}</h3>
+        {care?<CareSide s={s} w={w} b={b} act={care} opts={opts} stamina={stamina} choose={ids=>{setError('');if(care.id==='talk'&&asked)setTalkPick(ids);else setWho({...who,[ids.length]:ids})}}/>:<><h3>{pick?.act.name}{s.teamPolicy&&<button type="button" style={{fontSize:'0.7em',marginLeft:8}} onClick={()=>setHelp(!help)}>방침 · {policyName(s.teamPolicy.type)} ⓘ</button>}</h3>
         {pick?.error?<p class="wb-why">{pick.error}</p>:<>
           <div class="wkd-stats">{stats.map(x=><button key={x.label} onClick={()=>setHelp(!help)}><span>{x.label}</span><b class={'tone-'+x.tone}>{x.value}</b></button>)}
             {risky(pick?.job??null)&&<p class="wkd-risk">실패하면 여론 하락</p>}</div>
-          {help&&<p class="wkd-help" role="status">평소대로(성공) 했을 때 이 칸에서 바뀌는 값이에요. 앞 요일 일정이 반영돼요. 대성공 · 실패면 달라져요.</p>}
+          {help&&<p class="wkd-help" role="status">{s.teamPolicy&&<>{policyInfo(s.teamPolicy.type)}<br/></>}평소대로(성공) 했을 때 이 칸에서 바뀌는 값이에요. 앞 요일 일정이 반영돼요. 대성공 · 실패면 달라져요.</p>}
           <ul class="wkd-rows">{d&&s.members.map(m=>{const r=memberRow(d,m.id);
             const fan=pick?.job&&bundle(pick.job).find(j=>j.task==='pr_fan'&&j.members.includes(m.id));
             const from=r&&gradeLabel(r.from),to=r&&gradeLabel(r.to);
