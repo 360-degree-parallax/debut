@@ -54,7 +54,7 @@ it('대화가 나올 때만 의자, 삼각대, 앞머리 컷을 연다',()=>{
   expect(secondPracticeLog(newTestGame(),480).some(l=>!l.who && l.text===cue)).toBe(true);
 });
 
-import { birthdayPhoto, dialogueCut, evaluationCut, lineupArt, storyPath, taskStill } from '../src/ui/StoryArt';
+import { birthdayPhoto, lineCut, dialogueCut, evaluationCut, lineupArt, storyPath, taskStill } from '../src/ui/StoryArt';
 import { tutScene, tutView } from '../src/core/tutscene';
 import { forceIncident, chooseIncident } from '../src/core/incidents';
 import { Rng } from '../src/core/rng';
@@ -73,7 +73,7 @@ it('조건으로 줄 수가 달라져도 해당 장면의 실제 문장에만 �
     'b.mirror':[...Array(4).fill('w1-02-junhee-chair'),...Array(4).fill('w1-03-taegon-mark')],'d1.night':['w1-04-doha-center',...Array(4).fill('w1-06a-taegon-question'),...Array(3).fill('w1-06b-seungjae-glance')],'d7.report':['ceo-report'],'d7.exit':[],'d6.ask':['w06-doha-ask','w06-doha-ask'],
   })){
     const v=tutView(s,R,tutScene(scene)!);
-    expect(v.lines.map(l=>dialogueCut(scene,l.text)).filter(Boolean),scene).toEqual(keys);
+    expect(v.lines.map(l=>l.add?undefined:lineCut(scene,l)).filter(Boolean),scene).toEqual(keys);
     for(const key of keys)exists(storyPath(key));
   }
   expect(dialogueCut('d1.pro-a','어, 태건아.')).toBeUndefined();
