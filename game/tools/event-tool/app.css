@@ -354,7 +354,8 @@ input:disabled{background:#f6f8fa;color:var(--sub);-webkit-text-fill-color:curre
 .say{grid-template-columns:minmax(0,1fr) auto;gap:0 8px}.say>:first-child{grid-column:1}.say>:nth-child(2){grid-column:1/-1;grid-row:2}.say>.side{grid-column:2;grid-row:1}.say:not(.note)>:nth-child(2),.say>:nth-child(2){padding-left:4px}
 .chips.wrap button{height:40px}.adds{flex-wrap:wrap}.adds:not(.small) .add{flex:1 1 40%}}
 @media (max-width:760px){.play .i{display:inline-block}.play span{display:none}.btn.play{width:44px;padding:0}}
-@media (max-width:640px){.vtabs button{min-width:44px;padding:0 2px}.top h1{display:none}.top .tabs{margin-left:0}.top .tabs button{padding:0 5px;font-size:13px}}
+@media (max-width:719px){.top h1{display:none}.top .tabs{margin-left:0}}
+@media (max-width:640px){.vtabs button{min-width:44px;padding:0 2px}.top .tabs button{padding:0 3px;font-size:13px}.btn.savebtn{padding:0 5px}}
 @media (max-height:480px){.top{height:48px}.find input{height:40px}.find .i{top:10px}.rail,.pane,.split,.center{top:48px}.head{top:0;padding:8px 16px}.head .chips{display:none}.top .tabs{height:48px}.zoom{bottom:10px;right:12px}.bar{height:52px}
 .lhead{padding:4px 12px 4px 16px}.list .find{margin-bottom:6px}.lhead h2{font-size:20px}.chips.only{margin-bottom:6px}.post h2{font-size:22px;line-height:30px}.wide{padding:14px 20px 40px}.post{padding-bottom:32px}.toast{bottom:12px}.who img{width:64px;height:64px}}
 /* 손가락: 단추를 숨기지 않고 크게 */

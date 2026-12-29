@@ -19,7 +19,7 @@ const server = createServer((q, r) => {
   file ? r.writeHead(200, { 'content-type': TYPE[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file)) : r.writeHead(path === '/favicon.ico' ? 204 : 404).end();
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const url = `http://127.0.0.1:${server.address().port}/events.html`;
+const url = `http://127.0.0.1:${server.address().port}/events.html#v=week`;
 
 // 시험용 내 변경: 1363×800 2주 화(8)에 기간 하나, 같은 방에 답할 LINK 둘, 늦은 밤 하나
 const link = (title, more = {}) => ({ title, kind: 'LINK', room: 'T01', who: [], cmds: [], ...more });

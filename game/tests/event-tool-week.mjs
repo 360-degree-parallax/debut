@@ -18,7 +18,7 @@ const server = createServer((q, r) => {
   file ? r.writeHead(200, { 'content-type': TYPE[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file)) : r.writeHead(path === '/favicon.ico' ? 204 : 404).end();
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const url = `http://127.0.0.1:${server.address().port}/events.html`;
+const url = `http://127.0.0.1:${server.address().port}/events.html#v=week`;
 
 // 2주(DAY 8~14)에 놓은 새 이벤트: 분이 있는 메인, 사흘짜리 기간, 답으로 이어지는 둘(A → B)
 const row = (day, sub, more) => ({ day, spot: 'noon', map: '본편', lane: '2주', sub, order: 500, ...more });

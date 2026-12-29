@@ -21,7 +21,7 @@ try {
   const open = async (width, height) => {
     const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' }), p = await c.newPage();
     p.setDefaultTimeout(15000); p.on('pageerror', (e) => errors.push(`${width} ${e.message}`));
-    await p.goto(pathToFileURL(html).href); await p.waitForFunction(() => window.TOOL);
+    await p.goto(pathToFileURL(html).href + '#v=week'); await p.waitForFunction(() => window.TOOL);
     return { c, p, by: (name, role = 'button') => p.getByRole(role, { name, exact: true }), mine: () => p.evaluate(() => TOOL.mine), shot: (name) => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/source-${width}x${height}-${name}.png` }) };
   };
   const { c, p, by, mine, shot } = await open(1363, 800);

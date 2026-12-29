@@ -18,7 +18,7 @@ const server = createServer((q, r) => {
   r.writeHead(200, path.endsWith('.html') ? { 'content-type': 'text/html; charset=utf-8' } : {}).end(readFileSync(file));
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const url = `http://127.0.0.1:${server.address().port}/events.html`;
+const url = `http://127.0.0.1:${server.address().port}/events.html#v=week`;
 
 const say = { c: 'say', who: '', text: '글.' };
 const scene = (title, cmds = [say], more = {}) => ({ title, kind: '장면', who: [], cmds, ...more });

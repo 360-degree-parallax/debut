@@ -43,6 +43,9 @@ template = (base / 'cg-page.html.in').read_text(encoding='utf8')
 assert template.count('DATAHERE') == 1
 rows = inventory(game, events())
 page = template.replace('DATAHERE', json.dumps(rows, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
+if '--json' in sys.argv:  # 대시보드(game/tools/event-tool/dash-data.mjs)가 읽는다
+    print(json.dumps(rows, ensure_ascii=False))
+    sys.exit()
 if '--check' not in sys.argv:
     out = base.parent / 'play' / 'cg.html'
     out.parent.mkdir(exist_ok=True)

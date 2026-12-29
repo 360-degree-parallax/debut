@@ -22,6 +22,7 @@ import { resumeWriter } from './writer.mjs';
 import { roadView } from './roadmap.mjs';
 import { pickDay } from './move.mjs';
 import { findings } from './check-page.mjs';
+import { issues } from './dash-issues.mjs';
 import { apply, fromHash } from './nav.mjs';
 import { checkSent } from './github.mjs';
 
@@ -37,15 +38,14 @@ if (kept) {
   const id = ui.paneId; // 보던 속성 칸
   paint();
   if (EV.has(id)) { openPane(() => (EV.has(id) ? post(EV.get(id)) : null), id); if ($('.pane')) $('.pane').scrollTop = ui.scroll.pane ?? 0; paint(); }
-} else if (views.some((v) => v.id === 'week')) { toMap('전체'); setView('week'); } // 첫 화면은 주간표
-else toMap('전체');
+} else { toMap('전체'); setView('week'); if (!fromHash()) show('대시보드'); } // 첫 화면은 대시보드. 주소에 화면이 적혀 있으면 그 화면
 // 주소에 적힌 화면과 이벤트. 새로 고칠 때는 남겨 둔 화면이 먼저다(주소는 한 박자 늦게 바뀐다)
 if (!kept || performance.getEntriesByType('navigation')[0]?.type !== 'reload') apply(fromHash());
 resumeWriter(); // 새로 고치기 전에 쓰던 집필 화면
 addEventListener('pagehide', saveUi);
 addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveUi());
 document.fonts?.ready.then(() => { if (ui.page === '이벤트' && ui.view === 'map' && !ui.sel) { render(); if (ui.map === '전체' && !kept) home(); } });
-window.TOOL = { ui, DATA, outlook: (id, at) => outlook(EV.get(id), at), entries, moveEvents, go, toMap, show, setView, openEvent, openItem, openSource, setSource, fit, EV, lockText, sendLink, problems, findings, undo, redo, saveUi, get mine() { return mine; }, get DB() { return DB; }, get nodes() { return nodes; } }; // 화면 시험용
+window.TOOL = { ui, DATA, outlook: (id, at) => outlook(EV.get(id), at), entries, moveEvents, go, toMap, show, setView, openEvent, openItem, openSource, setSource, fit, EV, lockText, sendLink, problems, findings, issues, undo, redo, saveUi, get mine() { return mine; }, get DB() { return DB; }, get nodes() { return nodes; } }; // 화면 시험용
 checkSent(); // 올려 둔 것이 있으면 그 뒤 상태를 다시 본다
 import { openSource } from './db-source.mjs';
 import { setValue as setSource } from './source.mjs';

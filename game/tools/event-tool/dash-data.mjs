@@ -1,0 +1,35 @@
+// 대시보드가 쓰는, 이벤트가 아닌 자료: 만든 버전 · 제작 산출물(PROJECT.md) · 그림 목록 · 초안 수 · 사람이 적은 것(dash-notes.json).
+// 못 읽은 것은 null로 둔다. 화면은 null을 「미측정」으로 적고 0으로 바꾸지 않는다.
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { GAME, read } from './load.mjs';
+
+const ROOT = join(GAME, '..');
+const attempt = (fn) => { try { return fn(); } catch { return null; } };
+const run = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] });
+
+/** PROJECT.md 제작 진행판의 산출물 표 → { items, done, checks, total, left: [[이름, 확인, 남은 것]] } */
+export function board(text) {
+  const rows = [...text.matchAll(/^\| (\d+ [^|]+?) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| (\d)\/3 \|/gm)].map(([, name, a, b, c, n]) => ({ name, n: +n, left: [a, b, c].filter((x) => !x.trim().startsWith('✓')).map((x) => x.trim().replace(/^\S\s+/, '')) }));
+  if (!rows.length) return null;
+  return { items: rows.length, done: rows.filter((r) => r.n === 3).length, checks: rows.reduce((n, r) => n + r.n, 0), total: rows.length * 3, left: rows.filter((r) => r.n < 3).map((r) => [r.name, `${r.n} / 3`, r.left.join(' · ')]) };
+}
+/** 그림 목록 → { kinds: { 갈래: { 상태: 수 } }, member: { T01: 연결된 수 }, open: 연결이 아닌 줄 } */
+export function pictures(rows) {
+  const kinds = {}, member = {};
+  for (const r of rows) {
+    const k = (kinds[r.channel] ??= {});
+    k[r.state] = (k[r.state] ?? 0) + 1;
+    if (r.state === '연결') for (const id of String(r.member ?? '').match(/T\d+/g) ?? []) member[id] = (member[id] ?? 0) + 1;
+  }
+  return { kinds, member, open: rows.filter((r) => r.state !== '연결').map((r) => ({ ch: r.channel, state: r.state, name: r.name || r.key, file: r.file, note: r.note, who: String(r.member ?? '').match(/T\d+/g) ?? [] })) };
+}
+
+export const dash = () => ({
+  sha: attempt(() => run('git', ['rev-parse', 'HEAD']).trim()), at: attempt(() => run('git', ['log', '-1', '--format=%cI']).trim()),
+  board: attempt(() => board(read('../PROJECT.md'))),
+  cg: attempt(() => pictures(JSON.parse(run('python3', ['04-scenario/cg-page.py', '--json'])))),
+  drafts: attempt(() => JSON.parse(read('data/pair-common.json')).filter((x) => x.status === '초안').length),
+  free: attempt(() => JSON.parse(read('config/rules.json')).release.freeThroughDay.value),
+  notes: JSON.parse(read('tools/event-tool/dash-notes.json')),
+});

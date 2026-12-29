@@ -28,7 +28,7 @@ try {
     if (saved) await c.addInitScript((x) => { if (!localStorage.getItem('debut.tool.2')) localStorage.setItem('debut.tool.2', x); }, saved);
     p.setDefaultTimeout(20000);
     p.on('pageerror', (e) => errors.push(`${width} ${e.message}`));
-    await p.goto(`http://127.0.0.1:${server.address().port}/events.html`); await p.waitForFunction(() => window.TOOL);
+    await p.goto(`http://127.0.0.1:${server.address().port}/events.html#v=week`); await p.waitForFunction(() => window.TOOL);
     await p.evaluate(() => TOOL.openItem('멤버', 'T01'));
     const by = (name, role = 'button') => p.getByRole(role, { name, exact: true });
     return { c, p, by, mine: () => p.evaluate(() => TOOL.mine), shot: (name) => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/member-${width}x${height}-${name}.png` }) };

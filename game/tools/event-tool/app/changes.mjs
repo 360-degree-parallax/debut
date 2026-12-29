@@ -187,4 +187,4 @@ function playPick(target, pick) {
   openTest(as ? `${target}@${as}` : target, { answers: [pick, ...rest] });
 }
 
-export { changeRow, changes, drawSave, play, playPick, playReal, problems, sendLink, toggleSave, whereId };
+export { changeRow, changes, copyText, drawSave, play, playPick, playReal, problems, sendLink, toggleSave, whereId };

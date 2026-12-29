@@ -17,6 +17,7 @@ import { core, data, GAME, read, rules } from './load.mjs';
 import { peelAll } from './val.mjs';
 import main from './main.mjs';
 import { memberSettings } from './member-data.mjs';
+import { dash } from './dash-data.mjs';
 import { base } from './main-lib.mjs';
 import { APT, blank, IDS, leaves, NAME, SKILL, uniq } from './names.mjs';
 import post from './post.mjs';
@@ -179,7 +180,7 @@ export const SCRIPT = await (async () => {
 export const STYLES = ['app.css', ...readdirSync(join(import.meta.dirname, 'app')).filter((f) => f.endsWith('.css')).sort().map((f) => 'app/' + f)];
 
 export function page() {
-  const own = (f) => read('tools/event-tool/' + f), safe = (o) => JSON.stringify(o).replaceAll('<', '\\u003c'), { src, data: seats } = origin(), json = safe({ ...DATA, seats });
+  const own = (f) => read('tools/event-tool/' + f), safe = (o) => JSON.stringify(o).replaceAll('<', '\\u003c'), { src, data: seats } = origin(), json = safe({ ...DATA, seats, dash: dash() });
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DEBUT 이벤트 툴</title>
 <style>@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-display:swap;src:url(PretendardVariable.woff2) format("woff2")}

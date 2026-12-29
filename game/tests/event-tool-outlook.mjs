@@ -26,7 +26,7 @@ try {
   for (const [w, h] of [[720, 406], [844, 390], [1363, 800]]) {
     const c = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }), p = await c.newPage();
     p.setDefaultTimeout(15000); p.on('pageerror', (e) => errors.push(`${w} ${e.message}`));
-    await p.goto(`http://127.0.0.1:${server.address().port}/events.html`); await p.waitForFunction(() => window.TOOL);
+    await p.goto(`http://127.0.0.1:${server.address().port}/events.html#v=week`); await p.waitForFunction(() => window.TOOL);
     const say = (id, at) => p.evaluate(([id, at]) => Object.fromEntries(TOOL.outlook(id, at)), [id, at]);
     const cough = await say('TALK/cough', { day: 30, until: 31 });
     assert.equal(cough.언제, '5주 수~목'); assert.match(cough['필요한 조건'], /단체 연습/); assert.match(cough.결과, /늦어도 5주 목에 와요. 그날 일정에 그 일이 없으면 안 와요/);
