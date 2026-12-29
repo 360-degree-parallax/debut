@@ -468,6 +468,9 @@ try {
     await by('이벤트 목록').click();
     const was = await state(); await reload();
     assert.deepEqual(await state(), was); assert.equal(await by('이벤트 찾기', 'searchbox').inputValue(), '연습');
+    // 주소가 따라오기 전에 새로 고쳐도 보던 화면 그대로
+    await p.evaluate(() => history.replaceState(null, '', '#v=map')); await reload();
+    assert.deepEqual(await state(), was); assert.match(p.url(), /#v=list/);
     // 발생 테스트: 조건을 맞춰 주지 않고, 놓인 날이 없을 때 쓸 날을 넘긴다
     await p.evaluate(() => localStorage.setItem('debut.tool.2', JSON.stringify({ events: { 'e.r': { title: '그냥 이야기', kind: '장면', who: [], cmds: [{ c: 'say', who: '', text: '빈 연습실.' }] } } })));
     await reload(); await p.evaluate(() => TOOL.openEvent('e.r'));
