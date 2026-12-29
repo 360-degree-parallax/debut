@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-29 · Codex · [codex/routes-24](04-scenario/routes-24.md) · 24인 관계·멀티엔딩 검토안. 다음 단계는 84편 도달성 분류와 5인 검증. 기존 판정 유지.
+
 2026-12-29 · Codex · `codex/pair-84-approved` · 관계 공통 장면 84편을 일정 미리보기·결과·수첩에 연결. M1~5 판정 유지. 다음 검수는 영입 후 실제 일정과 재접속 시 대사·화자 확인.
 
 2026-12-29 · Codex · [#506](https://github.com/360-degree-parallax/debut/pull/506) · [#505](https://github.com/360-degree-parallax/debut/pull/505)의 24인 시작 나이를 기준으로 공통 장면 84편을 재검수하고 A 33편·B 13편 문장 수정. 초안 84편 및 노출 조건 유지. M1~5 판정 유지. 다음 검수는 나이 반영 후 실제 영입 조합에서 화자와 호칭 확인.
