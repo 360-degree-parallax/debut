@@ -1,4 +1,4 @@
-// 이벤트 맵의 레벨 조건: 조건 넣기 · 빼기 · 다시 열기, 바꾸기 목록에서 빠짐, 멤버 · 지표 화면에서 읽기만, 가로 화면 두 크기.
+// 이벤트 맵의 레벨 조건: 조건 넣기 · 빼기 · 다시 열기, 바꾸기 목록과 멤버 화면에서 빠짐, 지표 화면에서 읽기만, 가로 화면 두 크기.
 // 실행(game/에서): node tests/event-tool-level.mjs [이미 만든 html]  (SHOT=폴더 를 주면 그림을 남김)
 import { createRequire } from 'node:module';
 import { execFileSync, execSync } from 'node:child_process';
@@ -35,7 +35,7 @@ try {
     /** 가로로 넘치거나, 누르는 곳이 화면 폭 밖으로 나가지 않는가 */
     const fits = async (what) => {
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} ${what}: 화면이 옆으로 넘침`);
-      const out = await p.evaluate(() => [...document.querySelectorAll('.mini select,.mini input,.mini button,.mbread')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > innerWidth + 1 || b.left < -1); }).map((e) => e.ariaLabel || e.textContent));
+      const out = await p.evaluate(() => [...document.querySelectorAll('.mini select,.mini input,.mini button')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > innerWidth + 1 || b.left < -1); }).map((e) => e.ariaLabel || e.textContent));
       assert.deepEqual(out, [], `${width} ${what}`);
     };
     await load(); await show('이벤트', 'e.lv');
@@ -77,14 +77,8 @@ try {
     const names = await p.locator('.cmds > .cmd').getByLabel('지표', { exact: true }).last().locator('option').allTextContents();
     assert.ok(names.includes('보컬')); assert.ok(!names.some((n) => /레벨|경험치/.test(n)), names.join());
 
-    // 멤버 화면: 처음 값 칸 없이 읽기만, 이어진 이벤트가 보인다
-    await show('멤버', 'T20'); assert.match(await p.locator('.mbscroll').textContent(), /경력 보정−10% · 영입할 때.*계약금.*원.*판마다 달라요/s);
-    if (width > 600) { await p.locator('.mbscroll h4', { hasText: '경력' }).scrollIntoViewIfNeeded(); await shot('member'); }
-    await p.getByRole('button', { name: '이벤트와 이어진 값', exact: true }).click();
-    const row = p.locator('.mbrow[data-stat="memberLevel"]');
-    assert.equal(await row.locator('input').count(), 0); assert.match(await row.textContent(), /조건에서 읽기만.*새 게임1/s);
-    await row.locator('.mbname').click(); await row.scrollIntoViewIfNeeded(); await fits('멤버'); await shot('values');
-    assert.ok(!(await row.textContent()).includes('바꾸는 이벤트'));
+    // 멤버 화면에는 고칠 수 없는 레벨을 두지 않는다
+    await show('멤버', 'T20'); assert.equal(await p.locator('.mbrow[data-stat="memberLevel"], .mbrow[data-stat="memberXp"]').count(), 0); await shot('member');
     // 지표 화면
     await show('지표', 'teamLevel');
     assert.match(await p.locator('.sdh').textContent(), /팀 기준 레벨.*상위|네 명의 평균/s); assert.equal(await p.locator('.starts input').count(), 0);

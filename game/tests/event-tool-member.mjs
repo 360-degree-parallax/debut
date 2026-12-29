@@ -1,4 +1,4 @@
-// 데이터베이스 「멤버」: 설정 보기, 처음 값 고치기(저장 전 미리보기 · 저장 · 되돌리기 · 범위), 이어진 이벤트로 갔다 오기, 가로 화면 여러 크기.
+// 데이터베이스 「멤버」: 고칠 수 없는 정보는 없음, 처음 값 고치기(저장 전 미리보기 · 저장 · 되돌리기 · 범위), 이어진 이벤트로 갔다 오기, 가로 화면 여러 크기.
 // 실행(game/에서): node tests/event-tool-member.mjs [이미 만든 html]  (SHOT=폴더 를 주면 그림을 남김)
 import { createRequire } from 'node:module';
 import { execFileSync, execSync } from 'node:child_process';
@@ -36,15 +36,19 @@ try {
   {
     const { c, p, by, mine } = await open(1363, 800);
     assert.equal(await p.locator('.mbhead h2').textContent(), '표승재');
-    assert.match(await p.locator('.mbscroll').textContent(), /맞벌이 부모님.*태건에게/s);
-    assert.equal(await p.locator('.mbscroll input').count(), 0, '설정은 보기만');
+    // 고칠 수 없는 프로필 · 바이블 글 · 경력 · 레벨은 화면에도 자료에도 없다. 처음 여는 보기는 고치는 칸이 있는 쪽
+    const none = async () => { assert.equal(await by('설정').count(), 0); assert.ok(!/맞벌이|태건에게|캐릭터 바이블|경력 보정|계약금|멤버 레벨|cm/.test(await p.locator('.db.mbx').textContent())); };
+    await none(); assert.ok(await p.locator('.mbscroll input').count() > 10, '처음 값 칸');
+    assert.deepEqual(await p.evaluate(() => TOOL.DATA.members.flatMap((m) => Object.keys(m.about))), ['art', 'art', 'art', 'art']);
+    // 첫 팀이 아닌 사람은 관계만
+    await p.evaluate(() => TOOL.openItem('멤버', 'T04')); await none(); assert.equal(await by('이벤트와 이어진 값').count(), 0); assert.ok(await p.locator('.rel').isVisible());
+    await p.evaluate(() => TOOL.openItem('멤버', 'T01'));
     // 그림은 고른 것 하나만 부른다
     assert.equal(await p.locator('.mbart img').count(), 1);
     // 옛 집 옷 그림은 지웠다: 단추가 없고 처음 옷이 보인다
     assert.equal(await p.getByRole('button', { name: /집 옷/ }).count(), 0);
     assert.match(await p.locator('.mbstand').getAttribute('src'), /member\/T01-base-A0/);
-    // 아래 막대의 숫자 → 그 지표가 펼쳐진 보기
-    await p.locator('.mbbar[data-stat="rapport"]').click();
+    await p.locator('.mbrow[data-stat="rapport"] .mbname').click();
     assert.equal(await p.locator('.mbrow.on').getAttribute('data-stat'), 'rapport');
     assert.ok(await p.locator('.mbrow.on .mbuse').count() > 1);
     // 이벤트 하나만 쓰는 원래 수치는 칸, 함께 쓰는 값은 누르면 까닭
@@ -63,7 +67,7 @@ try {
     assert.ok((await p.locator('body').textContent()).includes(same.text), '이벤트 화면도 같은 값');
     await p.evaluate(() => TOOL.undo()); assert.deepEqual((await mine()).patch, {});
     assert.ok(!(await p.evaluate((x) => TOOL.EV.get(x.id).pages.flatMap((q) => q.list).flatMap((c) => c.opts ?? []).flatMap((o) => o.fx ?? []), same)).includes(same.text) || +old === same.n[0]);
-    await p.evaluate(() => TOOL.openItem('멤버', 'T01')); if (!await p.locator('.mbrow.on').count()) await p.locator('.mbbar[data-stat="rapport"]').click();
+    await p.evaluate(() => TOOL.openItem('멤버', 'T01')); if (!await p.locator('.mbrow.on').count()) await p.locator('.mbrow[data-stat="rapport"] .mbname').click();
     assert.match(await p.locator('.mbopen .mbgo small').first().textContent(), /\d+주|주 없음/);
     await p.locator('.mbopen .mbfix').first().click(); assert.match(await p.locator('.toast').textContent(), /못 고쳐요|고쳐요/);
     for (const col of await p.locator('.mbrow.on .mbopen > div').all()) { const ids = await col.locator('.mbuse').evaluateAll((l) => l.map((e) => e.dataset.id)); assert.equal(new Set(ids).size, ids.length, '이벤트 이름은 한 번만'); }
@@ -76,8 +80,7 @@ try {
     await by('그만두기').click(); assert.equal(await input.inputValue(), was);
     await by('표승재 신뢰도 처음 값 1 올리기').click(); await by('저장').click();
     assert.equal((await mine()).start.T01.rapport, +was + 1);
-    // 지표 화면 · 아래 막대에서 같은 값
-    await by('설정').click(); assert.match(await p.locator('.mbbar[data-stat="rapport"]').textContent(), new RegExp(String(+was + 1)));
+    // 지표 화면에서 같은 값
     await by('지표에서 모두 보기').click();
     assert.equal(await p.getByRole('group', { name: '멤버마다 처음 값' }).getByLabel('표승재 처음 값', { exact: true }).inputValue(), String(+was + 1));
     assert.equal(await p.getByLabel('멤버', { exact: true }).inputValue(), 'T01');
@@ -120,9 +123,9 @@ try {
   }
   for (const [w, h] of [[568, 320], [720, 406], [844, 390], [1024, 768], [1363, 800], [1920, 1080]]) {
     const { c, p, by, shot } = await open(w, h);
-    for (const view of ['설정', '이벤트와 이어진 값']) {
+    for (const view of ['이벤트와 이어진 값']) {
       await by(view).click();
-      if (view !== '설정') await p.locator('.mbrow[data-stat="rapport"] .mbname').click();
+      await p.locator('.mbrow[data-stat="rapport"] .mbname').click();
       const bad = await p.evaluate(() => ({
         small: [...document.querySelectorAll('.db.mbx button, .db.mbx input, .dbtabs button, .db.mbx summary')].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.slice(0, 12), r.width, r.height, r.right]; }).filter((x) => x[1] < 43.5 || x[2] < 43.5 || x[3] > innerWidth + 1),
         over: [...document.querySelectorAll('.db.mbx, .mbscroll, .mbfoot, .mbhead, .dbtabs, .mbmain')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className),

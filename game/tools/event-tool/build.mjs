@@ -95,17 +95,12 @@ const stats = [
   // 조건에서만 읽는 값(cond). 처음 값은 새 게임의 값
   ...Object.entries(LEVELS).map(([id, d]) => ({ id, ...d, type: 'num', init: init(d.who === 'team' ? 'team' : IDS[0], id), group: '레벨', cond: true, desc: LEVEL_DESC[id] })),
 ];
-const row = (file, id) => data(file).members.find((m) => m.id === id);
 const members = IDS.map((id) => {
-  const { hometown, height, likes } = row('roster-profile', id);
-  return { id, name: NAME[id], age: row('roster-seeds', id).age, home: hometown, tall: height, like: likes.join(' · '), start: Object.fromEntries(stats.filter((s) => s.who === 'member' && !s.cond).map((s) => [s.id, init(id, s.id)])) };
+  return { id, name: NAME[id], start: Object.fromEntries(stats.filter((s) => s.who === 'member' && !s.cond).map((s) => [s.id, init(id, s.id)])) };
 });
-// 멤버 화면의 고정 설정(member-data.mjs)
+// 화면에는 그림만 싣는다. 고칠 수 없는 프로필 · 바이블 글은 원본 검사에만 쓴다(member-data.mjs)
 const about = memberSettings();
-for (const m of members) m.about = about.members[m.id];
-/** 고유 경력 보정(%)과 그 사람을 영입할 때 나올 수 있는 계약금. 셈은 member-level.ts */
-const { careerPercent, feeOf } = core.member_level;
-const career = Object.fromEntries(Object.entries(careerPercent).map(([id, pct]) => [id, { pct, fee: [...new Set([-5, 5].map((n) => feeOf((100 + pct + n) / 100)))] }]));
+for (const m of members) m.about = { art: about.members[m.id].art };
 /** 배경마다 하나씩: [장면 그림의 열쇠, 배경 이름] */
 const { backgrounds } = data('dialogue-art'), arts = Object.entries(data('vn-art').scenes).sort(([a], [b]) => b.startsWith('tut/') - a.startsWith('tut/')).filter(([, v], i, all) => backgrounds[v.bg] && all.findIndex(([, x]) => x.bg === v.bg) === i).map(([k, v]) => [k, backgrounds[v.bg].name]);
 /** 장소 → 게임이 쓰는 배경 그림. 밤 그림이 따로 있으면 둘째 칸 */
@@ -119,7 +114,7 @@ const FIXED = { 'LINK/d2-first': '첫날 밤에 이어서 와요.', 'CALL/cards'
 // 꼬리표를 걷고 수치 표를 만든다
 const { vals, src } = peelAll(events, new Set([...stats.map((s) => s.id), 'boss', 'combi', 'crack', 'cash']));
 const codes = JSON.parse(read(CODES)), everyId = [...events.map((e) => e.id), ...Object.keys(db.events)];
-export const DATA = { codes, fields: fields(), cast: cast(), outfits: about.outfits, events, vals, src, files: used, stats, members, career, faces: Object.fromEntries([...cast().all.filter((m) => !m.first).map((m) => [m.id, `roster/pixel/portrait/${m.id}.webp`]), ...IDS.map((id) => [id, `art/link-team/${id}.webp`])]), arts, pics, moods, db, days, lock, gate, move: MOVE, range: RANGE, notes: [linkMove, pulseMove].flatMap(({ NOTES, ASK = [] }) => Object.entries(NOTES).map(([k, text]) => [KINDS[k] ?? [k], text, ASK.includes(k)])), deaf: DEAF, branch: 'main', road: { checks: rules.opening.checkpoints.value.map(({ day, name, debut }) => ({ day, name, debut: !!debut })), freeThroughDay: rules.release.freeThroughDay.value } };
+export const DATA = { codes, fields: fields(), cast: cast(), outfits: about.outfits, events, vals, src, files: used, stats, members, faces: Object.fromEntries([...cast().all.filter((m) => !m.first).map((m) => [m.id, `roster/pixel/portrait/${m.id}.webp`]), ...IDS.map((id) => [id, `art/link-team/${id}.webp`])]), arts, pics, moods, db, days, lock, gate, move: MOVE, range: RANGE, notes: [linkMove, pulseMove].flatMap(({ NOTES, ASK = [] }) => Object.entries(NOTES).map(([k, text]) => [KINDS[k] ?? [k], text, ASK.includes(k)])), deaf: DEAF, branch: 'main', road: { checks: rules.opening.checkpoints.value.map(({ day, name, debut }) => ({ day, name, debut: !!debut })), freeThroughDay: rules.release.freeThroughDay.value } };
 
 /** 글이 툴에 하나도 안 나오는 자료: 화면 글 · 설정 · 그림과 소리의 이름. 새 자료 파일은 추출기가 읽게 하거나, 이벤트가 아니면 여기에 적는다 */
 const OTHER = new Set(`activity-art album-board ambience bank-art bgm costume-products day-running day-title desk dialogue-art empty-preview eval-art exit-art expression-alias fan-archive feed-ui first-cast fx-ui goal-art hints home-a home-day home-lines home-night home-sun link-voice me-room meeting-scene member-art member-colors member-types name-phone naming notebook-notes notebook-pages notebook-ui offer-card oneliners open-up pair-common poster practice-live practice-notes pulse-aliases pulse-bonus pulse-follows pulse-ids record-shop rel-fx-ui relmap roster-profile roster-seeds scene-map scene-stand sfx sound-ui start-ui studio-map week-swap-ui studio-week-ui talk-rewards talk-ui team-record today track-names turn-ui vn-art voice-clips wardrobe week-art week-extra win-art`.split(' ').map((f) => f + '.json'));

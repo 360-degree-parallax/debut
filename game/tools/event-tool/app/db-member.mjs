@@ -24,14 +24,11 @@ function valueText(r, how) {
   if (how === 'see') return !r.need ? '' : r.need.n === null || r.need.n === undefined ? `${r.need.op}음` : `${r.need.n} ${r.need.op}`;
   return r.delta === null || r.delta === undefined ? (r.dir === 'down' ? '↓' : r.dir === 'up' ? '↑' : '') : r.delta ? plus(r.delta) : '±0';
 }
-const BARS = ['chemi', 'rapport', 'guard', 'vocal', 'dance', 'rap', 'stage'];
 const PAGE = 30;
 const plus = (n) => (n > 0 ? `+${n}` : `−${-n}`);
 const go = (more) => { Object.assign(ui, more); paint(); };
 const eventCount = (id) => entries().filter((e) => passes(e, { who: id }, '')).length;
 const memberStats = () => [...STAT.values()].filter((s) => s.who === 'member' && !s.cond);
-/** 조건에서만 읽는 레벨과 경험치 */
-const levelStats = () => [...STAT.values()].filter((s) => s.who === 'member' && s.cond);
 
 /** 탭 줄 오른쪽의 네 얼굴. 탭 줄은 그릴 때마다 새로 만들어진다 */
 function faces(tabs, m) {
@@ -50,32 +47,6 @@ function art(m) {
     h('div.seg', { role: 'group', 'aria-label': '그림' }, wears.map(([k, t]) => h('button' + (k === wear ? '.on' : ''), { 'aria-pressed': String(k === wear), onclick: () => go({ mbWear: k }) }, t))),
     wear === 'home' && h('div.mbex', { role: 'group', 'aria-label': '표정' }, a.home.map(([name], i) => h('button' + (i === ex ? '.on' : ''), { 'aria-pressed': String(i === ex), onclick: () => go({ mbEx: i }) }, name))),
     h('img.mbstand' + (wear === 'base' ? '' : '.pix'), { src: file, alt: `${m.name} ${wears.find(([k]) => k === wear)[1]}`, draggable: false }));
-}
-
-// ── 레벨
-const won = (n) => comma(n) + '원';
-/** 고유 경력 보정: 영입할 때 시작 레벨에만 쓰는 그 사람의 고정 값. 판마다 달라지는 레벨과 따로 적는다 */
-function careerRows(id) {
-  const c = DATA.career[id]; if (!c) return [['경력 보정', '0%']];
-  return [['경력 보정', `${c.pct ? plus(c.pct) : 0}% · 영입할 때 시작 레벨에만 더해요`], ['계약금', c.fee.map(won).join(' 또는 ')]];
-}
-const levelRows = (m) => [...(m ? [['새 게임', levelStats().map((s) => `${s.name} ${s.init}`).join(' · ')]] : []), ['플레이 중', '판마다 달라요. 이벤트 조건에서 읽기만 하고 여기서는 못 바꿔요.']];
-
-// ── 설정(보기만)
-const block = (title, from, rows, cls = '') => h('section' + cls, {}, h('h4', {}, title, h('small', {}, from)), h('dl', {}, rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])));
-function settings(m) {
-  const a = m.about, join = (l) => l?.join(' · ');
-  return [h('p.mbone', {}, a.one), h('div.mbcols', {},
-    h('div', {},
-      block('기본', '게임 프로필', [['좋아함', join(a.likes)], ['싫어함', join(a.dislikes)], ['취미', join(a.hobbies)], ['특기', a.specialty]]),
-      block('이력', '캐릭터 바이블', [['가족', a.family], ['연습', a.training], ['합류', a.path], ['경연', a.survival]]),
-      block('경력', '영입 규칙', careerRows(m.id)), block('레벨', '판마다 달라요', levelRows(m)),
-      a.dream && h('section', {}, h('h4', {}, '첫 꿈과 지금', h('small', {}, '캐릭터 바이블')), h('p', {}, a.dream))),
-    h('div', {},
-      block('말투 · 호칭', '말투 · 캐릭터 바이블', [['버릇', a.habit], ['LINK', a.link], ['칭찬 받으면', a.praise],
-        ['매니저를', `처음 ${a.manager?.first} → 가까우면 ${a.manager?.close}`], ...(a.calls ?? []).map(([who, say]) => [`${who}에게`, say]), ['남에게', `매니저 = ${a.manager?.others}`]], '.mbwide'),
-      block('성격', '캐릭터 바이블', (a.traits ?? []).map(([k, v]) => [k.replace('적 매력', '').replace(' 매력', '').replace('핵심 ', ''), v])),
-      block('관계', '캐릭터 바이블', a.pairs ?? [])))];
 }
 
 // ── 이벤트와 이어진 값
@@ -171,50 +142,38 @@ function opened(m, s, x) {
   const sorted = [...x.see].sort((a, b) => (b.need?.n ?? -1) - (a.need?.n ?? -1));
   return h('div.mbopen', {}, reachTable(m.id, s.id),
     h('div', {}, h('h5', {}, `보는 이벤트 · 필요한 값`), useList(m, s, sorted, 'see')),
-    !s.cond && h('div', {}, h('h5', {}, `바꾸는 이벤트 · 어느 답에서 얼마`), useList(m, s, x.up, 'up')),
+    h('div', {}, h('h5', {}, `바꾸는 이벤트 · 어느 답에서 얼마`), useList(m, s, x.up, 'up')),
     (x.daySee.length > 0 || x.dayUp.length > 0) && h('details.mbday', { open: !!ui.mbDay, ontoggle: (ev) => { if (ev.target.open !== !!ui.mbDay) go({ mbDay: ev.target.open }); } },
       h('summary', {}, `그날의 멤버 · 보는 곳 ${comma(x.daySee.length)} · 바꾸는 곳 ${comma(x.dayUp.length)} (이름이 없어 위의 수에 넣지 않았어요)`),
       ui.mbDay && h('div.mbopen', {}, h('div', {}, useList(m, s, x.daySee, 'see', true)), h('div', {}, useList(m, s, x.dayUp, 'up', true)))));
 }
 function values(m) {
   const n = (l) => comma(uniq(l.map((r) => r.id)).length);
-  const levels = levelStats().map((s) => {
-    const x = rowsFor(m.id, s.id), on = ui.mbStat === s.id;
-    return h('div.mbrow' + (on ? '.on' : ''), { 'data-stat': s.id }, h('div.mbline', {},
-      h('button.mbname', { 'aria-expanded': String(on), onclick: () => go({ mbStat: on ? null : s.id, mbDay: false }) }, h('b', {}, s.name), h('span', {}, `보는 이벤트 ${n(x.see)}`), h('span', {}, '조건에서 읽기만'), icon(on ? 'chev' : 'next')),
-      h('span.mbread', { 'aria-label': `${m.name} ${s.name} 새 게임 ${s.init}` }, h('small', {}, '새 게임'), h('b', {}, String(s.init)))), on && opened(m, s, x));
-  });
   return [h('p.mbhint', {}, '처음 값은 새 게임부터 적용돼요.'),
     ...memberStats().map((s) => {
       const x = rowsFor(m.id, s.id), on = ui.mbStat === s.id;
       return h('div.mbrow' + (on ? '.on' : ''), { 'data-stat': s.id }, h('div.mbline', {},
         h('button.mbname', { 'aria-expanded': String(on), onclick: () => go({ mbStat: on ? null : s.id, mbDay: false }) }, h('b', {}, s.name), h('span', {}, `보는 이벤트 ${n(x.see)}`), h('span', {}, `바꾸는 이벤트 ${n(x.up)}`), icon(on ? 'chev' : 'next')),
         startCell(m, s)), preview(m, s, x.see), on && opened(m, s, x));
-    }), levels];
+    })];
 }
 
 // ── 아래 줄
-function bars(m, val) {
+function foot(m) {
   const events = () => { ui.q = ''; lf().old = true; /* 단추의 수는 옛 저장까지 센 것 */ Object.assign(ui, { page: '이벤트', view: 'list', f: { how: '', place: '', ch: '', who: m.id, edit: false }, peek: null, detail: false }); ui.picks.clear(); paint(); };
   const all = () => { const stat = ui.mbStat ?? 'rapport'; ui.dbSel = { ...ui.dbSel, 멤버: m.id }; ui.dbf = { ...ui.dbf, who: m.id, dir: '', place: '', week: '', amount: '', need: '' }; openItem('지표', stat); };
-  return h('footer.mbfoot', {}, !val && BARS.filter((id) => STAT.has(id)).map((id) => {
-    const s = STAT.get(id), v = startOf(id, m.id);
-    return h('button.mbbar', { 'data-stat': id, 'aria-label': `${s.name} ${v}. 이어진 이벤트 펼치기`, onclick: () => { ui.scroll.mbTo = id; go({ mbView: 'val', mbStat: id }); } },
-      h('span', {}, s.name, h('b', {}, String(v))), h('i', {}, h('u', { style: `width:${(100 * (v - s.min)) / Math.max(1, s.max - s.min)}%` })));
-  }), h('button.btn.line.mball', { onclick: all }, '지표에서 모두 보기'), h('button.btn.main', { onclick: events }, `${m.name} 이벤트 ${comma(eventCount(m.id))}`, icon('next')));
+  return h('footer.mbfoot', {}, h('button.btn.line.mball', { onclick: all }, '지표에서 모두 보기'), h('button.btn.main', { onclick: events }, `${m.name} 이벤트 ${comma(eventCount(m.id))}`, icon('next')));
 }
 
-/** 첫 팀이 아닌 인물의 설정: 게임 프로필에 있는 것만 */
-const brief = (m) => h('div.mbcols', {}, h('div', {}, block('기본', '게임 프로필', [['고향', m.hometown], ['나이', m.age ? `${m.age}세` : '아직 정하지 않았어요'], ['좋아함', m.likes?.join(' · ')], ['싫어함', m.dislikes?.join(' · ')], ['취미', m.hobbies?.join(' · ')], ['특기', m.specialty]].filter(([, v]) => v))),
-  h('div', {}, block('경력', '영입 규칙', careerRows(m.id)), block('레벨', '판마다 달라요', levelRows())));
-/** 24명 목록과 그 사람의 관계. 첫 팀이 아니면 설정도 여기서 본다 */
+/** 첫 팀의 보기 둘 */
+const views = (on) => h('div.seg', { role: 'group', 'aria-label': '보기' }, [['val', '이벤트와 이어진 값'], ['rel', '관계']].map(([k, t]) => h('button' + (k === on ? '.on' : ''), { 'aria-pressed': String(k === on), onclick: () => go({ mbView: k }) }, t)));
+/** 24명 목록과 그 사람의 관계. */
 function relation(root, m) {
   faces($(':scope > .dbtabs', root.parentElement), m);
-  const rel = m.first || ui.mbView !== 'set', key = `${m.id}.rel.${rel ? ui.relView ?? '' : 'set'}`, at = $('.cast', root)?.scrollTop ?? ui.scroll.cast ?? 0;
-  const view = (k, t) => h('button' + ((rel ? 'rel' : 'set') === k ? '.on' : ''), { 'aria-pressed': String((rel ? 'rel' : 'set') === k), onclick: () => go({ mbView: k }) }, t);
-  const scroll = h('div.mbscroll', { onscroll: () => { ui.scroll.mb = { ...ui.scroll.mb, [key]: scroll.scrollTop }; } }, rel ? relScreen(m) : brief(m)), list = castList(m);
+  const key = `${m.id}.rel.${ui.relView ?? ''}`, at = $('.cast', root)?.scrollTop ?? ui.scroll.cast ?? 0;
+  const scroll = h('div.mbscroll', { onscroll: () => { ui.scroll.mb = { ...ui.scroll.mb, [key]: scroll.scrollTop }; } }, relScreen(m)), list = castList(m);
   root.classList.remove('show');
-  root.replaceChildren(list, h('section.mbmain', {}, h('div.mbhead', {}, portrait(m.id), h('h2', {}, m.name), typesOn() && typePick(m), h('div.seg', { role: 'group', 'aria-label': '보기' }, view('set', '설정'), m.first && view('val', '이벤트와 이어진 값'), view('rel', '관계'))), scroll));
+  root.replaceChildren(list, h('section.mbmain', {}, h('div.mbhead', {}, portrait(m.id), h('h2', {}, m.name), typesOn() && typePick(m), m.first && views('rel')), scroll));
   list.scrollTop = at; scroll.scrollTop = ui.scroll.mb?.[key] ?? 0;
 }
 
@@ -223,19 +182,12 @@ function memberScreen(root) {
   const someone = CAST.find((x) => x.id === ui.dbItem) ?? CAST.find((x) => x.id === MEMBERS[0].id); ui.dbItem = someone.id;
   root.classList.toggle('rlx', !someone.first || ui.mbView === 'rel');
   if (!someone.first || ui.mbView === 'rel') return relation(root, someone);
-  const m = MEMBERS.find((x) => x.id === ui.dbItem), a = m.about, val = ui.mbView === 'val', key = `${m.id}.${val ? 'val' : 'set'}`;
+  const m = MEMBERS.find((x) => x.id === ui.dbItem), key = `${m.id}.val`;
   faces($(':scope > .dbtabs', root.parentElement), m);
-  const view = (k, t) => h('button' + ((val ? 'val' : 'set') === k ? '.on' : ''), { 'aria-pressed': String((val ? 'val' : 'set') === k), onclick: () => go({ mbView: k }) }, t);
-  const [month, day] = (a.birthday ?? '-').split('-');
-  const scroll = h('div.mbscroll', { onscroll: () => { ui.scroll.mb = { ...ui.scroll.mb, [key]: scroll.scrollTop }; } }, val ? values(m) : settings(m));
+  const scroll = h('div.mbscroll', { onscroll: () => { ui.scroll.mb = { ...ui.scroll.mb, [key]: scroll.scrollTop }; } }, values(m));
   root.classList.remove('show');
-  root.replaceChildren(art(m), h('section.mbmain' + (val ? '.val' : ''), {},
-    h('div.mbhead', {}, h('h2', {}, m.name), h('span', {}, `${m.age}세 · ${+month}월 ${+day}일 · ${a.hometown} · ${a.height}cm`), (a.concept ?? []).map((c) => h('em', {}, c)),
-      h('div.seg', { role: 'group', 'aria-label': '보기' }, view('set', '설정'), view('val', '이벤트와 이어진 값'), view('rel', '관계'))),
-    scroll, bars(m, val)));
+  root.replaceChildren(art(m), h('section.mbmain.val', {}, h('div.mbhead', {}, h('h2', {}, m.name), views('val')), scroll, foot(m)));
   scroll.scrollTop = ui.scroll.mb?.[key] ?? 0;
-  // 아래 막대에서 온 것은 그 줄로
-  if (ui.scroll.mbTo) { const row = scroll.querySelector(`.mbrow[data-stat="${ui.scroll.mbTo}"]`); delete ui.scroll.mbTo; if (row) scroll.scrollTop = row.offsetTop - scroll.offsetTop; }
 }
 
 export { effect, memberScreen };

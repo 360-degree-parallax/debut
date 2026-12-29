@@ -70,8 +70,6 @@ export function startSkills(m:Member, level:number) {
   m.progress=initialProgress(m,level);
 }
 
-/** 기준 레벨과의 비율 → 계약금(원) */
-export const feeOf=(ratio:number) => ratio<=0.90 ? 50000 : ratio>=1.15 ? 200000 : ratio>=1.05 ? 150000 : 100000;
 export function prepareCandidate(s:GameState, m:Member, seed:number) {
   const reference=teamLevel(s,true);
   const career=careerPercent[m.id] ?? 0;
@@ -87,7 +85,7 @@ export function prepareCandidate(s:GameState, m:Member, seed:number) {
   }
   // 초반 반올림(예: Lv.3 → 4)이 계약 등급을 과장하지 않도록 원래 비율 사용
   const ratio=former ? levelOf(m)/reference : Math.min(100/reference,(100+career+roll)/100);
-  m.quote={reference,career,roll,fee:feeOf(ratio),
+  m.quote={reference,career,roll,fee:ratio<=0.90 ? 50000 : ratio>=1.15 ? 200000 : ratio>=1.05 ? 150000 : 100000,
     trust:ratio>=1.15 ? 60 : 0};
 }
 export function contractBlock(s:GameState,m:Member) {
