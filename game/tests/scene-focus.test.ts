@@ -15,8 +15,8 @@ function size(path: string): [number, number] {
 }
 
 describe('새 장면 그림', () => {
-  it('표의 703장이 모두 있고 1216×832', () => {
-    expect(Object.keys(SCENE_FOCUS)).toHaveLength(703);
+  it('표의 730장이 모두 있고 1216×832', () => {
+    expect(Object.keys(SCENE_FOCUS)).toHaveLength(730);
     for (const p of Object.keys(SCENE_FOCUS)) expect([p, ...size(p)]).toEqual([p, SCENE_W, SCENE_H]);
   });
   it('첫 장면 그림은 작은 판도 같은 비율', () => {
@@ -54,18 +54,22 @@ describe('월~금 카드의 그림(DEC-419)', () => {
     expect(dayPart('live', ['T20', 'T01', 'T02'], 1)).toBe('art/day/live-T01-T02.webp'); // 그림이 두 장이 됨(DEC-430)
     expect(dayPart('choreo', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/choreo-T01-T02.webp'); // 새 그림(DEC-436)
     expect(dayPart('joint', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/joint-T02-T03.webp'); // 칸을 나눈 그림(DEC-441) 대신 둘을 그린 새 그림(DEC-447)
-    expect(dayPart('joint', ['T20', 'T01', 'T02'])).toBeUndefined();
+    expect(dayPart('joint', ['T20', 'T01', 'T02'])).toBe('art/day/joint-T01-T20.webp'); // 새 그림(DEC-450)
+    expect(dayPart('joint', ['T01', 'T02'])).toBeUndefined();
     expect(dayPart('rehearsal', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/rehearsal-T01-T03.webp');
-    expect(dayPart('rehearsal', ['T20', 'T01', 'T02'])).toBeUndefined(); // 그려진 사람이 팀에 다 있어야 함
+    expect(dayPart('rehearsal', ['T20', 'T01', 'T02'])).toBe('art/day/rehearsal-T01-T20.webp'); // 새 그림(DEC-450)
+    expect(dayPart('rehearsal', ['T01', 'T02'])).toBeUndefined(); // 그려진 사람이 팀에 다 있어야 함
     expect(dayPart('open', ['T20', 'T01', 'T02', 'T03'])).toBeUndefined();
     const four = ['T01', 'T02', 'T03', 'T20'];
     expect(dayPart('live', four, 1)).toBe('art/day/live-T01-T03.webp'); // 두 장이면 돌아가며
-    expect([4, 5].map((n) => dayPart('trip', four, n)).sort()).toEqual(['art/day/trip-T01-T03.webp', 'art/day/trip-T02-T20.webp']); // 그림이 두 장이 됨(DEC-432)
+    expect([3, 4, 5].map((n) => dayPart('trip', four, n)).sort()).toEqual(['art/day/trip-T01-T03.webp', 'art/day/trip-T02-T03.webp', 'art/day/trip-T02-T20.webp']); // 그림이 세 장이 됨(DEC-450)
     expect(dayPart('dinner', four)).toBe('art/day/dinner-T03-T20.webp'); // 둘을 그린 그림(DEC-443)
-    expect(dayPart('dinner', ['T01', 'T02', 'T03'])).toBeUndefined();
+    expect(dayPart('dinner', ['T01', 'T02', 'T03'])).toBe('art/day/dinner-T02-T03.webp'); // 새 그림(DEC-450)
+    expect(dayPart('dinner', ['T01', 'T02'])).toBeUndefined();
     expect(dayPair('free', four, 1)).toBe('art/day/free-T01-T03.webp');
     expect(dayPair('free', four, 2)).toBeUndefined(); // 한 사람 그림 차례
-    expect(dayPair('letter', four, 1)).toBeUndefined(); // 둘을 그린 그림이 없는 일
+    expect(dayPair('letter', four, 1)).toBe('art/day/letter-T02-T03.webp'); // 새 그림(DEC-450)
+    expect(dayPair('letter', ['T01', 'T02', 'T20'], 1)).toBeUndefined(); // 팀 안의 둘을 그린 그림이 없는 일
   });
   it('그림이 없는 날은 비슷한 활동에서 같은 사람들의 그림을 빌린다(DEC-444)', () => {
     const four = ['T20', 'T01', 'T02', 'T03'];

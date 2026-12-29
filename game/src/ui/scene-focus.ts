@@ -217,6 +217,14 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T02-charm03-bad')]: .53, [practice('T02-dance07-good')]: .50, [practice('T02-vocal05-bad')]: .50, [practice('T03-rap07-good')]: .45,
   [practice('T03-vocal01-bad')]: .47, [practice('T20-charm03-good')]: .52, [practice('T20-dance07-bad')]: .45, [practice('T20-lead-good')]: .50,
   [practice('T20-live-bad')]: .47,
+  // 새로 고른 그림 27장(DEC-450)
+  [day('mock-T03-T20')]: .52, [day('rehearsal-T01-T20')]: .49, [day('trip-T02-T03')]: .52, [day('dinner-T02-T03')]: .49,
+  [day('duovideo-T02-T20')]: .44, [day('escort-T02-T03')]: .50, [day('joint-T01-T20')]: .52, [day('meal-T02-T03')]: .51,
+  [day('specialty-T01-T20')]: .52, [day('letter-T02-T03')]: .52, [practice('T01-dance03-bad')]: .46, [practice('T01-vocal10-bad')]: .50,
+  [practice('T02-charm-good')]: .49, [practice('T02-charm05-mid')]: .53, [practice('T03-charm02-bad')]: .49, [practice('T03-dance04-bad')]: .42,
+  [practice('T20-dance01-bad')]: .50, [practice('T20-dance03-bad')]: .57, [practice('T20-rap06-bad')]: .48, [practice('T20-rap07-mid')]: .47,
+  [practice('T01-dance06-good')]: .51, [practice('T01-lead-bad')]: .50, [practice('T02-charm01-bad')]: .50, [practice('T02-mock-good')]: .52,
+  [practice('T02-rehearsal-bad')]: .50, [practice('T03-clinic-bad')]: .50, [practice('T03-dance08-good')]: .50,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);

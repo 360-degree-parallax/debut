@@ -45,7 +45,7 @@ function finish(s:GameState,seenIds=new Set<string>()){
 describe('그림 고르기',()=>{
   const cue=(c:Partial<Cue>):Cue=>({act:'practice',...c});
   it('받은 그림은 모두 자리표에 있고 이름이 사람 · 묶음 · 단계로 풀린다',()=>{
-    expect(files).toHaveLength(480);
+    expect(files).toHaveLength(497);
     for(const p of files){expect(p).toMatch(/^art\/practice\/T(01|02|03|20)-[a-z]+(\d\d)?-(mid|good|bad)\.webp$/);expect(SCENE_FOCUS[p],p).toBeDefined()}
   });
   it('연습하는 그림이 있으면 성공 · 실패 그림도 꼭 있다. 없는 것은 같은 사람의 같은 종목에서 빌린다(DEC-444)',()=>{
@@ -93,11 +93,11 @@ describe('그림 고르기',()=>{
 describe('연습하는 그림이 아직 없는 결과 그림(DEC-445)',()=>{
   const cue=(c:Partial<Cue>):Cue=>({act:'practice',...c});
   it('고른 연습의 성공 · 실패 그림이 있으면 연습하는 그림을 빌렸어도 그 결과를 보여 준다',()=>{
-    const n='T20-rap'+String(methodNo('rap','강약 조절')).padStart(2,'0');
+    const n='T01-charm'+String(methodNo('charm','무표정 유지')).padStart(2,'0');
     expect(has(practicePath(n,'mid'))).toBe(false);
     for(const [good,stage] of [[true,'good'],[false,'bad']] as const){
-      const r=shotsOf(['T20'],()=>cue({focus:'rap',method:'강약 조절'}),()=>good,has);
-      expect(r.before[0]!.src).toBe(practicePath('T20-rap','mid'));
+      const r=shotsOf(['T01'],()=>cue({focus:'charm',method:'무표정 유지'}),()=>good,has);
+      expect(r.before[0]!.src).toBe(practicePath('T01-charm','mid'));
       expect(r.after[0]!.src).toBe(practicePath(n,stage));
     }
   });
@@ -106,6 +106,10 @@ describe('연습하는 그림이 아직 없는 결과 그림(DEC-445)',()=>{
     expect(shotsOf(['T03','T02'],()=>cue({act:'joint',...c}),()=>true,has)).toMatchObject({before:[{src:practicePath('T03-lead','mid')},{}],after:[{},{src:practicePath('T02-lead','good')}]});
     expect(shotsOf(['T01'],()=>cue({act:'joint',...c}),()=>true,has).after[0]!.src).toBe(practicePath('T01-lead','good'));
     for(const id of ['T01','T02','T03'])for(const x of Object.values(shotsOf([id],()=>cue(c),()=>true,has)).flat())expect(x.src).not.toContain('-lead');
+  });
+  it('거울 없이 하는 날은 종목에 상관없이 그 그림의 결과가 나온다(DEC-450)',()=>{
+    for(const focus of ['dance','charm'] as const)for(const [good,stage] of [[true,'good'],[false,'bad']] as const)
+      expect(shotsOf(['T02'],()=>cue({focus,method:'거울 없이 진행'}),()=>good,has)).toMatchObject({before:[{src:practicePath('T02-team','mid')}],after:[{src:practicePath('T02-team',stage)}]});
   });
   it('받은 결과 그림은 하나도 빠짐없이 어딘가에서 나온다',()=>{
     const seen=new Set<string>();

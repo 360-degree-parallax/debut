@@ -74,10 +74,10 @@ export function resultArt(set: string, stage: 'good' | 'bad', has: Has = hasArt)
   }
   return undefined;
 }
-/** 결과 그림을 고를 때 먼저 보는 묶음: 그 일정 → 넷의 연습이면 앞에서 이끄는 그림 → 고른 연습, 고른 것이 없으면 그 종목(DEC-445). 연습하는 그림이 아직 없어도 결과 그림은 나온다 */
+/** 결과 그림을 고를 때 먼저 보는 묶음: 그 일정 → 넷의 연습이면 앞에서 이끄는 그림 → 거울 없이 하는 날은 그 그림(DEC-450) → 고른 연습, 고른 것이 없으면 그 종목(DEC-445). 연습하는 그림이 아직 없어도 결과 그림은 나온다 */
 export function wantSets(id: string, c: Cue): string[] {
   const n = c.focus ? methodNo(c.focus, c.method) : 0;
-  return [...(OWN.has(c.act) ? [`${id}-${c.act}`] : []), ...(TEAM_ACTS.has(c.act) ? [`${id}-lead`] : []), ...(c.focus ? [`${id}-${c.focus}${n ? String(n).padStart(2, '0') : ''}`] : [])];
+  return [...(OWN.has(c.act) ? [`${id}-${c.act}`] : []), ...(TEAM_ACTS.has(c.act) ? [`${id}-lead`] : []), ...(c.method === MIRROR ? [`${id}-team`] : []), ...(c.focus ? [`${id}-${c.focus}${n ? String(n).padStart(2, '0') : ''}`] : [])];
 }
 /** 그림의 차례. 성공 · 실패는 둘의 연습이 끝난 뒤에 */
 export function shotsOf(people: string[], cue: (id: string) => Cue, good: (id: string) => boolean | undefined, has: Has = hasArt): { before: Shot[]; after: Shot[] } {
