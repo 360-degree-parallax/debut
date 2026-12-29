@@ -3,6 +3,8 @@ import { expect, it } from 'vitest';
 // @ts-ignore 저장소 도구
 import { base, cut, grade, lack, part, pieces, total, weeks } from '../tools/event-tool/app/life-count.mjs';
 
+// @ts-ignore 저장소 도구
+import { stampFiles } from '../tools/event-tool/dash-data.mjs';
 const wk = (f: number[], n = 10) => (n ? { n, f, a: f, d: f, m: f[0]! + f[1]!, p: [0, 0, 0], open: 0, board: 0, chars: 0, read: 1, reply: 1, decide: 0, said: 0, done: 0, main: 0, wait: 0, busy: 0, zero: 0 }
   : { n: 0, f: [null, null], a: [null, null], d: [null, null], m: null, p: [null, null, null], open: null });
 /** 1 · 2주 [10,2] [6,0], 3주 과밀 [20,0], 4주 부족 [2,0], 5주는 아무도 못 감 */
@@ -31,4 +33,10 @@ it('편수는 한 편이 실제로 나온 비율로 나누고, 방식 수를 곱
   expect(pieces(L, 0, 0)).toEqual([0, 0]);
   expect(pieces(L, 1, 6)).toBeNull();
   expect(total(L, 'b100')).toMatchObject({ n: 16, net: 8, hold: 2, ch: [16, 0] });
+});
+it('지금 자료와 견주는 지문에 배포할 때 다시 만드는 파일을 넣지 않는다', () => {
+  const names = (stampFiles() as string[]).map((f) => f.split('/').slice(-2).join('/'));
+  expect(names).toContain('core/link-casual.ts');
+  expect(names).toContain('data/link-casual.json');
+  expect(names).not.toContain('core/reach.json');
 });
