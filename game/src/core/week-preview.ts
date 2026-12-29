@@ -106,7 +106,7 @@ function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecover
         if(!k&&!used.has(slot)){order.slot=slot;used.add(slot)}
         const res=resolveOrder(st,order,st.minute,noRng,R,'success');
         shapeTaskResult(st,res,R);
-        bandGains(res.event.deltas,res.def.id,R,partsOf(order,st.members.length));
+        bandGains(res.event.deltas,res.def.id,R,partsOf(order,st.members.length),order);
         recoveryGrowth(st,res,R);
         applyUncapped(st,res.event,R);
         duoDone(st,R,order); // 복사본에만 반영
