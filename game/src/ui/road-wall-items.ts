@@ -81,7 +81,7 @@ export function wallTiles(s: GameState, groups: RoadGroup[] = roadGroups(s)): Ti
       ...(m.id in stories ? { image: takeArt(m.id) } : { cover: at(PLACE, 1) }) });
   }
   for (const rows of practice.values()) add(Math.min(...rows.map((r) => r.day)), { kind: 'practice', key: 'practice:' + weekOf(rows[0]!.day), rows, title: T.firstPractice, cover: at(['practice-room'], 0) });
-  return spreadImages(out.sort((a, b) => a.day - b.day));
+  return spreadImages(out.sort((a, b) => a.day - b.day), PLACE.map((_, i) => at(PLACE, i)));
 }
 
 export const freshStories = (s: GameState): Episode[] => libraryFor(s).filter((e) => !s.series?.[e.id]?.done);

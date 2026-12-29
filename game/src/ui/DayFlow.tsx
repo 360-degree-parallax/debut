@@ -44,10 +44,9 @@ import {byeActive,byeDue,byeFriday,startBye,finishBye} from '../core/friday-bye'
 import {FridayBye} from './FridayBye';
 import {readAfter,afterTitle} from '../core/after-broadcast';
 import {nightExtra} from '../core/night-rhythm';
-import {eveView} from '../core/evening';
-import {EveTrace,eveChip} from './EveTrace';
+import {eveLink,eveView} from '../core/evening';
 import {openEvening,tonight} from '../core/studio-events';
-import {requestShell,useShellRequest} from './shell-nav';
+import {requestPulsePost,requestShell,useShellRequest} from './shell-nav';
 import {gateDay} from './PurchaseGate';
 import {tryStartDay} from './edition-store';
 import {DuoFull,duoFullMark,duoFullToday} from './DuoFull';
@@ -74,7 +73,6 @@ export function MondayWeek({s,run}:{s:GameState;run:Run}){
 export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{s:GameState;run:Run;onPick:(id:string)=>void;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;
   /** 첫 주 LINK 안내 · 그날 덧붙는 카드 */ guide?:ComponentChildren;after?:ComponentChildren;goRoom?:(room:string)=>void;/** 뒤로 가면 HOME으로 오는 LINK 방 */goLink?:(room:string)=>void}){
   const [week,setWeek]=useState(false);
-  const [eve,setEve]=useState(false);
   const [talk,setTalk]=useState('');
   const [review,setReview]=useState('');
   const [reaction,setReaction]=useState(false);
@@ -158,13 +156,16 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
   // DEC-378: 알림 · 「오늘 기록」 · 「하루를 마칠까요?」 창 없이 한 장에서
   const link=guide?linkPrompt(s):null;
   const showTrace=!!trace&&!trace.plain&&(asks||!story&&!after&&!moment);
-  // LINK로 온 말은 LINK 방에서 읽고 답한다. 숙소 · PULSE처럼 방이 없는 반응만 작은 창으로
+  // 멤버의 말은 LINK 방에서 읽고 답하고, 팬 글 반응은 PULSE에서 그 글을 연다
   const eveAnswered=(room:string)=>trace?.place==='link'&&trace.who===room&&trace.pick!==undefined&&!s.chat?.threads.some(t=>t.room===room&&t.status==='wait');
-  const openTrace=()=>trace?.place==='link'&&trace.who?openRoom(trace.who):setEve(true);
+  const openTrace=()=>{
+    if(trace?.place==='link'&&trace.who){run(x=>eveLink(x,R,F));openRoom(trace.who)} // eveLink: 이 밤을 옛 판에서 저장했으면 아직 톡이 없다
+    else if(trace?.post)requestPulsePost(trace.post);
+  };
   const extraTitle=story?.title??(after?afterTitle(after):moment?.title);
   const openLink=()=>{let room='';run(x=>{room=(act.t4.openLink(x) as string|null)??''});if(room)openRoom(room)};
   const items=nightItems(s,R,{asking:asking?.id,chips,blocked,
-    eve:showTrace?{label:eveChip(s,trace!),who:trace!.who,room:trace!.place==='link'?trace!.who:undefined,asks:trace!.pick===undefined&&asks,answered:trace!.pick!==undefined}:undefined,
+    eve:showTrace?{label:trace!.who?given(s,trace!.who)+' · '+trace!.name:trace!.name,who:trace!.who,room:trace!.place==='link'?trace!.who:undefined,asks:trace!.pick===undefined&&asks,answered:trace!.pick!==undefined}:undefined,
     extra:extraTitle?{title:extraTitle,resume:!!resume,asks:!!story}:undefined,
     rank:rank?rankText:undefined,
     link:link?{room:link.room,label:link.name+' · LINK '+link.open}:undefined,
@@ -201,7 +202,6 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
     {sceneFor!==null&&<TeaserSheet s={s} run={run} comeback={sceneFor} close={()=>setScene(null)}/>}
     {board&&<WeekBoard b={board} s={s} close={()=>setBoard(false)}/>}
     {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
-    {eve&&trace&&<EveTrace s={s} v={trace} run={run} close={()=>setEve(false)}/>}
     <footer class="df-foot">
       <div class="df-side">
         <button class="arc-go df-go" data-next={due?'review':story1?'link':undefined} data-stuck={stuck?.key} onClick={()=>stuck?stuck.go():next()}>{stuck?NIGHT.stop[stuck.key]:due?nightText(NIGHT.reviewGo,{이름:given(s,due.member)||'멤버'}):story1?(story1.room==='group'?NIGHT.linkGroup:nightText(NIGHT.linkGo,{이름:given(s,story1.room)||roomName(s,story1.room)})):arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>

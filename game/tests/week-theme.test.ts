@@ -10,7 +10,7 @@ import {confirmMorning,morningOpen,visitRooms} from '../src/core/morning-detail'
 import {finishIntro,missionPool,prepareMissions} from '../src/core/mission-flow';
 import {currentCard,goalPlan,goTheme,planReaches,prepareThemes,startTheme,themesOpen,themeTitle,themeLine,goalOf,dayOptions,editWeek,placeToken,planDays,planPeak} from '../src/core/week-theme';
 import {openPlan,rememberRec,swapOptions,swapToday} from '../src/core/today-swap';
-import {answerEve,eveNight,eveNote,eveView,wishDay} from '../src/core/evening';
+import {answerEve,eveLink,eveNight,evePlace,eveNote,eveView,wishDay} from '../src/core/evening';
 import {weekResult} from '../src/core/week-result';
 import {tutPick} from '../src/core/tutscene';
 import {needsChoice} from '../src/core/week-auto';
@@ -218,6 +218,26 @@ describe('저녁 반응과 다음 날',()=>{
     expect(a.studio!.wish).toBeUndefined();
     // 다음 날 바꿀 수 있고, 바꾸면 까닭 줄도 사라진다
     expect(swapToday(a,R,'dorm')).toBe('');expect(eveNote(a,R)).toBe('');
+  });
+  it('넷이 연습한 밤의 물음은 숙소 창이 아니라 그 멤버의 LINK로 오고, 거기서 답한다',()=>{
+    const s=begin(only(monday(21),'joint'),'joint');expect(swapToday(s,R,'joint')).toBe('');toNight(s);
+    const e=s.studio!.eve!,v=eveView(s,R,F)!;
+    expect(v).toMatchObject({place:'link',act:'joint',who:e.who});expect(v.options.map(o=>o.act)).toEqual(['duo','joint']);
+    const own=()=>s.chat!.threads.filter(t=>t.tpl==='eve:joint');
+    expect(own()).toHaveLength(1);expect(own()[0]).toMatchObject({id:e.chat,room:e.who});
+    expect(own()[0]!.lines.map(l=>l.text)).toEqual(v.lines);
+    // 그 밤에 옛 판으로 저장해 톡이 없던 저장도 한 번만 이어진다
+    s.chat!.threads=s.chat!.threads.filter(t=>t.id!==e.chat);delete e.chat;eveLink(s,R,F);eveLink(s,R,F);expect(own()).toHaveLength(1);
+    expect(answerEve(s,R,F,'duo')).toBe('');expect(own()[0]!.lines.some(l=>l.from==='manager')).toBe(true);
+    toMorning(s);expect(acts(s)).toContain('duo');
+  });
+  it('묻지 않는 멤버의 말은 읽기만 하는 톡이라 다른 연락을 막지 않는다',()=>{
+    for(const act of ['free','dinner','studio','photo'])expect(evePlace(act)).toBe('link');
+    const s=begin(only(monday(21),'joint'),'joint');toNight(s);
+    s.studio!.eve={day:s.day,act:'free',who:'T02'};eveLink(s,R,F);
+    const t=s.chat!.threads.at(-1)!;
+    expect(t).toMatchObject({tpl:'eve:free',room:'T02',status:'read',read:false});expect(t.lines).toHaveLength(1);
+    expect(s.studio!.eve.chat).toBeUndefined();
   });
   it('답하기 전 · 뒤에 저장하고 이어도 한 번만 반영된다',()=>{
     let s=deserialize(serialize(tuesday())) as GameState;

@@ -10,6 +10,8 @@
 .rw-scroll::-webkit-scrollbar {display:none}
 .rw-scroll>* {--u:calc(100cqh / 412)}
 .rw-col {flex:var(--g) 0 var(--w);min-width:0;display:flex;flex-direction:column;gap:4px;content-visibility:auto;contain-intrinsic-size:auto 238px auto 412px}
+/* 칸이 셋 이하: 옆으로 밀지 않고 폭을 줄여 한 화면에 모두(첫 칸이 잘린 조각으로 남지 않게) */
+.rw-few>.rw-col:not(.rw-tail) {flex-shrink:1}
 .rw-col.rw-tail {margin-left:auto;flex:0 0 max(132px,calc(188 * var(--u)))}
 .wrap.app main.tabbed .pane-me.t1 .rw-tile {position:relative;flex:1 1 0;min-height:0;width:100%;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:#1b1235;box-shadow:none;color:#fff;font:500 15px/1.35 var(--font-ko);text-align:left}
 .rw-tile>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}

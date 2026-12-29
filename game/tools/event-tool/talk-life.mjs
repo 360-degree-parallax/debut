@@ -117,7 +117,8 @@ for (const m of IDS) RL.dm.pools[m].forEach((x, i) => put({ id: 'RETURN/' + x.id
 // ── 하루 끝 한마디
 const E = data('week-themes').eve, actName = (a) => core.week_blocks.actOf(a)?.name ?? a, EV = { 상대: '상대 멤버', 종목: '그날 맞춘 종목' };
 Object.entries(E.lines).forEach(([act, by], i) => {
-  const place = E.routes[act], ch = E.choice[act], ev = 'EVE/' + act;
+  // 숙소 · 연습실 앞의 말도 게임에서는 그 멤버의 LINK로 온다(evening.ts evePlace)
+  const place = core.evening.evePlace(act), ch = E.choice[act], ev = 'EVE/' + act;
   const again = act === 'duo' ? lmSrc.match(/append\(t,\[([^\]]+)\]\[count%3\]/)[1].match(/'[^']+'/g).map((x) => x.slice(1, -1)) : [], nth = ['네 번째', '두 번째', '세 번째'];
   put({ id: ev, area: place === 'link' ? 'LINK' : '관계', lane: place === 'link' ? '공용' : '저녁 장면', sub: place === 'link' ? '하루 끝의 톡' : `하루 끝 한마디 · ${E.place[place]}`, order: i, title: `${actName(act)}, 끝나고`, kind: place === 'link' ? 'LINK' : '장면', when: '월~금 밤', who: Object.keys(by), cond: T(`그날 한 일이 ${actName(act)}`), src: 'game/data/week-themes.json',
     beats: Object.entries(by).map(([m, x]) => ({ id: m, cond: T(`${jo(given(m), '이/가')} 말을 검`.replace(/건가|승재가|도하가|준희가/, (z) => z === '건가' ? '건이' : z)), lines: [...say(NAME[m], x.ask.map((t) => txt(t, EV))), ...again.map((_, i) => (i + 1) % 3).flatMap((i) => say(NAME[m], again[i].split('|')).map((l) => [...l, `8주차까지, 같은 짝이 같은 연습을 한 밤이 ${nth[i]}일 때`]))], ask: ch?.map((o, j) => ({ id: o.act || 'none', label: o.label, fx: o.act ? [`이번 주 빈 날에 ${actName(o.act)} 넣음`] : undefined, lines: x[o.act] ? say(NAME[m], [txt(x[o.act], EV)]) : [] })) })) });

@@ -93,6 +93,8 @@
 .lkx-room:has(.lkx-tools>*) .lkx-main{padding-top:56px}
 .wrap.app.tab-chat main.tabbed .pane-chat.chat .lkx-main .chat-log{flex:1 1 0;min-height:0;margin:0;padding:4px 2px;gap:3px;background:none;color:#f6f1ff}
 .lkx-main .chat-log>:first-child{margin-top:auto}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-date.mid{margin:10px 0 4px}
+.wrap.app .lkx-main .chat-log>.brow.apart:not(:first-child){margin-top:12px}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .bub .txt{padding:5px 11px;font-size:13.5px;line-height:1.45;border:0;border-radius:13px;box-shadow:none}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .bub.them .txt{background:#2c2152;color:#f6f1ff}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .bub.me .txt{background:linear-gradient(135deg,#6a38c4,#8f55e8);color:#fff}
