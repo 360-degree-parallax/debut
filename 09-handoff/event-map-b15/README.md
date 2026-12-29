@@ -1,6 +1,6 @@
 # B15 「저 이거 맞아요?」 후속과 첫 팀 24편 · 시험과 검토 결과
 
-2026-12-29 · Claude · **초안. 게임에 넣지 않았다.** 원고와 지시는 [PR #503](https://github.com/360-degree-parallax/debut/pull/503)의 `DEBUT-next.md`를 따랐다.
+2026-12-29 · Claude · **B15는 사용자 지시로 보류(2026-12-29). 초안이고 게임에 넣지 않았다.** 원고와 지시는 [PR #503](https://github.com/360-degree-parallax/debut/pull/503)의 `DEBUT-next.md`를 따랐다.
 
 ## 1. B15 세 답과 후속 LINK
 
