@@ -73,6 +73,9 @@
 .md-act b i{width:7px;height:7px;margin:0 3px 0 9px;border:solid #d5c9ea;border-width:0 2px 2px 0;transform:rotate(-45deg)}
 .wrap.app .arc.md button.md-go{position:absolute;z-index:12;right:calc(24px*var(--k));bottom:calc(8px*var(--k));width:calc(148px*var(--k));height:max(46px,calc(46px*var(--k)));margin:0;padding:0;border:0;border-bottom:2px solid #fff;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#7142ca,#8a50e6);box-shadow:none;color:#fff;font-size:calc(16.5px*var(--k));font-weight:800;white-space:nowrap}
 @container (max-width:800px){.wrap.app .arc.md button.md-go{width:128px}}
+/* 금요일 주말 약속: 이름이 길어 글만 한 단계 작게 */
+.wrap.app .arc.md button.md-go.is-invite{font-size:calc(15px*max(1,var(--k)*.92))}
+@container (max-width:800px){.wrap.app .arc.md button.md-go.is-invite{width:136px}}
 @media (prefers-reduced-motion:reduce){.wrap.app .arc.md .md-card{transition:none}}
 /* 「바꾸기」 안의 종목 */
 .md-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}

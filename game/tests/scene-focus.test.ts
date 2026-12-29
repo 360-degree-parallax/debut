@@ -15,8 +15,8 @@ function size(path: string): [number, number] {
 }
 
 describe('새 장면 그림', () => {
-  it('표의 643장이 모두 있고 1216×832', () => {
-    expect(Object.keys(SCENE_FOCUS)).toHaveLength(643);
+  it('표의 686장이 모두 있고 1216×832', () => {
+    expect(Object.keys(SCENE_FOCUS)).toHaveLength(686);
     for (const p of Object.keys(SCENE_FOCUS)) expect([p, ...size(p)]).toEqual([p, SCENE_W, SCENE_H]);
   });
   it('첫 장면 그림은 작은 판도 같은 비율', () => {
@@ -39,7 +39,8 @@ describe('월~금 카드의 그림(DEC-419)', () => {
   it('그날 나오는 멤버와 똑같을 때만 그 그림을 씀', () => {
     expect(dayArt('lesson', ['T02'])).toBe('art/day/lesson-T02.webp');
     expect(dayArt('duovideo', ['T03', 'T02'])).toBe('art/day/duovideo-T02-T03.webp'); // 순서는 상관없음
-    expect(dayArt('lesson', ['T02', 'T03'])).toBeUndefined();
+    expect(dayArt('lesson', ['T03', 'T02'])).toBe('art/day/lesson-T02-T03.webp'); // 새 그림(DEC-447)
+    expect(dayArt('lesson', ['T02', 'T20'])).toBeUndefined();
     expect(dayArt('lesson', ['T20'])).toBe('art/day/lesson-T20.webp'); // 새 그림(DEC-432)
     expect(dayArt('specialty', ['T03'])).toBe('art/day/specialty-T03.webp'); // 새 그림(DEC-436)
     expect(dayArt('specialty', ['T20'])).toBe('art/day/specialty-T20.webp'); // 새 그림(DEC-442)
@@ -52,8 +53,9 @@ describe('월~금 카드의 그림(DEC-419)', () => {
     expect(dayPart('live', ['T20', 'T01', 'T02'])).toBe('art/day/live-T01-T20.webp');
     expect(dayPart('live', ['T20', 'T01', 'T02'], 1)).toBe('art/day/live-T01-T02.webp'); // 그림이 두 장이 됨(DEC-430)
     expect(dayPart('choreo', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/choreo-T01-T02.webp'); // 새 그림(DEC-436)
-    expect(dayPart('joint', ['T20', 'T01', 'T02', 'T03'])).toBeUndefined(); // 칸을 나눈 그림은 쓰지 않음(DEC-441)
-    expect(dayPart('rehearsal', ['T20', 'T01', 'T02', 'T03'])).toBeUndefined();
+    expect(dayPart('joint', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/joint-T02-T03.webp'); // 칸을 나눈 그림(DEC-441) 대신 둘을 그린 새 그림(DEC-447)
+    expect(dayPart('joint', ['T20', 'T01', 'T02'])).toBeUndefined();
+    expect(dayPart('rehearsal', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/rehearsal-T01-T03.webp');
     expect(dayPart('rehearsal', ['T20', 'T01', 'T02'])).toBeUndefined(); // 그려진 사람이 팀에 다 있어야 함
     expect(dayPart('open', ['T20', 'T01', 'T02', 'T03'])).toBeUndefined();
     const four = ['T01', 'T02', 'T03', 'T20'];

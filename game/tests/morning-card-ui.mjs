@@ -38,7 +38,7 @@ try {
     const { bondView } = await import('/src/core/bond-scenes.ts');
     const { pendingActivity, markSeen } = await import('/src/core/activity.ts');
     const { startBye, byeScenes } = await import('/src/core/friday-bye.ts');
-    const quiet = (s) => {
+    const quiet = (s, keep) => {
       s.incidents = s.incidents.filter((i) => i.status !== 'open');
       for (let i = 0; i < 40; i++) { const t = tutPick(s, R, s.phase === 'night' ? 'night' : 'morning'); if (!t) break; act.tut.done(s, t.id); }
       if (needsChoice(s, R) === 'morning' || s.chat?.call) act.chat.decline(s);
@@ -48,7 +48,7 @@ try {
         if (l.kind === 'bond') { const v = bondView(s); if (!v.done) act.life.bondPick(s, v.choices[0].id); act.life.bondClose(s); }
         else if (l.kind !== 'exit') act.life.seen(s, l);
       }
-      if (weekendInvite(s, R)) answerWeekend(s, R, s.day, false);
+      if (!keep && weekendInvite(s, R)) answerWeekend(s, R, s.day, false);
     };
     const monday = (day) => {
       const s = newStoryGame(3);
@@ -87,6 +87,12 @@ try {
     out.camera = serialize(put(s, 'camera'));
     out.dorm = serialize(put(s, 'dorm'));
     const n = put(s, 'choreo', { half: 'pm' }); night(n); out.night = serialize(n);
+    // 금요일 아침: 주말 약속 제안에 아직 답하지 않음. bare = 그날 일정을 비워 둔 금요일(옛 HOME)
+    const f = structuredClone(s); for (let i = 0; i < 4; i++) { night(f); act.endDay(f); quiet(f, i === 3); }
+    if (f.day !== 25 || !weekendInvite(f, R)) throw new Error('금요일 약속 없음 ' + f.day);
+    out.friday = serialize(f);
+    const b = structuredClone(f); b.studio.jobs = []; for (const k of ['plan', 'actual']) for (const x of [b.studio[k], b.studio[k]?.days]) if (x && 4 in x) x[4] = [];
+    out.bare = serialize(b);
     return out;
   });
   await make.close();
@@ -161,6 +167,15 @@ try {
     await p.locator('[data-swap-open=am]').click(); await p.locator('[data-swap-page]').waitFor(); await shot('03-swap', '[data-swap-page]');
     await p.locator('[data-focus-open]').click(); await p.locator('.md-four').waitFor(); await shot('04-focus', '.md-sheet');
     for (const [k, n] of [['solo', '05-solo'], ['lesson', '06-lesson'], ['duo', '07-duo'], ['rest', '08-rest'], ['camera', '09-camera'], ['dorm', '10-dorm']]) await see(k, n);
+    // 금요일도 같은 아침 화면. 약속에 답하면 돌아와 하루를 시작할 수 있음
+    await see('friday', '11-friday');
+    assert.equal(await p.locator('[data-morning-start]').count(), 0);
+    await p.locator('[data-morning-invite]').click(); await p.locator('[data-invite=yes]').click(); await p.locator('.ivt-theirs').waitFor(); await p.locator('.ivt-back').click();
+    await p.locator('[data-morning-start]').waitFor(); assert.equal(await p.locator('[data-morning-invite]').count(), 0); await shot('12-friday-yes', '[data-morning]');
+    // 확정한 주: 넣을 수 없는 제안을 HOME에 올리지 않음
+    p = await open('bare'); await p.locator('[data-sun-go]').waitFor(); await shot('13-bare');
+    if (await p.locator('[data-chip-more]').count()) { await p.locator('[data-chip-more]').click(); await p.locator('.sun-sheet.list').waitFor(); }
+    assert.equal(await p.locator('[data-chip=card]').count(), 0, '넣을 수 없는 제안이 보임');
   };
   for (let i = 0; i < SIZES.length; i += 3) await Promise.all(SIZES.slice(i, i + 3).map(async (x) => { await size(x); console.log(x.join('×')); }));
   assert.deepEqual(problems, []);
