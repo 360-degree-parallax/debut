@@ -121,7 +121,8 @@ function merge(part, data, get, put, old) {
   if (Object.keys(part.tags ?? {}).length || (removed.length && existsSync(join(data,'..',tagFile)))) {
     const tags = JSON.parse(get(tagFile));
     for (const [id,row] of Object.entries(part.tags ?? {})) {
-      if (!Object.hasOwn(old ?? {},id) && !Object.hasOwn(db.events,id) && !removed.includes(id)) return one('없는 이벤트 분류: '+id);
+      // 실제 반영은 oldIds()로 검사한다. 잠금 검사에서 과거 커밋을 재현할 때는 당시 색인이 없다.
+      if (old && !Object.hasOwn(old,id) && !Object.hasOwn(db.events,id) && !removed.includes(id)) return one('없는 이벤트 분류: '+id);
       if (row===null) delete tags[id];
       else if (validTags(row)) tags[id]=row;
       else return one('잘못된 콘텐츠 분류: '+id);
