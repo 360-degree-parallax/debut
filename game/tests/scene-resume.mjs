@@ -24,7 +24,7 @@ try {
   await p.goto('about:blank');
   await p.goto(url,{timeout:60000});
   await p.locator('.start-photo').waitFor({timeout:60000});
-  const ready=async()=>{await p.addStyleTag({content:'.devdock{display:none!important}'});await p.locator('.mtabs').waitFor()};
+  const ready=async()=>{await p.addStyleTag({content:'.devdock{display:none!important}'});await p.locator('.mtabs:visible, .wf4').first().waitFor()};
   const reload=async()=>{await p.reload({timeout:60000});await ready()};
   async function start(mode){
     await p.evaluate(async mode=>{

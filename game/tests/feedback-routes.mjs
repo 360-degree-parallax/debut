@@ -153,7 +153,7 @@ try {
       },mode);
       await p.reload({timeout:30000});
       await p.addStyleTag({content:'.devdock{display:none!important}'});
-      await p.locator('.mtabs').waitFor();
+      await p.locator('.mtabs:visible, .wf4').first().waitFor();
     }
     async function compare(origin) {
       await check(origin+'-review');
