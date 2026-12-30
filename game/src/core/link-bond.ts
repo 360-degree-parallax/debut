@@ -1,3 +1,4 @@
+import { exchangeScore } from './exchange';
 import type { ChatState, ChatThread } from './chat-model';
 import type { GameState } from './model';
 
@@ -27,7 +28,7 @@ export function linkBond(s: GameState, id: string) {
   if (!personal(id)) return;
   const h = { ...(s.chat?.contactHistory?.['room:' + id] ?? empty()) };
   for (const t of s.chat?.threads ?? []) if (t.room === id) add(h, t);
-  const exchange = score(h.talks * 5);
+  const exchange = exchangeScore(s,id);
   const member = s.members.some(m => m.id === id);
   if (member) {
     const rel = s.rel.mgr[id];

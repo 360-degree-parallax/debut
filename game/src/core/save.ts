@@ -1,3 +1,4 @@
+import { migrateExchange } from './exchange';
 import { restoreLevel } from './member-level';
 import firstCast from '../../data/first-cast.json';
 // 저장 · 불러오기. 버전 번호 + 변환 함수. 저장소(localStorage)는 화면 층이 맡는다.
@@ -107,7 +108,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     closeMonths(next);
     return next;
   },
-  39: (s: GameState) => { settleTeam(s); return { ...s, version: 40 }; }, // 고정 네 사람: 걸려 있던 보충 캐스팅만 닫음. 일의 기록 · 결말은 선택 칸
+  40: (s: GameState) => { settleTeam(s); return { ...s, version: 41 }; }, // 고정 네 사람: 걸려 있던 보충 캐스팅만 닫음. 일의 기록 · 결말은 선택 칸
+  39: (s) => { migrateExchange(s); return {...s,version:40}; },
   38: (s) => ({ ...s, version: 39 }), // LINK 대화 정리 시 누적 기록 생성
   37: (s) => ({...s,version:38}), // 팀 운영 기록은 처음 사용할 때 생성
   36: (s) => ({ ...s, version: 37 }), // 목표 카드 · 저녁 반응 · 주간 결과는 모두 선택 칸(DEC-338). 이미 고른 목표와 확정한 일정은 그대로 이어 씀

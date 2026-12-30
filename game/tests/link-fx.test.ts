@@ -1,3 +1,4 @@
+import { earn, settleChat, exchangeScore } from '../src/core/exchange';
 import { archiveContact, linkBond } from '../src/core/link-bond';
 // LINK 답장 효과(DEC-198): 답한 말풍선에 공개 값 차이가 남고, 단계 축하는 한 번만.
 import { describe, expect, it } from 'vitest';
@@ -72,19 +73,64 @@ it('개인방 교류도는 대화 완료 후 올라가고 정리 · 저장 뒤�
   const { st, id } = open();
   const ch = ensureChat(st);
   const before = linkBond(st, id);
+  earn(st,'ceo','work'); earn(st,'ceo','first');
   const ceo = linkBond(st, 'ceo')!;
   const line = withReplyFx(st, 'ceo', () => {
     ch.threads.push({ id:'probe', kind:'outsider', room:'ceo', tpl:'probe', members:[], at:1,
       lines:[{ at:1, from:'manager', text:'…', tone:'warm' }], turn:-1, status:'done', read:true, chosen:[], vars:{} });
   });
-  expect(line!.fx!.bits).toContainEqual({id:'ceo', k:'e', d:5});
+  expect(line!.fx!.bits).toContainEqual({id:'ceo', k:'e', d:1});
   const after = linkBond(st, 'ceo')!;
   expect(after.chemi).toBeGreaterThan(ceo.chemi);
   expect(after.guard).toBeLessThan(ceo.guard);
   expect(linkBond(st, id)).toEqual(before);
   expect(linkBond(st, 'group')).toBeUndefined();
+  settleChat(st); settleChat(st);
   archiveContact(ch, ch.threads.pop()!);
   expect(linkBond(deserialize(serialize(st)), 'ceo')).toEqual(after);
   sendFirst(st, id, 'hi', R);
-  expect(linkBond(st,id)!.exchange).toBe(before!.exchange + 5);
+  expect(linkBond(st,id)!.exchange).toBe(before!.exchange);
+});
+
+it('일반 교류는 하루 1점, 외출과 관계 사건 별도, 50과 80에서 감쇠',()=>{
+  const {st,id}=open();
+  for(const k of ['group','first','reply','escort','interview','work','call'] as const) earn(st,id,k);
+  expect(exchangeScore(st,id)).toBe(1);
+  earn(st,id,'outing'); earn(st,id,'story');
+  expect(exchangeScore(st,id)).toBe(4);
+  st.day+=7;
+  earn(st,id,'call');
+  expect(exchangeScore(st,id)).toBe(5);
+  for(let i=0;i<45;i++) earn(st,id,'story');
+  expect(exchangeScore(st,id)).toBe(80);
+  for(let i=0;i<5;i++) earn(st,id,'story');
+  expect(exchangeScore(st,id)).toBe(84);
+  for(let i=0;i<50;i++) earn(st,id,'story');
+  expect(exchangeScore(st,id)).toBe(100);
+});
+
+it('반복 교류 주간 한도와 먼저 연락하기, 저장 전후 소수점',()=>{
+  const {st,id}=open();
+  for(let i=0;i<2;i++){
+    earn(st,id,'interview');
+    st.day++;
+  }
+  expect(exchangeScore(st,id)).toBe(1);
+  earn(st,id,'first');
+  expect(exchangeScore(st,id)).toBe(1);
+  const back=deserialize(serialize(st));
+  back.day=7;
+  earn(back,id,'interview');
+  expect(exchangeScore(back,id)).toBe(2);
+});
+
+it('39판 대화 누계는 새 단위로 한 번만 환산한다',()=>{
+  const {st,id}=open();
+  const ch=ensureChat(st);
+  ch.contactHistory={['room:'+id]:{talks:10,warm:0,hurt:0,distant:0}};
+  const old=JSON.parse(serialize(st));
+  old.version=39;
+  const migrated=deserialize(JSON.stringify(old));
+  expect(exchangeScore(migrated,id)).toBe(2);
+  expect(exchangeScore(deserialize(serialize(migrated)),id)).toBe(2);
 });
