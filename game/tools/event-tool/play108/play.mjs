@@ -87,7 +87,7 @@ const size = (lines) => lines.reduce((n, l) => n + (l.text?.length ?? 0), 0);
 export function run(M, P, catalog, way, seed, until = DAYS, { record = true, marks = null } = {}) {
   M = { ...M, WAY: guide };
   const game = P.newGame(M, seed, 'rand'); game.d.way = way; game.d.seed = seed;
-  const found = new Map(), used = new Set(), start = Date.now(), days = []; const hits = {}; let noted = [], last = '', heardAt = '', debut = null, left = [];
+  const found = new Map(), used = new Set(), start = Date.now(), days = [], cash = []; const hits = {}; let noted = [], last = '', heardAt = '', debut = null, left = [];
   const put = (id, make) => { let x = found.get(id); if (!x) { x = make(); if (!x) return null; x.again = used.has(x.key) ? 1 : 0; used.add(x.key); found.set(id, x); } return x; };
   const heard = record && marks ? ears(marks) : null; // 게임이 본 기록을 안 남기는 원고는 저장에 남은 글로 찾는다
   const say = (text) => '#' + hash(text.replace(NAMES, '○')).toString(36); // 이름만 바뀐 글은 같은 글로 본다
@@ -124,7 +124,7 @@ export function run(M, P, catalog, way, seed, until = DAYS, { record = true, mar
     if (days.length <= s.day) {
       while (days.length <= s.day) days.push(null);
       const age = s.company.debutDay == null ? null : s.day - s.company.debutDay; debut ??= s.company.debutDay ?? null;
-      left = s.members.map((m) => m.id); days[s.day] = [s.activity?.phase ?? (age === null ? 'pre' : 'gap'), (s.chat?.threads ?? []).filter((t) => t.status === 'wait' && t.at <= now).length, left.length];
+      left = s.members.map((m) => m.id); cash[s.day] = s.company.balance; days[s.day] = [s.activity?.phase ?? (age === null ? 'pre' : 'gap'), (s.chat?.threads ?? []).filter((t) => t.status === 'wait' && t.at <= now).length, left.length];
     }
     if (s.phase === 'night' || s.phase === 'morning') for (const r of M.POST.rawPostRows(s, M.G.R)) {
       if (r.kind === 'incident' || r.senderKind === 'system') continue;
@@ -137,6 +137,6 @@ export function run(M, P, catalog, way, seed, until = DAYS, { record = true, mar
   globalThis.__noted = undefined;
   const rows = [...found.values()].map((x) => [x.day, x.min, x.ch, x.key, x.who.join(' '), x.n, x.c, x.ask, x.done, x.again, x.main, x.room, x.open ?? null]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const { s } = game, over = out.problems.length ? '멈춤' : s.day >= until ? '끝까지' : '일찍 끝남';
-  return { way, seed, end: s.day, state: over, why: out.problems.slice(-2), debut, members: left, ms: Date.now() - start, tally: out.n, hits, taps: heard?.found ?? {}, fin: { chart: s.activity ? { ...s.activity.stats, ranks: s.activity.ranks.map((r) => r.rank) } : null, balance: s.company.balance, fandom: s.group?.fandom ?? 0, rel: Object.fromEntries(s.members.map((m) => [m.id, s.rel.mgr[m.id]])), mental: Object.fromEntries(s.members.map((m) => [m.id, Math.round(m.state.mental)])), skills: s.members.reduce((n, m) => n + Object.values(m.skills).reduce((a, b) => a + b, 0), 0) }, evals: (s.opening?.evals ?? []).map((e) => ({ ...e, seen: undefined })), days, rows, save: hash(M.SAVE.serialize(Object.assign(s, { lastReal: 0 }))) };
+  return { way, seed, end: s.day, state: over, why: out.problems.slice(-2), debut, members: left, ms: Date.now() - start, tally: out.n, hits, taps: heard?.found ?? {}, cash: { days: cash, months: s.cashMonths ?? [], labels: s.cashLabels ?? [] }, path: s.path ?? null, fin: { chart: s.activity ? { ...s.activity.stats, ranks: s.activity.ranks.map((r) => r.rank) } : null, balance: s.company.balance, fandom: s.group?.fandom ?? 0, rel: Object.fromEntries(s.members.map((m) => [m.id, s.rel.mgr[m.id]])), mental: Object.fromEntries(s.members.map((m) => [m.id, Math.round(m.state.mental)])), skills: s.members.reduce((n, m) => n + Object.values(m.skills).reduce((a, b) => a + b, 0), 0) }, evals: (s.opening?.evals ?? []).map((e) => ({ ...e, seen: undefined })), days, rows, save: hash(M.SAVE.serialize(Object.assign(s, { lastReal: 0 }))) };
 }
 export { SEEDS };

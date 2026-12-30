@@ -1,5 +1,7 @@
 // 본편 장면의 자리 · 순서 · 시각 · 답을 지키는 규칙(옛 배치 문법에서 이어 온 것), 그리고 지금 자료를 첫날부터 8주까지 실제로 읽기.
 // 규칙은 고정 자료(fixtures/event-plan.json)를 일부러 어겨 보고, 읽기는 지금의 data/event-days.json 그대로 한다(pinPlan을 쓰지 않는다).
+import art from '../data/dialogue-art.json';
+import vnArt from '../data/vn-art.json';
 import { expect, it } from 'vitest';
 // @ts-ignore 툴과 함께 쓰는 규칙
 import { AFTER, check, LOCK, SCENES } from '../tools/event-tool/check-db.mjs';
@@ -140,7 +142,7 @@ it('지금 자료: 고친 장면에 글이 남아 있고, 새 장면의 배경 �
     const v = sceneScript(s, sc);
     expect(v.lines.map(lineText).filter((t) => t.trim()), id).not.toEqual([]);
   }
-  for (const [id, e] of Object.entries(made)) if (e.art) expect(existsSync(new URL(`../public/art/${e.art}.webp`, import.meta.url)), `${id} ${e.art}`).toBe(true);
+  for (const [id, e] of Object.entries(made)) if (e.art) { const bg = (art.backgrounds as Any)[(vnArt.scenes as Any)[e.art]?.bg]; expect(!!bg && existsSync(new URL(`../public/${bg.asset}`, import.meta.url)), `${id} ${e.art}`).toBe(true); } // art = vn-art.json의 장면 이름
 });
 
 // ── 지금 배치를 첫날부터 8주까지 실제로 읽는다 ──

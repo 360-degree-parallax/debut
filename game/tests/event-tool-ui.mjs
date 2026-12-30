@@ -284,14 +284,14 @@ try {
     assert.ok((await titles()).includes('기간 이야기') && !(await titles()).includes('조건 붙은 메인')); assert.ok(!(await listed('조건 붙은 메인')));
     assert.equal(await p.locator('.items button .tag:not(.br-period):not(.k-지표)').count(), 0);
     await shot('lane-filter');
-    await only.selectOption({ label: '조건' }); assert.ok((await titles()).includes('언젠가 이야기') && !(await titles()).includes('기간 이야기')); assert.ok(!(await listed('기간 이야기')));
+    await only.selectOption({ label: '조건' }); assert.ok(await listed('언젠가 이야기') && !(await titles()).includes('기간 이야기')); assert.ok(!(await listed('기간 이야기')));
     await only.selectOption({ label: '메인' }); assert.ok((await titles()).includes('조건 붙은 메인') && !(await titles()).includes('언젠가 이야기')); assert.ok(!(await listed('언젠가 이야기')));
 
     // 본편 맵: 기간은 걸치는 주마다, 기한 없는 조건은 한 곳에. 시간표에는 메인만
     await by('플로우').click();
     await p.evaluate(() => { TOOL.toMap('본편'); for (const k of ['본편|2주', '본편|3주', '본편|조건이 맞는 날']) TOOL.ui.open.add(k); TOOL.go('e.m'); });
     await p.keyboard.press('Escape');
-    const faint = await p.evaluate(() => [...TOOL.nodes.values()].filter((n) => n.faint && n.t === 'ev').map((n) => n.k));
+    const faint = await p.evaluate(() => [...TOOL.nodes.values()].filter((n) => n.faint && n.t === 'ev').map((n) => n.k).filter((k) => !TOOL.DATA.db.events[k.split('>')[1]])); // 게임에 이미 있는 이벤트는 빼고 이 시험이 만든 것만
     assert.deepEqual(faint.sort(), ['본편|2주|~>e.p', '본편|3주|~>e.p', '본편|조건이 맞는 날>e.c']);
     await p.evaluate(() => TOOL.go('e.p')); // 다른 맵의 것은 그 맵으로
     assert.equal(await p.evaluate(() => TOOL.ui.map), 'm.t');
@@ -301,20 +301,22 @@ try {
 
     // 본편에 놓아 둔 기간 이벤트도 흐린 가지. 끌어서 옮겨도 기간 길이는 지킨다
     await seed({ 'e.p': one('기간 이야기') }, { 'e.p': { map: '본편', lane: '2주', sub: '화', order: 10, day: 8, until: 11, spot: 'night' } });
-    await p.evaluate(() => TOOL.go('e.p'));
+    await p.evaluate(() => { TOOL.ui.open.delete('본편|조건이 맞는 날'); TOOL.go('e.p'); }); // 다 본 가지는 접는다
     assert.equal(await p.locator('.n.ev.faint.sel').count(), 1);
     assert.equal(await p.locator('.n.ev.sel:not(.faint)').count(), 0);
     await p.keyboard.press('Escape');
     await p.evaluate(() => TOOL.fit(1, .55)); await shot('lane-map');
     await p.mouse.move(700, 400); await p.mouse.wheel(0, 240); // 끌 자리가 가장자리(맵이 밀리는 곳)를 벗어나게
-    const from = await p.locator('.n.ev.faint').first().boundingBox(), slot = await p.evaluate(() => { const n = [...TOOL.nodes.values()].find((x) => x.t === 'add' && x.at.lane === '2주' && x.at.sub === '수'), b = n.el.getBoundingClientRect(); return { x: b.x, y: b.y }; });
+    const from = await p.locator('.n.ev.faint', { hasText: '기간 이야기' }).first().boundingBox(), slot = await p.evaluate(() => { const n = [...TOOL.nodes.values()].find((x) => x.t === 'add' && x.at.lane === '2주' && x.at.sub === '수'), b = n.el.getBoundingClientRect(); return { x: b.x, y: b.y }; });
     await p.mouse.move(from.x + 30, from.y + 15); await p.mouse.down(); await p.mouse.move(from.x + 30, from.y + 30, { steps: 3 }); await p.mouse.move(slot.x + 20, slot.y - 6, { steps: 10 });
     await p.waitForFunction(() => document.querySelector('.n.gap')); await p.mouse.up();
     assert.match(await p.locator('.toast').textContent(), /옮겼어요/);
     assert.deepEqual([(await day()).day, (await day()).until, (await day()).sub], [9, 12, '수']);
     await p.keyboard.press('Control+z'); assert.deepEqual([(await day()).day, (await day()).until], [8, 11]);
     // 날이 없는(조건) 이벤트를 시간표에 놓으면 메인이 된다
-    await seed({ 'e.p': one('언젠가 이야기') }, { 'e.p': at });
+    // 게임에 이미 있는 조건 이벤트는 이 시험에서만 지운 것으로 둔다. 많으면 시간표가 화면 밖으로 밀려 한 번에 못 끈다
+    const gone = await p.evaluate(() => Object.fromEntries(Object.keys(TOOL.DATA.db.events).map((id) => [id, null])));
+    await seed({ ...gone, 'e.p': one('언젠가 이야기') }, { ...gone, 'e.p': at });
     await p.evaluate(() => { TOOL.toMap('본편'); for (const k of ['본편|2주', '본편|조건이 맞는 날']) TOOL.ui.open.add(k); TOOL.toMap('본편'); for (const k of ['본편|2주', '본편|조건이 맞는 날']) TOOL.ui.open.add(k); TOOL.setView('list'); TOOL.setView('map'); TOOL.fit(1, .55); }); await p.mouse.move(700, 400); await p.mouse.wheel(0, 240);
     const card = await p.locator('.n.ev.faint', { hasText: '언젠가 이야기' }).first().boundingBox(), slot2 = await p.evaluate(() => { const n = [...TOOL.nodes.values()].find((x) => x.t === 'add' && x.at.lane === '2주' && x.at.sub === '수'), b = n.el.getBoundingClientRect(); return { x: b.x, y: b.y }; });
     await p.mouse.move(card.x + 30, card.y + 15); await p.mouse.down(); await p.mouse.move(card.x + 30, card.y + 30, { steps: 3 }); await p.mouse.move(slot2.x + 20, slot2.y - 6, { steps: 10 });

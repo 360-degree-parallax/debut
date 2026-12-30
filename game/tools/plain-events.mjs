@@ -3,9 +3,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+// 팀 밖의 사람을 처음 만나는 것(stage 0)은 몇 주차인지가 조건이고 다른 이벤트가 가리키므로 남긴다(tests/setup-bond.ts와 같은 기준)
+const TEAM = ['T01', 'T02', 'T03', 'T20'];
 const DB = resolve(import.meta.dirname, '../data/event-db.json');
 export default function plainEvents() {
-  const ids = Object.entries(JSON.parse(readFileSync(DB, 'utf8')).events).filter(([, e]) => e.bond).map(([id]) => id);
+  const ids = Object.entries(JSON.parse(readFileSync(DB, 'utf8')).events).filter(([, e]) => e.bond && (e.bond.stage > 0 || TEAM.includes(e.bond.who))).map(([id]) => id);
   return {
     name: 'plain-events', enforce: 'pre',
     transform(code, id) {

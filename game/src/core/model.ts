@@ -347,6 +347,10 @@ export interface GameState {
   oneSong?: import('./one-song').Bookmark;
   /** DEC-222 마무리 화면에서 어디까지 봤는지(선택 칸). */
   finale?: import('./finale').FinaleState;
+  /** 끝낸 일의 기록(여섯 분야의 실적 · 사건 기록). 없으면 아직 적은 것이 없음 */
+  path?: import('./path').PathState;
+  /** 팀 밖에서 만난 사람. 팀 명단과 따로 둔다 */
+  outside?: Record<string, import('./outside').Outsider>;
   weeklyRecord?: import("./weekly-record").WeeklyRecord;
   company: {
     name: string; balance: number; trust: number; tier: string; ceoStyle: string; // 잔고(DEC-058) · 신임(이름 가안, C1)

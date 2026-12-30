@@ -53,6 +53,7 @@ import { phaseFits } from './story-phase';
 import { eveNight } from './evening';
 import { practiceNight } from './member-practice';
 import { pairNight } from './pair-practice';
+import { isOutsider, outsideName } from './outside';
 
 // ── 데이터 타입 ─────────────────────────────────────
 export type Style = 'f' | 'd' | 'e' | 'p'; // 격식 · 직설 · 표현 · 유희 변형(화법 축, 이름은 화면에 안 나옴)
@@ -516,6 +517,7 @@ export const roomName = (st: GameState, room: string): string => {
   if (st.members.some((m) => m.id === room)) return nameOf(st, room);
   const [k, id] = room.split(':') as [string, string | undefined];
   if (k === 'alumni') return st.alumni?.people.find((p) => p.id === id)?.name ?? '떠난 멤버'; // DEC-098
+  if(!id&&isOutsider(st,k))return outsideName(k)!;
   if(Object.hasOwn(contactNames,k))return contactNames[k]!;
   const n = k === 'oldgroup' ? '옛 연습생 단톡' : CHAT.rooms[k] ?? k;
   return id ? render(n, { 이름: nameOf(st, id) || '멤버' }) ?? n : n;

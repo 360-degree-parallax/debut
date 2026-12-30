@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-30 · Claude · `claude/work-log-11` · PR 준비 중 · 병합될 때 적용. M4 · M5 데뷔 뒤에 답에 따라 갈리는 장면이 늘고, 끝낸 일이 저장에 남는다([DEC-472](06-decisions/decision-log.md)). 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 13주부터 세 갈림길 가운데 하나를 끝까지 겪고 답이 이어지는지 보기.
+
 2026-12-30 · Claude · `claude/character-editor-10` · [#537](https://github.com/360-degree-parallax/debut/pull/537) · 병합될 때 적용. 이벤트맵 인물 명부(제작 도구). 게임 화면 · 규칙 · 원본 값은 그대로라 M1~M5 판정과 합계 유지. 다음 검수는 병합 뒤 실제 변경 한 건을 GitHub 저장으로 넣어 보기.
 
 2026-12-30 · Claude · `claude/pair-training-9` · [#535](https://github.com/360-degree-parallax/debut/pull/535) · 병합될 때 적용. M2~M5 사이가 틀어진 둘은 합동 연습 성장이 줄고, TEAM 관계에 갈등으로 보인다. 맞는 훈련은 트레이너가 알려 준다([DEC-471](06-decisions/decision-log.md)). 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 갈등이 생긴 뒤 푸는 길을 스스로 찾는지, 맞는 훈련을 안 뒤 일정이 한쪽으로 쏠리는지.

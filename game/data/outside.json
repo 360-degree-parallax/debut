@@ -1,0 +1,14 @@
+{
+ "status": "초안",
+ "_todo": "처음 관계 값은 사용자 확인 전이에요.",
+ "_about": "팀 밖의 20명. 팀 편성 · 급여 · 계약에는 들어가지 않고, 만나서 연락처를 받은 사람만 LINK에 나와요. 만나는 장면은 endings.json works의 link로 이어요.",
+ "start": { "chemi": 20, "rapport": 20, "guard": 40 },
+ "stages": [ { "name": "아는 사람", "min": 0 }, { "name": "편한 사이", "min": 32 }, { "name": "먼저 연락하는 사이", "min": 48 } ],
+ "people": {
+  "T04": { "team": "NHF" }, "T06": { "team": "NHF" }, "T09": { "team": "NHF" }, "T10": { "team": "NHF" }, "T14": { "team": "NHF" },
+  "T07": { "team": "ALT+1" }, "T18": { "team": "ALT+1" }, "T21": { "team": "ALT+1" }, "T24": { "team": "ALT+1" },
+  "T05": { "team": "런 온 레드" }, "T13": { "team": "런 온 레드" }, "T17": { "team": "런 온 레드" },
+  "T08": { "team": "±0" }, "T23": { "team": "±0" },
+  "T11": { "team": "연습생" }, "T12": { "team": "연습생" }, "T15": { "team": "연습생" }, "T16": { "team": "연습생" }, "T19": { "team": "연습생" }, "T22": { "team": "연습생" }
+ }
+}

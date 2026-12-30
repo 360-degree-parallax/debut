@@ -1,3 +1,4 @@
+import { recordEvent } from './path';
 import { reach } from './reach';
 // 「봤다 · 골랐다」 기록과 조건. 이벤트 id는 이벤트 툴의 것과 같다(TUT/d1.greet · INC/sick · e.k3x9a).
 import rules from '../../config/rules.json';
@@ -52,6 +53,7 @@ export function note(s: GameState, R: Rules, ev: string, ans?: string, beat = 'm
     seen[ev + '#main'] = s.day;
     if (ans !== undefined) seen[ev + '#main=' + ans] = s.day;
   }
+  recordEvent(s, ev, ans);
   if (recordOnly) return [];
   const key = ans ?? '';
   const local = markOf(ev, beat)?.fx?.[key];

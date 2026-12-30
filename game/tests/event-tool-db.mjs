@@ -76,6 +76,7 @@ try {
 
     // 새 지표: 잘못은 그 칸 바로 아래, 만들기는 막힘, 만들기 전에는 아무것도 안 남는다
     const under = async (key) => (await panel.locator(`.err[data-for="${key}"]`).textContent());
+    const had = await p.locator('.items button[data-id^="v."]').count();
     await by('새 지표').click();
     assert.ok(await by('만들기').isDisabled());
     await by('이름', 'textbox').fill('신뢰도'); assert.match(await under('name'), /이미 있어요/);
@@ -88,7 +89,7 @@ try {
     await panel.getByLabel('남도하 처음 값', { exact: true }).fill('-1'); assert.equal(await under('T03'), '0~100 안으로'); assert.ok(await by('만들기').isDisabled());
     await panel.getByLabel('남도하 처음 값', { exact: true }).fill('55');
     await by('설명', 'textbox').fill('녹음실에서 쌓는 감각'); await panel.getByLabel('분류').selectOption('퍼포먼스');
-    assert.deepEqual([(await mine()).stats, await p.locator('.items button[data-id^="v."]').count()], [{}, 0]);
+    assert.deepEqual([(await mine()).stats, await p.locator('.items button[data-id^="v."]').count()], [{}, had]);
     await by('만들기').click();
     const [id, made] = Object.entries((await mine()).stats)[0];
     assert.deepEqual(made, { name: '녹음 감각', who: 'member', type: 'num', init: 30, min: 0, max: 100, desc: '녹음실에서 쌓는 감각', group: '퍼포먼스' });
@@ -117,7 +118,7 @@ try {
   {
     const old = JSON.stringify({ stats: { 'v.old': { name: '녹음 결과', who: 'member', type: 'num', init: 4, min: 0, max: 9 } }, start: { T02: { 'v.old': 7 } } });
     const { c, p, by } = await open(1363, 800, {}, old);
-    await toStat(by); await by('직접 만든 것 1').click(); await p.locator('.items button[data-id="v.old"]').click();
+    await toStat(by); await p.getByRole('button', { name: /^직접 만든 것 [1-9]/ }).click(); await p.locator('.items button[data-id="v.old"]').click();
     assert.equal(await p.getByLabel('진태건 처음 값', { exact: true }).inputValue(), '7');
     assert.equal(await p.getByLabel('표승재 처음 값', { exact: true }).inputValue(), '4');
     await by('고치기').click(); assert.equal(await p.locator('.dbpanel').getByLabel('분류').inputValue(), '');

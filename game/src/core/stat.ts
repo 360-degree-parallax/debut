@@ -9,9 +9,11 @@ import { ensureTrack } from './idol';
 import { REL_LABEL, SKILL_LABEL, STATE_LABEL } from './labels';
 import { APT_NAME, SKILL_NAME } from './manager';
 import { clamp, type GameState, type SkillId } from './model';
+import { isOutsider, meet, outsideRel } from './outside';
 import { points } from './points';
 import { reclassify } from './relations';
 import { hashStr, Rng } from './rng';
+import { storyWeek, WEEK_STAT } from './story-week';
 
 export interface StatDef { name: string; who: 'team' | 'member'; type: 'num' | 'flag'; init: number; min: number; max: number; desc?: string; group?: string }
 export type Val = number | { rand: [number, number] } | { stat: string; who: string };
@@ -54,7 +56,7 @@ export const defOf = (k: string): StatDef | undefined => DB.stats[k];
 export const eventOf = (id: string): EventDef | undefined => expandOne(DB.events, id);
 /** 씨앗은 s.rng를 읽기만 한다. 이벤트가 난수를 써도 뒤의 연습 · 손패는 달라지지 않는다 */
 /** 툴에서 만든 매니저와의 관계 이벤트를 마지막으로 본 날. 없으면 -99 */
-export const lastBond = (s: GameState): number => Math.max(-99, ...Object.entries(s.story?.seen ?? {}).filter(([id]) => DB.events[id]?.bond).map(([, day]) => day));
+export const lastBond = (s: GameState): number => Math.max(-99, ...Object.entries(s.story?.seen ?? {}).filter(([id]) => { const b = DB.events[id]?.bond; return b && !isOutsider(s, b.who); }).map(([, day]) => day));
 export const storyOf = (s: GameState): StoryState => (s.story ??= { rng: hashStr(`story:${s.rng}:${s.day}`), vars: {}, seen: {}, runs: {}, due: [] });
 
 /** 있던 지표가 들어 있는 칸. 숨긴 값(신임 · 양심 …)과 떠난 멤버는 없는 것으로 본다 */
@@ -62,6 +64,7 @@ function box(s: GameState, who: string, k: string): Record<string, number> | und
   const m = mem(s, who);
   const b = who === 'team' ? k in GROUP && s.group : who === 'company' ? k === 'balance' && s.company
     : who === 'manager' ? (k in APT_NAME ? s.manager.apt : k in SKILL_NAME && s.manager.xp)
+    : !m && k in REL_LABEL && isOutsider(s, who) ? outsideRel(s, who)
     : m && (k in REL_LABEL ? s.rel.mgr[who] : k in STATE_LABEL ? m.state : k in SKILL_LABEL && m.skills);
   return (b || undefined) as Record<string, number> | undefined;
 }
@@ -76,10 +79,11 @@ function fit(s: GameState, who: string, k: string, v: number): number {
 }
 
 // 레벨은 조건 전용. 파생값을 story.vars에 복사하지 않는다.
-const levelKey = (k:string) => k==='memberLevel' || k==='memberXp' || k==='teamLevel';
+const levelKey = (k:string) => k==='memberLevel' || k==='memberXp' || k==='teamLevel' || k===WEEK_STAT;
 /** 조건과 견줄 값. 팀 기준 레벨은 평균이라 39.75가 40을 넘기지 않게 그대로 두고, 나머지는 화면처럼 정수로 */
 export const exact = (k: string, v: number): number => k === 'teamLevel' ? v : Math.round(v);
 export function read(s: GameState, who: string, k: string): number | undefined {
+  if (k===WEEK_STAT) return who==='team' ? storyWeek(s) : undefined;
   if (k==='teamLevel') return who==='team' && s.members.length ? teamLevel(s) : undefined;
   if (k==='memberLevel' || k==='memberXp') {
     const m=mem(s,who);
@@ -102,8 +106,8 @@ export function write(s: GameState, R: Rules, who: string, k: string, v: number)
     id: `story:${s.processed.length}`, day: s.day, minute: s.minute, kind: 'story', contacts: [], memories: [],
     deltas: [skill ? { kind: 'skill', member: who, skill: k as SkillId, by } : { kind: 'company', key: 'balance', by, cat: '이벤트' }],
   }, R);
-  else box(s, who, k)![k] = now;
-  if (k in REL_LABEL && !d) {
+  else (mem(s, who) || !isOutsider(s, who) ? box(s, who, k)! : meet(s, who).rel as unknown as Record<string, number>)[k] = now;
+  if (k in REL_LABEL && !d && mem(s, who)) {
     if (k === 'guard' && by > 0) s.rel.mgr[who]!.guardUpDay = s.day;
     reclassify(s, R);
   }
@@ -148,7 +152,7 @@ export function applySets(s: GameState, R: Rules, sets: StatSet[], label: string
 /** 새 게임의 시작값. 새 지표의 처음 값도 적어 두어, 나중에 표를 고쳐도 하던 판은 그대로다. 프롤로그의 답이 먼저 바꾼 만큼은 얹는다 */
 export function startValues(s: GameState, R: Rules): void {
   const stats = Object.entries(DB.stats), start = Object.entries(DB.start);
-  for (const [k, d] of stats) for (const who of d.who === 'team' ? ['team'] : s.members.map((m) => m.id))
+  for (const [k, d] of stats) if (!levelKey(k)) for (const who of d.who === 'team' ? ['team'] : s.members.map((m) => m.id))
     storyOf(s).vars[varKey(d, who, k)] = fit(s, who, k, (DB.start[who]?.[k] ?? d.init) + read(s, who, k)! - d.init);
   for (const [who, row] of start) {
     for (const [k, v] of Object.entries(row)) {

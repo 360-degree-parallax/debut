@@ -17,6 +17,8 @@ import { go, toMap } from './map.mjs';
 import { COL, oddsBar, seatForm, warnCond, why } from './panel.mjs';
 import { atForm } from './move-at.mjs';
 import { copyEvent, dropEvent, openItem } from './database.mjs';
+import { openField } from './db-set.mjs';
+import { FIELDS } from './fields.mjs';
 import { paint, repaint } from './frame.mjs';
 import { playReal } from './changes.mjs';
 import { putFx, quickFx } from './list-fx.mjs';
@@ -183,7 +185,12 @@ function changeKind(e, k) {
   if (k === 'PULSE' && first && !isMember(first.who)) first.who = e.for ? 'me' : lead.id; // 첫 글은 멤버가 쓴다
 }
 /** inPane = 목록의 오른쪽 칸: 제목 · 때는 칸이 이미 보여 준다 */
-function eventPage(id, inPane) { const v = EV.get(id); return v.own ? ownPage(v, inPane) : oldPage(v, inPane); }
+function eventPage(id, inPane) {
+  const v = EV.get(id), page = v.own ? ownPage(v, inPane) : oldPage(v, inPane), works = DATA.workLinks[id];
+  // 이 이벤트가 끝나면 남는 기록. 누르면 데이터베이스 〉 운영 〉 사건 기록의 그 칸으로
+  if (works) page.append(h('section.setsec', {}, h('h3', {}, '남는 기록'), h('div.epair', { style: 'display:flex;flex-wrap:wrap;gap:8px' }, works.map(([k, name]) => h('button.btn.soft', { 'data-work': k, onclick: () => openField(FIELDS.find((f) => f.file === 'data/work-log.json' && f.at[1] === k)) }, name)))));
+  return page;
+}
 /** 넓은 화면의 「크게 보기」: 왼쪽에 정하는 것, 오른쪽에 내용. 오른쪽 칸에서는 위아래로 */
 const two = (inPane, set, body) => (inPane ? [set, body] : h('div.epair', {}, h('div.eset', {}, set), h('div.ebody', {}, body)));
 function ownPage(v, inPane) {

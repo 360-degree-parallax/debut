@@ -343,14 +343,16 @@ it('넘겨받았거나 미뤄 둔 장면도 멤버가 떠나면 안 나온다. �
   expect([ready(reading, 'e.a'), dueScenes(reading)]).toEqual([true, ['e.a']]);
 });
 
-it('매니저와의 관계 이벤트는 그 멤버와 그 단계가 되어야 한 번 나오고, 팀에 없는 인물의 것은 나오지 않는다', () => {
+it('매니저와의 관계 이벤트는 그 멤버와 그 단계가 되어야 한 번 나오고, 팀 밖의 사람은 처음 만나는 것부터만 나온다', () => {
   const s = game(); s.day = 60; s.phase = 'night'; s.incidents = []; s.queue = [];
   const level = (n: number) => { for (const [k, v] of [['chemi', n], ['rapport', n], ['guard', 100 - n]] as const) write(s, R, A, k, v); };
   DB.events['e.near'] = ev([say('이거 들어 보실래요?')], { who: [A], bond: { who: A, stage: 2 } });
   DB.events['e.away'] = ev([say('저도요.', 'T04')], { who: ['T04'], bond: { who: 'T04', stage: 0 } });
   table['e.near'] = { spot: 'night' } as Place; table['e.away'] = { spot: 'night' } as Place;
   level(10); level(50); expect(ready(s, 'e.near')).toBe(false); // 45점부터 1단계
-  level(55); expect(ready(s, 'e.near')).toBe(true); expect(ready(s, 'e.away')).toBe(false);
+  level(55); expect(ready(s, 'e.near')).toBe(true); expect(ready(s, 'e.away')).toBe(true);
+  const old = structuredClone(s); delete old.opening!.flow; expect(ready(old, 'e.away')).toBe(false); // 사람을 뽑는 옛 흐름에는 팀 밖의 사람이 없다
+  DB.events['e.away']!.bond!.stage = 2; expect(ready(s, 'e.away')).toBe(false);
   expect(placed(s, 'night')).toEqual(['e.near']);
   // 첫 주에는 끼어들지 않고, 관계 장면이 하나 나오면 닷새를 쉰다
   s.day = 7; expect(ready(s, 'e.near')).toBe(false); s.day = 60;
