@@ -19,6 +19,7 @@ try {
     const s=JSON.parse(localStorage.getItem('debut-save'));
     s.gallery=Object.fromEntries(['live:T01','live:T02','live:T03','live:T20','party:T01','live:cat:T03'].map((id,i)=>[id,{at:(14+i)*1440,heart:false}]));
     s.day=19;
+    for(const room of ['ceo','trainer']) s.chat.threads.push({id:'probe-'+room,kind:'outsider',room,tpl:'probe',members:[],at:18*1440,lines:[{at:18*1440,from:room,text:'…'}],turn:-1,status:'read',read:false,chosen:[],vars:{}});
     localStorage.setItem('debut-save',JSON.stringify(s));
   });
   await page.reload();
@@ -31,6 +32,11 @@ try {
       assert.ok(b.x>=-1&&b.y>=-1&&b.x+b.width<=width+1&&b.y+b.height<=height+1,sel+' '+width+'x'+height+' '+JSON.stringify(b));
     }
   };
+  const checkGauges=async()=>{
+    assert.deepEqual(await page.locator('.lkx-gauges li span').allTextContents(),['호감도','신뢰도','경계심','교류도']);
+    await inside('.lkx-gauges li');
+    assert.equal(await page.locator('.lkx-info h2 small').count(),1);
+  };
   const tall=async(sel)=>{
     for(const el of await page.locator(sel).all()){
       const b=await el.boundingBox();
@@ -41,8 +47,14 @@ try {
     await page.setViewportSize({width,height});
     await inside('.lkx-facecard');await inside('[data-lk-album]');await tall('[data-lk-album], .lkx-row');
     assert.equal(await page.locator('.lkx-facecard').count(),await page.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).members.length));
+    for(const room of ['ceo','trainer']){
+      await click('.lkx-row[data-room="'+room+'"]');
+      await checkGauges();
+      await click('.lkx-back');
+    }
     // 방: 머리 단추 · 게이지가 화면 안, 옛 「보내기」 칸 없음, 고르기 전 효과 표시 없음
     await click('.lkx-facecard:not([disabled])');
+    await checkGauges();
     await inside('.lkx-bar button');await inside('.lkx-gauges li');await tall('.lkx-bar button, .lkx-name, .lkx-answer-row .lk-chip');
     assert.equal(await page.locator('[data-lk-send], .lk-compose, .chat-opts .fx, .chat-skill').count(),0);
     // 답장 줄: 긴 글(게임에서 가장 긴 33자)도 잘리지 않고 안 들어가면 위아래로

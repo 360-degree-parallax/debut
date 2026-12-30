@@ -1,6 +1,7 @@
 // LINK 답장 효과(DEC-198): 답하기 전후의 공개 값 차이를 내 말풍선에 남김. 값 계산은 하지 않고 읽기만 함.
 // 숨김 값(기질 · 화법 등)은 읽지 않음.
-import { stageOfMember } from './chat';
+import { linkBond } from './link-bond';
+import { relStageOf, stageOfMember } from './chat';
 import type { LineFx } from './chat-model';
 import { RULES as R } from './config';
 import type { GameState } from './model';
@@ -10,11 +11,12 @@ type Key = Exclude<LineFx['bits'][number]['k'], 'x'>;
 interface Snap { id: string; stage: number; v: Record<Key, number> }
 
 const snap = (s: GameState, id: string): Snap | null => {
-  const m = s.members.find((x) => x.id === id), rel = s.rel.mgr[id];
-  if (!m || !rel) return null;
-  return { id, stage: stageOfMember(s, id, R), v: {
+  const m = s.members.find((x) => x.id === id), rel = linkBond(s, id);
+  if (!rel) return null;
+  return { id, stage: m ? stageOfMember(s, id, R) : relStageOf(rel, R), v: {
+    e: rel.exchange,
     c: Math.round(rel.chemi), r: Math.round(rel.rapport), g: Math.round(rel.guard),
-    s: Math.round(m.state.stamina), m: Math.round(m.state.motivation), n: Math.round(m.state.mental),
+    s: Math.round(m?.state.stamina ?? 0), m: Math.round(m?.state.motivation ?? 0), n: Math.round(m?.state.mental ?? 0),
   } };
 };
 
