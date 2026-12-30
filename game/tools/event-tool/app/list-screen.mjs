@@ -1,3 +1,5 @@
+import { AXES } from './content-tags.mjs';
+import { overrideOf, setTag, tagsOf } from './list-data.mjs';
 // 이벤트 목록 화면: 거르기 줄 · 표(보이는 줄만 그림) · 크게 보기.
 import { chName } from './time.mjs';
 import { reading, timeText } from './stats.mjs';
@@ -104,11 +106,27 @@ function qualityRow() {
   return h('div.lqual' + (l.q ? '.on' : ''), { role: 'group', 'aria-label': '퀄리티' }, Object.entries(GRADES).map(([g, t]) => h('button', { title: `${g} ${t}`, 'aria-pressed': String(l.q === g), onclick: () => { l.q = l.q === g ? '' : g; changed(); } }, h('span.qg.q-' + g, {}, g), h('small', {}, comma(quals.get(g) ?? 0)))));
 }
 const oldButton = () => (olds > 0 || lf().old) && h('button.btn.soft.oldbtn', { 'aria-pressed': String(lf().old), onclick: () => { lf().old = !lf().old; changed(); } }, lf().old ? '옛 저장 숨기기' : `옛 저장 ${comma(olds)} 보기`);
+function contentFields(l,set) {
+  const rows=allRows(), selected=rows.find(r=>r.id===ui.item);
+  const fields=AXES.map(({key,label,values})=>{
+    const counts=new Map();
+    for(const row of rows) if(l.old||!row.v.old) for(const v of tagsOf(row,key)) counts.set(v,(counts.get(v)??0)+1);
+    return field(label,pick(label,l[key]??'',[['','모두'],...values.map(v=>[v,v+' ('+(counts.get(v)??0)+')'])],set(key)));
+  });
+  return [h('div.wide.tag-heading',{},'콘텐츠 분류 · 자동 추정 · 괄호는 전체 건수',h('button.btn.soft',{onclick:()=>togglePop('more')},'닫기')),...fields,
+    selected&&h('details.tag-editor',{},h('summary',{},'분류 보정 · '+selected.v.title),
+      h('p',{},'이 브라우저에만 저장됩니다. 자동을 선택하면 보정을 해제합니다.'),
+      ...AXES.map(({key,label,values})=>field(label,pick('보정 '+label,overrideOf(selected.id,key),
+        [['','자동 · '+selected.tags[key].join(' / ')],...values.map(v=>[v,v])],value=>{
+          try{setTag(selected.id,key,value);changed();}
+          catch{toast('분류를 저장하지 못했어요.');}
+        }))))];
+}
 function morePop() {
   const l = lf(), f = ui.f, set = (k) => (v) => { l[k] = v; changed(); };
   const check = (label, on, fn) => h('label.check', {}, h('input', { type: 'checkbox', checked: on, onchange() { fn(this.checked); changed(); } }), label);
   const places = h('div.chips.only', { role: 'group', 'aria-label': '배치 유형' }, [['', '전체'], ...Object.entries(TYPES)].map(([k, t]) => h('button' + (f.place === k ? '.on' : ''), { 'aria-pressed': String(f.place === k), onclick: () => { f.place = k; changed(); } }, t)));
-  return [short() && h('div.wide', {}, !boardOn() && kindRow(), whoRow(), oldButton()), h('div.wide', {}, places), field('퀄리티', pick('퀄리티', l.q, [['', '모두'], ...QS], set('q'))), field('낮은 까닭', pick('낮은 까닭', l.qk, [['', '모두'], ...QKINDS], set('qk'))), field('세부', howSelect()), fxFields(),
+  return [short() && h('div.wide', {}, !boardOn() && kindRow(), whoRow(), oldButton()), h('div.wide', {}, places), ...contentFields(l,set), field('퀄리티', pick('퀄리티', l.q, [['', '모두'], ...QS], set('q'))), field('낮은 까닭', pick('낮은 까닭', l.qk, [['', '모두'], ...QKINDS], set('qk'))), field('세부', howSelect()), fxFields(),
     check('조건을 추가할 수 있는 이벤트', l.gate, (x) => { l.gate = x; }), field('일정 방식', pick('일정 방식', l.sched, [['', '모두'], ...SCHEDS.map((x) => [x, x])], set('sched'))),
     field('발생 기준', pick('발생 기준', l.trig, [['', '모두'], ...TRIGS.map((x) => [x, x])], set('trig'))),
     field('주차', pick('주차', String(l.wk), [['', '모두'], ...Array.from({ length: 108 }, (_, i) => [String(i + 1), `${i + 1}주`])], set('wk'))),
@@ -144,7 +162,7 @@ function popButton(key, label, on) {
 /** 「거르기」 안에만 있는 것 가운데 걸린 개수 */
 function moreCount() {
   const l = lf(), f = ui.f;
-  return ['gate', 'sched', 'trig', 'wk', 'spot', 'cs', 'asks', 'len', 'q', 'qk', 'nocond', 'broken', 'noold', 'fx', 'sub'].filter((k) => l[k]).length + [f.edit, f.place, f.how].filter(Boolean).length;
+  return [...AXES.map(a=>a.key), 'gate', 'sched', 'trig', 'wk', 'spot', 'cs', 'asks', 'len', 'q', 'qk', 'nocond', 'broken', 'noold', 'fx', 'sub'].filter((k) => l[k]).length + [f.edit, f.place, f.how].filter(Boolean).length;
 }
 const moreButton = () => { const n = short() ? active().filter((x) => !boardOn() || x.key !== 'grp').length : moreCount(); return popButton('more', n ? `거르기 ${n}` : '거르기', !!n); };
 const filterRow = (pickGroup) => h('div.howrow', {}, boardOn() ? pickGroup : kindRow(), whoRow(), !boardOn() && qualityRow(), moreButton(), oldButton());
@@ -226,6 +244,8 @@ function table(hits, side) {
 export function listScreen(box) {
   let root = $('.db.ev', box);
   if (!root) { root = h('div.db.ev.lt'); box.replaceChildren(root); }
+  const prior=$('.lpop.p-more',root);
+  const priorTop=prior?.scrollTop, editing=prior?.querySelector('.tag-editor')?.open;
   const all = allRows(), byId = new Map(all.map((r) => [r.id, r]));
   if (!byId.has(ui.item)) ui.item = byId.has(ui.sel) ? ui.sel : sortRows(all, '')[0]?.id;
   const word = ui.q.trim().toLowerCase();
@@ -261,10 +281,12 @@ export function listScreen(box) {
   // 여는 칸은 누른 단추 밑에, 가운데 칸을 벗어나지 않게(오른쪽 칸 밑에 깔린다)
   const open = $('.lpop', list);
   if (open) {
+    if(editing&&open.querySelector('.tag-editor'))open.querySelector('.tag-editor').open=true;
     const at = open.parentElement.getBoundingClientRect(), edge = box.getBoundingClientRect().right;
     open.style.left = Math.max(8, Math.min(at.left, edge - open.offsetWidth - 8)) + 'px';
     open.style.top = Math.min(at.bottom + 4, innerHeight - 160) + 'px';
     open.style.maxHeight = innerHeight - Math.min(at.bottom + 4, innerHeight - 160) - 8 + 'px';
+    if(open.classList.contains('p-more'))open.scrollTop=priorTop??0;
   }
   detail.scrollTop = ui.scroll.detail?.[0] === key ? ui.scroll.detail[1] : 0;
 }

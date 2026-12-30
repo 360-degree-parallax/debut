@@ -1,6 +1,6 @@
 # DEBUT 본편 마일스톤
 
-2026-12-30 · Codex · `codex/weekend-content-brief` · [주말 자유 일정과 자율 사건 지시서](08-spec/systems/weekend-autonomy.md) · [#517](https://github.com/360-degree-parallax/debut/pull/517) · [108주 발주서](08-spec/systems/content-108/README.md)와 기존 원고 791건의 연결·개작 작업표 추가. 기획 제안만 공유. M1~5 판정과 산출물 합계 유지. 다음 검수는 25주 이후 새 접점과 주말 사건의 실제 노출.
+2026-12-30 · Codex · `codex/weekend-content-brief` · [주말 자유 일정과 자율 사건 지시서](08-spec/systems/weekend-autonomy.md) · [#517](https://github.com/360-degree-parallax/debut/pull/517) · [108주 발주서](08-spec/systems/content-108/README.md)와 기존 원고 791건의 연결·개작 작업표 추가. 이벤트 목록과 발주 CSV에 제작 분류 6종 추가. 게임 원고·진행 규칙 유지. M1~5 판정과 산출물 합계 유지. 다음 검수는 25주 이후 새 접점과 주말 사건의 실제 노출.
 
 2026-12-30 · Claude · `claude/great-hypatia-p0h1jn` · #516 · 이탈 신호를 평일 아침에 미리 알림([DEC-458](06-decisions/decision-log.md)) · 관련 구간 M1~M5 평일 아침 · 실제 사람 플레이 증빙이 없어 체크와 판정은 유지 · 다음 검수: 신호를 본 이용자가 도움 없이 챙기기까지 가는지.
 

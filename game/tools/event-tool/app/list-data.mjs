@@ -1,3 +1,4 @@
+import { AXES, classify, emptyTags } from './content-tags.mjs';
 // 이벤트 목록의 줄과 거르기. 수치 글은 time.mjs readFx · db-count.mjs reader로만 읽는다.
 import { kindOf } from './dash-count.mjs';
 import { canAddCondition } from './list-can.mjs';
@@ -82,13 +83,13 @@ export function allRows() {
     const p = e.place, sched = p.type === 'chain' ? SCHEDS[2] : t.day === null ? SCHEDS[3] : (t.until ?? t.day) > t.day ? SCHEDS[1] : SCHEDS[0];
     const trig = p.type === 'chain' ? (p.sub === '선택 연계' ? '선택' : p.sub === '행동 연계' ? '행동' : '') : t.minute !== null ? '시각' : t.spot ? '시간대' : sched === SCHEDS[1] ? '기간' : f.cond ? '조건' : '';
     const links = R ? new Set([...(R.out.get(v.id) ?? []).map((x) => x.to), ...(R.inn.get(v.id) ?? []).map((x) => x.from)]).size : 0;
-    return { id: v.id, e, v, sched, trig, spot: t.spot, weeks: weeksOf(e), sub: p.sub, links, broken: broken.has(v.id), q: qualityOf(v.id), ...f };
+    return { id: v.id, e, v, tags: classify(v,t,links), sched, trig, spot: t.spot, weeks: weeksOf(e), sub: p.sub, links, broken: broken.has(v.id), q: qualityOf(v.id), ...f };
   });
   return cached;
 }
 
 // ── 거르기. ui.f(다른 화면과 함께 씀: how · place · ch · who · week)와 ui.lf(목록만)
-export const EMPTY_LF = { gate: false, kind: '', sub: '', sched: '', trig: '', spot: '', wk: '', cs: '', fx: '', fxWho: '', fxDir: '', asks: '', len: '', q: '', qk: '', grp: '', nocond: false, broken: false, noold: false, old: false, any: false };
+export const EMPTY_LF = { ...emptyTags, gate: false, kind: '', sub: '', sched: '', trig: '', spot: '', wk: '', cs: '', fx: '', fxWho: '', fxDir: '', asks: '', len: '', q: '', qk: '', grp: '', nocond: false, broken: false, noold: false, old: false, any: false };
 export const lf = () => (ui.lf ??= { ...EMPTY_LF });
 /** 낡은 자리에 남은 저장된 값이 모자라도 채운다 */
 export const fillLf = (x) => ({ ...EMPTY_LF, ...x });
@@ -106,6 +107,10 @@ export function active(f = ui.f, l = lf()) {
   if (f.week) add('week', '주', f.week === 'none' ? '없는 것' : `${f.week}주`, (r) => (f.week === 'none' ? !r.v.old && !r.weeks.length : r.weeks.includes(f.week)), F('week'));
   if (l.kind) add('kind', '제작 갈래', l.kind, (r) => kindOf(r.e) === l.kind, L('kind'));
   if (l.gate) add('gate', '조건 추가', '가능', (r) => canAddCondition(r.v), L('gate'));
+  for (const {key,label,values} of AXES) {
+    const choice=l[key];
+    if (values.includes(choice)) add(key,label,choice,(r)=>tagsOf(r,key).includes(choice),L(key));
+  }
   if (l.sched) add('sched', '일정 방식', l.sched, (r) => r.sched === l.sched, L('sched'));
   if (l.trig) add('trig', '발생 기준', l.trig, (r) => r.trig === l.trig, L('trig'));
   if (l.wk !== '') add('wk', '주차', `${l.wk}주`, (r) => r.weeks.includes(+l.wk), L('wk'));
@@ -152,4 +157,24 @@ export function sortRows(list, sort) {
   if (!sort) return [...list].sort((a, b) => !!b.v.own - !!a.v.own);
   const dir = sort[0] === '-' ? -1 : 1, by = SORTS[sort.replace('-', '')];
   return by ? [...list].sort((a, b) => dir * by(a, b)) : list;
+}
+
+// 제작자별 보정은 이 브라우저에서만 적용한다. 실행 조건과 저장한 보기에는 섞지 않는다.
+const tagKey='debut.content-tags.v1';
+function readTags(){
+  try { return new Map(JSON.parse(localStorage.getItem(tagKey)??'[]')); }
+  catch { return new Map(); }
+}
+const edits=readTags();
+export function overrideOf(id,key){
+  const value=edits.get(id)?.[key];
+  return AXES.find(a=>a.key===key)?.values.includes(value)?value:'';
+}
+export const tagsOf=(r,key)=>edits.has(r.id)&&overrideOf(r.id,key)?[overrideOf(r.id,key)]:r.tags[key];
+export function setTag(id,key,value){
+  const next=new Map(edits),row={...next.get(id)};
+  if(value)row[key]=value;else delete row[key];
+  if(Object.keys(row).length)next.set(id,row);else next.delete(id);
+  localStorage.setItem(tagKey,JSON.stringify([...next]));
+  if(next.has(id))edits.set(id,row);else edits.delete(id);
 }
