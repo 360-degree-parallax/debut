@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-- 2026-12-30 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. 멤버 이탈 신호를 평일 아침 위쪽 한 줄로 미리 알리고 「요즘 ○○」에서 챙기기로 잇는다([DEC-457](06-decisions/decision-log.md) · [시안과 정한 것](07-ideation/exit-early/README.md) · 기획 #457). 규칙 `game/src/core/exit-watch.ts`, 화면 `game/src/ui/ExitWatch.tsx`, 글 `game/data/exit-watch-ui.json`. 이벤트 자료와 이탈 규칙은 바꾸지 않음. 산출물 합계 유지. 남은 일: 실제 폰 확인.
+- 2026-12-30 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. 멤버 이탈 신호를 평일 아침 위쪽 한 줄로 미리 알리고 「요즘 ○○」에서 챙기기로 잇는다([DEC-458](06-decisions/decision-log.md) · [시안과 정한 것](07-ideation/exit-early/README.md) · 기획 #457). 규칙 `game/src/core/exit-watch.ts`, 화면 `game/src/ui/ExitWatch.tsx`, 글 `game/data/exit-watch-ui.json`. 이벤트 자료와 이탈 규칙은 바꾸지 않음. 산출물 합계 유지. 남은 일: 실제 폰 확인.
 - 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. 시험 플레이 제보 2건 수정: 2주차에 목표를 둘 고르면 둘째 이야기가 중간부터 뜨고 끝나지 않던 것, 이야기 장면 · 전화 뒤에서 게임 시계가 가던 것. 화면 시험 `story-stuck`을 더함. 원고 · 이벤트 자료 · 저장 형식 · 합계 유지. 이벤트맵에서 조정할 새 데이터 없음.
 
 2026-12-29 · Codex · [codex/routes-24](04-scenario/routes-24.md) · 24명별 첫 접점·회복·우정과 연애 결말 설계안. 본편과 이벤트 데이터 변경 없음.
@@ -85,6 +85,8 @@
 2026-12-27 · Codex · codex/first-exam-training · 첫 월말과 초반 훈련 조정안 검토 중. [12주 비교](game/docs/first-exam-training.md)에서 첫 평가 통과가 100판 중 4판에서 22판으로 늘었다.
 
 2026-12-27 · Codex · 프롤로그~w1.fall 검수 반영. 새 첫 팀 편성은 week1-day, week2-8-day와 주간 프롤로그를 합친 이벤트맵 vnCalendar 참조.
+
+2026-12-30 · Claude · `card-art-28` · 34차에서 고른 44장(연습 11 · 두 사람 월~금 카드 10 · PULSE 사진첩 15 · 활동 카드 8)을 색 검토와 톤 보정 뒤 넣음([DEC-457](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 남은 일 옛 그림체로 남은 사진첩 · 활동 카드와 비어 있는 연습 그림 다시 그리기.
 
 2026-12-29 · Claude · `card-art-27` · 연습 그림 8장(승재 3 · 태건 3 · 준희 2)과 두 사람 월~금 카드 11장을 색 검토와 톤 보정 뒤 넣음([DEC-456](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 남은 일 비어 있는 연습 그림과 두 사람 카드, 옛 그림체로 남은 PULSE 사진첩 · 활동 카드 다시 그리기.
 

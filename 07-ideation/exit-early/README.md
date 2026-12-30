@@ -1,6 +1,6 @@
 # 멤버가 떠나겠다고 하기 전에 알아차리기
 
-2026-12-30 · **A안 채택 · 구현([DEC-457](../../06-decisions/decision-log.md), 병합 전)** · 기획 [#457](https://github.com/360-degree-parallax/debut/pull/457) · [누르는 시안](mock.html)
+2026-12-30 · **A안 채택 · 구현([DEC-458](../../06-decisions/decision-log.md), 병합 전)** · 기획 [#457](https://github.com/360-degree-parallax/debut/pull/457) · [누르는 시안](mock.html)
 
 이탈 조건, 확률, 대화 결과는 바꾸지 않는다. 신호가 이미 나온 뒤에 **어디서 보이고 무엇으로 이어지는지**만 다룬다.
 
