@@ -200,7 +200,7 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   if(cleared.length)w.left=[...new Set([...(w.left??[]),...cleared.map(j=>render(ST.memberLeft.cleared,{업무:jobName(j)})??'')])];
   // 오늘 아침에 빠져 오늘 일이 하나도 남지 않으면 기본 일정으로 다시 채운다(비워 두면 확정한 주는 고칠 단추가 없어 진행이 멈춤)
   const refill=!!w.plan&&!!w.left?.length&&!w.jobs.length&&s.phase==='morning';
-  if(w.day===s.day&&!refill)return w;
+  if(w.day===s.day&&!refill)return checkReservations(s,w,R);
   w.day=s.day;
   const member=s.members[s.day%s.members.length];
   const focus=proposals(s,R).find(x=>x.job.task==='song_rehearsal');
@@ -229,20 +229,28 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   if(eve&&!dilemma(s,w,R)&&!(d===3&&route(w)===0))w.jobs.push({...eve,half:'eve'});
   if(firstJoint(s,R))w.jobs=[];
   if(s.firstWeek08 && s.day<7){delete w.calendar[5];delete w.calendar[6];delete w.afternoons?.[5];delete w.afternoons?.[6];if(firstWeekend(s))w.jobs=[]}
-  const synced=syncCompany(s,w,R);
+  return fitDay(s,checkReservations(s,syncCompany(s,w,R),R),R);
+}
+function checkReservations(s:GameState,synced:StudioState,R:Rules){
+  const d=studioDay(s);
   // 월요일 이후 잔고나 멤버 상태가 바뀌어도 확정 주간표를 다시 열 수 없는 날이 막히지 않게 한다.
   if(synced.plan&&d<5&&s.phase==='morning'){
+    // 주중 활동기 전환으로 공백기 전용 프로그램이 닫힐 수 있다.
+    const programs=programsFor(s,R),weekly=weeklyPrograms(s,R);
     let cash=s.company.balance-synced.jobs.filter(x=>x.company||x.card||x.ending).reduce((sum,x)=>sum+jobCost(s,x,R),0);
     synced.jobs.forEach((j,i)=>{
       if(j.company||j.card||j.ending)return;
       const cost=jobCost(s,j,R);
-      const why=cost>0&&cash-cost<R.support.minBalance?'잔고 부족':j.task.startsWith('slot_')?blocked(s,j,synced.jobs.slice(0,i)):'';
+      const expired=j.task==='field_escort'&&!dilemma(s,synced,R)&&!((s.schedule?.stock['audition'+j.members[0]]??-1)>=s.day);
+      const closed=(j.task==='train_joint'||j.task==='train_variety')&&!dilemma(s,synced,R)&&
+        !programs.some(p=>p.task===j.task)&&!weekly.some(p=>p.task===j.task&&p.approach===j.approach);
+      const why=closed?'활동 기간 변경':expired?'이미 사용한 제안':cost>0&&cash-cost<R.support.minBalance?'잔고 부족':j.task.startsWith('slot_')?blocked(s,j,synced.jobs.slice(0,i)):'';
       if(!why){cash-=cost;return}
       synced.jobs[i]={task:FREE,approach:'custom',members:[],individual:{members:{}},half:j.half};
       (synced.left??=[]).push(jobName(j)+' · '+why+' → 자율');
     });
   }
-  return fitDay(s,synced,R);
+  return synced;
 }
 export function firstJoint(s:GameState,R:Rules){
   if(!R.opening.fixed4.cardDays.includes(s.day)||s.opening?.skipTips||s.opening?.t4?.skipped||s.opening?.t4?.coachOff)return;
@@ -274,7 +282,7 @@ export const weeklyBasics=[
   {task:'co_report',approach:'plain'},
 ];
 export function weeklyPrograms(s:GameState,R:Rules){
-  return (s.day>=7||s.firstWeek08?.free)&&studioDay(s)<5&&(s.company.debutDay!=null||programsFor(s,R).some(p=>p.task==='train_solo'))?weeklyBasics:[];
+  return (s.day>=7||s.firstWeek08?.free)&&studioDay(s)<5&&(s.company.debutDay!=null||programsFor(s,R).some(p=>p.task==='train_solo'))?[...weeklyBasics,...taskDef('co_ceo')!.approaches.filter(a=>approachOpen(s,a,R)).map(a=>({task:'co_ceo',approach:a.id}))]:[];
 }
 const SOLO_GROUP:[string,string][]=[['train_solo',''],['lesson_ext',''],['pr_fan','letter'],['pr_fan','live'],['train_variety','camera'],['sched_rest','half']];
 export function issue(s:GameState,w:StudioState,R:Rules){
@@ -333,6 +341,12 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   const c=route(w);
   if(dilemma(s,w,R)&&(c<0||jobs[0]?.task!==['field_escort','practice_group','train_joint'][c]))return '승재에게 먼저 답해 주세요.';
   let times=timetable(jobs,R);
+  // POST에서 두 칸짜리 촬영·공연을 넣을 때 이미 잡은 오후 일정을 자동으로 덮지 않는다.
+  let occupied=0;
+  for(const row of times){
+    occupied=Math.max(occupied,row.half==='am'?0:row.half==='pm'?1:2)+span(row.job.task);
+    if(row.job.card&&span(row.job.task)>1&&occupied>3)return FIT_ERROR;
+  }
   if(times.some(row=>row.job.half==='am'&&row.half!=='am'))return '오전 일정을 먼저 조정해 주세요.';
   if((times.at(-1)?.end??0)>limit&&step!=='plan'){
     const fit=morningFirst(jobs,R,limit); // 긴 오후 일정은 오전으로 자동 배치
@@ -345,7 +359,9 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   const free=programsFor(s,R).map(p=>p.task);
   if((w.week>0||s.firstWeek08?.free)&&studioDay(s)<5&&!dilemma(s,w,R))free.push(FREE,...additions.map(x=>x.id));
   const offer=s.schedule?.stock.offer;
-  if(offer&&s.day>offer-7&&s.day<=offer&&jobs.some(j=>j.task==='field_escort'&&s.schedule?.stock['audition'+j.members[0]]===offer))free.push('field_escort');
+  const escorts=jobs.filter(j=>j.task==='field_escort'&&!j.card&&!j.company&&!j.ending);
+  if(escorts.length>1)return R.weekBlocks.text.offerUsed;
+  if(offer&&s.day>offer-7&&s.day<=offer&&escorts.some(j=>s.schedule?.stock['audition'+j.members[0]]===offer))free.push('field_escort');
   // A+C: same duration, one explicit assignment per member and at most one manager.
   const basics=weeklyPrograms(s,R);
   // 데뷔 후에도 같은 주간표를 쓴다. 활동기와 공백기의 손패에는 개인 연습이 없다.
@@ -411,6 +427,10 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
     if(j.company){
       if(leave.some(l=>participants(s,j).includes(l.members[0]!)))return '휴가와 다른 일정이 겹쳐요. 참여 멤버를 바꿔 주세요.';
       continue;
+    }
+    if(j.task==='co_ceo'){
+      if(!allowed(j.task,times[i]!.half))return '이 시간에 배치할 수 없어요.';
+      const why=blocked(s,j,jobs.slice(0,i));if(why)return why;
     }
     if(!j.ending&&(w.week>0||s.firstWeek08?.free)&&jobs.some(x=>x.half==='eve'||x.task.startsWith('slot_'))){
       const row=times[i]!;

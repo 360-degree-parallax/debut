@@ -26,7 +26,7 @@ export const additions:TaskDef[]=Object.entries(schedule).flatMap(([id,c])=>{
 });
 export type Ledger={history:{day:number;task:string;who:string[];good:boolean}[];stock:Record<string,number>;fatigue:Record<string,number>;day:number};
 const personal=['slot_sleep','slot_walk'];
-type Picked=Pick<TaskOrder,'task'|'members'|'approach'>;
+type Picked=Pick<TaskOrder,'task'|'members'|'approach'|'shortform'>;
 export function blocked(s:GameState,j:Picked,before:Picked[]=[],day=s.day){
   const id=j.task,c=schedule[id],who=j.members[0],m=s.members.find(x=>x.id===who);
   const hist=s.schedule?.history??[],stock=s.schedule?.stock??{};
@@ -42,9 +42,9 @@ export function blocked(s:GameState,j:Picked,before:Picked[]=[],day=s.day){
   if(id==='slot_meal'&&(!m||m.state.stamina>50))return '체력 50 이하일 때 가능해요.';
   if(id==='slot_check'&&!s.members.some(x=>x.state.stamina<50||x.state.mental<50))return '오늘은 모두 무리 없어요.';
   if(id==='slot_talk'&&(!m||m.state.mental>50))return '고민 신호가 없어요.';
-  if(id==='slot_extra'&&(!before.some(x=>x.task==='song_rehearsal'&&x.members.includes(who!))||before.some(x=>x.task==='train_solo'&&x.members.includes(who!))))return '낮 리허설 참여자만 가능해요. 개인 연습과 겹칠 수 없어요.';
+  if(id==='slot_extra'&&(!before.some(x=>(x.task==='song_rehearsal'&&x.members.includes(who!)||x.task==='act_showcase_rehearsal'&&(!x.members.length||x.members.includes(who!))))||before.some(x=>x.task==='train_solo'&&x.members.includes(who!))))return '낮 리허설 참여자만 가능해요. 개인 연습과 겹칠 수 없어요.';
   if(id==='slot_edit'&&!stock.clip)return '미공개 촬영분이 필요해요.';
-  if(id==='slot_letter'&&!stock.mail&&!has('slot_sign','fan_meeting'))return '읽을 팬레터가 없어요.';
+  if(id==='slot_letter'&&!stock.mail&&!has('slot_sign','fan_meeting','act_fansign'))return '읽을 팬레터가 없어요.';
   if(id==='slot_sign'&&s.activity?.sched[day]?.pm?.task==='act_fansign')return '같은 날 고정 팬사인회가 있어요.';
   if(id==='slot_audition'&&(stock.offer??-1)>=day)return '개인 제안이 이미 있어요.';
   if(id==='slot_demo'&&(stock.demo??0)>=2&&!has('prod_session'))return '데모를 먼저 녹음해 주세요.';
@@ -80,8 +80,12 @@ export function settle(s:GameState,j:Picked,good:boolean,def:TaskDef):{extra:Eff
     case 'slot_listen':note=good?'첫 후렴 반응이 좋다. 다음 리허설에서 동선을 맞춰 보자.':'첫 절의 호흡이 불안하다. 리허설에서 다시 맞춰 보자.';p.listen=good?1:2;break;
     case 'song_rehearsal':if(p.listen){note=p.listen===1?'후렴 동선 점검':'첫 절 호흡 점검';delete p.listen}break;
     case 'slot_audition':if(good){p.offer=(Math.floor(day/7)+2)*7-1;p['audition'+who]=p.offer;note='다음 주 개인 일정 제안 도착 예정'}break;
-    case 'field_escort':if((p['audition'+who]??-1)>=day){delete p['audition'+who];delete p.offer}break;
-    case 'slot_sign':case 'fan_meeting':if(p.mailWeek!==Math.floor(day/7)){p.mail=Math.min(2,(p.mail??0)+1);p.mailWeek=Math.floor(day/7)}break;
+    case 'field_escort':if(p.offer&&day>p.offer-7&&p['audition'+who]===p.offer&&p.offer>=day){delete p['audition'+who];delete p.offer}break;
+    case 'act_fansign':case 'slot_sign':case 'fan_meeting':if(p.mailWeek!==Math.floor(day/7)){p.mail=Math.min(2,(p.mail??0)+1);p.mailWeek=Math.floor(day/7)}break;
+    case 'train_variety':
+      // 네 명이 같은 숏폼을 촬영해도 편집할 원본은 하루 한 편만 생긴다.
+      if(j.shortform&&good&&p.clipDay!==day){p.clip=Math.min(2,(p.clip??0)+1);p.clipDay=day}
+      break;
     case 'field_shoot':if(good)p.clip=Math.min(2,(p.clip??0)+1);delete p.fit;break;
     case 'ad_small':delete p.fit;break;
     case 'slot_edit':p.clip=Math.max(0,(p.clip??0)-1);break;

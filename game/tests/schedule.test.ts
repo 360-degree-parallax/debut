@@ -4,14 +4,14 @@ import {ensureHand,fitsSpan} from '../src/core/hand';
 import {draft,launch} from '../src/core/studio';
 import {saveEdit,finishPersonalDay} from '../src/core/week-plan';
 import {serialize,deserialize} from '../src/core/save';
-import {board} from '../src/core/week-ac';
+import {board,scheduleOptions} from '../src/core/week-ac';
 import {individualWeek} from '../src/core/individual-week';
 import {advance,startRun,nightRecovery} from '../src/core/day';
 import {TEST_FIXTURE as F} from '../src/core/config';
 import {Rng} from '../src/core/rng';
 import {resolveTask,taskDef} from '../src/core/tasks';
 import {applyEvent} from '../src/core/events';
-import {allowed,blocked,bonus,schedule,periods,sleeping} from '../src/core/schedule';
+import {allowed,blocked,bonus,schedule,periods,sleeping,settle} from '../src/core/schedule';
 function setup(seed=3){
   const s=newStoryGame(seed);
   act.nameCompany(s,'일신기획');
@@ -141,4 +141,70 @@ it('확정 뒤 잔고가 줄면 당일 야식만 자율로 바꾼다',()=>{
  const day=draft(s,R);
  expect(day.jobs.find(x=>x.half==='eve')?.task).toBe('free_time');
  expect(day.left?.join(' ')).toContain('잔고 부족');
+});
+
+it('오디션 제안은 해당 멤버가 다음 주 한 번만 예약한다',()=>{
+ const s=setup(),w=draft(s,R),id=s.members[0]!.id;
+ s.schedule={day:s.day,stock:{offer:13,['audition'+id]:13},history:[],fatigue:{}};
+ const j=scheduleOptions(s,0,R).find(x=>x.task==='field_escort'&&!x.card)!;
+ expect(j.members).toEqual([id]);
+ expect(individualWeek(s,w,R,{}, {0:j}).error).toBe('');
+ expect(individualWeek(s,w,R,{}, {0:j,1:j}).error).toBe(R.weekBlocks.text.offerUsed);
+ settle(s,j,false,taskDef(j.task)!);
+ expect(scheduleOptions(s,1,R).some(x=>x.task==='field_escort'&&!x.card)).toBe(false);
+});
+it('대표 면담은 해금된 방식으로 낮에 주 1회 편성한다',()=>{
+ const s=setup(),w=draft(s,R);
+ const j=scheduleOptions(s,0,R).find(x=>x.task==='co_ceo'&&x.approach==='push')!;
+ expect(j).toBeDefined();
+ expect(individualWeek(s,w,R,{}, {5:j}).error).toBe('');
+ expect(individualWeek(s,w,R,{}, {5:j,6:j}).error).toContain('주 1회');
+ expect(individualWeek(s,w,R,{}, {10:j}).error).toContain('시간');
+});
+it('실제 숏폼 성공분만 하루 한 편 편집하며 고정 팬사인회는 편지를 남긴다',()=>{
+ const s=setup();
+ const job=(task:string)=>({task,approach:'standard',members:[] as string[]});
+ const shoot={...job('train_variety'),approach:'camera',shortform:true as const};
+ const def=taskDef(shoot.task)!;
+ settle(s,{...shoot,shortform:undefined},true,def);settle(s,shoot,false,def);
+ expect(blocked(s,job('slot_edit'))).toContain('촬영분');
+ for(const m of s.members)settle(s,{...shoot,members:[m.id]},true,def);
+ expect(s.schedule?.stock.clip).toBe(1);
+ expect(blocked(s,job('slot_edit'))).toBe('');
+ settle(s,job('slot_edit'),false,taskDef('slot_edit')!);
+ expect(s.schedule?.stock.clip).toBe(0);
+ settle(s,job('act_fansign'),true,taskDef('act_fansign')!);
+ s.day++;
+ expect(blocked(s,job('slot_letter'))).toBe('');
+ expect(s.schedule?.stock.mail).toBe(1);
+});
+it('쇼케이스 리허설도 참여한 멤버만 저녁 연장 연습을 한다',()=>{
+ const s=setup(),members=[s.members[0]!.id];
+ const j={task:'slot_extra',approach:'dance',members};
+ const am={task:'act_showcase_rehearsal',approach:'go',members:[] as string[]};
+ expect(blocked(s,j,[am])).toBe('');
+ expect(blocked(s,j,[{...am,members:[s.members[1]!.id]}])).toContain('리허설');
+ expect(blocked(s,j,[am,{...j,task:'train_solo'}])).toContain('개인 연습');
+});
+it('주중 활동기가 시작되면 닫힌 합동 연습만 자율로 전환한다',()=>{
+ const s=setup(),w=draft(s,R);
+ w.plan={weekdaysOnly:true,original:{},edits:[],excluded:{},completed:[]};
+ w.evenings={1:{task:'train_joint',members:s.members.slice(0,2).map(m=>m.id),approach:'order',half:'eve'}};
+ s.studio=w;s.day=8;s.hand=null;s.company.debutDay=7;s.mode='offseason';ensureHand(s,R);
+ expect(draft(s,R).jobs.find(x=>x.half==='eve')?.task).toBe('train_joint');
+ s.mode='active';s.activity=null;
+ const day=draft(s,R);
+ expect(day.jobs.find(x=>x.half==='eve')?.task).toBe('free_time');
+ expect(day.left?.join(' ')).toContain('활동 기간 변경');
+});
+
+it('당일 아침 확정표를 다시 열 때 상태가 회복된 멤버의 식사를 재검사한다',()=>{
+ const s=setup(),w=draft(s,R),m=s.members[0]!;
+ w.plan={weekdaysOnly:true,original:{},edits:[],excluded:{},completed:[]};
+ w.jobs=[{task:'slot_meal',members:[m.id],approach:'standard',half:'am'}];
+ s.studio=w;m.state.stamina=30;
+ expect(draft(s,R).jobs[0]?.task).toBe('slot_meal');
+ m.state.stamina=80;
+ expect(draft(s,R).jobs[0]?.task).toBe('free_time');
+ expect(w.jobs[0]?.task).toBe('slot_meal');
 });

@@ -24,7 +24,7 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
   const fixed=past||!!job?.company||!!job?.card&&s.post?.cases[job.card]?.status==='booked'||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
     !!w.pinned?.includes(day+'-'+half)||rows.length>1||
-    !!job&&(job.card?!blockOfferTask(R,job.task)&&!isCare(job.task):!job.ending&&!job.task.startsWith('slot_')&&!['free_time','practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out','care_leave','rel_mediate'].includes(job.task)||
+    !!job&&(job.card?!blockOfferTask(R,job.task)&&!isCare(job.task):!job.ending&&!job.task.startsWith('slot_')&&!['free_time','practice_group','rest_dorm','train_solo','co_report','co_ceo','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out','care_leave','rel_mediate'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
   return {...p,job,index:rows[0]?.index??-1,fixed,past};
  });
@@ -86,7 +86,13 @@ export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],j:Job|nu
  // 같은 제안을 이번 주 두 날에 넣지 않는다(실행하는 날 손패에서 빠지므로 둘째 날은 막힘).
  const seen=new Set<string>();
  for(let day=s.day%7;day<5;day++)for(const j of dayJobs(next,day)){
-  if(!j.card)continue;
+  if(!j.card){
+    if(j.task==='field_escort'&&!j.company&&!j.ending&&s.schedule?.stock.offer){
+      if(seen.has('audition'))return fail(R.weekBlocks.text.offerUsed);
+      seen.add('audition');
+    }
+    continue;
+  }
   if(seen.has(j.card))return fail(R.weekBlocks.text.offerUsed);
   seen.add(j.card);
  }

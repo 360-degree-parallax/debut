@@ -75,7 +75,7 @@ describe('기획 #370 이번 주에 넣어 보기', () => {
   it('안은 많아야 둘이고, 옮기는 일은 비용이 같으면 이른 날', () => {
     const o = fitOffer(game([solo, four]), R, 'o1')!.options;
     expect(o.map((x) => x.kind)).toEqual(['empty', 'move']);
-    expect(o[1]!.after[1]!.rows.map((r) => [r.name, r.tag])).toEqual([['합동 연습(네 명)', 'in']]);
+    expect(o[1]!.after[1]!.rows.map((r) => [r.name, r.tag])).toEqual([['4인 합동 연습', 'in']]);
     expect(o[1]!.moved?.everyone).toBe(true);
   });
   it('두 번 눌러도 한 번만 잡히고, 잡은 제안은 다시 열리지 않음', () => {

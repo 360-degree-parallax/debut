@@ -19,7 +19,12 @@ const offers = (s: GameState) => s.hand!.cards.filter((c) => c.kind === 'chance'
 const mail = (s: GameState, id: string, over: Partial<Message> = {}) => { s.inbox.push({ id, from: 'system', to: 'manager', channel: 'mail', text: '알림 글입니다. 두 번째 문장.', day: s.day, minute: 540, read: false, ...over }); };
 /** 오늘 일정을 가득 채우는 제안(촬영)과 안 겹치는 제안(미팅)을 가려낸다. */
 const pickFit = (s: GameState) => offers(s).find((c) => !planOffer(s, R, c.uid).conflict)!;
-const pickClash = (s: GameState) => offers(s).find((c) => planOffer(s, R, c.uid).conflict)!;
+// 두 칸 촬영은 한 칸 연습 뒤에도 들어간다. 낮 두 칸을 채운 뒤 이동을 검사한다.
+const pickClash = (s: GameState) => {
+  const w=s.studio=draft(s,R);
+  w.jobs.push({task:'train_solo',approach:'vocal',members:['T20'],half:'pm'});
+  return offers(s).find(c=>c.task==='field_shoot'&&planOffer(s,R,c.uid).conflict)!;
+};
 
 describe('메일함 목록', () => {
   it('손패의 기회 카드가 제안 메일로 보이고, 키우기 카드는 메일이 아니다', () => {
@@ -289,7 +294,7 @@ it('POST 방송 동행과 세 명의 합동 연습을 같은 시간에 저장한
   const s=setup(7,11); // PR #411 시작 값에서 방송 동행 제안이 오는 시드
   const c=offers(s).find(x=>x.task==='field_escort')!;
   const w=s.studio=draft(s,R);
-  w.jobs=[{task:'train_team4',approach:'order',members:s.members.map(m=>m.id)},{task:'train_team4',approach:'order',members:s.members.map(m=>m.id),half:'pm'}];
+  w.jobs=[{task:'train_team4',approach:'order',members:s.members.map(m=>m.id)},{task:'train_team4',approach:'order',members:s.members.map(m=>m.id),half:'pm'},{task:'rest_dorm',approach:'dorm',members:[],half:'eve'}];
   const move=planOffer(s,R,c.uid).moves.find(m=>m.split&&m.jobIndex===1);
   expect(move).toBeDefined();
   expect(sendReply(s,R,c.uid,{kind:'accept',move}).ok).toBe(true);

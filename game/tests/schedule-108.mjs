@@ -23,11 +23,19 @@ const instrumentation=async load=>{
     const weeks=out.audit=[]
     let rnd=seed
     const rand=()=>((rnd=Math.imul(rnd,1664525)+1013904223>>>0)/4294967296)
-    const days=new Set()
+    const days=new Set(),seen=new Set()
+    function hand(s){
+      for(const c of s.hand?.cards??[]){
+        if(!rows[c.task]||seen.has(c.uid))continue
+        seen.add(c.uid)
+        const row=rows[c.task]
+        row.hand=(row.hand??0)+1
+      }
+    }
     return {
       record(s){
         if(days.has(s.day))return
-        days.add(s.day)
+        days.add(s.day);hand(s)
         for(const x of s.schedule?.history??[])if(x.day===s.day&&rows[x.task]){
           const row=rows[x.task];row.played++;row.success+=Number(x.good)
         }
@@ -35,6 +43,7 @@ const instrumentation=async load=>{
       week(s,plan){
         if(s.day%28===0)console.log('day',s.day,'balance',s.company.balance)
         weeks.push([s.day,s.company.balance,s.group.fandom,s.group.popularity,Math.min(...s.members.map(m=>m.state.stamina))])
+        hand(s)
         let w=plan
         let budget=Math.max(0,s.company.balance-300000);
         const used={},cells=board(s,w,R)
@@ -48,25 +57,28 @@ const instrumentation=async load=>{
             const choices=new Map()
             for(const option of [...(cell.job?[cell.job]:[]),...opts]){
               const id=option.task,c=schedule[id]
-              if(!c||choices.has(id)||!allowed(id,h)||option.card&&d!==s.day%7)continue
+              if(!c||choices.has(id)||!allowed(id,h)||option.card)continue
               const arity=taskDef(id).arity
               const members=[...s.members].sort((a,b)=>id==='slot_talk'?a.state.mental-b.state.mental:/meal|sleep/.test(id)?a.state.stamina-b.state.stamina:b.state.stamina-a.state.stamina)
               const j={...option,half:h,members:option.members.length?option.members:members.slice(0,arity).map(m=>m.id)}
               const key=id+(['slot_walk','slot_sleep'].includes(id)?j.members[0]:'')
               if(c.limit&&used[key]>=c.limit||blocked(t,j,ts.filter(x=>x.start<240*Math.floor(cell.key/5)).map(x=>x.job)))continue
-              if(j.card&&dayJobs(w,d).some(x=>x.card===j.card))continue
+              if(id==='field_escort'&&used[key])continue
               const test=jobs.slice()
               test.splice(index>=0?index:ts.filter(x=>x.start<240*Math.floor(cell.key/5)).length,index>=0?1:0,j)
               if(issue(t,{...w,day:t.day,jobs:test},R))continue
               rows[id].eligible++
+              if(h!=='eve')rows[id].daytime=(rows[id].daytime??0)+1
               choices.set(id,{j,key})
             }
             let selected=cell.job
-            if(policy!=='base'&&choices.size&&(h==='eve'||rand()<0.15)){
+            if(policy!=='base'&&choices.size&&(h==='eve'||rand()<(policy==='coverage'?0.4:0.15))){
+              for(const id of choices.keys())rows[id].draws=(rows[id].draws??0)+1
               const ranked=[...choices.values()].map(x=>{
                 const id=x.j.task,price=jobCost(t,x.j,R)
                 const weight=(schedule[id].best==String(Math.floor(cell.key/5)+1)?2:1)*(price>budget||policy==='saving'&&price>0?0:1)
-                return {...x,score:weight?Math.pow(rand(),1/weight):0}
+                const priority=policy==='coverage'&&!rows[id].played&&!used[id]?2:0
+                return {...x,score:weight?priority+Math.pow(rand(),1/weight):0}
               }).sort((a,b)=>b.score-a.score)
               const opt=ranked[0]
               if(opt.score>0){
