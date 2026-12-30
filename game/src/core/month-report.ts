@@ -1,3 +1,4 @@
+import { earn } from './exchange';
 // 월말 결재 보고서(DEC-137). 이달 일 중 꼭지 후보를 만들고, 플레이어가 3개를 골라(첫 꼭지 = 제목) 「있는 그대로 / 좋게 포장」으로 올린다.
 // 대표 답은 도장 + 붉은 펜 메모 한 줄. 포장은 바로 점수가 오르지만 다음 달 월말에 들통날 수 있다(확률 · 신임 변화는 숨김).
 // 값은 config/rules.json notebook.reportPick · reportScore · reportSpin(가안), 글은 data/month-report.json(Codex).
@@ -113,6 +114,7 @@ export function submitReport(st: GameState, R: Rules, picks: ReportPick[], auto 
     memo=audit.text
   }
   if (spun && S.nowTrust) applyEvent(st, { id: `m${rep.month}:spinnow`, day: st.day, minute: st.minute, kind: 'ceo_report', deltas: [{ kind: 'company', key: 'trust', by: S.nowTrust * spun }], contacts: [], memories: [] }, R);
+  if (!auto) earn(st,'ceo','work');
   rep.submit = { picks: picks.map((x) => ({ kind: x.kind, way: x.way })), stamp, memo };
   if (!auto) for (const way of new Set(picks.map((x) => x.way))) note(st, R, 'MONTH/report', way, 'way');
   note(st, R, 'MONTH/report');
