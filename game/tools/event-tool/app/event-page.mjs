@@ -1,3 +1,4 @@
+import { authoredAnswer } from './answer-fx.mjs';
 import { effectList, extraError, originalHits } from './answer-fx.mjs';
 import { inline, now, seat, seatsOf, setShown, setValue as setSource } from './source.mjs';
 import { fileTitle, openSource } from './db-source.mjs';
@@ -278,7 +279,7 @@ const plusText = (n) => (n < 0 ? '−' : '+') + Math.abs(n);
 /** 원본 효과는 patch로, 추가 지표는 대목·답별 marks.fx로 고친다. */
 export function answerFx(v, p, o, all = [], rest = []) {
   const key = markKey(v.id, p.id), deaf = deafAns(v.id, p.id, o.id);
-  const locked = v.old || o.id === 'line' || deaf;
+  const locked = v.old || !authoredAnswer(v.id, o.id) || deaf;
   const original = !!o.fx?.length && h('div.fxs', {}, h('small', {}, '원래 효과'), o.fx.map((f, i) =>
     locked ? h('span.tag.k-지표.set', {}, f) : fxStep(v, p, o, f, i)));
   const slot = h('div.slot'), list = o.more ?? [];
@@ -309,10 +310,10 @@ export function answerFx(v, p, o, all = [], rest = []) {
     (f) => write([o], f, index), index < 0 ? '넣기' : '저장'));
   const remove = (i) => editMark(key, (m) => { effectList(m, o.id, list).splice(i, 1); });
   const others = all.map((x, i) => ({ n: CIRC[i], label: x.label, option: x }))
-    .filter(({ option: x }) => x.id !== o.id && x.id !== 'line' && !deafAns(v.id, p.id, x.id));
+    .filter(({ option: x }) => x.id !== o.id && authoredAnswer(v.id, x.id) && !deafAns(v.id, p.id, x.id));
   const common = beat && DB.marks[markKey(v.id)]?.fx?.[o.id]?.length > 0;
   return [original || null,
-    !v.old && o.id !== 'line' && deaf && h('p.none', {}, '게임이 이 답을 따로 적지 않아서 지표를 더할 수 없어요.'),
+    !v.old && authoredAnswer(v.id, o.id) && deaf && h('p.none', {}, '게임이 이 답을 따로 적지 않아서 지표를 더할 수 없어요.'),
     (!locked || list.length > 0) && h('div.fxs.answer-effects', {},
       h('small', {}, '추가 지표', beat && ' · ' + beat, o.inherited && ' (공통값 사용 중)'),
       list.map((f, i) => {

@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answerEffects, extraError, effectList, originalHits, markKey, moreSeat } from './app/answer-fx.mjs';
+import { authoredAnswer, answerEffects, extraError, effectList, originalHits, markKey, moreSeat } from './app/answer-fx.mjs';
+
+test('후속·동문 원고의 line은 편집하고 공통 선 긋기는 제외한다', () => {
+  assert.equal(authoredAnswer('FOLLOW/public_botch', 'line'), true);
+  assert.equal(authoredAnswer('ALUMNI/T01/link', 'line'), true);
+  assert.equal(authoredAnswer('DAILY/D0', 'line'), false);
+});
 
 const value = (who = 'T01', stat = 'mental', a = 3) => ({ who, stat, op: '+', a });
 test('본편만 main으로 합치고 돌발은 멤버·조합·재요청 대목을 나눈다', () => {

@@ -1,3 +1,4 @@
+import { authoredAnswer } from './answer-fx.mjs';
 import { limitKey } from '../grades.mjs';
 import { describeLimits } from '../original.mjs';
 // 셈: 바탕 + 내 변경 = EV. index()가 다시 셈한다. 본편 줄 고치기도 여기.
@@ -42,7 +43,7 @@ const picked = (v, o) => ({ ev: v.id, ...(v.id.startsWith('CONTACT/') || uniq(op
 const DEAF = (DATA.deaf ?? []).map((r) => new RegExp(r));
 const deafEnd = (id) => DEAF.some((r) => r.test(id + '#main'));
 const deafAns = (id, beat, ans) => DEAF.some((r) => r.test(`${id}#${beatOf(id, beat)}=${ans}`));
-const answersOf = (v) => optsOf(v).filter((o) => o.id !== 'line' && !deafAns(v.id, o.beat, o.id));
+const answersOf = (v) => optsOf(v).filter((o) => authoredAnswer(v.id, o.id) && !deafAns(v.id, o.beat, o.id));
 /** 고친 줄 · 더한 지표 · 옮긴 날을 입힌 이벤트. 바뀐 것이 없으면 바탕 그대로 */
 function dress(v, touched, patched) {
   const sc = sceneOf(v.id), lines = sc && DB.lines[sc], moved = sc && mine.days[sc];

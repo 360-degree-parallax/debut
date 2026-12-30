@@ -1,5 +1,7 @@
 import { BY20, BY5 } from '../check-db.mjs';
 
+// 공통 선 긋기와 달리 후속 대화·동문 대화의 line은 원고에 있는 실제 답이다.
+export const authoredAnswer = (id, ans) => ans !== 'line' || /^(FOLLOW|ALUMNI)\//.test(id);
 export const beatOf = (id, beat) => id.startsWith('TUT/') ? 'main' : beat;
 export const markKey = (id, beat = 'main') => `${id}#${beatOf(id, beat)}`;
 export function answerEffects(id, beat, ans, mark, main) {
