@@ -382,7 +382,10 @@ try {
     await chip('배치 유형', '독립형'); await p.getByLabel('세부', { exact: true }).selectOption({ label: '기간' }); assert.ok(await listed('기간 이야기')); assert.ok(!(await listed('앞 이야기')));
     await chip('배치 유형', '고정형'); assert.ok(!(await listed('기간 이야기')));
     await chip('배치 유형', '전체'); await p.getByLabel('세부', { exact: true }).selectOption('');
-    assert.ok(await p.locator('.items .place').count());
+    // 독립형은 배지를 숨긴다. 가상 목록에 고정형을 불러와 실제 배지를 검사한다.
+    await chip('배치 유형', '고정형');
+    assert.ok(await p.locator('.items .place.p-fixed').count());
+    await chip('배치 유형', '전체');
     // 저장에 실패하면 옮긴 것이 모두 원래대로
     const before = JSON.stringify(await mine());
     const out = await p.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('full'); }; try { return TOOL.moveEvents(['e.a', 'e.p'], (v, r) => ({ day: r.day + 7 })); } finally { Storage.prototype.setItem = set; } });

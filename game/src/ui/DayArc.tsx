@@ -1,3 +1,4 @@
+import { activityBg, light, locationArt } from './backgrounds';
 // 회사 일정이 있는 날의 HOME · 진행 · 출발 · 밤(DEC-228 「해가 지나가는 두 장면」, 확정 시안 YA1~YA6).
 // 위는 하늘, 가운데 아치 길에 지금 시각의 해(저녁엔 달), 길 아래는 비스듬한 선으로 나눈 오전 · 오후 그림.
 // 화면은 받은 상태를 보여 주고 있는 동작을 부를 뿐이다(규칙 · 값 · 난수 · 저장 형식은 그대로). 숨김 값은 받지도 내지도 않는다.
@@ -64,8 +65,15 @@ const ways = (task: string): number => taskDef(task)?.approaches.length ?? 0;
 /** 그림 한 장: 주소와 배경 위치. */
 export interface Art { img: string; pos: string; size: string; card: { pos: string; size: string }; /** DEC-266 새 그림: 배경(img) 위에 따로 세우는 멤버 */ people?: Standing[] }
 /** 3:2 그림이 어느 폭에서도 칸을 다 덮게(높이 기준 161.6cqh = 캔버스의 96%). */
+const slotBg = (s: GameState, id: SlotId, task?: string, approach?: string | null) => {
+  const minute = Math.round(hourOf(slotTime(s, R, id)) * 60);
+  const slot = s.hand?.slots[id];
+  const period = slot?.type === 'fixed' && /^\d{2}:\d{2}/.test(slot.time) ? undefined : id;
+  return (task && activityBg(task, approach, minute, period)) ||
+    (task ? locationArt(bgOf(task, approach), minute) : light('BG07', minute, period));
+};
 const COVER = 'max(100%, 161.6cqh) auto';
-export const roomArt = (): Art => ({ img: cssUrl(PRACTICE_BG), pos: art.room!, size: 'cover', card: { pos: '50% 0', size: 'cover' } });
+export const roomArt = (path = PRACTICE_BG): Art => ({ img: cssUrl(path), pos: art.room!, size: 'cover', card: { pos: '50% 0', size: 'cover' } });
 export const codeArt = (code: string): Art => ({ img: cssUrl(activityArtFile(code)), pos: art[code] ?? art.default!, size: COVER, card: { pos: '50% 0', size: 'auto 50%' } });
 /** 상반신(맞는 활동 그림이 없는 멤버) + 배경. 자리 · 크기는 사람 수마다. */
 const BUSTS = [
@@ -82,30 +90,31 @@ export function bustArt(busts: string[], bg: string): Art {
     card: { pos: join(n.x.map((x) => `${x}% 4%`), '50% 0'), size: join(n.x.map(() => `auto ${n.ch}%`), 'cover') } };
 }
 const ART_STAGE = (T.cards as unknown as { stage: Record<string, string> }).stage;
-const STAGE_BG = 'scene/portrait/monthly-stage.webp';
+
 /** 그 일의 장소 그림(사람 없음). */
-export const placeArt = (task: string | undefined, approach?: string | null): Art => {
-  const bg = task ? bgOf(task, approach) : PRACTICE_BG;
+export const placeArt = (task: string | undefined, approach?: string | null, minute = 840, slot?: SlotId): Art => {
+  const bg = task ? activityBg(task, approach, minute, slot) ?? locationArt(bgOf(task, approach), minute) : light('BG07',minute,slot);
   return bg === PRACTICE_BG ? roomArt() : { img: cssUrl(bg), pos: '50% 40%', size: 'cover', card: { pos: '50% 0', size: 'cover' } };
 };
 /** DEC-272: 장소 위에 그 일정의 멤버(새 그림)를 세움. 활동 그림은 네 명 무대(음악방송)와 새 그림이 없는 멤버만. */
-function taskArt(s: GameState, task: string | undefined, approach: string | null | undefined, members: string[] = [], fixed = false): Art {
-  if (!task) return roomArt();
+function taskArt(s: GameState, task: string | undefined, approach: string | null | undefined, members: string[] = [], fixed = false, slot?: SlotId): Art {
+  const path = slot ? slotBg(s,slot,task,approach) : activityBg(task ?? '',approach,s.minute) ?? locationArt(task ? bgOf(task,approach) : PRACTICE_BG,s.minute);
+  if (!task) return roomArt(path);
   const ids = members.length ? members : participants(s, { task, members } as never);
   if (ART_STAGE[task] && (!ids.length || ids.length === s.members.length)) {
     // DEC-420 옛 얼굴 그림(A09) 대신 무대 앞에 지금 멤버를 세움
-    const four = bustsOf(s.members.map((m) => m.id)), b = four && bustArt(four, STAGE_BG);
+    const four = bustsOf(s.members.map((m) => m.id)), b = four && bustArt(four, path);
     return b?.people ? b : codeArt(ART_STAGE[task]!);
   }
   const busts = bustsOf(ids);
-  if (busts) { const b = bustArt(busts, bgOf(task, approach)); if (b.people) return b; }
-  if (!ids.length) return placeArt(task, approach);
+  if (busts) { const b = bustArt(busts, path); if (b.people) return b; }
+  if (!ids.length) return roomArt(path);
   if (fixed && (!members.length || members.length === s.members.length)) {
     const p = activityArt(task, approach, hasArt);
     return p ? codeArt(p.split('/').at(-1)!.replace(/\.webp$/, '')) : roomArt();
   }
   const pick = pickArt(task, approach, ids, s.members.length, hasArt);
-  return pick.code ? codeArt(pick.code) : bustArt(pick.busts, pick.bg);
+  return pick.code ? codeArt(pick.code) : bustArt(pick.busts, path);
 }
 
 // ── 바탕 그림 ────────────────────────────────────────────
@@ -293,8 +302,8 @@ export function ArcHome(p: ArcHomeProps) {
 
   const panelArt = (id: SlotId): { src: Art; shade: 'bot' | 'room' } => {
     const x = slot(id);
-    if (x.kind === 'empty') return { src: roomArt(), shade: 'room' };
-    return { src: taskArt(s, x.order?.task, x.order?.approach, x.order?.members, s.hand?.slots[id]?.type === 'fixed'), shade: 'bot' };
+    if (x.kind === 'empty') return { src: roomArt(slotBg(s,id)), shade: 'room' };
+    return { src: taskArt(s, x.order?.task, x.order?.approach, x.order?.members, s.hand?.slots[id]?.type === 'fixed', id), shade: 'bot' };
   };
   /** DEC-308: 카드를 고르는 중 = 카드는 한쪽, 질문 · 까닭 · 단추는 가르는 선의 다른 쪽 */
   const asking0 = !!choosing;
@@ -409,7 +418,7 @@ function Departure({ s, slot, pick, back }: { s: GameState; run: Run; slot: Slot
   // 장소 그림 + 그 일정의 새 그림(진행 화면과 같은 방식). 옛 활동 그림은 쓰지 않음
   const who = p.members?.length ? p.members : s.members.map((m) => m.id);
   const busts = bustsOf(who);
-  const arts = list.map((a) => busts ? bustArt(busts, bgOf(p.task, a.id)) : placeArt(p.task, a.id));
+  const arts = list.map((a) => busts ? bustArt(busts, slotBg(s,slot,p.task,a.id)) : roomArt(slotBg(s,slot,p.task,a.id)));
   // 여럿이 같이 가는 일정은 칸마다 되풀이하지 않고 화면 너비에 한 번만 나란히 섬
   const team = arts[0]?.people, all = team && team.length > 1 && arts.every((x) => x.people?.length === team.length) ? team : null;
   const show = showOf(s, slot), time = slotTime(s, R, slot), now = Math.max(4.8, hourOf(time) - .4);
@@ -468,9 +477,9 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
   // 앞 칸 결과를 지금 일정의 설명처럼 붙이지 않음(DEC-418: 팬사인회에 음악방송 글이 붙었음)
   const doneText = s.results.filter((c) => c.day === s.day && (c.slot ? c.slot === slot : c.work) && c.text).at(-1)?.text;
   const line = studio?.line ?? (doneText ? doneText.trim().split(/(?<=[.!?])\s/)[0]! : RUN.now);
-  // 시계 판(DEC-468): 지금 칸이 늘 왼쪽에 크게 서고, 칸이 끝나면 판이 저절로 돌아간다
+  // 시계 판(DEC-486): 지금 칸이 늘 왼쪽에 크게 서고, 칸이 끝나면 판이 저절로 돌아간다
   const activeX = 30, cut = 704, j = slot === 'am' ? 0 : slot === 'pm' ? 1 : 2, eve = eveText(s, R);
-  const artOf = (id: SlotId): Art => { const f = s.hand?.slots[id]; return id === slot ? taskArt(s, r.order.task, r.order.approach, r.order.members, f?.type === 'fixed') : f?.type === 'fixed' ? placeArt(f.task, f.approach) : roomArt(); };
+  const artOf = (id: SlotId): Art => { const f = s.hand?.slots[id]; return id === slot ? taskArt(s, r.order.task, r.order.approach, r.order.members, f?.type === 'fixed', id) : roomArt(slotBg(s, id, f?.type === 'fixed' ? f.task : undefined, f?.type === 'fixed' ? f.approach : undefined)); };
   const src = artOf(slot), n = src.people?.length ?? 0; // 글 · 얼굴 줄은 왼쪽이라 사람은 오른쪽에 섬
   const spot = n ? (n === 1 ? stand(1, activeX + 340, cut, 250, true) : stand(n, activeX + 370, cut - 50, 285, false, false)) : undefined;
   const dial: DialSlot[] = [

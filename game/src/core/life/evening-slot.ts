@@ -1,4 +1,4 @@
-// HOME 셋째 칸 「저녁」(DEC-468)에 들어갈 약속 · 초대. 여기는 읽기만 한다.
+// HOME 셋째 칸 「저녁」(DEC-486)에 들어갈 약속 · 초대. 여기는 읽기만 한다.
 // 저녁 일정은 주간표가, 저절로 생기는 만남은 drop-in.ts가 맡는다.
 import type {Rules} from '../config'
 import {isClosed} from '../chat'
