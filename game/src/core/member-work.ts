@@ -1,3 +1,4 @@
+import { workFee } from './six-stories';
 import { earn } from './exchange';
 // 공백기 멤버 프로듀싱(PR #238, 2026-12-18 사용자 「권하는 안대로」). 기획: 07-ideation/member-producing-offseason.md.
 // 공백기에 멤버가 먼저 LINK 음성 메모로 곡 이야기를 꺼낸다(씨앗) → 답으로 혼자 · 둘, 녹음 예산을 정한다(작업 미팅) →
@@ -117,12 +118,13 @@ export function trySeed(st: GameState, R: Rules, cal: Calendar): MemberWork | nu
   if (!pick) return null;
   const S = ensureWorks(st);
   const def = MEMBERS[pick.id]!;
+  const titles = st.six?.song ? def.titles.filter(t => !t.startsWith('잔상')) : def.titles;
   const id = `mw${S.seq++}`;
   const tipper = SEED.tipper[pick.id];
   const tip = tipper && st.members.some((m) => m.id === tipper) ? tipper : undefined;
   if (!tip && !def.seed) return null;
   const w: MemberWork = { id, member: pick.id, ...(tip ? { tipper: tip } : {}), stage: 'seed', seedDay: st.day, offseason: off, thread: '',
-    title: def.titles[hashStr(id + pick.id + st.day) % def.titles.length] ?? def.angle, cands: partners(st, pick.id), sessions: [] };
+    title: titles[hashStr(id + pick.id + st.day) % titles.length] ?? def.angle, cands: partners(st, pick.id), sessions: [] };
   w.thread = openThread(st, w, 'seed', tip ? copy.tip : def.seed, R);
   S.works.push(w);
   return w;
@@ -298,6 +300,7 @@ export function releaseWork(st: GameState, w: MemberWork, R: Rules): void {
   const tier = tierOf(workQuality(w));
   w.tier = tier;
   w.stage = 'released';
+  workFee(st,R,'work:'+w.id,MEMBERS[w.member]?.skill ?? '',w.member);
   w.streamPaid = 0;
   const duo = tier === 'hit' && w.form === 'battle' && w.partner ? 1 + RELEASE.duoHitBattle * (st.rel.pairs[pairKey(w.member, w.partner)]?.battle ?? 0) : 1;
   const gain = RELEASE.gain[tier] * duo;
