@@ -23,6 +23,8 @@ import { CORE_SKILLS, SKILLS, clamp, type GameState, type Grade, type HandCard, 
 import { ceoStyleOf } from './notebook';
 import { Rng, hashStr } from './rng';
 import { fixedRival } from './rival';
+import { novaScore, pushOf } from './life/nova';
+import { rivalScore } from './life/rivals';
 import { resolveTask, taskDef, type Approach, type TaskDef, type TaskResult } from './tasks';
 import { render } from '../text/josa';
 import { LIFE_TEXT } from './life';
@@ -86,6 +88,8 @@ export interface WeekRank {
   total?: number;
   podium?: { name: string; pts: number; us: boolean }[];
   fans?: number;
+  /** 그 주 라이벌 NHF의 실제 순위. 옛 저장은 없음 */
+  nova?: number;
   /** 첫 1위였는가 */
   first?: boolean;
 }
@@ -551,7 +555,7 @@ export function weekRanking(st: GameState, a: ActivityState, week: number, R: Ru
   const c = a.comeback!;
   const from = c + week * 7, to = from + 7;
   const pub = teamPub(a, st), core = teamCore(a, st);
-  const boost = K.tierBoost[st.company.tier] ?? 1;
+  const boost = (K.tierBoost[st.company.tier] ?? 1) * pushOf(st, from, R); // 이번 주에 고른 라이벌 대응(#450)
   const parts = {
     music: K.music * pub * (K.musicWeek[week] ?? 0.6) * boost,
     album: K.album * core * (K.albumWeek[week] ?? 0.1) * (0.5 + a.album / 100) * boost,
@@ -568,14 +572,17 @@ export function weekRanking(st: GameState, a: ActivityState, week: number, R: Ru
   const n = Math.max(0, a.cycle - 1);
   for (const r of ACT_DATA.rivals) {
     const on = rng.next() < K.rivalComebackChance;
-    const s = (r.base + r.grow * n) * (1 - K.rivalSpread + 2 * K.rivalSpread * rng.next()) * (on ? 1 : K.rivalOffFactor);
+    // 스스로 움직이는 팀은 자기 활동 주기를 쓰고, 나머지 팀과 옛 저장의 첫 밤 전에는 이전 식
+    const own = rivalScore(st, r, ACT_DATA.novaGroup.grow, K.rivalOffFactor, Math.min(st.day, to - 1), R);
+    const s = (own ?? (r.base + r.grow * n) * (on ? 1 : K.rivalOffFactor)) * (1 - K.rivalSpread + 2 * K.rivalSpread * rng.next());
     const opponent=rivalLevel(st,0);
     list.push({ id: r.id, name: r.name, level:opponent, score:s*rivalFactor(opponent), us:false });
   }
   if (st.day >= a.nova.debut) {
     const N = ACT_DATA.novaGroup;
     const debutWeeks = st.day - a.nova.debut < 28 ? 1.15 : 1;
-    const s = (N.base + N.grow * n) * debutWeeks * (1 - K.rivalSpread + 2 * K.rivalSpread * rng.next());
+    // 자란 점수가 있으면 그것만 쓴다(활동 번호 성장 · 데뷔 가산과 겹쳐 더하지 않음)
+    const s = (novaScore(st, Math.min(st.day, to - 1), R) ?? (N.base + N.grow * n) * debutWeeks) * (1 - K.rivalSpread + 2 * K.rivalSpread * rng.next());
     const opponent=rivalLevel(st,5);
     list.push({ id: 'nova', name: a.nova.name, level:opponent, score:s*rivalFactor(opponent), us:false });
   }
@@ -599,6 +606,8 @@ function runRanking(st: GameState, a: ActivityState, week: number, R: Rules): We
     cycle: a.cycle, week: week + 1, day: st.day, rank, teams: list.length, top: list.slice(0, 3).map((x) => x.name),
     nominee, win: rank === 1, easy, words: rankWords(parts, list), seen: false, music: parts.music,
   };
+  const nova = list.findIndex((x) => x.id === 'nova') + 1;
+  if (nova) res.nova = nova;
   const ours = [parts.music, parts.album, parts.broadcast, parts.vote].map((v) => v * rookie);
   const fans = fansOf(a, st, R);
   res.parts = roundParts(ours);

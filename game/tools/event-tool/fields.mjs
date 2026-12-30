@@ -86,6 +86,20 @@ function more() {
   for (const [k, name] of [['ask', '그 자리 이야기를 이어 간 효과'], ['talk', '요즘 일을 물은 효과']]) for (const ax in rules.worldPlace[k].value) tie(['worldPlace', k, 'value', ax], '찾아가기', `${name} · ${AX[ax]}`, '점', -20, 20);
   tie(['worldPlace', 'drop', 'value', 'gap'], '저절로 생기는 만남', '마지막 만남 뒤 쉬는 날', '일', 1, 28); tie(['worldPlace', 'drop', 'value', 'perWeek'], '저절로 생기는 만남', '한 주에 생기는 횟수', '번까지', 0, 5);
   for (const [k, name, unit, lo, hi] of [['stamina', '숙소에서 쉬는 체력', '점 미만', 0, 100], ['mental', '혼자 걷는 멘탈', '점 미만', 0, 100], ['crack', '둘이 나가지 않는 금', '점 이상', 0, 100], ['every', '일요일에 마주치는 간격', '주에 한 번', 1, 12]]) tie(['worldWeekend', 'when', 'value', k], '네 사람의 주말', name, unit, lo, hi);
+  // 다른 회사 네 팀의 한 주(4단계): 주기 · 습관 · 순위 점수 · 우리 대응의 값
+  const ACT4 = { train: '연습한 주', promo: '홍보한 주', rest: '쉰 주', come: '새 노래 활동 주' }, V3 = { skill: '실력', fame: '인지도', tired: '피로' }, dec = (at, sec, short, unit, lo, hi) => add(RU, ['worldRival', ...at], `${sec} · ${short}`, ['운영', '다른 회사 팀', sec, short, unit], { min: lo, max: hi, integer: false });
+  for (const k in V3) dec(['start', 'value', k], '팀의 한 주', `시작할 때 ${V3[k]}`, '점', 0, 100);
+  for (const [a, name] of Object.entries(ACT4)) for (const k in V3) dec(['week', 'value', a, k], '팀의 한 주', `${name} · ${V3[k]}`, '점', -60, 40);
+  dec(['rest', 'value', 'at'], '팀의 한 주', '쉬기 시작하는 피로', '점 이상', 1, 100); dec(['rest', 'value', 'max'], '팀의 한 주', '새 노래 활동 중에도 쉬는 피로', '점 이상', 1, 100);
+  const int = (at, sec, short, unit, lo, hi) => add(RU, at, `${sec} · ${short}`, ['운영', '다른 회사 팀', sec, short, unit], { min: lo, max: hi, integer: true });
+  const HABIT = [['weeks', '새 노래 활동 기간', '주', 1, 12], ['min', '다음 새 노래까지 가장 짧게', '주', 4, 52], ['max', '다음 새 노래까지 가장 길게', '주', 4, 52]], team = (at, name, unit, lo, hi) => int(['worldRival', ...at], '새 노래 주기', name, unit, lo, hi);
+  for (const [k, name, unit, lo, hi] of [...HABIT, ['notice', '미리 알리는 때', '주 전', 1, 4]]) team(['comeback', 'value', k], `NHF · ${name}`, unit, lo, hi);
+  for (const g of Object.keys(rules.worldRival.groups.value)) { const n = { r4: 'ALT+1', r6: '런 온 레드', r2: '±0' }[g] ?? g; team(['groups', 'value', g, 'first'], `${n} · 첫 새 노래`, '주 뒤', 0, 51); for (const [k, name, unit, lo, hi] of HABIT) team(['groups', 'value', g, k], `${n} · ${name}`, unit, lo, hi); dec(['groups', 'value', g, 'promo'], '새 노래 주기', `${n} · 활동하지 않는 주에 홍보할 확률`, '(1이면 언제나)', 0, 1); }
+  for (const [k, name, lo, hi] of [['base', 'NHF 시작 점수', 0, 400], ['growth', '자란 만큼 더하는 비율', 0, 5], ['come', 'NHF 새 노래 활동 주 배율', 0.1, 3], ['off', 'NHF 다른 주 배율', 0.1, 3], ['tired', '지친 주 배율', 0.1, 3]]) dec(['score', 'value', k], '순위 점수', name, '', lo, hi);
+  dec(['promoScore', 'value'], '순위 점수', '세 팀이 홍보만 하는 주 배율', '', 0.1, 3);
+  for (const [k, name] of Object.entries({ collab: '합동 챌린지', own: '우리 팀 라이브', focus: '무대만 준비' })) { dec(['push', 'value', k], '우리 팀의 대응', `${name} · 그 주 순위 점수 배율`, '', 0.5, 2); for (const [a, n] of [['stamina', '올린 멤버 체력'], ['popularity', '그룹 인기'], ['fandom', '그룹 팬덤']]) int(['worldRival', 'cost', 'value', k, a], '우리 팀의 대응', `${name} · ${n}`, '점', -30, 30); }
+  dec(['collab', 'value', 'fame'], '우리 팀의 대응', '합동 챌린지로 오르는 NHF 인지도', '점', 0, 30); dec(['collab', 'value', 'tired'], '우리 팀의 대응', '합동 챌린지로 오르는 NHF 피로', '점', 0, 50);
+  for (const i of rules.worldRival.teaser.value.keys()) int(['worldRival', 'teaser', 'value', i], '새 노래 주기', `NHF · 데뷔 전 소식 ${i + 1}`, '주 뒤', 0, 6);
   got('worldStory', 'effects', '개인 목표의 효과', { clash: '갈등', help1: '첫째 도움', help2: '둘째 도움', result: '결과', recall: '회상' });
   return out;
 }

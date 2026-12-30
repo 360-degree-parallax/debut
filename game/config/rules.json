@@ -696,6 +696,19 @@
       "source": "둘 또는 셋이 함께한 날로 세는 업무(#437의 함께한 날). 한 명이나 두 명과 한 일만"
     }
   },
+  "worldRival": {
+    "start": {"value": {"skill": 50, "fame": 30, "tired": 20}, "status": "가안", "source": "P1-07 시작 때 라이벌의 실력 · 인지도 · 피로"},
+    "week": {"value": {"train": {"skill": 1.4, "fame": 0, "tired": 9}, "promo": {"skill": 0.2, "fame": 1.6, "tired": 12}, "rest": {"skill": 0, "fame": -0.6, "tired": -34}, "come": {"skill": 0.4, "fame": 2.2, "tired": 15}}, "status": "가안", "source": "P1-07 한 주 변화. 점수로 19주에 약 12 = activity.json novaGroup.grow(활동 한 번에 12)와 맞춤"},
+    "rest": {"value": {"at": 65, "max": 85}, "status": "가안", "source": "P1-07 쉬는 피로 문턱"},
+    "comeback": {"value": {"weeks": 4, "min": 13, "max": 19, "notice": 2}, "status": "가안", "source": "P1-07 새 노래 활동 4주 · 시작에서 다음 시작까지 13~19주 · 2주 전 알림"},
+    "score": {"value": {"base": 56, "growth": 1, "come": 1.15, "off": 0.95, "tired": 0.95}, "status": "가안", "source": "P1-07 순위 점수. 시드 40 × 160주 평균이 이전 식(60 + 활동마다 12)과 비슷하도록 base를 맞춤. 활동 번호 성장은 대체"},
+    "push": {"value": {"collab": 1.03, "own": 1.05, "focus": 1.08}, "status": "가안", "source": "P1-07 그 주 우리 순위 점수 배율"},
+    "collab": {"value": {"fame": 2, "tired": 4}, "status": "가안", "source": "P1-07 합동 챌린지로 라이벌도 얻는 것"},
+    "cost": {"value": {"collab": {"stamina": -4, "popularity": 1, "fandom": 0}, "own": {"stamina": -8, "popularity": 0, "fandom": 4}, "focus": {"stamina": -6, "popularity": -1, "fandom": 0}}, "status": "가안", "source": "P1-07 합동 챌린지 · 우리 팀 라이브는 이전 값 그대로"},
+    "teaser": {"value": [2, 5], "status": "가안", "source": "P1-07 데뷔 전 공개 소식이 나오는 주"},
+    "groups": {"value": {"r4": {"first": 8, "weeks": 4, "min": 12, "max": 16, "promo": 0.7}, "r6": {"first": 11, "weeks": 4, "min": 14, "max": 19, "promo": 0.4}, "r2": {"first": 3, "weeks": 6, "min": 13, "max": 17, "promo": 0.3}}, "status": "가안", "source": "4단계 다른 회사 세 팀의 습관. ALT+1은 짧은 영상으로 홍보를 자주, 런 온 레드는 공연 준비가 길고, ±0는 한 곡으로 오래 활동함(data/first-cast.json 콘셉트)"},
+    "promoScore": {"value": 0.85, "status": "가안", "source": "4단계 새 노래 없이 홍보만 하는 주의 점수 배율"}
+  },
   "worldInvite": {
     "when": {
       "value": {

@@ -79,6 +79,7 @@
   & section.postsheet .ps-body .ps-grid .ps-opt>:not(span), & section.postsheet .ps-body .ps-grid .ps-opt img { width:100%; height:100%; object-fit:cover; margin:0; }
   & section.postsheet .ps-body .ps-grid .ps-opt::after { content:none; }
   & section.postsheet .ps-group { flex:none; margin:0; padding:0; border:0; background:none; }
+  & section.postsheet .ps-head button[data-reply-toggle] { min-width:44px; min-height:44px; margin-left:calc(var(--k) * 8); padding:0 10px; border:0; border-bottom:2px solid #a673ff; border-radius:0; background:none; color:#fff; font-size:max(13px, calc(var(--k) * 14)); font-weight:600; white-space:nowrap; }
   & section.postsheet .pl-tone .ps-opts { display:flex; flex-direction:column; gap:calc(var(--k) * 6); }
   & section.postsheet .pl-tone .ps-opt { min-height:44px; padding:6px 16px; border:0; border-radius:calc(var(--k) * 14); text-align:left; white-space:normal; line-height:1.35; color:#fff; font-size:max(13px, calc(var(--k) * 15.5)); font-weight:700; background:var(--fl-glass); box-shadow:inset 0 0 0 1px var(--fl-glass-edge); }
   & section.postsheet .pl-tone .ps-opt.on { background:var(--fl-pick); box-shadow:inset 0 0 0 2px var(--fl-mint), 0 0 16px #bafffc55; }
@@ -88,6 +89,19 @@
   & section.postsheet .ps-foot .seg3 .ps-opt.on { background:var(--fl-pick); box-shadow:inset 0 0 0 2px var(--fl-mint); }
   & section.postsheet .ps-foot .seg3 .ps-opt:disabled { opacity:.4; }
   & section.postsheet .ps-foot .seg3 .ps-opt small { margin-left:4px; }
+  /* 순위 대응: 효과가 읽히게, 낮은 폰에서는 시각과 단추를 한 줄로 모아 세 가지가 다 보이게 */
+  & section.postsheet.replying .pl-tone .ps-opt small { display:block; font-size:max(12px, calc(var(--k) * 13)); font-weight:500; color:#cdbfe8; opacity:1; }
+  & section.postsheet.replying .pl-tone .ps-opt.on small { color:#fff; }
+  @media (max-height:430px) {
+    & section.postsheet.replying .ps-foot { flex-direction:row; align-items:flex-end; }
+    & section.postsheet.replying .ps-foot .ps-group { flex:1; min-width:0; }
+    & section.postsheet.replying .ps-foot .ps-acts { flex:1.3; min-width:0; }
+    & section.postsheet.replying .ps-foot .ps-acts button { padding-inline:8px; white-space:nowrap; }
+    & section.postsheet.replying .pl-options { gap:4px; }
+    & section.postsheet.replying .pl-tone .ps-opts { gap:2px; }
+    & section.postsheet.replying .pl-tone .ps-opt { padding-block:3px; line-height:1.25; }
+    & section.postsheet.replying .ps-body .ps-grid .ps-opt { height:56px; }
+  }
   & section.postsheet .ot-summary, & section.postsheet .ps-foot .pu-sub { margin:0; font-size:12px; }
   & section.postsheet .ot-summary { display:none; }
   & section.postsheet .ps-acts { display:flex; gap:8px; margin:0; }

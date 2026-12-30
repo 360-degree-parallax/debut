@@ -5,6 +5,7 @@
 import text from '../../data/stage-day.json';
 import { ACT_DATA, SHOWS, weekRanking, type ActivityState, type WeekRank } from './activity';
 import { RULES, type Rules } from './config';
+import { pushOf } from './life/nova';
 import { sameAir } from './ending';
 import { applyEvent, type Delta } from './events';
 import { note } from './story-mark';
@@ -297,7 +298,7 @@ export function weekBoard(st: GameState, R: Rules): Board | null {
   const { list, parts, rookie } = weekRanking(st, a, week, R);
   const from = a.comeback + week * 7;
   const K = A(R).ranking;
-  const unit = K.broadcast * (K.tierBoost[st.company.tier] ?? 1) * rookie;
+  const unit = K.broadcast * (K.tierBoost[st.company.tier] ?? 1) * pushOf(st, from, R) * rookie;
   const shows = Array.from({ length: 7 }, (_, i) => from + i).flatMap((day) => {
     const item = [a.sched[day]?.am, a.sched[day]?.pm].find((x) => x?.show);
     if (!item?.show) return [];

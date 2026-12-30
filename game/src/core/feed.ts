@@ -518,7 +518,7 @@ export function officialPreview(st: GameState, R: Rules, photo: string, tone: To
   return officialPlan(view, R, photo, tone)?.text ?? null;
 }
 
-export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneId, time: TimeId): string | null {
+export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneId, time: TimeId, said?: string): string | null {
   if (!officialLeft(st, R)) return '오늘은 이미 올렸다';
   const plan = officialPlan(st, R, photo, tone);
   if (!plan) return '없는 사진';
@@ -542,13 +542,13 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   }else{
     const ev=photo.startsWith('clip:')?'PULSE/clip':'PULSE/official';
     note(st,R,ev,photo);note(st,R,ev);
-    note(st,R,'PULSE/official',tone,'tone');note(st,R,'PULSE/official',time,'time');note(st,R,'PULSE/official');
+    if(!said)note(st,R,'PULSE/official',tone,'tone');note(st,R,'PULSE/official',time,'time');note(st,R,'PULSE/official');
   }
   const members = who ? [who] : [];
   const ver=filmVer(photo),film=ver?filmOriginal(st,R):null;
   // 예약만 기록: 신호 · BUZZ · 여론 · 인기 · 팬덤 · 좋아요는 공개 시각을 지날 때 feedRelease가 한 번만 만듦(P0-1).
   addPost(st, R, {
-    at, material:photo, kind: 'official', author: 'official', photo: mo.label, text, likes: 0, lines, signal: kind, sigId: sigIdOf(kind, st.day, members),
+    at, material:photo, kind: 'official', author: 'official', photo: mo.label, text: said ?? text, likes: 0, lines, signal: kind, sigId: sigIdOf(kind, st.day, members),
     rx: { pending: true, kind, who: members, mult, subjects },
     ...(ver&&film?{film:{...film,ver}}:{}),
   });
