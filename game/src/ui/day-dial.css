@@ -41,19 +41,20 @@
 .wrap.app .sun .dd :is(.sun-bubble:not(.ask),.sun-ask){left:29.7%;top:26%;bottom:auto;max-width:36%}
 /* 일정 전 30분 한 줄: 판 밖 왼쪽 윗줄 아래(칸 글 · 경계선과 겹치지 않음) */
 .wrap.app .sun .sun-half{position:absolute;z-index:11;left:max(7.25%,var(--game-left,0px));top:13%;text-align:left;color:#fff;text-shadow:0 0 3px #120c24,0 1px 8px #120c24}
-/* 답할 일 · 제안: 판 밖 윗줄 */
-.wrap.app .sun .sun-top .sun-chips{gap:2px;max-width:calc(270 * var(--u))}
-.wrap.app .sun .sun-top .sun-chips button{padding:0 8px}
+/* 답할 일 · 제안: 메뉴 아래, 판이 내려간 오른쪽 빈 하늘. 윗줄과 판은 그대로 */
+.wrap.app .sun .sun-chips{position:absolute;z-index:11;right:max(2.2%,var(--game-right,0px));top:calc(2% + 44px);justify-content:flex-end;gap:2px;max-width:32%}
+.wrap.app .sun .sun-chips button{display:flex;align-items:flex-start;padding:3px 0 0 14px;background:none!important;box-shadow:none!important;border:0!important;color:#fff}
+.wrap.app .sun .sun-chips button>span{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.35;padding-bottom:2px;border-bottom:1px solid var(--fl-coral);text-shadow:0 0 3px #120c24,0 1px 8px #120c24}
+.wrap.app .sun .sun-chips button.more{justify-content:flex-end}
+.wrap.app .sun .sun-chips button.more>span{border-color:#ffffff70}
 /* 진행: 끝난 칸에서 얻은 것 */
 .wrap.app .arc .run-got{margin:4px 0 0;font-size:max(14px,calc(17*var(--u)));font-weight:700;text-shadow:0 1px 8px #120c24;white-space:nowrap}
 .run-got span{color:#cdbfe8}.run-got em{font-style:normal;color:var(--fl-mint)}
 /* 저녁: 시작 단추 위의 조용한 단추 */
 .wrap.app .sun .eve-skip:not(.main){position:absolute;z-index:11;right:max(7.2%,var(--game-right,0px));bottom:26.5%;min-width:88px;height:44px;margin:0;padding:0 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-size:max(14px,calc(17*var(--u)));font-weight:700;text-shadow:0 1px 8px #120c24}
-.wrap.app .sun .sun-top .sun-chips button.more{min-width:44px}
+.wrap.app .sun .sun-chips button.more{min-width:44px}
 .wrap.app .sun .dd .sun-bust-hit{left:3%;width:25.5%}
 /* 진행 중 급한 톡 · 제안: 판의 오른쪽 어깨 위. 「오전」 「오후」 글자를 덮지 않음 */
 .wrap.app .arc.df-running .arc-news{top:52px;left:auto;max-width:43%}
 /* 아침 카드: 이름의 누르는 자리는 띠 위쪽으로. 바로 아래 카드와 겹치지 않음 */
 .wrap.app .arc.md .dd-name{box-sizing:border-box;height:44px;place-items:end center;padding-bottom:0;translate:-50% -83%}
-/* 좁은 폰: 답할 제안이 있으면 주차 글자를 접어 윗줄이 겹치지 않게 함(주차는 주간표에 있음) */
-@media(max-width:719px){.wrap.app .sun:has(.sun-chips) .sun-day small{display:none}}

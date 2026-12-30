@@ -200,10 +200,11 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
         {(at) => at === now && <Bubble s={s} id={front} goRoom={goRoom} urgent={say} />}
       </DialStage>
       <Day s={s} info />
-      <TopRight s={s} month={month}>{items.length > 0 && <div class="sun-chips">
+      <TopRight s={s} month={month} />
+      {items.length > 0 && <div class="sun-chips">
         <button type="button" data-chip={items[0]!.kind} aria-label={items[0]!.label} onClick={items[0]!.open}><span>{items[0]!.short ?? items[0]!.label}</span></button>
         {items.length > 1 && <button type="button" class="more" data-chip-more aria-label={`${T.todoList} ${items.length}`} onClick={() => setAll(true)}><span>+{items.length - 1}</span></button>}
-      </div>}</TopRight>
+      </div>}
       {half && <p class="sun-half" data-half-line role="status">{half}</p>}
       <Faces s={s} front={front} onPick={setPick} />
       <button type="button" class={'arc-go sun-go'+(label.length>10?' is-long':'')} data-sun-go disabled={disabled} onClick={proceed}>{label}</button>

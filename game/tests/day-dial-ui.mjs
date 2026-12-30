@@ -132,7 +132,8 @@ try {
         const seen = (s) => [...document.querySelectorAll(s)].filter((e) => { const c = getComputedStyle(e), r = box(e); return c.visibility !== 'hidden' && +c.opacity > .1 && r.width > 0 && r.left < innerWidth - 4; });
         const out = [], text = seen('.dd-seq,.arc-now'), acts = seen('.arc-news button,.sun-chips button,.sun-go,.eve-skip,.sun-faces,.dd-name,.arc-orb');
         for (const a of text) { for (const b of acts) if (a !== b && hit(box(a), box(b))) out.push(a.className + ' × ' + b.className); for (const b of text) if (a !== b && a.compareDocumentPosition(b) & 4 && hit(box(a), box(b))) out.push(a.className + ' × ' + b.className); if (box(a).right > innerWidth + 1) out.push('밖 ' + a.className); }
-        const head = document.querySelector('.sun-day'); for (const c of seen('.sun-top > *')) if (head && hit(box(head), box(c))) out.push('윗줄 겹침 ' + c.className); const chips = document.querySelector('.sun-chips'), top = seen('.dd-name.on')[0]; if (chips && top && box(chips).bottom > box(top).bottom) out.push('제안 줄이 판 안에 있음');
+        const head = document.querySelector('.sun-day'); for (const c of seen('.sun-top > *')) if (head && hit(box(head), box(c))) out.push('윗줄 겹침 ' + c.className); const chips = document.querySelector('.sun-chips'); for (const c of seen('.sun-chips button')) for (const e of seen('.dd-name,.arc-orb,.dd-seq,.sun-half,.sun-ask,.sun-bubble,.sun-top > *')) if (hit(box(c), box(e))) out.push('제안 줄 × ' + e.className); const dome = document.querySelector('.dd-rim'); for (const c of seen('.sun-chips button>span')) { const r = box(c), m = dome.getScreenCTM().inverse(); if ([r.left, r.right].some((x) => dome.isPointInFill(new DOMPoint(x, r.bottom).matrixTransform(m)))) out.push('제안 줄 글자가 판에 닿음'); }
+        if (chips && chips.closest('.sun-top')) out.push('제안 줄이 윗줄에 끼어 있음');
         return out;
       });
       for (const x of bad) problems.push(tag + ': ' + x);
@@ -157,9 +158,12 @@ try {
     await p.locator('[data-dial-to="2"]').first().click(); await at(p, 2); await shot('home-open', '.arc'); await apart(p, 'home-open');
     // 답할 제안이 가장 길 때도 윗줄이 겹치지 않음. 오후 칸의 「주간표에서 고르기」는 누르면 바로 주간표
     p = await open('open'); await at(p, 0);
-    await p.evaluate(() => { const top = document.querySelector('.sun-top'), c = document.querySelector('.sun-chips') ?? Object.assign(document.createElement('div'), { className: 'sun-chips' }); c.innerHTML = '<button type="button" data-chip="post"><span>오늘 제안 2건</span></button><button type="button" class="more" data-chip-more><span>+2</span></button>'; top.prepend(c); });
+    await p.evaluate(() => { const top = document.querySelector('.arc-canvas'), c = document.querySelector('.sun-chips') ?? Object.assign(document.createElement('div'), { className: 'sun-chips' }); c.innerHTML = '<button type="button" data-chip="post"><span>오늘 제안 2건</span></button><button type="button" class="more" data-chip-more><span>+2</span></button>'; top.append(c); });
     await shot('home-due', '.arc'); await apart(p, 'home-due');
     assert.ok(await p.locator('.sun-chips [data-chip=post]').evaluate((e) => e.scrollWidth <= e.clientWidth + 1), '제안 줄이 잘리지 않음');
+    await p.locator('.sun-chips [data-chip=post]>span').evaluate((e) => { e.textContent = '제안 3시간 · 보컬 ↑'; }); await shot('home-long', '.arc'); await apart(p, 'home-long');
+    for (const n of [1, 2]) { await p.locator(`[data-dial-to="${n}"]`).first().click(); await at(p, n); await shot('home-due-' + n, '.arc'); await apart(p, 'home-due-' + n); }
+    await p.locator('.dd-name', { hasText: '오전' }).count() && await p.locator('[data-dial-to="1"]').first().click(); await at(p, 1);
     await p.locator('.dd-seq.pm').click(); await p.locator('[data-home-detail]').waitFor();
     // 진행: 저절로만 돌아감
     for (const k of ['am', 'pm']) { p = await open('run-' + k); await p.locator('.arc-running .dd').waitFor(); assert.equal(await p.locator('[data-dial-to]').count(), 0); // 급한 톡이 온 때의 줄 자리(모양만 넣어 봄)
