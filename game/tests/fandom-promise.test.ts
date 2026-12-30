@@ -1,3 +1,4 @@
+import { note } from '../src/core/story-mark';
 import { expect,it } from 'vitest';
 import { act } from '../src/game';
 import { RULES as R,TEST_FIXTURE as F } from '../src/core/config';
@@ -84,13 +85,14 @@ it('같은 날 두 건 · 이월 저장과 재개 · 재이월 금지',()=>{
   send(s,'T02','team',1);
   send(s,'T01','editing',0,true);
   const first=currentPromise(s)!;
-  const rel=structuredClone(s.rel);
+  const expected=structuredClone(s);
+  note(expected,R,'PROMISE/'+first.code,'move');
   expect(decidePromise(s,first.key,'move')).toBe(true);
   const back=deserialize(serialize(s));
   expect(currentPromise(back)?.moving).toBe(true);
   expect(decidePromise(back,first.key,'keep')).toBe(false);
   expect(dismissPromise(back,first.key)).toBe(true);
-  expect(back.rel).toEqual(rel);
+  expect(back.rel).toEqual(expected.rel);
   const second=currentPromise(back)!;
   expect(second.id).toBe('T01');
   decidePromise(back,second.key,'keep');dismissPromise(back,second.key);
