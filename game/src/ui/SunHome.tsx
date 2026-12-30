@@ -1,3 +1,4 @@
+import { hourOf } from './day-arc-view';
 // 데뷔 전 HOME(DEC-247 「해가 지나가는 하루 + 앞에 선 한 사람」, 확정 시안 HC1 · HC2).
 // 아침 화면. 하루가 끝난 밤은 night-moon.tsx(DEC-378, 차오르는 달). 하늘 · 길 · 비스듬한 칸은 회사 일정 HOME(DayArc)의 것.
 // 보여 주고 있는 동작을 부를 뿐이다(규칙 · 값 · 난수는 그대로). 숨김 값은 받지도 내지도 않는다.
@@ -19,7 +20,7 @@ import { cssUrl, portraitUrl } from './Face';
 import { MemberScreen, memberBg, memberImg, standing } from './member-art';
 import { FaceCrop } from './DayParts';
 import { StaminaRing } from './stamina-ring';
-import { placeArt, roomArt } from './DayArc';
+import { placeArt } from './DayArc';
 import { DialStage, type DialSlot } from './DayDial';
 import { DIAL, eveArt, eveText, nextText } from './day-dial-view';
 import { topLine } from './day-arc-view';
@@ -39,8 +40,11 @@ import './sun-home.css';
 type Run = (f: (x: GameState) => unknown) => void;
 const DAY = ['월', '화', '수', '목', '금', '토', '일'];
 
-/** 칸 그림: 그 일을 하는 장소. */
-const slotArt = (job?: Job): string => (job ? placeArt(job.task, job.approach) : roomArt()).img;
+/** 칸 그림: 그 일을 하는 장소의 그 시각. 시각이 안 정해진 칸은 칸의 시간대로 */
+const slotArt = (job: Job | undefined, slot: 'am' | 'pm' | 'eve', time?: string): string => {
+  const set = time && /^\d{1,2}:\d{2}/.test(time) && slot !== 'eve';
+  return placeArt(job?.task, job?.approach, set ? Math.round(hourOf(time) * 60) : 840, set ? undefined : slot).img;
+};
 /** 앞에 설 멤버: 이 화면에서 누른 얼굴이 먼저, 아니면 저장된 고름 · 자동. */
 export function useFront(s: GameState, jobIds: string[]) {
   const [pick, setPick] = useState('');
@@ -189,9 +193,9 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
   // 저녁 칸: 주간표에 넣은 저녁 일정이 먼저, 없으면 약속 · 초대한 사람. 오후 칸만 남은 날은 오후부터
   const next = nextText(s, R), now = hour >= 12 ? 1 : 0;
   const dial: DialSlot[] = [
-    { j: 0, key: 'am', label: DIAL.slot.am, sky: hour < 7 ? 'dawn' : 'morn', art: slotArt(a.job), time: a.time, name: a.name, sub: a.sub, onClick: weekly, attrs: { 'data-home-weekly': '', 'data-slot': 'am' } },
-    { j: 1, key: 'pm', label: DIAL.slot.pm, sky: 'noon', art: slotArt(p.job), time: p.time, name: p.name, sub: p.sub, onClick: weekly, attrs: { 'data-slot': 'pm', ...(now ? { 'data-home-weekly': '' } : {}) } },
-    { j: 2, key: 'eve', label: DIAL.slot.eve, sky: 'night', night: true, ...(e ? { art: slotArt(e.job), time: e.time, name: e.name, sub: e.sub, onClick: weekly } : { art: cssUrl(eveArt()), time: DIAL.time, name: eve.name, sub: eve.sub }), attrs: { 'data-slot': 'eve' } },
+    { j: 0, key: 'am', label: DIAL.slot.am, sky: hour < 7 ? 'dawn' : 'morn', art: slotArt(a.job, 'am', a.time), time: a.time, name: a.name, sub: a.sub, onClick: weekly, attrs: { 'data-home-weekly': '', 'data-slot': 'am' } },
+    { j: 1, key: 'pm', label: DIAL.slot.pm, sky: 'noon', art: slotArt(p.job, 'pm', p.time), time: p.time, name: p.name, sub: p.sub, onClick: weekly, attrs: { 'data-slot': 'pm', ...(now ? { 'data-home-weekly': '' } : {}) } },
+    { j: 2, key: 'eve', label: DIAL.slot.eve, sky: 'night', night: true, ...(e ? { art: slotArt(e.job, 'eve'), time: e.time, name: e.name, sub: e.sub, onClick: weekly } : { art: cssUrl(eveArt()), time: DIAL.time, name: eve.name, sub: eve.sub }), attrs: { 'data-slot': 'eve' } },
     { j: 3, key: 'next', label: next.label, sky: 'morn', art: placeArt(next.task, next.approach).img, time: next.time, name: next.name, attrs: { 'data-slot': 'next' } },
   ];
   const meet = !e && eve.id && eve.id !== front ? eve.id : '';
