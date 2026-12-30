@@ -206,7 +206,7 @@ try {
       const seen = new Set();
       for (let i = 0; i < 160 && (await save()).day < monday; i++) {
         for (const id of want) if (!seen.has(id) && await g.locator(stage(id)).count()) { seen.add(id); await shot('15-' + id.slice(2)); }
-        for (const sel of ['.wkr-answer', '.wkr-go', '.vn-end', '.vn-next', 'button:text-matches("^(일|월)요일로")']) {
+        for (const sel of ['.wf4 [data-join="solo"]', '.wkr-answer', '.wkr-go', '.vn-end', '.vn-next', 'button:text-matches("^(일|월)요일로")']) {
           const b = g.locator(sel).first();
           if (await b.isVisible() && await tap(b, { timeout: 1500 }).then(() => true, () => false)) break; // 누르는 사이 화면이 바뀌면 다시 본다
         }

@@ -246,6 +246,7 @@ try {
       }
     }
     // 10. 주말(DEC-273, VN 창)
+    if (k.page === 'weekend' && await click(visible('.wf4 [data-join="solo"]'), '주말 「혼자 쉬기」')) return true;
     if (k.page === 'weekend' && await click(visible('.wkr-go'), '주말 「' + (await label(visible('.wkr-go'))) + '」')) return true;
     if (k.page === 'weekend' && await click(visible('.wkr-answer'), '주말 대답 「' + (await label(visible('.wkr-answer'))) + '」')) return true;
     // 11. 주간표
