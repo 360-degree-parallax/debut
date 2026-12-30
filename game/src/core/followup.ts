@@ -1,3 +1,4 @@
+import {domain,reaction,stageMember,incidentOrder,type Style} from './recovery';
 import {notBefore} from './chat-model';
 import {queued} from './contact-queue';
 import {answerWords,campaign,resultWords} from './link-scenes';
@@ -29,6 +30,7 @@ export type FollowTier = 'must' | 'option' | 'obs' | 'log';
 export type FollowChannel = 'internal' | 'link' | 'public';
 /** 결과 기록 하나(codex-first-week §5 공통 참조). */
 export interface FollowUp {
+  reaction?:Style;
   sourceEventId: string; // = GameEvent.id = ResultCard.id
   day: number;
   minute: number;
@@ -116,20 +118,41 @@ export function recordTask(st: GameState, r: TaskResult, R: Rules): FollowUp | n
   const g = r.roll.grade;
   const fromCard = r.order.card ? fs.list.find((f) => f.card === r.order.card) : undefined;
   if (fromCard) fromCard.resolved = true;
-  let kind = kindOf(r.def.id, g, R);
+  const incident=incidentOrder(r);
+  let kind = kindOf(incident.task, g, R);
+  const area=domain(incident.task);
+  if(!kind && (g==='fail'||g==='botch') && (area==='stage'||area==='practice'))
+    kind=kindOf(area==='stage'?'act_live':'train_solo',g,R);
   if (fromCard) kind = null; // 대응 카드 업무는 연쇄하지 않음
   const bad = g === 'fail' || g === 'botch';
   if (!kind && !bad) return null;
   const tier: FollowTier = kind?.tier ?? 'log';
-  const target = r.order.members[0] ?? (tier === 'must' ? st.members.reduce((a, b) => (b.state.mental < a.state.mental ? b : a)).id : null);
+  const target = area==='stage'&&bad ? stageMember(st)?.id??null : r.order.members[0] ?? (tier === 'must' ? st.members.reduce((a, b) => (b.state.mental < a.state.mental ? b : a)).id : null);
   const pub = feedOpen(st, R);
   const D = FR(R).dm;
   const f: FollowUp = {
-    sourceEventId: id, day: st.day, minute: st.minute, task: r.def.id, approach: r.approach.id, members: [...r.order.members], target,
+    sourceEventId: id, day: st.day, minute: st.minute, task: incident.task, approach: r.approach.id, members: [...incident.members], target,
     actualGrade: g, publicOutcomeTag: kind?.id ?? null, tier, causes: publicCauses(st, r, target, R),
     eligibleChannel: pub ? 'public' : chatOpen(st, R) ? 'link' : 'internal',
     report: null, dm: null, reply: null, card: tier === 'must' || tier === 'option' ? null : '-', resolved: false, expiry: st.day + D.waitDays,
   };
+  if(area&&bad&&target&&kind){
+    const participants=area==='stage'?[target]:f.members;
+    for(const id of participants){
+      const m=st.members.find(x=>x.id===id);
+      if(!m)continue;
+      const style=reaction(m);
+      if(id===target)f.reaction=style;
+      const T=FOLLOW_TEXT.dm[kind.id];
+      if(!T)continue;
+      const v=T.byTask?.[f.task]?.open??T.open;
+      const text=typeof v==='string'?v:v[style==='quiet'?'e':style==='practice'?'p':'d']??v.d;
+      if(text){
+        const quote=voice(st,id,text,vars(st,{...f,target:id}),f.sourceEventId,R);
+        (r.roll.review??=[]).push(m.name+' · “'+quote.join(' ')+'”');
+      }
+    }
+  }
   fs.list.push(f);
   if (fs.list.length > FR(R).keep) fs.list.splice(0, fs.list.length - FR(R).keep);
   // 사내 기록: SNS가 열리기 전의 필수 · 선택 대응만(열린 뒤엔 feedOnTask 신호가 공개 쪽을 맡음)
@@ -189,8 +212,14 @@ export function followDraw(st: GameState, ch: ChatState, R: Rules, perPerson: nu
   if (fs.optionDay !== st.day && D.optionPerDay > 0) {
     // 실패가 있으면 선택 대응, 없으면 성공 · 관찰(아침 뽑기엔 관찰을 쓰지 않음 — 그날 결과를 기다림)
     const tiers: FollowTier[] = when === 'morning' ? ['option'] : ['option', 'obs'];
-    // 첫 주가 지나면 툴에서 옮긴 것만
-    for (const f of dmCands(st, ch, R, tiers)) if ((prio || movedAt('FOLLOW/' + f.publicOutcomeTag)) && send(f)) { fs.optionDay = st.day; break; }
+    // 첫 주 이후에도 미해결 사건은 기존 일일 한도 안에서 전달한다.
+    for (const f of dmCands(st,ch,R,tiers)){
+      const moved=movedAt('FOLLOW/'+f.publicOutcomeTag);
+      if(!prio&&!moved&&!f.reaction)continue;
+      const last=ch.used['fu:'+f.publicOutcomeTag];
+      if(!moved && last!==undefined && st.day-last<R.chat.templateRest)continue;
+      if(send(f)){ fs.optionDay=st.day; break; }
+    }
   }
   return out;
 }
@@ -218,7 +247,7 @@ function makeDm(st: GameState, ch: ChatState, f: FollowUp, when: string, roll: (
   const at = when === 'night' ? Math.max(now, st.day * 1440 + 22 * 60) + Math.floor(roll() * 60) : now + D.arrive[0] + Math.floor(roll() * (D.arrive[1] - D.arrive[0] + 1));
   const id = `fu:${f.sourceEventId}:dm`;
   const fit = FR(R).fit[kind]?.[f.causes[0] ?? 'luck'] ?? '';
-  const v = { ...vars(st, f), _fu: f.sourceEventId, _eff: JSON.stringify(replyEffects(kind, fit, R)) };
+  const v = { ...vars(st, f), ...(f.reaction?{_policyTask:f.task}:{}), _fu: f.sourceEventId, _eff: JSON.stringify(replyEffects(kind, fit, R)) };
   const open = T.byTask?.[f.task]?.open ?? T.open;
   let own=campaign(st)&&!T.byTask?.[f.task]?resultWords(f.target!,kind,f.task):undefined;
   if(own&&st.firstWeek08?.free&&st.day<56&&f.task!=='train_variety'){

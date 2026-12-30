@@ -64,7 +64,7 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
   if (!o) return null;
   const tier = s.company.tier;
   const cuts = s.ops?.cuts;
-  const fixedNow = fixedPerMonth(tier, R, cuts);
+  const fixedNow = fixedPerMonth(s, R, cuts);
   const M = BIG.company;
   const card = (c: Omit<Card, 'act'> & { act: (x: GameState) => void }): Card => ({ ...c, act: () => run(c.act) });
   if (o.kind === 'tier') {
@@ -87,7 +87,7 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
         cards={cutOptions(R).map((c) => {
           const before = (day[c.cat] ?? 0) * R.idol.monthDays;
           return card({ id: c.id, art: art[c.id] ?? RUI.office, title: c.label, sub: <>한 달 {c.cat} <Money v={before} /> → <Money v={before * c.scale} /></>,
-            money: [M.monthly, fixedNow, fixedPerMonth(tier, R, { ...cuts, [c.cat]: c.scale })], stamp: 'ok',
+            money: [M.monthly, fixedNow, fixedPerMonth(s, R, { ...cuts, [c.cat]: c.scale })], stamp: 'ok',
             act: (x) => { if (chooseCut(x, R, c.id)) companyNote(x, 'cut', `${c.label}. 한 달 ${c.cat} 값이 ${won(before * c.scale)}로 줄었다.`); } });
         })} />
     );

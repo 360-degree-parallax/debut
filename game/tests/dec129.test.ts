@@ -196,7 +196,7 @@ describe('멤버 케어', () => {
     expect(act.hand.program(st, 'am', 'leave', [a!])).toBe(true);
     expect(leaveConflict(st, R, 'pm', 'train_solo', [a!])).toBe(true);
     expect(act.hand.program(st, 'pm', 'solo', [a!])).toBe(false);
-    expect(act.hand.program(st, 'pm', 'solo', [b!])).toBe(true);
+    expect(act.hand.program(st, 'pm', 'solo', [b!])).toBe(false); // 휴가는 하루 세 칸을 모두 사용
     // 반대로: 오후에 이미 a가 연습이면 오전 휴가를 못 넣음
     const st2 = ready();
     expect(act.hand.program(st2, 'pm', 'solo', [a!])).toBe(true);
@@ -213,7 +213,7 @@ describe('멤버 케어', () => {
     const bal = st.company.balance;
     const row = programsFor(st, R).find((p) => p.id === 'dinner')!;
     expect(row.arity).toBe(0);
-    expect(act.hand.program(st, 'am', 'dinner')).toBe(true);
+    expect(act.hand.program(st, 'pm', 'dinner')).toBe(true);
     run(st);
     expect(st.company.balance).toBe(bal - S.dinner.cost);
     for (const m of st.members) expect(m.state.motivation).toBeGreaterThan(40);
@@ -240,14 +240,19 @@ describe('저장 · 옛 저장 · 숨김 값', () => {
     const [a, b] = ids(st);
     act.hand.program(st, 'am', 'lesson', [a!]);
     act.hand.approach(st, 'am', 'rap');
-    act.hand.program(st, 'pm', 'leave', [b!]);
+    expect(act.hand.program(st, 'pm', 'leave', [b!])).toBe(false);
     const back = deserialize(serialize(st));
     expect(back.version).toBe(SAVE_VERSION);
     expect(back.hand!.slots.am).toMatchObject({ type: 'program', task: 'lesson_ext', approach: 'rap' });
-    expect(back.hand!.slots.pm).toMatchObject({ type: 'program', task: 'care_leave' });
+    const holiday = ready();
+    expect(act.hand.program(holiday, 'am', 'leave', [b!])).toBe(true);
+    const restored = deserialize(serialize(holiday));
+    expect(restored.hand!.slots.am).toMatchObject({ type: 'program', task: 'care_leave' });
+    run(restored);
+    expect(restored.company.balance).toBe(holiday.company.balance - S.leave.cost);
     const bal = back.company.balance;
     run(back);
-    expect(back.company.balance).toBe(bal - S.lesson.cost - S.leave.cost);
+    expect(back.company.balance).toBe(bal - S.lesson.cost);
     // 그 판에서 이어도 같은 결과
     run(st);
     expect(st.company.balance).toBe(back.company.balance);

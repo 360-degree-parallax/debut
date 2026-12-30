@@ -32,6 +32,7 @@ export function Days({s,f,current,close}:{s:GameState;f:Flow;current:boolean;clo
           <p class="tr-muted">{M.fixedNote}</p>
           {line(M.fixedLeft,won(plan.fixed))}
           {line(M.booked,won(plan.booked))}
+          {plan.production>0&&line('앨범 제작비 (매출 반영 전)',won(plan.production))}
           {line(M.expected,won(plan.remaining),plan.remaining<0)}
           <p class="tr-muted">{M.note}</p>
           {available(s,R)&&<StudioMeter s={s}/>}

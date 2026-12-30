@@ -37,14 +37,14 @@ export const clockOf = (hour: number): string => { const m = Math.round(hour * 6
 export function slotTime(s: GameState, R: Rules, slot: SlotId): string {
   const p = s.hand?.day === s.day ? s.hand.slots[slot] : null;
   const fixed = p?.type === 'fixed' ? /^(\d{2}:\d{2})/.exec(p.time)?.[1] : undefined;
-  return fixed ?? clockOf((R.dayStartMinute + (slot === 'pm' ? R.hand.slotMinutes.am : 0)) / 60); // home-view slotStarts와 같은 값
+  return fixed ?? clockOf((R.dayStartMinute + (slot === 'eve'?R.hand.slotMinutes.am+R.hand.slotMinutes.pm:slot === 'pm' ? R.hand.slotMinutes.am : 0)) / 60); // home-view slotStarts와 같은 값
 }
 /** 회사가 오전 · 오후 칸을 잠근 날(컴백 준비 · 활동 · 특별 훈련 · 공백기 일정). */
 export function companyDay(s: GameState): boolean {
   const h = s.hand?.day === s.day ? s.hand.slots : null;
-  if (h && (h.am?.type === 'fixed' || h.pm?.type === 'fixed')) return true;
+  if (h && (h.am?.type === 'fixed' || h.pm?.type === 'fixed'||h.eve?.type==='fixed')) return true;
   const d = s.activity?.sched[s.day];
-  return !!(d?.am || d?.pm);
+  return !!(d?.am || d?.pm || d?.eve);
 }
 /** 윗줄 왼쪽: 컴백 준비 「쇼케이스까지 n일」, 활동 「활동 n주째」, 그 밖은 지금 화면이 쓰는 말 그대로. */
 export function topLine(s: GameState, R: Rules): { head: string; n: string; unit: string } {
@@ -84,12 +84,12 @@ export function rankToday(s: GameState): { show: string; rank: number; diff: num
 export function askSlots(s: GameState, ways: (task: string) => number): SlotId[] {
   const h = s.hand?.day === s.day ? s.hand.slots : null;
   if (!h) return [];
-  return (['am', 'pm'] as SlotId[]).filter((slot) => { const p = h[slot]; return p?.type === 'fixed' && p.task !== 'act_fansign' && ways(p.task) > 1; });
+  return (['am', 'pm','eve'] as SlotId[]).filter((slot) => { const p = h[slot]; return p?.type === 'fixed' && p.task !== 'act_fansign' && ways(p.task) > 1; });
 }
 /** 하루가 도는 동안 길 위의 시각(시): 오전 일은 오전 시각~오후 시각, 오후 일은 오후 시각부터 4시간. */
 export function runHour(s: GameState, R: Rules, slot: SlotId, progress: number): number {
   const am = hourOf(slotTime(s, R, 'am')), pm = hourOf(slotTime(s, R, 'pm'));
-  const [a, b] = slot === 'am' ? [am, Math.max(am, pm)] : [pm, Math.min(22, pm + 4)];
+  const [a, b] = slot === 'am' ? [am, Math.max(am, pm)] : slot==='eve'?[pm+4,Math.min(23,pm+8)]:[pm, Math.min(22, pm + 4)];
   return a + (b - a) * Math.max(0, Math.min(1, progress));
 }
 

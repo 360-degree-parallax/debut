@@ -1,6 +1,19 @@
 # DEBUT 프로젝트 관리
 
-- 2026-12-30 · Codex · [PULSE 써방명](00-bible/03-scenario.md#첫-팀-써방명)을 기록하고 [진태건 악플 사건 원고](04-scenario/taegeon-search-draft.md)에 녹화와 공개 후 분기를 작성했다. codex/taegeon-reactions PR 진행 중. 첫 팀 활동기 진태건 전용 분기와 이벤트맵 연결. 다음 검수는 공개 후 장면 재개. 제작 집계와 플레이 판정 유지.
+2026-12-30 · Claude · 시간대별 카드 그림 연결 · 신규 행동 26종 중 14종을 기존 활동 카드 그림에 이었습니다([지시서](game/docs/assets/schedule-card-brief.md)). 신규 제작 12종은 그림을 고른 뒤 잇습니다. 그림 파일 수와 제작 진행판 합계는 유지.
+
+2026-12-30 · Codex · codex/three-slots · #525 오전·오후 팬 일정과 선택 저녁 편성 점검. [카드 이미지 지시서](game/docs/assets/schedule-card-brief.md)에 신규 제작 12종과 재사용 후보 14종 정리. 제작 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #525 검토 진행 중. [고정 4인 경제 조정 108주 5시드](game/SCHEDULE.md)에서 데뷔 후 마이너스 잔고 평균 81.4일 → 28일. 해외 제안·숏폼 편집 경로 점검. 기존 제작 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #525 검토 진행 중. [미선택 26종과 108주 7시드](game/SCHEDULE.md) 검수, 대표 면담·재료 획득 및 예약 중단 수정. 기존 제작 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #525 · 108주 두 판과 가로 화면 6종 검수 진행 중. 원가 복원, 예약 중단 방지 및 [58종 선택률](game/SCHEDULE.md) 기록. 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #511 후속 작업 진행 중. [세 칸 편성과 58개 행동](game/SCHEDULE.md), 이벤트맵 운영 수치와 100시드 비교 추가. 기존 제작 수량과 마일스톤 판정 유지. 다음 검수는 주말 탐방 충돌, 가로 기기별 편성 및 108주 경제 추이.
+
+- 2026-12-30 · Codex · [#511](https://github.com/360-degree-parallax/debut/pull/511) · 진행 중. 업무 판정 근거와 [방송·무대·연습·갈등 후속 처리](game/src/core/recovery.ts)를 연결. 기존 원고 재사용. 이벤트맵 LINK › 일 결과 뒤 톡 및 데이터베이스 › 운영 › 사건 후속 대응에서 편집. 산출물 집계 변화 없음. [개별 편성](game/src/core/free-time.ts)과 매니저·멤버의 자율 시간은 운영 › 개별 편성과 자율 시간에서 편집. [주말 탐방](game/src/core/weekend-room.ts)과 자율 사건을 연결. 이벤트맵 데이터베이스 › 운영 › 주말 탐방과 자율 사건에서 조정. 주말은 주간표 무대와 HOME 체력 고리를 공유하며 장소와 멤버 일정을 한 화면에서 편성.
+- 2026-12-30 · Codex · [PULSE 써방명](00-bible/03-scenario.md#첫-팀-써방명)을 기록하고 [진태건 악플 사건 원고](04-scenario/taegeon-search-draft.md)에 녹화와 공개 후 분기를 작성했다. [#528](https://github.com/360-degree-parallax/debut/pull/528) 병합 기준. 첫 팀 활동기 진태건 전용 분기와 이벤트맵 연결. 다음 검수는 공개 후 장면 재개. 제작 집계와 플레이 판정 유지.
 
 - 2026-12-30 · Codex · [이벤트맵 원고 검토](08-spec/systems/content-108/debut-content-review.md) · [#521](https://github.com/360-degree-parallax/debut/pull/521) · 미평가 1,705편의 원문 대조 등급과 사유를 반영했다. [선택지 지표 기획](08-spec/systems/content-108/choice-consequences.md)을 추가했다. 기존 798편의 평가는 유지했다. 현행 선택지 3,966개에 원본 효과와 추가 지표를 연결하고 이벤트맵에서 답별 효과를 편집하도록 했다. 다음 검수는 C 73편의 조건과 후속 결과다.
 
