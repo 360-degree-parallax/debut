@@ -1,4 +1,5 @@
-import {epilogue} from '../core/life/legacy'
+import {PathFinale} from './PathEnd';
+import {Album} from './PathAlbum';
 // DEC-222 마무리 화면(시안 QC1 · QB1 · QB2 · QA2 · QA3 · QB4 · QA4, 993×459). 순서 · 저장은 core/finale.ts, 글은 data/finale.json.
 // 모양은 DEC-302(1040×480 「화면 가득 네 사람」). 좌표는 시안 값 — CSS의 --x · --y · --w · --h · --u로 화면에 맞춘다.
 import {geomOf,halfFile} from './member-art';
@@ -27,15 +28,15 @@ type Place=Exclude<keyof typeof T.place,'_about'|'together'>;
 const P=T.place;
 const fill=(t:string,v:Record<string,string|number>)=>t.replace(/\{([\w가-힣]+)\}/g,(_,k)=>String(v[k]));
 /** 시안 좌표(1040×480) */
-const at=(x:number,y:number,w?:number,h?:number,more:Record<string,string|number>={})=>
+export const at=(x:number,y:number,w?:number,h?:number,more:Record<string,string|number>={})=>
   ({'--x':x,'--y':y,...(w?{'--w':w}:{}),...(h?{'--h':h}:{}),...more}) as never;
 const color=(id:string)=>memberColor(id)?.bg??'#9B7BF0';
 const still=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const layer=(art:string,pos='50% 50%')=>({backgroundImage:cssUrl(sceneArt(art)),backgroundPosition:pos});
-const Bg=({place,pos,cls=''}:{place:Place;pos?:string;cls?:string})=><i class={'fn-pic '+cls+(P[place]===P.stage?' fn-lit':'')} style={layer(P[place],pos)}/>;
+export const Bg=({place,pos,cls=''}:{place:Place;pos?:string;cls?:string})=><i class={'fn-pic '+cls+(P[place]===P.stage?' fn-lit':'')} style={layer(P[place],pos)}/>;
 
 /** 화면이 바뀐 직후의 누름(연타)은 버림 */
-function useGate(){
+export function useGate(){
   const open=useRef(Infinity);
   useEffect(()=>{open.current=performance.now()+300},[]);
   return (f:()=>void)=>()=>{if(performance.now()<open.current)return;open.current=performance.now()+600;f()};
@@ -57,21 +58,21 @@ function Crew({ids,xs,y,iw,cap=10}:{ids:string[];xs:number[];y:number;iw:number;
 }
 /** 화면 전체: 가운데에서 step씩 벌려 세움. 그림 너비는 480 높이 화면의 w. */
 const spread=(n:number,step:number)=>Array.from({length:n},(_,i)=>.5+(i-(n-1)/2)*step);
-const Scene=({ids,w,y,step}:{ids:string[];w:number;y:number;step:number})=><Crew ids={ids} xs={spread(ids.length,step)} y={y/480} iw={w/480} cap={480/830}/>;
+export const Scene=({ids,w,y,step}:{ids:string[];w:number;y:number;step:number})=><Crew ids={ids} xs={spread(ids.length,step)} y={y/480} iw={w/480} cap={480/830}/>;
 /** 사진 한 장 속 자리. vis = 옆 사진에 가리지 않는 왼쪽 몫. */
 const CARD_X:number[][]=[[],[.5],[.3,.7],[.2,.5,.8],[.14,.38,.62,.86]];
 function Shot({ids,place,z=.62,vis=1}:{ids:string[];place:Place;z?:number;vis?:number}){
   return <span class="fn-photo"><Bg place={place}/><Crew ids={ids} xs={(CARD_X[ids.length]??[]).map(x=>x*vis)} y={.4} iw={(ids.length>=3||vis<1?z:Math.max(z,.62))*1.5}/><i class="fn-shade card"/></span>;
 }
 /** 마지막 사진: 4인이고 새 단체 그림이 있으면 그 한 장 */
-function LastShot({s}:{s:GameState}){
+export function LastShot({s}:{s:GameState}){
   const one=fullTeam(s)?P.together as string|null:null;
   return one?<span class="fn-photo"><i class="fn-pic" style={layer(one)}/></span>:<Shot ids={s.members.map(m=>m.id)} place="room"/>;
 }
 const Glow=({ids,h,a=.3}:{ids:string[];h:number;a?:number})=><i class="fn-glow" aria-hidden="true" style={{height:h/4.8+'%',opacity:a,
   backgroundImage:ids.map((id,i)=>`radial-gradient(30% 100% at ${Math.round((i+.5)/ids.length*100)}% 100%,${color(id)},transparent)`).join(',')}}/>;
-const Screen=({id,children}:{id:string;children:ComponentChildren})=><div class={'fn fn-'+id} data-finale={id} role="dialog" aria-modal="true">{children}</div>;
-const Safe=({children}:{children:ComponentChildren})=><div class="fn-safe">{children}</div>;
+export const Screen=({id,children}:{id:string;children:ComponentChildren})=><div class={'fn fn-'+id} data-finale={id} role="dialog" aria-modal="true">{children}</div>;
+export const Safe=({children}:{children:ComponentChildren})=><div class="fn-safe">{children}</div>;
 
 // ── 1주년 ① 거리 화면 ───────────────────────────────────
 function Street({s,next,label}:{s:GameState;next:()=>void;label:string}){
@@ -153,7 +154,7 @@ export function YearFinale({s,run,done}:{s:GameState;run:Run;done:()=>void}){
   const days=s.finale?.year==='days',rows=compareRows(s);
   useSceneMusic('year');
   if(days&&rows.length)return <Days key="days" s={s} done={done}/>;
-  return <><Collection s={s}/><Street key="street" s={s} label={rows.length?T.year.show:T.year.done} next={()=>rows.length?run(yearShown):done()}/></>;
+  return <><Album s={s}/><Street key="street" s={s} label={rows.length?T.year.show:T.year.done} next={()=>rows.length?run(yearShown):done()}/></>;
 }
 
 // ── 졸업 날: 걸어온 길 ──────────────────────────────────
@@ -282,26 +283,9 @@ function Leave({s,run}:{s:GameState;run:Run}){
 }
 
 export function GradFinale({s,run,step}:{s:GameState;run:Run;step:GradStep}){
-  useSceneMusic(step==='road'?'grad-road':step==='stage'?'grad-stage':step==='photo'?'grad-photo':step==='date'?'grad-date':null);
-  return <>{step==='date'&&<Collection s={s}/>}{step==='road'?<Road key="road" s={s} run={run}/>:step==='stage'?<Stage key="stage" s={s} run={run}/>
-    :step==='photo'?<Photo key="photo" s={s} run={run}/>:step==='date'?<Leave key="date" s={s} run={run}/>:null}</>;
+  useSceneMusic(step==='road'?'grad-road':step==='stage'?'grad-stage':step==='photo'||step==='path'?'grad-photo':step==='date'?'grad-date':null);
+  return <>{step==='date'&&<Album s={s}/>}{step==='road'?<Road key="road" s={s} run={run}/>:step==='stage'?<Stage key="stage" s={s} run={run}/>
+    :step==='photo'?<Photo key="photo" s={s} run={run}/>
+    :step==='path'?<PathFinale key="path" s={s} run={run}/>:step==='date'?<Leave key="date" s={s} run={run}/>:null}</>;
 }
 
-function Collection({s}:{s:GameState}){
- const [open,set]=useState(false)
- const current=epilogue(s).join('\\n')
- const [history,remember]=useState<string[]>([])
- useEffect(()=>{
-  try{
-   const key='debut.epilogues.v1'
-   const old:unknown=JSON.parse(localStorage.getItem(key)??'[]')
-   const all=[current,...(Array.isArray(old)?old.filter(x=>typeof x==='string'&&x!==current):[])].slice(0,24)
-   remember(all);localStorage.setItem(key,JSON.stringify(all))
-  }catch{remember([current])}
- },[current])
- return <><button type="button" class="life-open" style={{position:'absolute',top:'3%',right:'4%',zIndex:100}} onClick={()=>set(true)}>결말 도감</button>
- {open&&<dialog class="life-box" ref={d=>{if(d&&!d.open)d.showModal()}} onCancel={()=>set(false)}>
- <header><b>이 기기에 남긴 결말</b><button onClick={()=>set(false)}>닫기</button></header>
- {history.map((x,i)=><details key={x} open={!i}><summary>{i?'이전 기록 '+i:'이번 기록'}</summary><p style={{whiteSpace:'pre-line'}}>{x}</p></details>)}
- </dialog>}</>
-}

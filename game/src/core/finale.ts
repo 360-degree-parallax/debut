@@ -8,11 +8,12 @@ import type { Rules } from './config';
 import type { GameState } from './model';
 import { annualDue } from './career-history';
 import { concert, confirmGraduation } from './group-level';
+import { fixEnd, hasWays, nextEnd } from './path-end';
 import { availableSong, bookmark, newReading } from './one-song';
 
 export const FINALE = text;
 export type PhotoPick = 'together' | 'shoot';
-export type GradStep = 'road' | 'song' | 'stage' | 'photo' | 'date';
+export type GradStep = 'road' | 'song' | 'stage' | 'photo' | 'path' | 'date';
 export interface FinaleState { year?: 'days'; grad?: Exclude<GradStep, 'road'>; photo?: PhotoPick }
 
 /** 4인 확정 구성 그대로인가. 네 사람이 다 나오는 그림은 이때만 쓴다. */
@@ -74,8 +75,21 @@ export function toPhoto(s: GameState, R: Rules): void {
 }
 export function takePhoto(s: GameState, R: Rules, pick: PhotoPick): void {
   if (gradStep(s, R) !== 'photo') return;
-  s.finale = { ...s.finale, grad: 'date', photo: pick };
+  s.finale = { ...s.finale, grad: fullTeam(s) && hasWays(s) ? 'path' : 'date', photo: pick };
   note(s, R, 'END/photo', pick); note(s, R, 'END/photo');
+}
+/** 마지막 질문의 답. 분야나 특별 제안을 정하면 한 번만 굳고, 「평소처럼」이면 그대로 퇴사 예정일로 간다 */
+export function answerPath(s: GameState, R: Rules, pick?: string): void {
+  if (gradStep(s, R) !== 'path' || s.path?.end) return;
+  if (pick === undefined) s.finale!.grad = 'date'; else if (!fixEnd(s, pick)) return;
+  const t4 = s.opening?.t4; // 여기서 물은 것을 졸업 뒤의 108주 장면이 또 묻지 않게
+  if (t4) (t4.flags ??= {})['main:w108'] = '1';
+}
+/** 팀 결과 → 네 사람 → 나의 후일담 → 퇴사 예정일 */
+export function turnPath(s: GameState, R: Rules): void {
+  if (gradStep(s, R) !== 'path' || !s.path?.end) return;
+  nextEnd(s);
+  if (s.path.end.step === 'done') s.finale!.grad = 'date';
 }
 /** 「아직 비워 두기」: 졸업을 기록하고 3년 차로. */
 export function stayBlank(s: GameState, R: Rules): void {

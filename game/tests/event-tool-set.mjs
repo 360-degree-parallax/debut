@@ -28,15 +28,25 @@ try {
   // 1. 「제작 설정」은 없고, 칸마다 원본의 값이 그대로 있다
   await show({ db: '운영' });
   assert.equal(await p.getByText('제작 설정').count(), 0);
-  assert.deepEqual(await p.locator('.dbtabs .tabs button').allTextContents(), ['멤버', '인물 명부', '지표', '음악', '의상', '운영', '원본 자료']);
+  assert.deepEqual(await p.locator('.dbtabs .tabs button').allTextContents(), ['멤버', '인물 명부', '지표', '음악', '의상', '운영', '결말', '원본 자료']);
   const list = await p.evaluate(() => TOOL.DATA.fields), pick = (o, at) => at.reduce((v, k) => v[k], o), value = (f) => pick(json(f.file), f.at);
   const seen = async () => Object.fromEntries(await p.locator('[data-field]').evaluateAll((l) => l.map((x) => { const e = x.querySelector('input,select,.fdtext,.seg .on,.fdpics'); return [x.dataset.field, e?.value || e?.dataset.value || e?.textContent]; })));
   const all = {};
-  for (const view of [{ db: '운영' }, ...['곡', '배경음', '장면별 배경음'].map((x) => ({ db: '음악', setPage: { 음악: x } })), ...['옷', '화면 글'].map((x) => ({ db: '의상', setPage: { 의상: x } })),
+  for (const view of [{ db: '운영' }, ...['곡', '배경음', '장면별 배경음'].map((x) => ({ db: '음악', setPage: { 음악: x } })), ...['옷', '화면 글'].map((x) => ({ db: '의상', setPage: { 의상: x } })), ...['결말', '나의 후일담', '화면 글'].map((x) => ({ db: '결말', setPage: { 결말: x } })),
     ...['T01', 'T02', 'T03', 'T20'].map((dbItem) => ({ db: '멤버', dbItem, mbView: 'rel', relView: 'call' })), { relView: 'rule' }]) { await show(view); Object.assign(all, await seen()); }
   const shownElsewhere = list.filter((f) => f.page !== '성격');
   assert.deepEqual(shownElsewhere.filter((f) => !(f.id in all)).map((f) => f.id), [], '화면에 없는 칸');
   for (const f of shownElsewhere) assert.equal(String(all[f.id]).replace(/^해요체$/, '해요').toLowerCase(), (f.unit === '원' ? Number(value(f)).toLocaleString('ko') : String(value(f))).toLowerCase(), f.label);
+  // 결말 ↔ 기록 ↔ 이벤트를 양쪽으로 오간다
+  await show({ db: '결말', setPage: { 결말: '결말' } });
+  assert.equal(await p.locator('.endrow').count(), json('data/endings.json').results.length);
+  await p.locator('.endrow[data-end=A2] summary').click(); await shot('ends');
+  await p.locator('.endrow[data-end=A2] [data-ev="e.tg5a"]').first().click(); await p.locator('.detail [data-end=A2]').waitFor();
+  await p.locator('.detail [data-end=A2]').click(); await p.locator('.endrow[data-end=A2][open]').waitFor();
+  await p.locator('.endrow[data-end=A2] [data-work=cover]').click(); await p.waitForFunction(() => TOOL.ui.db === '운영');
+  const goal = list.find((f) => f.file === 'data/endings.json' && f.short === '조건 1 횟수'); assert.ok(goal, '결말의 횟수 칸');
+  await show({ db: '결말', setPage: { 결말: '결말' } }); await p.locator('.endrow[data-end=A2][open]').waitFor(); const times = p.locator(`[data-field="${goal.id}"] input`); await write(times, '2');
+  assert.equal(Object.values((await mine()).src).length, 1); await write(times, '3'); assert.deepEqual((await mine()).src, {});
   // 2. 운영 · 음악 · 의상을 고친다. 범위를 넘으면 넣지 않는다
   await show({ db: '운영' });
   // 이벤트 전체에서 고르는 긴 목록은 누를 때 채운다: 미리 다 그리면 이벤트가 늘수록 화면이 느려진다

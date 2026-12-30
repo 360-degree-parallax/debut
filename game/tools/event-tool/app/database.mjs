@@ -33,7 +33,7 @@ function openItem(db, id) {
   ui.picks.clear(); ui.reveal = true; ui.lo = false; openPane(null); paint(); $('.detail')?.focus({ preventScroll: true });
 }
 // ── 데이터베이스
-const DBS = ['멤버', '인물 명부', '지표', '음악', '의상', '운영', '원본 자료'];
+const DBS = ['멤버', '인물 명부', '지표', '음악', '의상', '운영', '결말', '원본 자료'];
 const isNew = (id) => id.startsWith('e.');
 function newEvent(more = {}, also) { const id = 'e.' + uid(); edit(() => { mine.events[id] = { title: '새 이벤트', kind: '장면', who: [], ...(DATA.arts?.[0] ? { art: DATA.arts[0][0] } : {}), cmds: [], ...more }; also?.(id); }); return id; }
 function dbItems() {

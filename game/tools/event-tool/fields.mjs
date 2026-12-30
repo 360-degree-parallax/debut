@@ -4,6 +4,7 @@ import { checkRelations, validate } from '../../studio/model.mjs';
 import { snapshot } from '../../studio/store.mjs';
 import { data, GAME, read, rules } from './load.mjs';
 import { codeTexts } from './source.mjs';
+import { endingFields } from './endings.mjs';
 import { outsideFields, workFields } from './work-log.mjs';
 
 const pick = (o, at) => at.reduce((v, k) => v?.[k], o);
@@ -117,6 +118,7 @@ function more() {
   got('worldStory', 'effects', '개인 목표의 효과', { clash: '갈등', help1: '첫째 도움', help2: '둘째 도움', result: '결과', recall: '회상' });
   outsideFields(add);
   workFields(add);
+  endingFields(add);
   return out;
 }
 /** [{ id, file, at, label, type, min, max, integer, options, conditions, locked, tab, page, sec, short, unit, hint }] */

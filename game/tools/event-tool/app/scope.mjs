@@ -23,6 +23,7 @@ const moved = (id, was) => { const l = chain(id), t = entry(id)?.t; return [...l
 /** 이 글을 고친 곳이 돈 · 성장 · 관계 가운데 어디인가 */
 function byField(f) {
   if (f.page === '회사 운영비') return { note: '경제 계산 · 자금 조건', ids: entries().filter(({ v }) => [...rows(v.cond), ...rows(v.add)].some((c) => /자금|잔고|빚|돈/.test(textOf(c)))).map((e) => e.v.id), also: '경제 자동 플레이' };
+  if (f.tab === '결말') return { note: '결말 판정 · 결말 글', ids: f.at[0] === 'results' ? DATA.endings[f.sec.split(' ')[0]].flatMap((x) => x.events) : [] };
   if (f.tab === '운영') return { all: true, note: '공통 규칙' };
   if (f.page === '관계 기준' && f.type === 'number') return { note: STATS, ids: watchers(['chemi', 'rapport', 'guard']) };
   if (f.type === 'number' && f.tab === '멤버') return { all: true, note: '멤버 공통 계산' };
