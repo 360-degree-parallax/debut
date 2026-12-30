@@ -39,6 +39,13 @@ try {
   for (const f of shownElsewhere) assert.equal(String(all[f.id]).replace(/^해요체$/, '해요').toLowerCase(), (f.unit === '원' ? Number(value(f)).toLocaleString('ko') : String(value(f))).toLowerCase(), f.label);
   // 2. 운영 · 음악 · 의상을 고친다. 범위를 넘으면 넣지 않는다
   await show({ db: '운영' });
+  // 이벤트 전체에서 고르는 긴 목록은 누를 때 채운다: 미리 다 그리면 이벤트가 늘수록 화면이 느려진다
+  assert.ok(await p.locator('.dbtabs ~ * option, [data-field] option').count() < 2000, '선택지를 미리 다 그림');
+  const long = list.find((f) => f.file === 'data/work-log.json' && f.short === '생기는 때'), when = p.locator(`[data-field="${long.id}"] select`), first = await when.inputValue();
+  await when.focus(); const ids = await when.locator('option').evaluateAll((l) => l.map((o) => o.value));
+  assert.deepEqual(ids, await p.evaluate((id) => TOOL.DATA.fields.find((f) => f.id === id).options.map(([k]) => k), long.id)); assert.equal(await when.inputValue(), first);
+  await when.selectOption(ids.find((k) => k !== first)); assert.equal(Object.keys((await mine()).src).length, 1);
+  await when.focus(); await when.selectOption(first); assert.deepEqual((await mine()).src, {});
   const money = p.getByLabel('신생 · 월 활동비 (원)', { exact: true }), was = await money.inputValue();
   await money.fill('-5'); await money.press('Tab'); assert.deepEqual((await mine()).src, {}); assert.equal(await money.inputValue(), was);
   await money.fill(String(+was.replaceAll(',', '') + 10000)); await money.press('Tab');
