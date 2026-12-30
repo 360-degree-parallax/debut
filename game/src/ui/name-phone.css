@@ -101,5 +101,5 @@ dialog.np.np[data-kb] button.np-go { position:static; flex:none; width:auto; hei
 .np[data-side="manager"]:not([data-kb]) .np-head { position:absolute; z-index:1; top:0; left:0; right:0; padding:calc(16 * var(--k)) 0 calc(26 * var(--k)); text-align:center; color:#fff; text-shadow:var(--px-ui-shadow); background:linear-gradient(#110a22d9,#110a2200); }
 .np[data-side="manager"] .np-photo { position:relative; align-self:stretch; width:auto; height:calc(290 * var(--k)); margin:0 calc(-28 * var(--k)) calc(6 * var(--k)); }
 .np[data-side="manager"] .np-photo::after { content:''; position:absolute; inset:auto 0 -1px; height:22%; background:linear-gradient(#17102f00,#17102f); }
-.np[data-side="manager"] .np-photo img { width:100%; height:100%; margin:0; object-fit:cover; object-position:50% 12%; }
+.np[data-side="manager"] .np-photo img { width:100%; height:100%; margin:0; object-fit:cover; object-position:50% 0; }
 @media (max-width:899px) { .np[data-side="manager"] .np-photo { height:calc(236 * var(--k)); margin:0 calc(-22 * var(--k)) calc(4 * var(--k)); } }

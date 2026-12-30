@@ -66,7 +66,7 @@ function Night({ s, v, id, sit }: { s: GameState; v: View; id: string; sit: () =
   return (
     <Big cls="bx life-exit ex ex-dusk" label={v.title}>
       <i class="ex-bg" aria-hidden="true" />
-      <Pass x={736} y={83} w={226} r={9} card={{ photo: { backgroundImage: cssUrl('art/manager-id.png'), backgroundPosition: '50% 12%' }, name: me, sub: rank, label: `${me} ${rank}`, mine: true }} />
+      <Pass x={736} y={83} w={226} r={9} card={{ photo: { backgroundImage: cssUrl('art/manager-id.png'), backgroundPosition: '50% 0' }, name: me, sub: rank, label: `${me} ${rank}`, mine: true }} />
       <div class={`ex-drop${still ? '' : ' moving'}`}>
         <Pass x={513} y={103} w={242} r={-5} strap="lanyard" card={{ photo: badgePhoto(id), name: v.name, sub: company, label: `${v.name} ${company}` }} />
       </div>
