@@ -62,6 +62,7 @@ const seenText = (v) => hash([v.id, v.chapter, v.time, v.art,
 
 function readScene(M, s, d, v, log) {
   const { act, R } = M.G;
+  if (v.fresh) { M.RUN.eventStart(s, R, v.id); v = M.RUN.eventView(s, R, v.id) ?? v; }
   let opt = '';
   if (v.choice && !v.choice.picked) {
     // 고를 수 없는 답이 있어 되는 것이 나올 때까지 돌아가며 누른다
@@ -71,7 +72,10 @@ function readScene(M, s, d, v, log) {
       if (act.tut.choose(s, v.id, o.id)) { opt = o.id; break; }
     }
   }
-  const now = M.T.tutView(s, R, M.T.tutScene(v.id));
+  // 이벤트맵에서 만든 장면(e.)은 화면처럼 eventView로 읽고, 이어지는 답도 끝까지 고른다
+  const made = v.id.startsWith('e.'), more = () => { const c = made && M.RUN.eventView(s, R, v.id)?.choice; return c && !c.picked ? c.options : []; };
+  for (let i = 0, l; i < 9 && (l = more()).length; i++) { const at = l.indexOf(pick(d, l)); if (![...l.slice(at), ...l.slice(0, at)].some((o) => act.tut.choose(s, v.id, o.id))) break; }
+  const now = made ? M.RUN.eventView(s, R, v.id) : M.T.tutView(s, R, M.T.tutScene(v.id));
   const ok = act.tut.done(s, v.id);
   count(d, 'scene');
   log(`scene ${v.id} ${opt} ${ok} ${seenText(v)} ${opt ? seenText(now) : ''}`);

@@ -8,7 +8,7 @@ const swap = (text, from, to) => { if (text.split(from).length !== 2) throw Erro
 /** game 폴더의 게임과 자동 플레이를 dir에 묶는다. edit(path, text)로 격리된 실험본의 규칙을 바꿀 수 있다 */
 export async function prepare(game, dir) {
   mkdirSync(dir, { recursive: true });
-  Object.assign(MODULES, { SER: 'core/series', POST: 'core/post', CASUAL: 'core/link-casual', RUN: 'core/event-run', QUEUE: 'core/contact-queue', MARK: 'core/story-mark', EVN: 'core/evening', RHY: 'core/night-rhythm', LLF: 'core/link-life', SPOT: 'core/life/place', MDET: 'core/morning-detail', MCARD: 'core/morning-card', AFT: 'core/after-broadcast', SWAP: 'core/today-swap' });
+  Object.assign(MODULES, { SER: 'core/series', POST: 'core/post', CASUAL: 'core/link-casual', QUEUE: 'core/contact-queue', MARK: 'core/story-mark', EVN: 'core/evening', RHY: 'core/night-rhythm', LLF: 'core/link-life', SPOT: 'core/life/place', MDET: 'core/morning-detail', MCARD: 'core/morning-card', AFT: 'core/after-broadcast', SWAP: 'core/today-swap' });
   await bundle(game, dir + '/game.mjs');
   // 본 이벤트를 적는 한 곳(story-mark note)에 귀를 댄다. 읽기만 하고 게임 값은 건드리지 않는다
   let g = readFileSync(dir + '/game.mjs', 'utf8');
@@ -38,8 +38,5 @@ export async function prepare(game, dir) {
   // 아침마다 포토카드를 고르도록 화면과 같은 방식으로 멈춘다
   p = swap(p, 'const r = act.week.run(s);', 'const r = act.week.run(s, undefined, d.tried["bare:" + s.day] ? {} : { morning: true });');
   p = swap(p, 'const r = act.week.next(s, s.day);', 'const r = act.week.next(s, s.day, undefined, { morning: true });');
-  // 이벤트 맵에서 만든 장면(e.)은 화면처럼 eventView로 읽고, 이어지는 답도 끝까지 고른다. 원본은 원고 장면만 안다
-  p = swap(p, 'function readScene(M, s, d, v, log) {', "function readScene(M, s, d, v, log) {\n  if (v.fresh) { M.RUN.eventStart(s, M.G.R, v.id); v = M.RUN.eventView(s, M.G.R, v.id) ?? v; }");
-  p = swap(p, 'const now = M.T.tutView(s, R, M.T.tutScene(v.id));', "const more = () => { const c = v.id.startsWith('e.') && M.RUN.eventView(s, R, v.id)?.choice; return c && !c.picked ? c.options : []; };\n  for (let i = 0, l; i < 9 && (l = more()).length; i++) { const at = l.indexOf(pick(d, l)); if (![...l.slice(at), ...l.slice(0, at)].some((o) => act.tut.choose(s, v.id, o.id))) break; }\n  const now = v.id.startsWith('e.') ? M.RUN.eventView(s, R, v.id) : M.T.tutView(s, R, M.T.tutScene(v.id));");
   writeFileSync(dir + '/pilot.mjs', p);
 }

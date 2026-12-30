@@ -124,7 +124,7 @@ export function pulseCasual(s:GameState){
     const recent=(room:string)=>ch.used[prefix+'last:'+room]??-1;
     const candidates=rows.filter(r=>{
       if(ch.used[prefix+r.id]!==undefined||blocked.has(r.room)||before.has(r.id)&&debuted(s)||
-         r.lines.some(([who])=>ch.closed[who!]!==undefined)||!when(s,'CASUAL/'+r.id,inDays(s))||!open(s,'CASUAL/'+r.id))return false;
+         r.lines.some(([who])=>ch.closed[who!]!==undefined))return false;
       if(r.close&&(s.rel.mgr[r.room]?.rapport??0)<originalMin(s,'CASUAL/'+r.id,r.room,'rapport',48))return false;
       if(r.room!=='group'&&seen(r.room)>=2)return false;
       if(r.tasks)return slot==='activity'&&jobs.some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)));
@@ -136,7 +136,7 @@ export function pulseCasual(s:GameState){
         day-Math.floor(last(t)/1440)>=(r.days??2));
       if(group)return r.room==='group';
       return r.room!=='group'&&(slot==='personal'||slot==='evening'&&day%8===0);
-    });
+    }).filter(r=>when(s,'CASUAL/'+r.id,inDays(s))&&open(s,'CASUAL/'+r.id)); // 이벤트맵 조회는 느려서 남은 후보에만 한다
     // Reserve the evening for promises. Prefer a member who has been quiet.
     const rank=(r:Row)=>(r.after?0:100)+recent(r.room);
     candidates.sort((a,b)=>rank(a)-rank(b)||hashStr(key+a.id+s.group.name)-hashStr(key+b.id+s.group.name));
