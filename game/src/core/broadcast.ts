@@ -25,6 +25,7 @@ export function broadcastEffect(s:GameState,id:string,approach:string,R:Rules) {
   const m=s.members.find(x=>x.id===id);
   const phase=m && currentBroadcast(m,s.day)?.phase;
   const step=R.judge.perLevel;
+  if(s.opening && s.opening.flow!=='fixed4')return {team:0,personal:0};
   const team=approach==='live' && (s.broadcastPrepUntil??-1)>=s.day;
   const prepared=phase==='ready'||phase==='overcome';
   const personal=!phase?0:approach==='live' ? (prepared?step:-step) :

@@ -13,7 +13,7 @@
 2026-12-30 · Codex · codex/three-slots · #511 후속 작업 진행 중. [세 칸 편성과 58개 행동](game/SCHEDULE.md), 이벤트맵 운영 수치와 100시드 비교 추가. 기존 제작 수량과 마일스톤 판정 유지. 다음 검수는 주말 탐방 충돌, 가로 기기별 편성 및 108주 경제 추이.
 
 - 2026-12-30 · Codex · [#511](https://github.com/360-degree-parallax/debut/pull/511) · 진행 중. 업무 판정 근거와 [방송·무대·연습·갈등 후속 처리](game/src/core/recovery.ts)를 연결. 기존 원고 재사용. 이벤트맵 LINK › 일 결과 뒤 톡 및 데이터베이스 › 운영 › 사건 후속 대응에서 편집. 산출물 집계 변화 없음. [개별 편성](game/src/core/free-time.ts)과 매니저·멤버의 자율 시간은 운영 › 개별 편성과 자율 시간에서 편집. [주말 탐방](game/src/core/weekend-room.ts)과 자율 사건을 연결. 이벤트맵 데이터베이스 › 운영 › 주말 탐방과 자율 사건에서 조정. 주말은 주간표 무대와 HOME 체력 고리를 공유하며 장소와 멤버 일정을 한 화면에서 편성.
-- 2026-12-30 · Codex · [PULSE 써방명](00-bible/03-scenario.md#첫-팀-써방명)을 기록하고 [진태건 악플 사건 원고](04-scenario/taegeon-search-draft.md)에 녹화와 공개 후 분기를 작성했다. [#528](https://github.com/360-degree-parallax/debut/pull/528) 병합 기준. 첫 팀 활동기 진태건 전용 분기와 이벤트맵 연결. 다음 검수는 공개 후 장면 재개. 제작 집계와 플레이 판정 유지.
+- 2026-12-30 · Codex · [PULSE 써방명](00-bible/03-scenario.md#첫-팀-써방명)을 기록하고 [진태건 악플 사건 원고](04-scenario/taegeon-search-draft.md)에 녹화와 공개 후 분기를 작성했다. [#528](https://github.com/360-degree-parallax/debut/pull/528) 병합 기준. 첫 팀 활동기 진태건 전용 분기와 이벤트맵 연결. 공개 모집 판의 두 칸 시뮬레이션과 기존 판정 보정을 분리하고 주말 탐방·아침 신호 화면 검사 순서를 갱신했다. 관련 27개 검사 통과. 다음 검수는 공개 후 장면 재개. 제작 집계와 플레이 판정 유지.
 
 - 2026-12-30 · Codex · [이벤트맵 원고 검토](08-spec/systems/content-108/debut-content-review.md) · [#521](https://github.com/360-degree-parallax/debut/pull/521) · 미평가 1,705편의 원문 대조 등급과 사유를 반영했다. [선택지 지표 기획](08-spec/systems/content-108/choice-consequences.md)을 추가했다. 기존 798편의 평가는 유지했다. 현행 선택지 3,966개에 원본 효과와 추가 지표를 연결하고 이벤트맵에서 답별 효과를 편집하도록 했다. 다음 검수는 C 73편의 조건과 후속 결과다.
 

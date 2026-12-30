@@ -24,7 +24,7 @@ try {
   await p.goto('about:blank');
   await p.goto(url,{timeout:60000});
   await p.locator('.start-photo').waitFor({timeout:60000});
-  const ready=async()=>{await p.addStyleTag({content:'.devdock{display:none!important}'});await p.locator('.mtabs').waitFor()};
+  const ready=async()=>{await p.addStyleTag({content:'.devdock{display:none!important}'});await p.locator('.mtabs:visible, .trip-board .wb-cta:visible').first().waitFor()};
   const reload=async()=>{await p.reload({timeout:60000});await ready()};
   async function start(mode){
     await p.evaluate(async mode=>{
@@ -122,6 +122,12 @@ try {
   assert.equal((await saved()).pendingScene.stage,'response');
   await p.locator('.vn-skip:visible').click();
   await p.locator('.we-go').click();
+  // 토요일 탐방은 장소를 고른 다음 기존 활동 장면을 연다.
+  await p.locator('.trip-board .wb-cta, .wk-vn').first().waitFor();
+  if (await p.locator('.trip-board .wb-cta').isVisible()) {
+    await reload();
+    await p.locator('.trip-board .wb-cta').click();
+  }
   await p.locator('.wk-vn').waitFor();
   assert.equal((await saved()).pendingScene,undefined);
 
