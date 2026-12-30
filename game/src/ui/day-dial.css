@@ -49,7 +49,7 @@
 .wrap.app .sun .sun-chips button.more{justify-content:flex-end}
 .wrap.app .sun .sun-chips button.more>span{border-color:#ffffff70}
 /* 진행: 끝난 칸에서 얻은 것 */
-.wrap.app .arc .run-got{margin:4px 0 0;font-size:max(14px,calc(17*var(--u)));font-weight:700;text-shadow:0 1px 8px #120c24;white-space:nowrap}
+.wrap.app .arc .run-got{margin:4px 0 0;font-size:max(var(--min),calc(17*var(--u)));font-weight:700;text-shadow:0 1px 8px #120c24;white-space:nowrap}
 .run-got span{color:#cdbfe8}.run-got em{font-style:normal;color:var(--fl-mint)}
 /* 저녁: 시작 단추 위의 조용한 단추 */
 .wrap.app .sun .sun-chips button.more{min-width:44px}
