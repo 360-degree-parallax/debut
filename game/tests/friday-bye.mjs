@@ -4,7 +4,7 @@ import {execSync} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-import { skipEvening } from './skip-evening.mjs';
+import { readMeet, skipEvening } from './skip-evening.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),execSync('npm root -g').toString().trim()+'/..']}));
 const dir=process.env.SHOT_DIR;
@@ -98,6 +98,7 @@ try {
       if(day!==null&&seen.at(-1)!==day)seen.push(day);
       const click=async q=>{const x=p.locator(q).first();if(!await x.count()||!await x.isVisible())return false;let ok=true;await x.click({timeout:2000}).catch(()=>{ok=false});if(!ok)await p.mouse.click(500,230); // 위를 덮은 결과 장면은 화면을 눌러 넘김
       if(process.env.TRACE)console.log(i,day,'click',q,ok);return true};
+      if(await p.locator('.meet-vn').count()){await readMeet(p);continue} // 저절로 생긴 저녁 만남(DEC-467)
       // 팬 반응 한 장(DEC-199): 「다음」 뒤에 퇴근길이 이어짐
       if(await p.getByText('이번 주 팬 반응').first().isVisible().catch(()=>false)){
         seen.push('reaction');await shot('week-run-reaction-993x459');
