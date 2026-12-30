@@ -2,6 +2,8 @@
 
 2026-12-29 · Codex · `codex/pair-84-approved` · 병합 시 팀원 관계 공통 84편 중 확정 4 → 84, 초안 80 → 0. 지문 191줄, 대사 187줄 × 두 말투. 전용 40편은 그대로 유지. 같은 두 사람에게 같은 공통 장면은 한 번만 기록하며 새로운 보상은 없다. 276쌍 × 네 관계는 조합 검증 범위이며 플레이 발생량이 아니다.
 
+2026-12-30 · Claude · `claude/outside-friends-13` · PR 준비 중 · 병합될 때 적용. 팀 밖 세 사람의 새 이벤트 초안 44개(지강우 · 채이든 · 오세빈)를 `04-scenario/event-inbox/`로 넣음. 표에 놓인 것 41개, 다른 장면에서 이어지는 것 3개. 새 지표 둘(지금 만나는 사람 · 정리하겠다고 한 말). 반신 그림 20장 `game/public/roster/pixel/guest/`은 이미 있던 원본에 흰 선을 둘러 만들었다. 잠긴 원고는 바꾸지 않음.
+
 2026-12-30 · Claude · `claude/album-take-12` · [#539](https://github.com/360-degree-parallax/debut/pull/539) · 병합될 때 적용. 녹음 · 안무 장면의 글 초안 `game/data/album-take.json`을 더함(녹음 4 · 안무 2). 준희와 태건의 두 녹음, 승재와 도하의 안무는 #381의 초고를 옮겼고 나머지는 새 초안. 이벤트맵에 6개가 새로 보인다. 잠긴 원고와 이벤트 자료는 바꾸지 않음.
 
 2026-12-30 · Claude · `claude/work-log-11` · [#538](https://github.com/360-degree-parallax/debut/pull/538) · 병합될 때 적용. 갈림길 장면과 LINK 초안 44개(태건 14 · 도하와 맹지후 18 · 팬 사진과 바깥 사람 12)를 `04-scenario/event-inbox`로 더함. 게임 자료에는 GitHub 「이벤트 반영」이 넣는다. 문장은 사용자 확인 전.

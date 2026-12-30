@@ -39,6 +39,7 @@ import { play } from './sfx';
 import { speakLine, stopVoice, warmLine } from './voice';
 import { autoDelay, buildRows, camZoom, emoteOf, groupSteps, sceneHeader, readingBlocks, skipTarget } from './script-log';
 import { vnBust, vnImage } from './vn-art';
+import { guestHalf, guestImg } from './guest-art';
 import { storyEnter } from './story-enter';
 import { lineBust, lineMood } from './vn-expression';
 import { SpeakerSign } from './SpeakerSign';
@@ -106,7 +107,7 @@ export interface VnStageProps {
 const L = FW.ui.vn;
 const UI = uiJson;
 const INTERACTIVE = 'button, input, a, label, select, textarea, [data-vn-stop]';
-const hasPixelBust = (w: string) => vnBust(w)?.pixel === true;
+const hasPixelBust = (w: string) => vnBust(w)?.pixel === true || !!guestHalf(w);
 /** 누르면 바로 넘어가는 답 줄. aria-pressed가 있는 고르기(곡 후보 등)는 뺌 — 확정 버튼이 따로 있음. */
 const ANSWER = '.vn-choices :is(.choices .choice, .opts .opt, .life-acts button, .song-choices button, .song-opt, .wm-routes button):not([aria-pressed])';
 /** 응원봉 불이 켜진 채 머무는 시간(ms) */
@@ -126,7 +127,8 @@ function Fig(p: { line: number; speech: string; animateFace: boolean; who: strin
     const url = portraitUrl(b.src);
     const rig = faceRig(b.src);
     // DEC-253 · 289 새 그림이 켜진 화면이면 눈 · 입 좌표(옛 그림용)를 쓰지 않음. 팔까지 보이게 칸을 넓힘
-    const fresh = p.who === 'ceo' ? ceoImg('talk', 1.3, { width: '130%', marginLeft: '-15%', maxWidth: 'none' }) : memberArtOn('story') && parseMember(b.src) ? memberImg(url, 'talk', { screen: 'story', aspect: 1.3, style: { width: '130%', marginLeft: '-15%', maxWidth: 'none' } }) : null;
+    const guest = guestImg(b.src, 'talk', 1.3, { width: '130%', marginLeft: '-15%', maxWidth: 'none' });
+    const fresh = guest ?? (p.who === 'ceo' ? ceoImg('talk', 1.3, { width: '130%', marginLeft: '-15%', maxWidth: 'none' }) : memberArtOn('story') && parseMember(b.src) ? memberImg(url, 'talk', { screen: 'story', aspect: 1.3, style: { width: '130%', marginLeft: '-15%', maxWidth: 'none' } }) : null);
     return <div class={cls} style={pos}>
       {fresh ? <img class="sl-bust" {...fresh} alt=""/> : (rig || b.src === junheeBase || b.src === junheeSurprised) ? <span class="sl-bust sl-animated-bust">
         <img key={url} src={url} alt="" onLoad={e => e.currentTarget.dataset.ready = 'yes'}/>

@@ -1,4 +1,6 @@
 // LINK 연락처는 표시명이 아닌 저장된 방/화자 ID로 구분한다.
+import { portraitOf } from '../core/face';
+import { OUTSIDE } from '../core/outside';
 import { CEO_FACE } from './new-art';
 // 주말의 실명 인맥과 직함만 같은 업무 연락처는 다른 사람이다.
 const contacts = new Map<string,string>([
@@ -25,4 +27,5 @@ const contacts = new Map<string,string>([
   ['writer','art/link-pfp/contacts/writer.webp'],
 ]);
 
-export const linkContact = (id:string) => contacts.get(id);
+/** 팀 밖 사람은 프로필 얼굴을 쓴다 */
+export const linkContact = (id:string) => contacts.get(id) ?? (id in OUTSIDE ? portraitOf(id) ?? undefined : undefined);

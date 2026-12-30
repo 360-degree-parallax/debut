@@ -5,8 +5,8 @@ import roster from '../../data/roster-seeds.json';
 import type { GameState } from './model';
 
 export interface OutsideRel { chemi: number; rapport: number; guard: number }
-export interface Outsider { met: number; /** 연락처를 받은 날 */ link?: number; rel: OutsideRel }
-export const OUTSIDE = json.people as Record<string, { team: string }>;
+export interface Outsider { met: number; /** 연락처를 받은 날 */ link?: number; rel: OutsideRel; /** 마지막으로 둘의 일이 나온 날 */ last?: number; /** 「나중에」라고 답한 날 */ later?: number }
+export const OUTSIDE = json.people as Record<string, { team: string; /** 상반신 그림에서 얼굴 가운데 · 머리 위 · 턱 */ face: number[] }>;
 const names = new Map((roster.members as { id: string; name: string }[]).map((m) => [m.id, m.name]));
 
 /** 이 판에서 팀 밖의 사람인가. 첫 네 사람 판에서만 */
@@ -29,3 +29,16 @@ export function outsideStage(s: GameState, id: string): number {
   return Math.max(0, json.stages.filter((x) => n >= x.min).length - 1);
 }
 export const stageName = (n: number): string => json.stages[n]!.name;
+
+/** 오늘 이 사람의 일이 나와도 되는가: 하루에 만나는 사람 수, 같은 사람을 다시 만나기까지, 「나중에」 뒤에 다시 묻기까지(outside.json pace) */
+export function paceOk(s: GameState, id: string): boolean {
+  const all = Object.entries(s.outside ?? {}), me = s.outside?.[id], P = json.pace;
+  return all.filter(([k, x]) => k !== id && x.last === s.day).length < P.perDay
+    && (me?.last === undefined || s.day - me.last >= P.same) && (me?.later === undefined || s.day - me.later >= P.again);
+}
+/** 둘의 일이 나왔다 · 답했다. 답의 id가 later면 다시 묻기까지 센다 */
+export function mark(s: GameState, id: string, ans?: string): void {
+  const x = meet(s, id);
+  x.last = s.day;
+  if (ans === 'later') x.later = s.day;
+}

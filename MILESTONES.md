@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-30 · Claude · `claude/outside-friends-13` · PR 준비 중 · 병합될 때 적용. M4 · M5 팀 밖 사람과의 만남이 이어진다([DEC-474](06-decisions/decision-log.md)). 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 데뷔 뒤 밤에 지강우를 만나 연락처를 받고, LINK로 먼저 온 연락에 답하기.
+
 2026-12-30 · Claude · `claude/album-take-12` · [#539](https://github.com/360-degree-parallax/debut/pull/539) · 병합될 때 적용. M4 · M5 데뷔 뒤 컴백마다 녹음 · 안무에서 하나씩 고르고, 그 선택이 음반 기록에 남는다([DEC-473](06-decisions/decision-log.md)). 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 둘째 앨범 준비에서 녹음 날 밤 장면을 보고, 발매 뒤 「우리가 만든 노래」에서 그 줄을 확인하기.
 
 2026-12-30 · Claude · `claude/work-log-11` · [#538](https://github.com/360-degree-parallax/debut/pull/538) · 병합될 때 적용. M4 · M5 데뷔 뒤에 답에 따라 갈리는 장면이 늘고, 끝낸 일이 저장에 남는다([DEC-472](06-decisions/decision-log.md)). 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 13주부터 세 갈림길 가운데 하나를 끝까지 겪고 답이 이어지는지 보기.

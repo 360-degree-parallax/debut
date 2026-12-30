@@ -9,7 +9,7 @@ import type { ChatLine, ChatThread } from './chat-model';
 import { RULES, type Rules } from './config';
 import { feedOpen, postEvent } from './feed';
 import { savedName } from './link-status';
-import { hasLink, isOutsider, outsideName, outsideStage } from './outside';
+import { hasLink, isOutsider, mark, outsideName, outsideStage, paceOk } from './outside';
 import type { GameState } from './model';
 import { applySets, DB, eventOf, exact, lastBond, read, storyOf, type EventDef, type FxGauge, type Opt, type Say } from './stat';
 import { mail } from './story-inbox';
@@ -64,13 +64,13 @@ export const close = (s: GameState, d: EventDef): boolean => !d.bond
 const guest = (s: GameState, d: EventDef, id = d.bond?.who): boolean => id !== undefined && id === d.bond?.who && isOutsider(s, id);
 /** 관계 이벤트가 나와도 되는 날: 관계 장면(bond-scenes.ts)과 같은 첫날부터, 관계 장면이든 관계 이벤트든 하나 나오면 그만큼 쉰다 */
 export const bondDay = (s: GameState): number => Math.max(bondScenes.rules.firstDay, Math.max(s.bondScenes?.lastCg ?? -99, lastBond(s)) + bondScenes.rules.cgGap);
-const free = (s: GameState, d: EventDef): boolean => !d.bond || guest(s, d) || s.day >= bondDay(s) && !s.bondScenes?.pending;
-/** 아직 안 봤고, 나오는 멤버가 모두 있고, 조건이 맞는가(겹쳐서 미룬 것은 맞았던 것으로). 읽던 것 · 이어서 나올 것(due)은 언제나 참 */
+const free = (s: GameState, d: EventDef): boolean => !d.bond || (guest(s, d) ? paceOk(s, d.bond.who) : s.day >= bondDay(s) && !s.bondScenes?.pending);
+/** 아직 안 봤고, 나오는 멤버가 모두 있고, 조건이 맞는가(겹쳐서 미룬 것은 맞았던 것으로. 팀 밖의 사람 일은 그사이 사정이 달라질 수 있어 다시 본다). 읽던 것 · 이어서 나올 것(due)은 언제나 참 */
 export function ready(s: GameState, id: string): boolean {
   const d = eventOf(id);
   if (s.story?.runs[id]) return true;
   return !!d && (d.who ?? []).every((x) => !/^T\d/.test(x) || !!member(s, x) || guest(s, d, x))
-    && (!!s.story?.due.includes(id) || !has(s, { ev: id }) && free(s, d) && (!!s.story?.held?.includes(id) || close(s, d) && check(s, d.cond)));
+    && (!!s.story?.due.includes(id) || !has(s, { ev: id }) && free(s, d) && (!guest(s, d) && !!s.story?.held?.includes(id) || close(s, d) && check(s, d.cond)));
 }
 /** 날 · 조건과 상관없이 바로 다음 차례에 나올 장면: 읽다 만 것 → 다른 이벤트가 넘긴 것 */
 export const dueScenes = (s: GameState): string[] => [...Object.keys(s.story?.runs ?? {}), ...(s.story?.due ?? [])].filter((id) => kindOf(s, id) === '장면' && ready(s, id));
@@ -170,7 +170,8 @@ export function eventStart(s: GameState, R: Rules, id: string): void {
   const g = storyOf(s);
   if (g.runs[id] || !eventOf(id)) return;
   g.due = g.due.filter((x) => x !== id);
-  const run: Run = g.runs[id] = { ev: id, at: 0, log: [] };
+  const run: Run = g.runs[id] = { ev: id, at: 0, log: [] }, d = eventOf(id)!;
+  if (guest(s, d)) mark(s, d.bond!.who);
   push(s, R, run);
   if (run.end && !run.log.length) finish(s, R, id); // 지표 · 조건 분기만 있는 이벤트는 화면 없이 지나간다
 }
@@ -201,6 +202,8 @@ export function eventChoose(s: GameState, R: Rules, id: string, optId: string): 
   if (gauges.length) run.log.push({ who: '', name: '', text: '', kind: 'result', gauges, rel: moved(gauges) });
   for (const l of o.list ?? []) if (check(s, l.only)) run.log.push(row(s, l));
   note(s, R, run.ev, o.id);
+  const d = eventOf(run.ev)!;
+  if (guest(s, d)) mark(s, d.bond!.who, o.id);
   if (o.go) jump(s, R, run, o.go);
   else run.at++;
   push(s, R, run);
