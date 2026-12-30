@@ -13,7 +13,10 @@ import {tutPick} from '../src/core/tutscene';
 import {ensureLife} from '../src/core/life';
 import {people} from '../src/core/weekend';
 import {draft} from '../src/core/studio';
+import {DB} from '../src/core/stat';
 import type {GameState} from '../src/core/model';
+// @ts-ignore 툴의 자료
+import {events} from '../tools/event-tool/build.mjs';
 
 const FOUR=['T01','T02','T03','T20'];
 function at(day=33){
@@ -132,6 +135,28 @@ describe('월요일로 이어지는 일',()=>{
       const four=open(t),row=four.rows.find(r=>r.id===id)!;
       if(kept)expect([four.met,row.why]).toEqual([w.skill,'met']);else expect(row).toEqual({id,kind:'practice',key:w.skill});
     }
+  });
+  it('본 주말과 답을 이벤트맵의 id로 적는다',()=>{
+    const s=at(),four=open(s),row=four.rows.find(r=>r.kind==='taste')!,pair=four.rows.find(r=>r.with)!;
+    act.weekendRoom.choose(s,row.id);
+    const seen=s.story!.seen,ids=new Set((events as {id:string;beats:{id:string}[]}[]).flatMap(e=>[e.id,...e.beats.map(b=>e.id+'#'+b.id)]));
+    expect(seen['WEEKEND/own-'+row.id+'#'+row.key+'=join']).toBe(s.day);
+    expect(Object.keys(seen).some(k=>k.startsWith('WEEKEND/duo-')&&k.includes(pair.key!))).toBe(true);
+    const wrote=Object.keys(seen).filter(k=>/^WEEKEND\/(own|duo)-/.test(k));
+    for(const k of wrote)expect([...ids],k).toContain(k.replace(/=.*$/,'').replace(/#main$/,''));
+    // 넷 가운데 하나는 답이 있고, 다시 결산해도 더 적지 않는다
+    const n=JSON.stringify(seen);settleFour(s,R);expect(JSON.stringify(s.story!.seen)).toBe(n);
+  });
+  it('이벤트맵에서 닫은 취미와 둘의 주말은 고르지 않는다',()=>{
+    const s=at(),four=planFour(s,R),row=four.rows.find(r=>r.kind==='taste')!,pair=four.rows.find(r=>r.with)!,was=structuredClone(DB.marks);
+    const duo=Object.keys(script.pairs).find(k=>k.includes(pair.id)&&k.includes(pair.with!))!,shut={if:{ev:'없음/x'}} as never;
+    try{
+      DB.marks['WEEKEND/own-'+row.id+'#'+row.key]=shut;DB.marks['WEEKEND/duo-'+duo+'#main']=shut;
+      const next=planFour(s,R);
+      expect(next.rows.find(r=>r.id===row.id)).not.toMatchObject({kind:'taste',key:row.key});
+      expect(next.rows.find(r=>r.id===pair.id)?.with).not.toBe(pair.with);
+      expect(next.rows).toHaveLength(4);
+    }finally{for(const k of Object.keys(DB.marks))if(!(k in was))delete DB.marks[k];Object.assign(DB.marks,was)}
   });
   it('네 칸이 없던 저장도 그대로 이어진다',()=>{
     const s=at();s.weekendRoom={turn:2,visits:{},items:[],now:{week:Math.floor(s.day/7),pick:'out-2',stage:'news'}};

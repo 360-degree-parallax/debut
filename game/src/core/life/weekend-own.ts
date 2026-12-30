@@ -13,6 +13,7 @@ import {book,change,gains,meet,note,selected,share,type Gain,type State} from '.
 import {runLife} from './index'
 import {visitDays,visitRate} from './outing'
 import {metAlready} from './invite'
+import {note as mark,open as gate} from '../story-mark'
 
 export type WishSkill='vocal'|'dance'|'rap'
 export type OwnKind='job'|'promise'|'rest'|'walk'|'practice'|'pair'|'taste'
@@ -56,6 +57,22 @@ export const fourOpen=(s:State)=>{const n=now(s);return !!n?.four&&!n.four.choic
 /** 원고가 있는 첫 네 사람이 모두 있는 판 */
 export const canFour=(s:State)=>s.opening?.flow==='fixed4'&&s.members.length===4&&s.members.every(m=>!!PEOPLE[m.id])
 
+/** 이벤트맵의 id와 대목. 잡힌 일정 · 약속은 그쪽 이벤트가 따로 있다 */
+const OWN=(id:string)=>'WEEKEND/own-'+id,DUO=(key:string)=>'WEEKEND/duo-'+key
+const beatOf=(r:OwnRow)=>r.kind==='practice'?'practice-'+r.key:r.kind==='taste'?r.key!:r.kind
+/** 툴에서 이 대목에 더한 조건과 옮긴 때에 맞나 */
+const may=(s:State,ev:string,beat:string)=>gate(s,ev)&&gate(s,ev,beat)
+/** 본 주말과 고른 답을 적고, 툴에서 더한 지표를 준다 */
+function markFour(s:State,R:Rules,four:FourState,teller:string){
+ for(const r of four.rows){
+  if(r.kind==='job'||r.kind==='promise'||r.kind==='pair')continue
+  mark(s,R,OWN(r.id),four.choice===r.id?'join':'alone',beatOf(r));mark(s,R,OWN(r.id))
+ }
+ const pair=four.rows.find(r=>r.with)
+ if(pair){const ev=DUO(pairOf(pair.id,pair.with!));mark(s,R,ev,undefined,pair.key);mark(s,R,ev)}
+ mark(s,R,OWN(teller),undefined,'wish')
+}
+
 /** 지난주에 한 말을 들어줬나: 그 뒤로 본업 셋 가운데 그 종목이 가장 많이 늘었음 */
 function wishKept(s:State,w:Wish){
  const m=selected(s,w.member)
@@ -73,19 +90,19 @@ export function planFour(s:State,R:Rules):FourState{
   const trace=!!absenceCase(s,id)||!!openRift(s,id)||(['stage','practice','conflict'] as const).some(d=>{const x=active(m,d,s.day);return x&&!x.ready})
   if(booked)rows.set(id,{id,kind:'job'})
   else if(due!==undefined&&due>=sat&&due<=sat+1)rows.set(id,{id,kind:'promise'})
-  else if(m.state.stamina<W.stamina)rows.set(id,{id,kind:'rest'})
-  else if(trace||m.state.mental<W.mental)rows.set(id,{id,kind:'walk',...(trace?{why:'trace' as const}:{})})
-  else if(wish?.member===id&&!kept)rows.set(id,{id,kind:'practice',key:wish.skill})
+  else if(m.state.stamina<W.stamina&&may(s,OWN(id),'rest'))rows.set(id,{id,kind:'rest'})
+  else if((trace||m.state.mental<W.mental)&&may(s,OWN(id),'walk'))rows.set(id,{id,kind:'walk',...(trace?{why:'trace' as const}:{})})
+  else if(wish?.member===id&&!kept&&may(s,OWN(id),'practice-'+wish.skill))rows.set(id,{id,kind:'practice',key:wish.skill})
  }
  // 둘이 보내는 시간은 한 주에 한 쌍. 할 일이 이미 정해진 사람과 사이가 틀어진 둘은 빼고 차례로 돈다
  const free=s.members.filter(m=>!rows.has(m.id)&&!(kept&&wish?.member===m.id))
  const pairs=free.flatMap((a,i)=>free.slice(i+1).map(c=>[a.id,c.id] as const)).filter(([a,c])=>{
   const rel=Object.values(s.rel.pairs).find(p=>p.a===a&&p.b===c||p.a===c&&p.b===a)
-  return !!PAIRS[pairOf(a,c)]&&(rel?.crack??0)<W.crack
+  return duoOf(s,pairOf(a,c)).length>0&&(rel?.crack??0)<W.crack
  })
  const pair=pairs[week%Math.max(1,pairs.length)]
  if(pair){
-  const list=PAIRS[pairOf(...pair)]!,key=list[Math.floor(week/6)%list.length]!.id
+  const list=duoOf(s,pairOf(...pair)),key=list[Math.floor(week/6)%list.length]!.id
   rows.set(pair[0],{id:pair[0],kind:'pair',with:pair[1],key});rows.set(pair[1],{id:pair[1],kind:'pair',with:pair[0],key})
  }
  for(const m of s.members)if(!rows.has(m.id))rows.set(m.id,taste(s,m.id,kept&&wish?.member===m.id))
@@ -94,8 +111,10 @@ export function planFour(s:State,R:Rules):FourState{
  if(pair){order.splice(order.indexOf(pair[1]),1);order.splice(order.indexOf(pair[0])+1,0,pair[1])}
  return {rows:order.map(id=>rows.get(id)!),...(kept?{met:wish!.skill}:{})}
 }
+const duoOf=(s:State,key:string)=>(PAIRS[key]??[]).filter(x=>may(s,DUO(key),x.id))
 function taste(s:State,id:string,met=false):OwnRow{
- const list=PEOPLE[id]!.taste,i=s.members.findIndex(m=>m.id===id)
+ // 취미가 모두 닫혀도 빈 칸이 되지 않게 원래 목록으로 돌아간다
+ const all=PEOPLE[id]!.taste,open=all.filter(x=>may(s,OWN(id),x.id)),list=open.length?open:all,i=s.members.findIndex(m=>m.id===id)
  return {id,kind:'taste',key:list[(weekNo(s)+i)%list.length]!.id,...(met?{why:'met' as const}:{})}
 }
 /** 금요일에 받아 둔 약속이 있으면 매니저는 그리로 간다 */
@@ -153,6 +172,7 @@ export function settleFour(s:State,R:Rules):boolean{
  const from=Object.fromEntries(SKILLS.map(k=>[k,teller.skills[k]])) as Wish['from']
  const sorted=[...SKILLS].sort((x,y)=>from[x]-from[y])
  s.weekendRoom!.wish={member:teller.id,skill:sorted[n.week%2]!,week:n.week,from}
+ markFour(s,R,four,teller.id)
  return true
 }
 function join(s:State,R:Rules,four:FourState,id:string){

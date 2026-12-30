@@ -3,7 +3,7 @@
 .wrap.app:has(.wf4)>nav.mtabs{display:none}
 .wf4-stage{position:absolute;inset:0;overflow:hidden}
 .wrap.app .wf4-panel{position:absolute;top:0;bottom:0;margin:0;padding:0;border:0;border-radius:0;background:#1b1235;box-shadow:none;color:#fff;font:inherit;text-align:left;overflow:hidden;transition:left .22s ease-out,width .22s ease-out}
-.wf4-art{position:absolute;top:0;bottom:0;background-size:cover;background-repeat:no-repeat;transition:filter .22s}
+.wf4-art{position:absolute;top:-3%;bottom:0;background-size:cover;background-repeat:no-repeat;transition:filter .22s}
 .wf4:not(.done) .wf4-panel:not(.on) .wf4-art{filter:brightness(.66) saturate(.8)}
 .wf4-panel::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0d0820f5 8%,#0d0820b8 34%,#0d082000 64%),linear-gradient(180deg,#0d0820e6,#0d0820b3 15%,#0d082000 34%)}
 .wf4-text{position:absolute;z-index:1;bottom:22px;display:block;padding:0 6px 0 16px;text-shadow:0 1px 5px #0d0819;word-break:keep-all;overflow-wrap:anywhere}
