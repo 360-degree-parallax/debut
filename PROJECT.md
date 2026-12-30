@@ -4,7 +4,7 @@
 - 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. 시험 플레이 제보 2건 수정: 2주차에 목표를 둘 고르면 둘째 이야기가 중간부터 뜨고 끝나지 않던 것, 이야기 장면 · 전화 뒤에서 게임 시계가 가던 것. 화면 시험 `story-stuck`을 더함. 원고 · 이벤트 자료 · 저장 형식 · 합계 유지. 이벤트맵에서 조정할 새 데이터 없음.
 
 2026-12-29 · Codex · [codex/routes-24](04-scenario/routes-24.md) · 24명별 첫 접점·회복·우정과 연애 결말 설계안. 본편과 이벤트 데이터 변경 없음.
-- 2026-12-30 · Claude · `claude/team-recovery-1` · #PRNUM · 병합될 때 적용. 개발 지시서 v2의 1단계. 새 저장의 네 명은 팀을 떠나지 않고 보충 캐스팅도 열리지 않는다([DEC-461](06-decisions/decision-log.md)). 아침 신호(#516)는 그대로 두고, 풀지 못한 상담은 나중에 면담이나 식사로 푼다. #436의 불참 재발 · 28일 회복과 #511의 실패 뒤 회복(개인 기억만)을 옮겼다. 규칙 `game/src/core/team-care.ts` · `absence.ts` · `recovery.ts`, 글과 값 `game/data/team-care.json` · `game/config/recovery.json`(이벤트맵 › 데이터베이스 › 운영 › 고민과 회복). 새 글은 초안이라 문장 승인이 남음. 다음은 2단계 공유 경험 · 약속(#437 · #445 · #443). 산출물 · 확인 칸 합계 유지.
+- 2026-12-30 · Claude · `claude/team-recovery-1` · [#518](https://github.com/360-degree-parallax/debut/pull/518) · 병합될 때 적용. 개발 지시서 v2의 1단계. 새 저장의 네 명은 팀을 떠나지 않고 보충 캐스팅도 열리지 않는다([DEC-461](06-decisions/decision-log.md)). 아침 신호(#516)는 그대로 두고, 풀지 못한 상담은 나중에 면담이나 식사로 푼다. #436의 불참 재발 · 28일 회복과 #511의 실패 뒤 회복(개인 기억만)을 옮겼다. 규칙 `game/src/core/team-care.ts` · `absence.ts` · `recovery.ts`, 글과 값 `game/data/team-care.json` · `game/config/recovery.json`(이벤트맵 › 데이터베이스 › 운영 › 고민과 회복). 새 글은 초안이라 문장 승인이 남음. 다음은 2단계 공유 경험 · 약속(#437 · #445 · #443). 산출물 · 확인 칸 합계 유지.
 
 
 - 2026-12-29 · Codex · `codex/pair-84-approved` · 병합 시 #505·#506·#508의 명부 및 원고를 통합하고 나머지 80편을 확정한다. 전용 원고가 없는 조합은 함께한 일정과 관계에 따라 공통 장면을 고른다. 이벤트맵 멤버 › 관계 › 팀원과에서 편집한다. 기존 산출물·확인 칸 합계 유지.
