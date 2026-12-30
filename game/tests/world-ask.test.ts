@@ -96,7 +96,7 @@ describe('밤 LINK에서 답하는 약속 · 대표의 질문 · 회복 동행',
  })
  it('옛 저장에서 기다리던 약속은 물어보기 전에는 어긴 것이 아니다',()=>{
   const old=start();book(old).numbers.dueT02=30;const j=JSON.parse(serialize(old)),st=j.state??j
-  st.version=40;const s=deserialize(JSON.stringify(j));expect(s.version).toBe(41)
+  st.version=41;const s=deserialize(JSON.stringify(j));expect(s.version).toBe(42)
   s.day=31;lifeNight(s,R);expect(book(s).numbers.missT02).toBeUndefined();expect(book(s).memos??[]).toEqual([])
   expect(book(s).numbers.dueT02).toBe(32);expect(sendAsk(s,R,['due'])).toBe(true)
  })

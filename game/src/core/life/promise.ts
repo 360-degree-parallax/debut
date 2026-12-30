@@ -45,7 +45,7 @@ export const feature:Feature={title:'개인 약속',night(s,b,R){
  }})
  return {detail:m.name+' · 함께한 날 '+(s.rel.mgr[id]?.sharedDays??0)+'일 · 이행 '+val(b,kept)+'회'+(due===undefined?'':' · D'+(due+1)+'까지')+' · '+(b.text['secret'+id]??'기록 없음'),actions}
 }}
-/** 옛 저장에서 기다리던 약속은 LINK로 시간을 물은 뒤에만 어긴 것으로 본다(저장 39 → 40) */
+/** 옛 저장에서 기다리던 약속은 LINK로 시간을 물은 뒤에만 어긴 것으로 본다(저장 41 → 42) */
 export function keepOldPromises(s:State){
  const n=s.teamOps?.numbers
  if(n)for(const k of Object.keys(n))if(/^dueT\d+$/.test(k)&&n[k]!==undefined)n['byLink'+k.slice(3)]=1

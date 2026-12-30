@@ -1,3 +1,4 @@
+import { earn } from './exchange';
 import {josa} from '../text/josa';
 import {ticketDay} from './weekly-prologue';
 import {deliverTicket} from './day7';
@@ -105,6 +106,7 @@ export function doActivity(s:GameState,R:Rules,day:number,half:Half,id:string,li
   applyEvent(s,{id:eventId,kind:'weekend',day,minute:s.minute,deltas,contacts:[],memories:[],log:a.name+' · '+result},R);
   // 주간 일정 A+B(2026-12-17): 주말은 하루에 한 가지. 오전 활동을 마치면 그날 개인 시간이 끝난다(오후 칸 = 같은 활동으로 닫음).
   // 첫 주 주말(DAY 6 · 7)은 승인된 튜토리얼 원고가 오전 · 오후 장면에 묶여 있어 두 칸을 그대로 둔다.
+  if(a.tab===2) earn(s,a.id,'outing');
   const single=half==='am'&&!firstWeekend(s);
   s.firstWeek08!.weekend={...w,[half]:a.name,...(single?{pm:a.name}:{}),selected:undefined,result:a.name+' · '+result};
   // 장면은 효과를 반영한 그 자리에서 함께 적어 둔다(확인 전 새로고침해도 다시 보임, 효과는 다시 반영하지 않음). 조사 · 비워 두기는 장면 없음

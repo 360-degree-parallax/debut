@@ -1,3 +1,4 @@
+import { earn } from './exchange';
 // 관계 장면 B01~B18(data/bond-scenes.json · 원화 public/art/bond 25장). 화면 · 브라우저 API를 쓰지 않는다.
 // 밤 정산(life-night.ts lifeNight)에서 하루 한 번 판정해 다음 아침에 한 장면만 띄운다(pendingLife → Life.tsx).
 // 조건은 실제 기록에서만 읽는다: 그날 끝낸 업무(processed)에 그 멤버가 있었나 · 관계 단계(DEC-176) · 앞 장면 · 데뷔 여부 · LINK 약속(link-events test).
@@ -285,6 +286,7 @@ export function bondClose(st: GameState): boolean {
   }
   // 줄기는 그 이벤트가 끝나는 대목에서만 「다 봤다」
   if (!p.step || ['closed', 'repair', 'done'].includes(b.chain[p.member]!.step)) note(st, RULES, bondEv(p));
+  earn(st,p.member,'story');
   b.pending = null;
   return true;
 }
