@@ -1,7 +1,7 @@
 // B: PULSE · 시리즈 · 팬 글. 뽑는 곳이 marks의 at을 읽게 한 뒤에 더한다(tests/move/pulse.ts에 종류마다 시험).
 // 종류 이름 → '이름 이름 …'. 이름은 종류가 'KIND:갈래'면 KIND/ 아래 것. 종류 이름은 다른 파일과 겹치지 않게.
 // 넣지 않은 것(옮긴 때를 읽는 길이 없거나 앞이 때를 정함):
-//   PP: 앞 글 · 답에 바로 이어 올라오는 글(J32 J19 J14 J40 J27 J47 J42 J49 J21 T35 T36 S38 D30 J43 J41 T13 S29 S25 T33 J51 J59 J60), 팬 인용(F01~F20), portrait · notice, 사진 원고로도 나가는 S02 · T03 · D05 · J01, 사진을 기다리는 글
+//   PP: 앞 글 · 답에 바로 이어 올라오는 글(J32 J19 J14 J40 J47 J42 J49 J21 T35 T36 S38 D30 J43 J41 T13 S29 S25 T33 J51 J59 J60), 팬 인용(F01~F20), portrait · notice, 사진 원고로도 나가는 S02 · T03 · D05 · J01, 사진을 기다리는 글
 //   STORY: invite interview drive shoes estimate shop monitor select(장면에 따라감) · photo-time(photo에 붙음) · first-post(올리는 행동) · friend month-photos(월말 장면에 따라감)
 //   OFFICIAL: 콘셉트 결정 · 티저 일정 · 활동 시작 · 예약 · 직접 올리기에 바로 붙어요
 export default {

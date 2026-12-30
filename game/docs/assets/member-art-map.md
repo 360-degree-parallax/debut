@@ -2,7 +2,7 @@
 
 # 멤버 새 그림 지도 (DEC-253)
 
-스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 284
+스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 283
 
 - 반신: `04-scenario/character-art/next/half/{멤버}-{옷}-{칸}.png` (투명 배경, A0와 같은 크기 · 같은 얼굴 위치)
 - 장면: `04-scenario/character-art/next/scenes/<public 아래 경로 그대로>`
@@ -315,7 +315,6 @@
 | ⬜ | `art/pulse/personal/J21-1.webp` | 진태건 · 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J23-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J26-1.webp` | 안준희 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/J27-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J28-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J30-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J31-1.webp` | 안준희 | data/personal-pulse.json |

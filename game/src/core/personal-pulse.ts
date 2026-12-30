@@ -45,7 +45,7 @@ const parents:Record<string,string>={
  S21:'S13',S25:'T19',S30:'S22',S36:'S17',S37:'S02',S38:'S16',S39:'S16',S40:'S05',S44:'S27',S51:'S50',S52:'S51',S53:'S51',
  T33:'T13',T34:'T46',T35:'T31',T36:'T23',T37:'T05',T41:'J21',T46:'X01',T47:'T46',T48:'T47',T49:'T48',T50:'T49',
  D14:'D23',D17:'D13',D19:'D18',D29:'D15',D30:'D24',D31:'D40',D32:'D26',D35:'D23',D40:'D26',D41:'D40',D42:'D41',D43:'D42',D44:'D43',
- J14:'J13',J18:'J13',J21:'T20',J24:'J44',J27:'J26',J40:'J18',J41:'J15',J42:'J34',J43:'J19',J44:'J01',J45:'J14',J46:'J22',J47:'J33',J48:'J14',J49:'J25',J51:'J15',J52:'J58',J59:'J58',J60:'J58',
+ J14:'J13',J18:'J13',J21:'T20',J24:'J44',J40:'J18',J41:'J15',J42:'J34',J43:'J19',J44:'J01',J45:'J14',J46:'J22',J47:'J33',J48:'J14',J49:'J25',J51:'J15',J52:'J58',J59:'J58',J60:'J58',
 };
 for(const [child,[key,text,attachment]] of Object.entries(setup)){
   parents[child]=key;
@@ -60,12 +60,15 @@ const prompts:Record<string,string[]>={
  S02:['저는 1번이요','저두 1이요!!'],S05:['자려고 누웠는데 승재 왔대서 다시 폰켰어'],T05:['태건아 그거 빨면 지워져??'],J01:['귀','엽'],
  T19:['승재 운동화도 젖었다던데 안에 신문지 좀 넣어 줘'],T13:['내일은 팔분 딱 재고 바로 찬물에 넣어봐요'],T14:['요구르트 저거 다 몇개야'],T31:['태건아 너 일곱 다음에 바로 하나 했어ㅋㅋ'],T46:['저 오늘 김치찌개에 참치 넣어보려는데 기름도 다 넣어요?'],T49:['저번에 넷이 밥 먹을 때 쓰던 그릇 아직 있어요?'],
  D15:['저거 수국이에요 도하야'],D24:['이어폰 끼니까 컵 내려놓는 소리까지 다 들려요'],D26:['혹시 예전에 재하로 나오셨던 분 맞나요?'],D27:['처음에 흰 끈이 도하야?'],D22:['소매 안으로 한번 접어서 단추 채워 봐'],D40:['재하 처음 나오는 게 몇 회였죠?'],D23:['유자　도하야 다음엔 역에서 둘이 만나는 그 영화도 봐줘'],D42:['도하 목소리 어디부터예요?'],
- J15:['나도 내일 일찍 나가야 되는데 같이 일어나자'],J18:['나도 밥 아직인데 우리 이번주에 그냥 같이 먹을까요','저 목요일 돼요!! 그때 거기 가요'],J22:['다음에 거기 가면 떡볶이 먹어봐','그거 좀 덜 맵게 해달라구 해'],J25:['준희야 나랑 게임 한판만 같이 하자'],J26:['모자 벗은 것도 올려주라'],recordShop:['이거 두 장 승재가 찍어줬지'],J29:['하트가 너무 작아서 확대해도 안 보여'],J33:['준희야 저기 거울에 너 손도 나왔다'],J34:['혹시 밥 먹었냐고 한 거야?'],J44:['사과','과자','자기','기쁨'],
+ J15:['나도 내일 일찍 나가야 되는데 같이 일어나자'],J18:['나도 밥 아직인데 우리 이번주에 그냥 같이 먹을까요','저 목요일 돼요!! 그때 거기 가요'],J22:['다음에 거기 가면 떡볶이 먹어봐','그거 좀 덜 맵게 해달라구 해'],J25:['준희야 나랑 게임 한판만 같이 하자'],recordShop:['이거 두 장 승재가 찍어줬지'],J29:['하트가 너무 작아서 확대해도 안 보여'],J33:['준희야 저기 거울에 너 손도 나왔다'],J34:['혹시 밥 먹었냐고 한 거야?'],J44:['사과','과자','자기','기쁨'],
 };
-const immediate:Record<string,string>={recordShop:'J32',poll:'J19',J13:'J14',J18:'J40',J26:'J27',J33:'J47',J34:'J42',J25:'J49',T20:'J21',T31:'T35',T23:'T36',S16:'S38',D24:'D30',J19:'J43'};
+const immediate:Record<string,string>={recordShop:'J32',poll:'J19',J13:'J14',J18:'J40',J33:'J47',J34:'J42',J25:'J49',T20:'J21',T31:'T35',T23:'T36',S16:'S38',D24:'D30',J19:'J43'};
 const delayed=new Set(['F09','F10','F12']);
 /** 사진 없이는 뜻이 통하지 않는 글과, 그 글을 받는 글(D19)(DEC-317 · DEC-318 · DEC-346 · DEC-347 · DEC-358 · DEC-363). 새 사진을 정할 때까지 올리지 않는다. 이미 올라온 글은 그대로 둔다. */
 export const waiting:ReadonlySet<string>=new Set(['S19','S23','S34','S52','T16','T25','T30','T36','T44','D18','D19','D20','D36','J17','J29']);
+/** 뺀 글(DEC-458). 원고 자료에는 남아 있지만 게임과 이벤트 맵에 나오지 않는다. 옛 저장이 예약해 둔 것도 올리지 않는다. */
+export const removed:ReadonlySet<string>=new Set(['J27']);
+for(const id of removed)delete stories[id];
 const pack=(s:GameState,x:string)=>x.replaceAll('{그룹}',s.group.name||'우리 팀').replaceAll('{약칭}',s.group.name.replace(/\s/g,'').slice(0,4)||'team');
 function append(p:FeedPost,text:string,at:number){
   p.replyAt??=p.lines.map(()=>p.at);
@@ -276,7 +279,7 @@ function plan(s:GameState,R:Rules,state:PersonalState){
     const parent=parents[id];
     if(posted[id]||state.private[id]||chained.has(id)||!open(s,evOf(id))||parent&&(!posted[parent]||posted[parent]!.at>=start)||stage.has(id)&&!debut)return false;
     switch(id){
-      case 'recordShop':return !posted.J32&&!!posted.J27;
+      case 'recordShop':return !posted.J32&&!!posted.J26;
       case 'J25':case 'T22':return weekend;
       case 'J15':return !weekend;
       case 'D35':return start-posted.D23!.at>=27*1440;
@@ -339,7 +342,7 @@ export function releasePersonal(s:GameState,R:Rules,until:number,send:Publish){
     state.queue.sort((a,b)=>a.at-b.at);
     if(state.queue[0]!.at>until)break;
     let {id,at}=state.queue.shift()!;
-    if(state.public[id]||state.private[id]||waiting.has(id))continue;
+    if(state.public[id]||state.private[id]||waiting.has(id)||removed.has(id))continue;
     if(id==='live'){
       const delayed=s.results.some(r=>r.day===s.day&&r.work?.task==='song_rehearsal'&&r.minute>=1260);
       id=delayed?'J60':'J59';

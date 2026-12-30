@@ -12,7 +12,7 @@ function story(){
  ensureHand(s,R);return s;
 }
 import {ensureFeed,feedRelease,feedView,decidePersonal} from '../src/core/feed';
-import {respond,stories,choices,checks,waiting} from '../src/core/personal-pulse';
+import {respond,stories,choices,checks,waiting,removed} from '../src/core/personal-pulse';
 import {postRows} from '../src/core/post';
 import data from '../data/personal-pulse.json';
 function ready(){
@@ -108,7 +108,7 @@ it('공연·연습·촬영 선행과 1판 원글이 있는 판에서 전체 교�
    }
  }
  expect(Object.keys(data.exchanges).filter(id=>!seen.has(id))).toEqual(['F05','F10','F14','F17']); // D18 · S19 · S52 · T36이 올라오면 다시 열림
- expect(Object.keys(data.stories).filter(id=>!seen.has(id)&&!fs.personal!.private[id]&&id!=='J59').sort()).toEqual([...waiting].sort());
+ expect(Object.keys(data.stories).filter(id=>!seen.has(id)&&!fs.personal!.private[id]&&id!=='J59').sort()).toEqual([...waiting,...removed].sort());
 });
 it('정시 라이브에 지연 정정이 붙지 않고, 기상 취소 뒤 다음 날 중계가 없다',()=>{
  const s=ready();
@@ -122,7 +122,7 @@ it('정시 라이브에 지연 정정이 붙지 않고, 기상 취소 뒤 다음
  expect(state.private.J51?.answer).toBe(1);
  expect(state.public.J41).toBeUndefined();
 });
-it('준희의 비니 요청과 음반 가게 두 컷의 촬영자 추측은 다른 원글에 남는다',()=>{
+it('준희의 비니 글 뒤에 음반 가게 글이 오고, 음반 가게 두 컷의 촬영자 추측은 다른 원글에 남는다',()=>{
  const s=ready();
  for(let day=7;day<220&&!s.feed!.personal?.public.J32;day++){
    s.day=day;s.minute=1439;feedRelease(s,R);
@@ -130,11 +130,22 @@ it('준희의 비니 요청과 음반 가게 두 컷의 촬영자 추측은 다�
  const state=s.feed!.personal!;
  const beanie=state.archive![state.public.J26!.post]!;
  const photos=state.archive![state.public.recordShop!.post]!;
- expect(beanie.lines).toEqual(['모자 벗은 것도 올려주라']);
+ expect(beanie.lines).toEqual([]); // 벗은 사진 글(J27)을 빼면서 청하는 댓글도 뺌(DEC-458)
  expect(photos.lines).toEqual(['이거 두 장 승재가 찍어줬지']);
- expect(state.public.J27!.at).toBeLessThan(photos.at);
+ expect(state.public.J26!.at).toBeLessThan(photos.at);
+ expect(state.public.J27).toBeUndefined();
  expect(state.public.J32!.at).toBeGreaterThan(photos.at);
  expect(s.feed!.posts.find(p=>p.personalId==='J32')?.quote).toBe(photos.id);
+});
+
+it('뺀 글은 옛 저장이 예약해 두었어도 올라오지 않는다',()=>{
+ const s=ready();feedRelease(s,R);
+ for(const id of removed){
+   expect(stories[id]).toBeUndefined();
+   s.feed!.personal!.queue.push({id,at:s.day*1440+s.minute});
+ }
+ s.minute=1439;feedRelease(s,R);
+ for(const id of removed)expect(s.feed!.personal!.public[id]).toBeUndefined();
 });
 
 import {personalAttachments} from '../src/ui/Chat';
