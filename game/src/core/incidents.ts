@@ -1,5 +1,6 @@
 import {noteAbsence} from './link-care';
 import {doorDef,doorCue,resolveDoor} from './door-story';
+import { startSearch, scheduleSearch, searchAnswer } from './taegeon-search';
 import { introduction, storyReply } from './first-team-stories';
 import { lifeRng, L } from './life';
 import { pairKey } from './model';
@@ -295,7 +296,8 @@ function openOne(st: GameState, def: IncidentDef, members: string[], hard: boole
     uid: `i${st.day}.${st.minute}${hard ? 'h' : ''}:${k}`, id: def.id, members, day: st.day, minute: st.minute,
     deadline: nowAbs(st) + def.deadline, blocking: def.blocking, status: 'open', chosen: null,
   };
-  const storyText=introduction(st,inc,def.id==='opinion_drop'&&inEight(st)&&
+  startSearch(st, inc);
+  const storyText=inc.taeSearch ? "진태건이 어제 라이브 영상을 보여 줬다." : introduction(st,inc,def.id==='opinion_drop'&&inEight(st)&&
     lifeRng(st,'press',inc.uid).next()<L(RULES).press.truth.past);
   members=inc.members;
   st.incidents.push(inc);
@@ -415,8 +417,16 @@ export function optionOpen(st: GameState, o: IncidentOption, R: Rules): boolean 
 
 export interface IncidentResult { incident: Incident; def: IncidentDef; option: IncidentOption; roll: Roll | null; event: GameEvent; auto: boolean; /** 팀 역할 한 줄(리더가 도움 · 파트 바꿈, DEC-095) */ note?: string }
 
-function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules, auto: boolean): IncidentResult | null {
+export function incidentFor(inc: Incident) {
   const def = incidentDef(inc.id);
+  if (!inc.taeSearch || !def) return def;
+  return { ...def, title: '어제 라이브', options: def.options.map(o => ({
+    ...o, label: searchAnswer(o.id)?.label ?? o.label, reply: null
+  })) };
+}
+
+function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules, auto: boolean): IncidentResult | null {
+  const def = incidentFor(inc);
   const opt = def?.options.find((o) => o.id === optId);
   if (!def || !opt || inc.status !== 'open') return null;
   let roll: Roll | null = null;
@@ -452,7 +462,9 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   inc.chosen = opt.id;
   shootChosen(st, inc, opt.id, auto, R);
   const who = inc.members[0];
-  if(inc.id.startsWith('door_')){
+  if(inc.taeSearch && !auto){
+    scheduleSearch(st,opt.id);
+  }else if(inc.id.startsWith('door_')){
     if(!auto)resolveDoor(st,inc,opt.id);
   }else if(inc.page8&&!auto){
     const reply=inc.id==='sick'?careChoice(st,inc,opt.id):inc.page8.take?cutChoice(st,inc,opt.id):fieldChoice(st,inc,opt.id);

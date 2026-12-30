@@ -1,3 +1,5 @@
+import { incidentFor } from '../core/incidents';
+import { searchIntro, searchAnswer, searchDue } from '../core/taegeon-search';
 import {DoorScene} from './DoorScene';
 import {allows8} from '../core/free-eight';
 import {carePages} from '../core/free-eight-copy';
@@ -550,9 +552,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const chapter = ready ? finalChapter(s) : undefined;
   const chapterPages = chapter && storyPages('final.'+chapter.key,chapter.lines,[],[],[],true);
   const still = !chapter && tab==='today' && ready ? weeklyStill(s) : undefined;
-  const levelUp = ready && !chapter && !still && !log && !saves && !record && tab === 'today' && levelUpDue(s, R);
+  const follow = ready && !chapter && !still && !log && !saves && !record && tab === 'today' ? searchDue(s) : undefined;
+  const finishFollow = () => run(x => { if (x.taeFollow) x.taeFollow.seen = true; });
+  const levelUp = !follow && ready && !chapter && !still && !log && !saves && !record && tab === 'today' && levelUpDue(s, R);
   // DEC-232 14:00: 그날 결과가 뜰 때. 급한 일 LINK가 있으면 그 답이 먼저
-  const noonNow = ready && !chapter && !still && !levelUp && !log && !saves && !record && tab === 'today' && s.phase === 'night' && noonDue(s) && !urgentAsks(s).length;
+  const noonNow = !follow && ready && !chapter && !still && !levelUp && !log && !saves && !record && tab === 'today' && s.phase === 'night' && noonDue(s) && !urgentAsks(s).length;
   const finish = (index?:number) => {
     if(!chapter)return;
     run(x=>finishChapter(x,chapter.key,index));
@@ -564,7 +568,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const talk = placeTab === 'chat' && tab === 'chat' && !placeInc?.story?.door ? placeInc : undefined;
   const endTalk = () => { setPlace(undefined); setTab(placeFrom.current); scrollTo(0, 0); };
   const goPlace = (inc: Incident) => {
-    const channel = incidentDef(inc.id)!.channel;
+    const channel = incidentFor(inc)!.channel;
     if (place !== inc.uid) placeFrom.current = tabRef.current;
     setPlace(inc.uid);
     if (channel === 'dm' || channel === 'group') setTab('chat');
@@ -574,7 +578,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   };
   const placeView = (inc: Incident | undefined) => {
     if (!inc) return null;
-    const def = incidentDef(inc.id)!, answer = (i: Incident, o: string) => { setPlace(i.uid); choose(i, o); };
+    const def = incidentFor(inc)!, answer = (i: Incident, o: string) => { setPlace(i.uid); choose(i, o); };
     if(inc.story?.door||inc.id.startsWith('door_')){
       const scene=<DoorScene key={inc.uid} s={s} inc={inc} choose={answer} close={closePlace}/>;
       return inc.id==='door_shoot'||inc.id==='door_mirror'?scene:<Modal wide>{scene}</Modal>;
@@ -642,6 +646,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
             <span class="c-label">{o.label}</span></button></li>)}
         </ol>}
         onFinish={chapter.options?undefined:()=>finish()} />}
+      {follow && <VnStage key="tae-follow" state={s} enter label="어제 라이브" chapter={follow[0]!}
+        modal="wide" bg={PRACTICE_BG} lines={follow.slice(1).map(text=>({who:'',text}))}
+        onFinish={finishFollow} onSkip={finishFollow} />}
       {still && <VnStage key={still.key} state={s} enter label={still.title} chapter={still.title}
         modal="wide" bg={['w10','w12'].includes(still.key)?OFFICE_BG:still.key==='w108'?'scene/portrait/backstage.webp':PRACTICE_BG}
         lines={still.lines} onFinish={finishStill} onSkip={finishStill} />}
@@ -724,7 +731,7 @@ const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?
 
 /** 현장 사건: VN 장면에서 고르고(DEC-194) 그 자리에서 답 · 관계 연출(DEC-195) · 바뀐 값 한 줄. 누르면 넘어감. */
 function IncidentScene({ s, inc, choose, close }: { s: GameState; inc: Incident; choose: Choose; close: () => void }) {
-  const def = incidentDef(inc.id)!;
+  const def = incidentFor(inc)!;
   const done = inc.status !== 'open';
   const m = s.inbox.find((x) => x.incident === inc.uid);
   const who = s.members.find((x) => x.id === inc.members[0]);
@@ -732,9 +739,12 @@ function IncidentScene({ s, inc, choose, close }: { s: GameState; inc: Incident;
   const said = (xs: SceneLine[] = []): VnLine[] => xs.map((l) => ({ who: l.who, name: l.name ?? s.members.find((x) => x.id === l.who)?.name ?? '', text: l.text }));
   const picked = done ? def.options.find((o) => o.id === inc.chosen)?.after : undefined;
   const cast = [...new Set([who?.id, ...[...(def.scene ?? []), ...def.options.flatMap((o) => o.after ?? [])].map((l) => l.who)])].filter((id): id is string => s.members.some((x) => x.id === id));
-  const lines: VnLine[] = inc.page8?(m?.text??def.title).split('\n').map(text=>({who:'',text})):[{ who: '', text: m?.text ?? def.title }, ...said(def.scene)];
+  const lines: VnLine[] = inc.taeSearch ? searchIntro.map(text=>({who:'',text})) : inc.page8?(m?.text??def.title).split('\n').map(text=>({who:'',text})):[{ who: '', text: m?.text ?? def.title }, ...said(def.scene)];
   if (done) {
     lines.push({ who: 'manager', name: '', text: answerLabel(inc) }, ...said(picked));
+    if (inc.taeSearch && inc.status === 'done') {
+      for (const text of searchAnswer(inc.chosen)?.after ?? []) lines.push({ who: '', text });
+    }
     if (reply && who) lines.push({ who: who.id, name: who.name, text: reply.text });
     const rel = (card?.rel ?? []).map((d) => ({ ...d, name: given(s.members.find((x) => x.id === d.id)?.name ?? '') }));
     if (rel.length) lines.push({ who: '', text: '', kind: 'result', rel });
@@ -770,7 +780,7 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
   const [scene,setScene]=useState(false);
   const mm = meta ?? mailMeta(s, m);
   const inc = m.incident ? s.incidents.find((i) => i.uid === m.incident) : undefined;
-  const selected=inc && pending && m.channel==='news' && incidentDef(inc.id)?.options.find(o=>o.id===pending);
+  const selected=inc && pending && m.channel==='news' && incidentFor(inc)?.options.find(o=>o.id===pending);
   const hint=inc && selected ? pressHint(s,inc.id,R) : null;
   return (
     <>
@@ -786,8 +796,8 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
           {mm.deadline !== null && <span class="chip">기한 {fmtDay(s, Math.floor(mm.deadline / 1440))} <Clock min={mm.deadline % 1440} /></span>}
         </div>
       )}
-      {inc && incidentDef(inc.id)?.channel === 'system' ? <>
-        <button class="opt" onClick={()=>setScene(true)}><span>{incidentDef(inc.id)!.title}　›</span></button>
+      {inc && incidentFor(inc)?.channel === 'system' ? <>
+        <button class="opt" onClick={()=>setScene(true)}><span>{incidentFor(inc)!.title}　›</span></button>
         {scene && <IncidentScene s={s} inc={inc} choose={choose} close={()=>setScene(false)} />}
       </> : inc && inc.status === 'open' && (selected ?
         <div class="sc-confirm">
@@ -801,7 +811,7 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
           <button disabled={!optionOpen(s,selected,R)} onClick={()=>choose(inc,selected.id)}>대응 확정</button></div>
         </div> :
         <Options s={s} inc={inc} choose={m.channel==='news'?(_,id)=>setPending(id):choose} compact blind={m.channel==='mail'} />)}
-      {inc && inc.status !== 'open' && incidentDef(inc.id)?.channel !== 'system' && <IncidentDone s={s} inc={inc} />}
+      {inc && inc.status !== 'open' && incidentFor(inc)?.channel !== 'system' && <IncidentDone s={s} inc={inc} />}
       {m.id.startsWith('fee:') && <FeeRows s={s} id={m.id.slice(4)} />}
     </>
   );
@@ -813,7 +823,7 @@ function FeeRows({ s, id }: { s: GameState; id: string }) {
 }
 
 function Options({ s, inc, choose, compact, blind }: { s: GameState; inc: Incident; choose: Choose; compact?: boolean; /** 고르기 전에는 무엇이 오르는지 보이지 않음(DEC-213) */ blind?: boolean }) {
-  const def = incidentDef(inc.id)!;
+  const def = incidentFor(inc)!;
   return (
     <div class={`opts ${compact ? 'compact' : ''}`}>
       {def.options.map((o) => {
@@ -897,7 +907,7 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameSt
 }
 
 function IncidentCard({ s, inc, choose }: { s: GameState; inc: Incident; choose: Choose }) {
-  const def = incidentDef(inc.id)!;
+  const def = incidentFor(inc)!;
   const msg = s.inbox.find((m) => m.incident === inc.uid);
   const dl = dueOf(s, inc) - s.day * 1440;
   // DEC-197 「일이 있는 날」: 하루 진행이 이 일에서 멈춤. 고르면 남은 시간을 이어 감
