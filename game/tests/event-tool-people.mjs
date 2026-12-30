@@ -17,7 +17,8 @@ for (const d of ['public', 'node_modules']) symlinkSync(join(from, 'game', d), j
 for (const d of ['00-bible', '04-scenario']) symlinkSync(join(from, d), join(root, d));
 const git = (...a) => { const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: root, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout; };
 git('init', '-q'); git('add', 'game/data'); git('commit', '-qm', '원본');
-const node = (...a) => spawnSync(process.execPath, a, { cwd: game, encoding: 'utf8', maxBuffer: 1e8 });
+const env = { ...process.env }; for (const k of ['GITHUB_ACTIONS', 'GITHUB_OUTPUT', 'GITHUB_STEP_SUMMARY']) delete env[k]; // GitHub 안에서는 반영기가 실패를 종료 코드 대신 GITHUB_OUTPUT으로 알린다. 여기서는 손으로 돌릴 때의 종료 코드를 본다
+const node = (...a) => spawnSync(process.execPath, a, { cwd: game, env, encoding: 'utf8', maxBuffer: 1e8 });
 const must = (...a) => { const r = node(...a); assert.equal(r.status, 0, r.stdout + r.stderr); return r.stdout; };
 const PROFILE = join(game, 'data/roster-profile.json'), html = join(root, 'play/events.html'), ORIGINAL = readFileSync(PROFILE, 'utf8');
 const row = (id) => JSON.parse(readFileSync(PROFILE, 'utf8')).members.find((m) => m.id === id);
