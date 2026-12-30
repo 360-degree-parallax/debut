@@ -35,8 +35,10 @@ export const SPEECHES: SpeechId[] = ['formal', 'direct', 'express', 'play'];
 export type PotentialSize = '작음' | '보통' | '큼' | '아주 큼';
 
 export interface Member {
-  /** 실패 뒤 남은 부담과 회복 준비(recovery.ts). 저장 선택 칸 */
-  recovery?: Partial<Record<import('./recovery').Domain, import('./recovery').Trace>>;
+  discovery?: import('./discovery').Discovery;
+  weekendWish?: {until:number;action:'rest'|'comm'|'stage'};
+  recovery?: Partial<Record<import('./recovery').Domain,import('./recovery').Trace>>;
+  broadcast?: { source:string; until:number; phase:'quiet'|'practice'|'talk'|'ready'|'overcome' };
   // 훈련 카드 추천 순위를 위한 값. 실력 상한과 분리.
   practiceTargets?: Record<SkillId,number>;
   progress?: import('./member-level').Progress;
@@ -109,6 +111,7 @@ export type Phase = 'morning' | 'queue' | 'running' | 'night';
 export type Mode = 'active' | 'offseason';
 
 export interface TaskOrder {
+  individual?: import('./free-time').FreePlan;
   /** DEC-235 일정 전에 따로 보는 30분(일정 칸 · 주간표에 들어가지 않음) */
   urgentHalf?: boolean;
   /** DEC-236 주말 보충 연습: 매니저 경험 없음 */
@@ -148,7 +151,9 @@ export interface Message {
 
 /** 판정 기록(DEC-073: 성공률 · 주사위를 보여 줌). */
 export type Grade = 'great' | 'success' | 'fail' | 'botch';
-export interface Roll { target: number; roll: number; grade: Grade; skill: string | null }
+export interface Roll {
+  review?: string[];
+  target: number; roll: number; grade: Grade; skill: string | null }
 
 /** 화면에 보일 변화(관계 숫자는 넣지 않음). */
 /** from = 바뀌기 전 값(멤버 실력만 — 실력은 보이는 값, DEC-100 P0-4 이전 → 이후). */
@@ -279,6 +284,9 @@ export interface BookState {
 }
 
 export interface GameState {
+  schedule?: import('./schedule').Ledger;
+  teamPolicy?: import('./recovery').Policy;
+  broadcastPrepUntil?: number;
   exchange?: import('./exchange').ExchangeBook;
   formerLevels?: Record<string,{skills:Member['skills'];progress:import('./member-level').Progress}>;
   teamOps?:import('./life/shared').Book;
@@ -516,7 +524,7 @@ export interface CompanyOps {
 export type ManagerGender = 'f' | 'm';
 
 /** 하루 업무 카드(DEC-078, con-05-task-cards). 엔진은 hand.ts. 저장 4판에 선택 칸으로 붙음(옛 4판도 그대로 읽힘). */
-export type SlotId = 'am' | 'pm';
+export type SlotId = 'am' | 'pm' | 'eve';
 export type CardKind = 'urgent' | 'grow' | 'chance';
 /** 카드 종류 6(DEC-101). 분류 라벨일 뿐 새 능력치 아님. 저장하지 않고 업무 id로 찾음(hand.ts catOf). */
 export type CardCat = 'training' | 'producing' | 'schedule' | 'care' | 'connect' | 'management';
@@ -563,7 +571,7 @@ export interface HandState {
   /** DEC-196 이미 제안을 받은 인기 눈금(rules weekBlocks.milestones의 at). 못 넣고 지나가도 다시 주지 않음 */
   milestones?: number[];
   rerolls: number; // 오늘 쓴 다시 뽑기
-  slots: Record<SlotId, SlotPick | null>;
+  slots: Record<'am'|'pm', SlotPick | null> & {eve?: SlotPick|null};
   played: Partial<Record<SlotId, HandCard>>; // 오늘 칸에 걸어 손패에서 뺀 카드(사건이 칸을 쓰면 되돌림)
 }
 

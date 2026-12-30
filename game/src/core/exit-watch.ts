@@ -46,7 +46,7 @@ export function seeSign(s:GameState,id:string):void{
   if(now)(s.life!.signSeen??={})[id]=now.signs.length;
 }
 /** 오늘 이 멤버를 챙길 수 있는 칸(오후 먼저)과 그 자리의 지금 일정. 없으면 null. 저장은 바꾸지 않는다 */
-export function careRoom(s:GameState,R:Rules,id:string):{half:Half;name:string}|null{
+export function careRoom(s:GameState,R:Rules,id:string):{half:Exclude<Half,'eve'>;name:string}|null{
   const b=s.day%7;
   if(b>4)return null;
   const w=openPlan(draft(s,R)),halves=halfViews(s,w,R,b);
