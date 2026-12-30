@@ -14,6 +14,8 @@ export const dates = config.days;
 export const briefFor = (id:string) => scripts[id as Exclude<keyof typeof scripts,'missed'|'return'|'severe'>];
 export const contractKey = (month:number,extra=false) => (extra?'personal:extra:':'personal:book:')+month+':';
 export function bookedMember(st:GameState, month:number,extra=false) {
+  const ad=st.four?.ad;
+  if(ad?.month===month && ad.extra===extra && (ad.status==='lost'||ad.status==='declined')) return undefined;
   const key = contractKey(month,extra);
   return st.processed.find(x=>x.startsWith(key))?.slice(key.length);
 }
