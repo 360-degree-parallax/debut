@@ -1,3 +1,4 @@
+import { background } from './backgrounds';
 import { useState } from 'preact/hooks';
 import { incidentDef, optionOpen } from '../core/incidents';
 import type {GameState,Incident} from '../core/model';
@@ -33,7 +34,7 @@ export function DoorScene({s,inc,choose,close}:{s:GameState;inc:Incident;choose:
     branch==='lock'?[['lock','응. 이제 보인다.'],['again','잘 모르겠어. 한 번 더 찍을까?']]:
     branch==='play'?[['trim','부르는 부분은 빼자.'],['edit','둘이 편집해 줄래?'],['private','우리끼리만 보자.']]:
     [[':lock','잠그고 다시 찍어 보자.'],['bag','승재야, 이번에는 문 열고 들어가 봐.'],[':play','방금 찍은 거 같이 볼래?']];
-   return <VnStage key={branch+picked} state={s} label={name} chapter="연습실 문 앞" modal="wide" bg={PRACTICE_BG}
+   return <VnStage key={branch+picked} state={s} label={name} chapter="연습실 문 앞" modal="wide" bg={background('BG06A')}
     attrs={{'data-inc-place':'','data-inc-done':inc.status}} cast={[{id:'T01',kind:'member'},{id:'T03',kind:'member'}]} lines={script(scene)}
     onFinish={done?close:undefined} choices={done?undefined:<ol class="choices fw-acts">{options.map(([id,label])=><li key={id}>
     <button class="choice k-go fw-go opt" onClick={()=>id!.startsWith(':')?open(id!.slice(1)):choose(inc,id!)}><span class="c-body"><span class="c-label">{label}</span></span></button>

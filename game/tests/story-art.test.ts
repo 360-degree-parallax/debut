@@ -11,10 +11,11 @@ import final from '../data/first-team-final.json';
 import week02 from '../data/week02-additions.json';
 import rival8 from '../data/rival-week8.json';
 const files=import.meta.glob('../public/art/story/*.webp');
+const rooms=import.meta.glob('../public/backgrounds/*.webp');
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
-it('신규 원화 102장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{
-  expect(Object.keys(files)).toHaveLength(102);
+it('신규 원화 114장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{
+  expect(Object.keys(files)).toHaveLength(114);
   for(const key of ['w08','w10','w12','w13','w17','w34','w54','w68','w88','w104','w108']) exists('art/story/'+key+'.webp');
   let n=0;
   for(const id of ids){
@@ -41,7 +42,7 @@ it('첫 팀과 정산 개별 컷, 숙소 시간대',()=>{
   for(const id of ids){exists(depositArt(id,'paid'));exists(depositArt(id,'settle'));}
   expect(depositArt('T04','paid')).toBeUndefined();
   expect(new Set([480,1080,1290].map(dormLight)).size).toBe(3);
-  for(const t of [0,360,1020,1200])exists(dormLight(t));
+  for(const t of [0,360,1020,1200])expect(rooms['../public/'+dormLight(t)]).toBeDefined();
 });
 it('대화가 나올 때만 의자, 삼각대, 앞머리 컷을 연다',()=>{
   const log=practiceLog(480,'매니저','yes');

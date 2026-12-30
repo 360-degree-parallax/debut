@@ -1,3 +1,4 @@
+import { background } from './backgrounds';
 // 첫 월말 평가의 순서 · 마지막 장면(DEC-343). MonthEval.tsx의 틀(설계 993×459 · 720×406) 안에 그린다.
 // 순서와 사진은 「평가 시작」 전까지 몇 번이든 바꿀 수 있고, 시작하는 순간 한 번 굳는다(core/month-eval.ts).
 import './month-stage.css';
@@ -28,7 +29,7 @@ export function StageOrder({ s, m, choose, photo, go }: { s: GameState; m: Month
   };
   return (
     <div class="mev-screen mst-order">
-      <div class="mev-bg" style={{ backgroundImage: `url("${portraitUrl(PRACTICE_BG)}")` }} />
+      <div class="mev-bg" style={{ backgroundImage: `url("${portraitUrl(background('BG12-01'))}")` }} />
       <h2 class="mst-title">{T.who}</h2>
       <div class="mst-faces" role="group" aria-label={T.who}>
         {ids.map((id) => {

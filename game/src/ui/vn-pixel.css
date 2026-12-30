@@ -159,6 +159,8 @@
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button :is(.c-sub,small,.muted,.fw-n){
     font:var(--px-w-text) min(var(--px-ui),var(--px-row-font))/1.25 var(--px-ui-font);font-style:normal;color:var(--px-sub);text-align:left;margin:0
   }
+  /* 답의 뜻을 풀어 쓴 아랫줄: 답보다 훨씬 작고 흐리게(DEC-478) */
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button .c-sub.fw-sub{margin-top:1px;font-size:calc(var(--px-ui) - 3px);line-height:1.2;letter-spacing:0;color:#9486b8;text-shadow:none}
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:disabled{color:#9d90bd;opacity:1}
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:disabled::before{background:var(--px-opt-off)}
   @media (hover:hover){.vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:enabled:hover:not([data-lit],[data-press],:focus-visible)::before{background:linear-gradient(90deg,#8570c4,#8570c433) left bottom/100% 1px no-repeat,linear-gradient(90deg,#3a2670ee,#3a267077)}}
@@ -168,6 +170,7 @@
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:is([data-lit],[data-press],:focus-visible):enabled{width:calc(var(--px-row-w) + 52px);color:#fff;font-weight:var(--px-w-strong);outline:0}
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:is([data-lit],[data-press],:focus-visible):enabled::before{background:var(--px-opt-on)}
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:is([data-lit],[data-press],:focus-visible):enabled :is(.c-sub,small,.muted,.fw-n){color:#fff}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:is([data-lit],[data-press],:focus-visible):enabled .c-sub.fw-sub{color:#ffffffb8;font-weight:var(--px-w-text)}
 
   /* 조작 줄은 다 보임(자동 · 건너뛰기는 흐리게) */
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button:disabled{display:inline-flex}
