@@ -27,6 +27,8 @@ import {MenuButton} from './SunHome';
 import {ReadyBadge} from './ReadyRing';
 import {StaminaRing} from './stamina-ring';
 import {SwapAll,SwapPage} from './MorningSwap';
+import {ExitWatch,SignLine} from './ExitWatch';
+import {newSigns,seeSign} from '../core/exit-watch';
 import {MorningWeek} from './MorningWeek';
 import {requestLinkRoom,useShellRequest} from './shell-nav';
 import {INVITE_ROOM} from './InviteTalk';
@@ -61,10 +63,13 @@ function Strip({s}:{s:GameState}){
 export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(room:string)=>void;/** 어젯밤 답 · 바꾼 연습에서 온 한 줄. 약속이 있으면 약속이 먼저 */note?:string}){
   const [error,setError]=useState('');
   const [swap,setSwap]=useState<Half|null>(null),[all,setAll]=useState(false),[each,setEach]=useState<Half|null>(null);
+  // 이탈 신호: 줄을 누르면 「요즘 ○○」, 거기서 챙기기로
+  const [watch,setWatch]=useState(''),[care,setCare]=useState(false);
+  const look=(id:string)=>{setError('');setWatch(id);run(x=>seeSign(x,id))};
   const once=useRef(0),{ref,box}=useBox<HTMLElement>();
   // 전체 메뉴 「주간표」: 밤과 같은 주간표를 보기만 하고, 뒤로 가면 아침으로
   const [week,setWeek]=useState(false);
-  useShellRequest(['weekly'],()=>{setSwap(null);setAll(false);setEach(null);setWeek(true)});
+  useShellRequest(['weekly'],()=>{setSwap(null);setAll(false);setEach(null);setWatch('');setCare(false);setWeek(true)});
   useBack('today',week?()=>setWeek(false):undefined,2);
   const w=draft(s,R),promise=morningPromise(s,R),invite=weekendInvite(s,R); // 금요일: 주말 약속에 답한 뒤에 하루를 시작한다
   const vow=promise?.room===undefined?undefined:visitRooms(s,w,R)[promise.room]?.ids;
@@ -81,6 +86,9 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
   };
   const chips=useHomeChips(s,goRoom,run).slice(0,1);
   if(week)return <MorningWeek s={s} run={run} back={()=>setWeek(false)}/>;
+  const leave=()=>{setCare(false);setWatch('')};
+  if(watch&&care)return <SwapAll s={s} set={set} care={watch} back={()=>setCare(false)} done={leave}/>;
+  if(watch)return <ExitWatch s={s} id={watch} pick={look} care={()=>setCare(true)} close={leave}/>;
   if(all)return <SwapAll s={s} set={set} back={()=>setAll(false)}/>;
   const detailOf=(half:Half)=>list.find(h=>h.half===half)?.detail;
   // 「바꾸기」는 새 한 장(DEC-379). 종목 창은 그 위에 열리고 닫으면 그 장으로 돌아온다
@@ -92,6 +100,8 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
   const at=timetable(w.jobs,R),clock=(half:Half)=>clockOf((()=>{const c=at.find(x=>x.half===half)?.job.company?.time.match(/^(\d{1,2}):(\d{2})/);return c?+c[1]!+ +c[2]!/60:(R.dayStartMinute+(half==='pm'?R.hand.slotMinutes.am:0))/60})());
   // 약속한 방에 오전에도 오후에도 가지 않으면 알려 준다
   const away=!!vow&&!Object.values(picks).includes(vow.join('|')),line=away?SEEN.promise.miss:promise?.line??(invite?say(FRI.line,{이름:invite.name}):note);
+  // 차례: 오류 · 약속 · 이탈 신호 · 어젯밤 한 줄
+  const signs=error||away||promise?.line||invite?[]:newSigns(s);
   const L=box&&cardLayout(box.w,box.h);
   // 오전에 시작해 오후까지 이어지는 일 하나만 한 장으로. 넷이 함께하는 날도 오전 · 오후로 나눔(DEC-407)
   const [am,pm]=list,whole=!!am&&!!pm&&am.kind!=='pick'&&pm.kind!=='pick'&&am.name===pm.name&&!at.some(r=>r.half==='pm'),shown=whole?[am]:list;
@@ -100,7 +110,7 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
       <Scene L={L} list={list} whole={whole}/>
       <Strip s={s}/>
       <div class="md-top"><ReadyBadge s={s}/>{chips.map(c=><button key={c.key} type="button" class="md-chip" data-chip={c.kind} onClick={c.open}><span>{c.short}</span></button>)}<MenuButton s={s}/></div>
-      {(error||line)&&<p class="md-line" role={error?'alert':undefined} data-promise={!error&&promise?'':undefined} data-note={!error&&!promise&&!invite&&note?'':undefined} data-promise-miss={away&&!error?'':undefined}>{error||line}</p>}
+      {signs.length?<SignLine s={s} signs={signs} open={()=>look(signs[0]!.id)}/>:(error||line)&&<p class="md-line" role={error?'alert':undefined} data-promise={!error&&promise?'':undefined} data-note={!error&&!promise&&!invite&&note?'':undefined} data-promise-miss={away&&!error?'':undefined}>{error||line}</p>}
       {shown.map(h=><HalfView key={h.half} s={s} h={h} at={whole?L.day:L[h.half]} L={L} time={clock(h.half)} pick={picks[h.half]} vow={vow} change={!!promise?.change}
         choose={id=>set(x=>setPick(x,R,h.half,id))} set={set} swap={()=>setSwap(h.half)}/>)}
       <Stamina s={s} L={L} key={'stamina'+L.w+':'+s.day}/>

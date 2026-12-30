@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-- 2026-12-30 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. 멤버 이탈 신호를 평일 아침에 미리 알리는 [화면 시안](07-ideation/exit-early/README.md)(기획 #457). 알리는 곳 두 안과 공통 상세 화면. 고르기 전 · 구현 전이라 게임, 이벤트 자료, 합계는 유지.
+- 2026-12-30 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. 멤버 이탈 신호를 평일 아침 위쪽 한 줄로 미리 알리고 「요즘 ○○」에서 챙기기로 잇는다([DEC-457](06-decisions/decision-log.md) · [시안과 정한 것](07-ideation/exit-early/README.md) · 기획 #457). 규칙 `game/src/core/exit-watch.ts`, 화면 `game/src/ui/ExitWatch.tsx`, 글 `game/data/exit-watch-ui.json`. 이벤트 자료와 이탈 규칙은 바꾸지 않음. 산출물 합계 유지. 남은 일: 실제 폰 확인.
 - 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. 시험 플레이 제보 2건 수정: 2주차에 목표를 둘 고르면 둘째 이야기가 중간부터 뜨고 끝나지 않던 것, 이야기 장면 · 전화 뒤에서 게임 시계가 가던 것. 화면 시험 `story-stuck`을 더함. 원고 · 이벤트 자료 · 저장 형식 · 합계 유지. 이벤트맵에서 조정할 새 데이터 없음.
 
 2026-12-29 · Codex · [codex/routes-24](04-scenario/routes-24.md) · 24명별 첫 접점·회복·우정과 연애 결말 설계안. 본편과 이벤트 데이터 변경 없음.

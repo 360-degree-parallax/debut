@@ -100,6 +100,7 @@ import './practice-line.css';
 import './morning-detail.css';
 import './stamina-ring.css';
 import './morning-swap.css';
+import './exit-watch.css';
 import './goal-monday.css';
 import './ready-ring.css';
 import './ending.css';
