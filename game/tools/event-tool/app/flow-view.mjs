@@ -1,3 +1,4 @@
+import { authoredAnswer } from './answer-fx.mjs';
 // 「이어짐」 화면: 위에 지금 이벤트, 그 아래 답마다 세로 길, 가로줄은 때. 자리 셈은 flow-layout.mjs.
 //   좌우 · 위아래로 밀어도 때 이름(왼쪽)과 답 머리(위)는 남는다.
 import { $, h, icon, svg } from './dom.mjs';
@@ -26,7 +27,7 @@ const says = (list) => deep(list ?? []).filter((c) => c.c === 'say' && !c.gone);
 /** 지금 이벤트의 답과 갈래. 답은 대목마다 따로 */
 function choices(id) {
   const v = EV.get(id);
-  const answers = optsOf(v).filter((o) => o.id !== 'line').map((o) => ({ key: `${o.beat}=${o.id}`, ans: o.id, beat: o.beat, go: o.go, label: readable(o.label) || '빈 답', o }));
+  const answers = optsOf(v).filter((o) => authoredAnswer(v.id, o.id)).map((o) => ({ key: `${o.beat}=${o.id}`, ans: o.id, beat: o.beat, go: o.go, label: readable(o.label) || '빈 답', o }));
   const arms = !v.own ? [] : deep(v.pages[0].list).filter((c) => c.arms).flatMap((c, i) => c.arms.map((a, j) => ({ key: `arm${i}.${j}`, go: a.go, label: armText(c, a), arm: true })));
   return { answers, arms };
 }
@@ -109,7 +110,7 @@ function drawLanes(box, ctx) {
     if (b.type === 'answer') return answer(b);
     if (b.type === 'more') return h('div.fl-box', at(b), h('button.fl-more', { 'aria-label': `${b.n}개 더 펼치기`, onclick: () => { S.more = { ...S.more, [b.g]: (S.more[b.g] ?? 0) + 12 }; paint(); } }, `+${b.n}개`));
     if (lost.has(b.id)) return h('div.fl-box.lost', at(b), h('b', {}, '찾을 수 없어요'), h('small', {}, lost.get(b.id).ev), h('small', {}, lost.get(b.id).text));
-    const e = entry(b.id), v = e.v, now = b.type === 'now', asks = optsOf(v).filter((o) => o.id !== 'line').length;
+    const e = entry(b.id), v = e.v, now = b.type === 'now', asks = optsOf(v).filter((o) => authoredAnswer(v.id, o.id)).length;
     const stuck = e.place.type === 'free' && !e.t.edit, broken = !now && R.broken.filter((x) => x.id === b.id).length, texts = R.texts.get(b.id);
     const parts = b.said && saidParts(b.said, L.cols, !b.band && L.every(b));
     const said = parts && h('span.fl-said', { title: parts.join('') }, parts[0] && h('span', {}, parts[0]), h('i', {}, parts[1]));
