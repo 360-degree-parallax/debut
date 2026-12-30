@@ -2,6 +2,7 @@
 // 리듬 입력 · 클릭 미니게임 없음: 판정은 고른 멤버 + 숨은 값(체력 · 의욕 · 보컬) + 따로 난수.
 // 화면은 annualView 등 글 · 공개 값만 쓴다(보컬 실력 · 말수 기질 · 새어 나갈 확률은 안 나감).
 // 날짜: 게임 해 = activity award.yearDays(364일, 0일 = 1월 초로 봄). 설 · 추석 날짜는 rules life.sports.days(가안, RES-090 시기 구조).
+import { orderMeals } from './four-stories';
 import type { Rules } from './config';
 import { addSignal, feedOpen } from './feed';
 import type { Delta } from './events';
@@ -62,6 +63,10 @@ export function answerSports(st: GameState, key: string, members: string[], R: R
   if (members.some((id) => !st.members.some((m) => m.id === id))) return '없는 멤버';
   e.members = [...new Set(members)];
   e.status = 'picked';
+  if (members.includes('T20') && st.activity) {
+    const fans=st.members.reduce((n,m)=>n+(st.activity!.core[m.id] ?? 0),0)*R.activity.fans.perCore;
+    orderMeals(st,key,e.day,Math.round(fans));
+  }
   note(st, R, 'LIFE/sports', 'go', 'invite'); note(st, R, 'LIFE/sports');
   return null;
 }
