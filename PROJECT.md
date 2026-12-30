@@ -15,7 +15,8 @@
 2026-12-29 · Codex · [codex/routes-24](04-scenario/routes-24.md) · 24명별 첫 접점·회복·우정과 연애 결말 설계안. 본편과 이벤트 데이터 변경 없음.
 - 2026-12-30 · Claude · `claude/meet-weekend-3` · [#522](https://github.com/360-degree-parallax/debut/pull/522) · 병합될 때 적용(#518 · #520 다음). 개발 지시서 v2의 3단계 앞부분. #442의 멤버가 먼저 청하는 만남, #438의 찾아가기와 7일 효과 감소, #444의 장소 장면 60개가 밤 LINK 한 길로 들어온다. 만남은 초대로 오든 직접 찾아가든 하루 한 번이고 발생 ID도 `life/meet/날` 하나다. 주말 밤과 주말 약속을 물은 금요일에는 멤버가 먼저 청하지 않는다. 장소 · 효과 · 횟수는 이벤트맵 「게임 수치」에서 고친다. 자율 행동과 주말 동행(#511 · #517)은 다음 PR. 산출물 합계는 그대로
 - 2026-12-30 · Claude · `claude/shared-memory-2` · [#520](https://github.com/360-degree-parallax/debut/pull/520) · 병합될 때 적용(#518 다음). 개발 지시서 v2의 2단계. #437의 함께한 날 · 지킨 약속 · 개인 목표가 관계 단계의 바닥이 되고, #445의 약속 · 비밀 기억과 #443의 개인 목표 일곱 장, #454의 약속 · 데려다주기 LINK가 밤 LINK로 들어온다. 약속은 LINK에서 잡고, 만날 시간을 묻기 전에는 어긴 것으로 보지 않는다. 들은 비밀은 나흘 뒤 대표가 한 번 묻는다. LINK 선택지 길이를 가장 긴 것에 맞췄다. 글 `game/data/world-ask.json` · `world-memo.json` · `world-story.json`(초안), 값은 이벤트맵 › 데이터베이스 › 운영 › 약속과 개인 목표. 산출물 · 확인 칸 합계 유지.
-- 2026-12-30 · Claude · `claude/team-recovery-1` · [#518](https://github.com/360-degree-parallax/debut/pull/518) · 병합될 때 적용. 개발 지시서 v2의 1단계. 새 저장의 네 명은 팀을 떠나지 않고 보충 캐스팅도 열리지 않는다([DEC-463](06-decisions/decision-log.md)). 아침 신호(#516)는 그대로 두고, 풀지 못한 상담은 나중에 면담이나 식사로 푼다. #436의 불참 재발 · 28일 회복과 #511의 실패 뒤 회복(개인 기억만)을 옮겼다. 규칙 `game/src/core/team-care.ts` · `absence.ts` · `recovery.ts`, 글과 값 `game/data/team-care.json` · `game/config/recovery.json`(이벤트맵 › 데이터베이스 › 운영 › 고민과 회복). 새 글은 초안이라 문장 승인이 남음. 다음은 2단계 공유 경험 · 약속(#437 · #445 · #443). 산출물 · 확인 칸 합계 유지.
+- 2026-12-30 · Claude · `claude/team-recovery-1` · [#518](https://github.com/360-degree-parallax/debut/pull/518) · 병합될 때 적용. 개발 지시서 v2의 1단계. 새 저장의 네 명은 팀을 떠나지 않고 보충 캐스팅도 열리지 않는다([DEC-466](06-decisions/decision-log.md)). 아침 신호(#516)는 그대로 두고, 풀지 못한 상담은 나중에 면담이나 식사로 푼다. #436의 불참 재발 · 28일 회복과 #511의 실패 뒤 회복(개인 기억만)을 옮겼다. 규칙 `game/src/core/team-care.ts` · `absence.ts` · `recovery.ts`, 글과 값 `game/data/team-care.json` · `game/config/recovery.json`(이벤트맵 › 데이터베이스 › 운영 › 고민과 회복). 새 글은 초안이라 문장 승인이 남음. 다음은 2단계 공유 경험 · 약속(#437 · #445 · #443). 산출물 · 확인 칸 합계 유지.
+- 2026-12-30 · Claude · `claude/team-recovery-1` · [#518](https://github.com/360-degree-parallax/debut/pull/518) · 병합될 때 적용. 개발 지시서 v2의 1단계. 새 저장의 네 명은 팀을 떠나지 않고 보충 캐스팅도 열리지 않는다([DEC-466](06-decisions/decision-log.md)). 아침 신호(#516)는 그대로 두고, 풀지 못한 상담은 나중에 면담이나 식사로 푼다. #436의 불참 재발 · 28일 회복과 #511의 실패 뒤 회복(개인 기억만)을 옮겼다. 규칙 `game/src/core/team-care.ts` · `absence.ts` · `recovery.ts`, 글과 값 `game/data/team-care.json` · `game/config/recovery.json`(이벤트맵 › 데이터베이스 › 운영 › 고민과 회복). 새 글은 초안이라 문장 승인이 남음. 다음은 2단계 공유 경험 · 약속(#437 · #445 · #443). 산출물 · 확인 칸 합계 유지.
 
 
 - 2026-12-29 · Codex · `codex/pair-84-approved` · 병합 시 #505·#506·#508의 명부 및 원고를 통합하고 나머지 80편을 확정한다. 전용 원고가 없는 조합은 함께한 일정과 관계에 따라 공통 장면을 고른다. 이벤트맵 멤버 › 관계 › 팀원과에서 편집한다. 기존 산출물·확인 칸 합계 유지.
@@ -98,6 +99,8 @@
 2026-12-27 · Codex · codex/first-exam-training · 첫 월말과 초반 훈련 조정안 검토 중. [12주 비교](game/docs/first-exam-training.md)에서 첫 평가 통과가 100판 중 4판에서 22판으로 늘었다.
 
 2026-12-27 · Codex · 프롤로그~w1.fall 검수 반영. 새 첫 팀 편성은 week1-day, week2-8-day와 주간 프롤로그를 합친 이벤트맵 vnCalendar 참조.
+
+2026-12-30 · Claude · `card-art-32` · 38차에서 고른 22장(PULSE 사진첩 7 · 활동 카드 12 · 월~금 카드 1 · 연습 2)을 색 검토 뒤 넣음([DEC-463](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 남은 일 고르지 않은 둘 그림 · 사진첩 · 활동 카드 다시 그리기.
 
 2026-12-30 · Claude · `card-art-31` · 37차에서 고른 19장(PULSE 사진첩 15 · 활동 카드 3 · 연습 1)을 색 검토 뒤 넣음([DEC-462](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 장소 배경은 사용자가 따로 만들어 보류. 남은 일 고르지 않은 사진첩 · 활동 카드 다시 그리기.
 
