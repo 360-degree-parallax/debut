@@ -2,7 +2,7 @@
 
 2026-12-29 · Codex · `codex/pair-84-approved` · 병합 시 팀원 관계 공통 84편 중 확정 4 → 84, 초안 80 → 0. 지문 191줄, 대사 187줄 × 두 말투. 전용 40편은 그대로 유지. 같은 두 사람에게 같은 공통 장면은 한 번만 기록하며 새로운 보상은 없다. 276쌍 × 네 관계는 조합 검증 범위이며 플레이 발생량이 아니다.
 
-2026-12-30 · Claude · `claude/rival-moves-7` · 병합될 때 적용. 다른 회사 네 팀의 글 초안 `game/data/world-rival.json`을 더함(기사 19줄 · 노바 레이블 글 3줄 · 공식 글 3줄). 이벤트맵에 8개가 새로 보인다. 잠긴 원고와 이벤트 자료는 바꾸지 않음.
+2026-12-30 · Claude · `claude/rival-moves-7` · [#531](https://github.com/360-degree-parallax/debut/pull/531) · 병합될 때 적용. 다른 회사 네 팀의 글 초안 `game/data/world-rival.json`을 더함(기사 19줄 · 노바 레이블 글 3줄 · 공식 글 3줄). 이벤트맵에 8개가 새로 보인다. 잠긴 원고와 이벤트 자료는 바꾸지 않음.
 
 2026-12-30 · Claude · `claude/weekend-four-5` · [#527](https://github.com/360-degree-parallax/debut/pull/527) · 병합될 때 적용. 네 사람이 따로 보내는 주말의 글 초안 `game/data/weekend-own.json`을 더함(혼자 보내는 주말 20 · 둘이 보내는 주말 12 · 연습 4). 이벤트맵에 주말 10개가 새로 보인다. 그림은 있던 `art/day`를 다시 쓴다. 잠긴 원고와 이벤트 자료는 바꾸지 않음.
 
