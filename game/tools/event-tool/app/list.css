@@ -107,3 +107,12 @@ body.open .lt .lhead .btn.main .long{display:none}
 }
 /* 오른쪽 칸이 열려 좁을 때: 머리 단추를 한 줄에 */
 @media (min-width:641px){body.open .lt .lhead{flex-wrap:nowrap}body.open .lt .lhead h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.open .lt .lhead>*:not(h2){flex:none}}
+
+.lpop .tag-editor{grid-column:1/-1;min-width:0}
+.lpop .tag-editor summary{cursor:pointer;overflow-wrap:anywhere}
+.lpop .tag-editor[open]{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.lpop .tag-editor :is(summary,p){grid-column:1/-1;margin:0}
+.lpop.p-more .fld select{min-width:0;width:100%}
+@media(max-width:1000px){.lpop.p-more{left:auto!important;right:8px}}
+.lpop .tag-heading{justify-content:space-between;font-size:13px}
+.lpop.p-more>.wide{height:auto;min-height:0;padding:0;margin:0}
