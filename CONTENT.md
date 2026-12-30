@@ -2,6 +2,8 @@
 
 2026-12-29 · Codex · `codex/pair-84-approved` · 병합 시 팀원 관계 공통 84편 중 확정 4 → 84, 초안 80 → 0. 지문 191줄, 대사 187줄 × 두 말투. 전용 40편은 그대로 유지. 같은 두 사람에게 같은 공통 장면은 한 번만 기록하며 새로운 보상은 없다. 276쌍 × 네 관계는 조합 검증 범위이며 플레이 발생량이 아니다.
 
+2026-12-31 · Claude · `claude/channel-voice-21` · [#548](https://github.com/360-degree-parallax/debut/pull/548) · 병합될 때 적용. 바이블 예시 100개만 늘고 게임에 들어가는 원고 수는 그대로.
+
 2026-12-31 · Claude · `claude/ending-six-20` · [#547](https://github.com/360-degree-parallax/debut/pull/547) · 병합될 때 적용. 결말 원고 6개(결과 58줄 · 네 사람 25줄)와 후일담 12줄을 `game/data/endings.json`에 넣음. 이벤트 수와 잠긴 원고는 그대로. 글은 초안.
 
 2026-12-31 · Claude · `claude/fork-tone-19` · [#546](https://github.com/360-degree-parallax/debut/pull/546) · 병합될 때 적용. 갈림길 이벤트 44개의 제목 · 대사 · 나레이션 · 답 글을 고침(`04-scenario/event-inbox/`). DEC-481 · DEC-483 기준으로 다시 고침. 이벤트 수는 그대로이고 잠긴 원고는 바꾸지 않음.
