@@ -11,6 +11,7 @@ import { R } from '../../game';
 import { portraitUrl } from '../Face';
 import { Sheet } from '../kit';
 import { RecordsTab } from '../Notebook';
+import { EntrustTab } from './EntrustTab';
 import { hasTasks, TaskTab } from '../NotebookBook';
 import { YearRecap } from '../CareerHistory';
 import '../quiet-pages.css';
@@ -41,7 +42,7 @@ export function WorkLog({ s, run, openPost, close }: { s: GameState; run: Run; o
       <button type="button" class="qp-back dk-x" aria-label={text.book.close} onClick={close}>‹</button>
       <header class="dk-todo"><h1>{text.log.title}</h1><Goal s={s} /></header>
       <div class="qp-side dk-tab-rec">
-        <RecordsTab s={s} tasks={hasTasks(s) && <TaskTab s={s} run={run} open={open} />} open={open} archive={s.annual?.read && <details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual} /></details>} />
+        <RecordsTab s={s} tasks={hasTasks(s) && <TaskTab s={s} run={run} open={open} />} entrust={s.opening?.flow === 'fixed4' && <EntrustTab s={s} run={run} />} open={open} archive={s.annual?.read && <details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual} /></details>} />
       </div>
     </div>
   </Sheet>;

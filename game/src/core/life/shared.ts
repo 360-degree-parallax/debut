@@ -3,7 +3,7 @@ import type {Rules} from '../config'
 import {applyEvent,type Delta} from '../events'
 import {earn} from '../exchange'
 export type State=GameState
-export type Book={numbers:Record<string,number>;text:Record<string,string>;journal:string[];personal?:number;/** 지키거나 어긴 일의 기억(P1-04). 옛 저장에는 없음 */memos?:import('./memo').Memo[];/** 멤버가 먼저 청한 만남(#442). 답하거나 밤이 지나면 지운다 */invite?:import('./invite').Invite;/** 스스로 자라는 라이벌 NHF(#450). 옛 저장에는 없음 */nova?:import('./nova').Nova;/** 다른 회사 세 팀. 옛 저장에는 없음 */rivals?:Record<string,import('./rivals').Track>}
+export type Book={numbers:Record<string,number>;text:Record<string,string>;journal:string[];personal?:number;/** 지키거나 어긴 일의 기억(P1-04). 옛 저장에는 없음 */memos?:import('./memo').Memo[];/** 멤버가 먼저 청한 만남(#442). 답하거나 밤이 지나면 지운다 */invite?:import('./invite').Invite;/** 스스로 자라는 라이벌 NHF(#450). 옛 저장에는 없음 */nova?:import('./nova').Nova;/** 다른 회사 세 팀. 옛 저장에는 없음 */rivals?:Record<string,import('./rivals').Track>;/** 묶거나 맡겨서 처리한 일(#446). 옛 저장에는 없음 */work?:import('./workload').WorkLog[]}
 export type Action={id:string;label:string;personal?:boolean;run:()=>void}
 export type Feature={title:string;night?:(s:State,b:Book,R:Rules)=>void;view:(s:State,b:Book,m:Member,R:Rules)=>{detail:string;actions:Action[]}}
 export const book=(s:State):Book=>s.teamOps??={numbers:{},text:{},journal:[]}

@@ -1,4 +1,6 @@
 import {noteAbsence} from './link-care';
+import {entrusted} from './life/delegate';
+import {bundled,followOf,followText,isGeneral,logWork,noteWork,roomFor,slotsToday,takeSlot} from './life/workload';
 import {absenceSafe,absenceTold,previous,remember} from './absence';
 import CARE from '../../data/team-care.json';
 import {doorDef,doorCue,resolveDoor} from './door-story';
@@ -299,6 +301,7 @@ function openOne(st: GameState, def: IncidentDef, members: string[], hard: boole
     deadline: nowAbs(st) + def.deadline, blocking: def.blocking, status: 'open', chosen: null,
   };
   startSearch(st, inc);
+  const back = followText(st, def.id, members, RULES); // 지난 답에 따라 되돌아온 연락(#446)
   const storyText=inc.taeSearch ? "진태건이 어제 라이브 영상을 보여 줬다." : introduction(st,inc,def.id==='opinion_drop'&&inEight(st)&&
     lifeRng(st,'press',inc.uid).next()<L(RULES).press.truth.past);
   members=inc.members;
@@ -310,7 +313,7 @@ function openOne(st: GameState, def: IncidentDef, members: string[], hard: boole
   const from = def.channel === 'dm' && members[0] ? members[0] : 'system';
   st.inbox.push({
     id: `${inc.uid}#msg`, day: st.day, minute: st.minute, channel: def.channel, from, to: 'manager',
-    text: again + (storyText ?? fillText(st, def.text, members)) + (again && ' ' + CARE.absence.guide), read: false, incident: inc.uid,
+    text: again + (storyText ?? fillText(st, back ?? def.text, members)) + (again && ' ' + CARE.absence.guide), read: false, incident: inc.uid,
   });
   return inc;
 }
@@ -326,7 +329,7 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
   const today = st.incidents.filter((i) => i.day === st.day);
   const recent = st.incidents.filter((i) => i.day > st.day - L.recentDays);
   let nToday = today.length;
-  let softToday = today.filter((i) => !isHard(i)).length;
+  let softToday = today.filter((i) => !isHard(i)).length + slotsToday(st); // 맡기거나 묶어 비운 자리도 쓴 것으로 센다(#446)
   if (nToday >= L.perDay) return opened;
   const cands: { def: IncidentDef; c: Candidate }[] = [];
   for (const def of INCIDENTS) {
@@ -344,6 +347,7 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
         if(st.duoSync?.[key]?.video||prior.length>=2||prior.some(i=>i.story?.prepared))continue;
       }
       if (def.id === 'skip_practice' && c.members[0] && (absenceSafe(st, c.members[0]) || absenceTold(st, c.members[0]))) continue;
+      if (!roomFor(st, def.id, R, c.members) || followOf(st, def.id, c.members, R) === 'settled') continue; // 일반 업무 하루 · 주 상한, 지난 답으로 해결된 일(#446)
       const k = keyOf(def.id, c.members);
       if ((st.cooldown[k] ?? -1) > st.day) continue;
       if (st.incidents.some((i) => i.status === 'open' && keyOf(i.id, i.members) === k)) continue;
@@ -369,15 +373,23 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
       }
       break;
     }
-    if(def.id==='fan_letter'&&st.teamOps?.numbers.delegate){
+    if(def.id==='fan_letter'&&st.teamOps&&entrusted(st.teamOps,'letters')){
       if(st.teamOps.numbers.letterDay!==st.day){
         st.teamOps.numbers.letters=(st.teamOps.numbers.letters??0)+10
         st.teamOps.numbers.letterDay=st.day
+        takeSlot(st);logWork(st,st.teamOps,'letter',10)
         st.cooldown[keyOf(def.id,c.members)]=st.day+7
         const m=st.members.find(x=>x.id===c.members[0])
         if(m)m.state.mental=Math.min(100,m.state.mental+1)
       }
       break
+    }
+    // 일주일 안에 또 온 같은 유형은 묶고, 그 자리를 다른 일반 업무로 채우지 않는다. 문턱을 넘은 위기 사건은 이어서 본다(#446)
+    if (bundled(st, def.id, R, c.members)) {
+      st.cooldown[keyOf(def.id, c.members)] = st.day + def.cooldown; // 열린 것과 같은 간격으로 쉰다
+      if (!c.hard) break;
+      for (let i = cands.length - 1; i >= 0; i--) if (isGeneral(cands[i]!.def.id, R)) cands.splice(i, 1);
+      continue;
     }
     const inc = openOne(st, def, c.members, c.hard);
     if (!c.hard) softToday++;
@@ -465,6 +477,7 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   inc.status = auto ? 'expired' : 'done';
   inc.chosen = opt.id;
   if (inc.id === 'skip_practice' && inc.members[0]) remember(st, inc.members[0], opt.id, inc.uid);
+  noteWork(st, inc.id, inc.members, opt.id, roll ? roll.grade === 'great' || roll.grade === 'success' : undefined, auto, R);
   shootChosen(st, inc, opt.id, auto, R);
   const who = inc.members[0];
   if(inc.taeSearch && !auto){

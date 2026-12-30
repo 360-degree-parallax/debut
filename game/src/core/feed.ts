@@ -1,4 +1,5 @@
-import {safeDraft} from './life/delegate'
+import {entrusted,safeDraft} from './life/delegate'
+import {logWork} from './life/workload'
 import {doorState} from './door-story';
 import {publishPair,reviewAnswer,personalDraft} from './first-team-stories';
 import { debutTitle, trackLabel } from './track-names';
@@ -1014,7 +1015,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
   const P = R.feed.perDay;
   const day = st.day;
   // 답하지 않은 검수는 멤버가 그냥 올림(시한 = 다음 밤)
-  if (reviewOpen(st,R)) for (const t of fs.tasks) if (t.kind === 'draft' && t.status === 'open' && t.day <= day) reviewDraft(st, R, t.uid, st.teamOps?.numbers.delegate&&(t.personalCopy||!safeDraft(D.drafts[t.item],t.cutId))?'block':'ok', true);
+  if (reviewOpen(st,R)) for (const t of fs.tasks) if (t.kind === 'draft' && t.status === 'open' && t.day <= day) reviewDraft(st, R, t.uid, entrusted(st.teamOps,'posts')&&(t.personalCopy||!safeDraft(D.drafts[t.item],t.cutId))?'block':'ok', true);
   // 숨긴 악플을 멤버가 직접 봄 → 멘탈 · 가드 · 기억 태그
   for (const h of fs.hidden.filter((x) => x.findDay <= day)) {
     const T = R.feed.troll;
@@ -1151,8 +1152,9 @@ export function feedNight(st: GameState, R: Rules): string[] {
         const uid = `draft:d${day}:${m.id}`;
         const personalCopy=cut?undefined:personalDraft(st,m.id,item);
         fs.tasks.push({ uid, personalCopy, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
-        if(st.teamOps?.numbers.delegate&&!personalCopy&&safeDraft(D.drafts[item],cut?.id)&&!reviewDraft(st,R,uid,'ok',false,undefined,true)){
+        if(st.teamOps&&entrusted(st.teamOps,'posts')&&!personalCopy&&safeDraft(D.drafts[item],cut?.id)&&!reviewDraft(st,R,uid,'ok',false,undefined,true)){
           st.teamOps.numbers.drafts=(st.teamOps.numbers.drafts??0)+1
+          logWork(st,st.teamOps,'post',1)
         }else st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
           text: `PULSE에 올려도 될까요? 「${bibleEntry(cut?.id)?.text ?? cut?.caption ?? personalCopy?.text ?? D.drafts[item]!.text}」 (PULSE에서 검수)`, read: false });
       }

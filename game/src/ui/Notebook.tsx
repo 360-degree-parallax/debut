@@ -1,3 +1,4 @@
+import { ENTRUST_TAB } from './record/EntrustTab';
 import {Sources,SharedScenes} from './BookPages';
 import { gradeLabel } from './practice-result';
 import {noteViews} from '../core/notes';
@@ -208,7 +209,7 @@ export function RelBox({ d, onClose,s,pair }: { s:GameState;pair:string|null; d:
 }
 
 // ── 기록 ─────────────────────────────────────────
-type RecFilter = 'todo' | 'open' | 'done' | 'all' | 'keywords' | 'scraps' | 'archive';
+type RecFilter = 'todo' | 'entrust' | 'open' | 'done' | 'all' | 'keywords' | 'scraps' | 'archive';
 
 /** 기록 한 줄(DEC-403): 얼굴 · 이름 · 한 일 · 결과. 처음엔 가장 크게 바뀐 것 하나, 누르면 바뀐 값과 있었던 일을 모두 편다. */
 function RecRow({ s, r, all }: { s: GameState; r: RecordRow; all: boolean }) {
@@ -225,11 +226,12 @@ function RecRow({ s, r, all }: { s: GameState; r: RecordRow; all: boolean }) {
   </button></li>;
 }
 
-export function RecordsTab({ s, archive, open, tasks }: { archive: ComponentChildren; tasks?: ComponentChildren; open?: (id: string) => void; s: GameState }) {
+export function RecordsTab({ s, archive, open, tasks, entrust }: { archive: ComponentChildren; /** 첫 네 명의 저장에만 있는 「맡긴 일」 */ entrust?: ComponentChildren; tasks?: ComponentChildren; open?: (id: string) => void; s: GameState }) {
   const [f, setF] = useState<RecFilter>('open');
   const all = recordRows(s), rows = all.filter((r) => f === 'all' || r.state === f), due = dueToday(s, R);
   const FILTERS: [RecFilter, string, number?][] = [
     ...(tasks ? [['todo', '할 일'] as [RecFilter, string]] : []),
+    ...(entrust ? [['entrust', ENTRUST_TAB] as [RecFilter, string]] : []),
     ['open', '미해결', due.length + all.filter((r) => r.state === 'open').length],
     ['done', '해결', all.filter((r) => r.state === 'done').length],
     ['keywords', '키워드', knownSources(s).length],
@@ -243,6 +245,7 @@ export function RecordsTab({ s, archive, open, tasks }: { archive: ComponentChil
       </div>
       <div class="rec-page" key={f} data-page={f}>
         {f === 'todo' && tasks}
+        {f === 'entrust' && entrust}
         {f === 'archive' && (archive || <p class="muted">아직 모인 기록이 없어요.</p>)}
         {(f === 'keywords' || f === 'scraps') && <Sources s={s} all only={f} />}
         {(f === 'all' || f === 'open') && due.map((x) => <button key={x.id} class="rec-due" disabled={!open} onClick={() => open?.(x.id)}>{x.title}<small>오늘 마감　·　{x.id.startsWith('rv:') ? 'PULSE' : 'POST'} ›</small></button>)}

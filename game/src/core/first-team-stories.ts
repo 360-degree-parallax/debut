@@ -104,6 +104,10 @@ const attendance: Record<string, Lines> = {
 
 const rows: Record<string, Record<string, Lines>> = {family_call:family,settle_q:money,birthday,skip_practice:attendance};
 
+/** 아직 안 꺼낸 그 멤버의 개인 이야기인가. 반복 업무로 묶지 않는다 */
+export const introduced=(s:GameState,id:string,who?:string)=>
+  !!who&&inEight(s)&&!!rows[id]?.[who]&&!s.incidents.some(i=>i.id===id&&i.members[0]===who);
+
 export function introduction(s:GameState,i:Incident,truth:boolean) {
   if(!inEight(s))return;
   const [a,b]=i.members;
