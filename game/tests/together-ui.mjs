@@ -23,12 +23,14 @@ try {
   // 시험용 저장. 날짜만 밤으로 맞추고, 연락은 게임이 밤에 보내는 길(pulseLinkLife)로 만든다
   const saves = await make.evaluate(async () => {
     const { act, newStoryGame, R } = await import('/src/game.ts');
-    const { serialize } = await import('/src/core/save.ts');
+    const save = await import('/src/core/save.ts');
     const { pulseLinkLife } = await import('/src/core/link-life.ts');
     const { lifeNight, chooseLife } = await import('/src/core/life/index.ts');
     const { book } = await import('/src/core/life/shared.ts');
     const { ensureChat } = await import('/src/core/chat.ts');
     const { tutPick } = await import('/src/core/tutscene.ts');
+    // 여기서는 LINK만 봄. 저절로 생기는 저녁 만남(DEC-467)은 이미 지난 밤으로 둠
+    const serialize = (s) => { book(s).numbers.dropDay = s.day; return save.serialize(s); };
     const night = (day) => {
       const s = newStoryGame(3);
       act.nameCompany(s, '일신기획'); act.prologue(s, '매니저', 'f', 'nerve'); act.t4.done(s, true); act.t4.nameGroup(s, 'OVERTIME'); act.t4.done(s, false);

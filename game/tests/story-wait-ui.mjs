@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { createServer } from 'vite';
+import { skipEvening } from './skip-evening.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'] }));
 const server = await createServer({ server: { host: '127.0.0.1', port: Number(process.env.PORT ?? 5231) }, logLevel: 'error' });
@@ -44,7 +45,8 @@ try {
     assert.equal(await day(), 22, '날이 안 넘어감');
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/story-wait-${width}x${height}-room.png` });
     await opt.click(); await p.waitForTimeout(500);
-    await p.goto(url); await go.waitFor(); await p.waitForTimeout(400);
+    await p.goto(url); await skipEvening(p); // 답할 LINK가 없어지면 저절로 생긴 저녁 만남(DEC-467)이 먼저 열림
+    await go.waitFor(); await p.waitForTimeout(400);
     assert.ok(!/LINK 답하기/.test(await go.textContent()), await go.textContent());
     assert.deepEqual(errors, []);
     console.log(`${width}x${height} 통과 · 답한 뒤 「${await go.textContent()}」`);
