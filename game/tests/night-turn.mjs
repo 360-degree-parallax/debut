@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { createServer } from 'vite';
+import { skipEvening } from './skip-evening.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'] }));
 const SHOT = process.env.SHOT;
@@ -43,7 +44,7 @@ try {
       // 「퇴근」까지: 밤 화면의 다음 날 단추 한 번(DEC-378: 확인 창 없음)
       const finish = async () => {
         await p.goto(url, { timeout: 120000 });
-        const go = p.locator('.df-go:visible').first();
+        await skipEvening(p); const go = p.locator('.df-go:visible').first();
         await go.waitFor({ timeout: 60000 });
         await p.waitForTimeout(800);
         await go.click();

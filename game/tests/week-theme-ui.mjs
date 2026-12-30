@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { createServer } from 'vite';
-
+import { skipEvening } from './skip-evening.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'] }));
 const server = await createServer({ server: { hmr: false, host: '127.0.0.1', port: 0 } });
@@ -195,7 +195,7 @@ try {
     };
     // 밤 목록은 두 줄씩이라 「그 밖」을 눌러 넘겨 저녁 이야기 줄을 찾는다(DEC-378)
     const eveRow = async () => {
-      await p.locator('.nm-todo').waitFor(); const eve = p.locator('[data-chip=eve]');
+      await skipEvening(p); await p.locator('.nm-todo').waitFor(); const eve = p.locator('[data-chip=eve]');
       for (let i = 0; i < 6 && !await eve.count(); i++) await p.locator('[data-chip-more]').click();
       await eve.waitFor(); return eve;
     };
@@ -299,7 +299,7 @@ try {
     p = await open('rooms'); await p.locator('[data-morning]').waitFor(); await shot('08-morning-rooms', '[data-morning]');
     await lessonNight();
     await jointNight();
-    p = await open('night'); await p.locator('.nm-todo').waitFor(); await shot('09-night');
+    p = await open('night'); await skipEvening(p); await p.locator('.nm-todo').waitFor(); await shot('09-night');
     await (await eveRow()).click(); await ask('joint'); await shot('10-night-ask', '.lkx-answers');
     for (const to of ['joint', 'duo']) {
       if (to === 'duo') { p = await open('night'); await (await eveRow()).click(); await ask('duo'); }
@@ -308,7 +308,7 @@ try {
       await p.locator('.lkx-room .lkx-back').first().click(); await p.locator('.nm-todo').waitFor();
     }
     for (const to of ['joint', 'duo']) { p = await open('next-' + to); await p.locator('.md-line[data-note]').waitFor(); await shot('12-next-' + to, '[data-morning]'); }
-    p = await open('friday'); await p.locator('.df-go').waitFor(); await shot('13-friday');
+    p = await open('friday'); await skipEvening(p); await p.locator('.df-go').waitFor(); await shot('13-friday');
     p = await open('lights'); await p.locator('[data-week-result]').waitFor();
     assert.match(await p.locator('[data-week-result]').innerText(), /둘의 합\s*달성/); await shot('14-friday-result', '.fb');
     p = await open('road');

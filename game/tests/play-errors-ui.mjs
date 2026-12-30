@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { createServer } from 'vite';
-
+import { skipEvening } from './skip-evening.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'] }));
 const server = await createServer({ server: { hmr: false, host: '127.0.0.1', port: 0 } });
@@ -143,7 +143,7 @@ try {
       const seat = await p.evaluate(() => { const b = document.querySelector('.pp-next').getBoundingClientRect(), n = document.querySelector('.mtabs')?.getBoundingClientRect().top ?? innerHeight, k = document.querySelector('.pu-kept-row').getBoundingClientRect(); return [b.height >= 43.5, b.bottom <= n + 1, b.top >= k.bottom - 1]; });
       assert.deepEqual(seat, [true, true, true], '「다음」 자리'); await next.click(); await p.locator('.pp-urgent').waitFor({ state: 'detached' });
       // 2 금요일: 남은 답이 있어도 한 번에 마치고, 팬 반응이 이어진다
-      p = await open('friday'); await p.locator('.df-go').waitFor(); await p.locator('.df-go').click();
+      p = await open('friday'); await skipEvening(p); await p.locator('.df-go').click();
       await shot('03-night');
       await p.locator('[data-week-reaction-next]').waitFor(); await shot('04-reaction'); await p.locator('[data-week-reaction-next]').click();
       await p.locator('.wrx').waitFor({ state: 'detached' });

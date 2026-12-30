@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { execSync, execFileSync } from 'node:child_process';
 import { createServer } from 'vite';
 import { locatePage } from '../infra/feedback/admin/map.mjs';
-
+import { skipEvening } from './skip-evening.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', {
   paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'],
@@ -183,7 +183,7 @@ try {
   await button('멤버 글 검수');
   await compare('pulse');
   await start('night');
-  await p.locator('.df-go').click();
+  await skipEvening(p); await p.locator('.df-go').click();
   await attempt('overlay', () => shot('overlay'));
   await p.locator('.nm-item[data-must]').first().click();
   await compare('home');

@@ -92,7 +92,7 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
   const flow=s.dayFlow?.day===s.day?s.dayFlow:undefined;
   const reason=needsChoice(s,R),blocked=!!reason;
   const stop=openIncidents(s).find(i=>i.blocking)??dayStop(s);
-  const evening=!blocked&&!guide&&!byeActive(s)&&eveningOpen(s,R); // DEC-464 저녁 칸이 먼저
+  const evening=!blocked&&!guide&&!byeActive(s)&&!asking&&!dueReviews(s).length&&!storyWait(s)&&eveningOpen(s,R); // DEC-464 저녁 칸이 먼저. 꼭 답할 일이 있는 밤은 그 일부터
   // 오늘 업무 결과는 이 화면에서 본 것으로 둠
   useLayoutEffect(()=>{if(s.results.some(c=>c.work&&!c.work.viewed&&c.day<=s.day))run(x=>{for(const c of x.results)if(c.work&&c.day<=x.day)c.work.viewed=true})},[s.day]);
   useEffect(()=>{setTalk('');setToast(undefined);setWeek(false);setExtra('');setReview('');setAnswer('');setBoard(false)},[s.day]);
