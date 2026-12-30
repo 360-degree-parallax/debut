@@ -42,7 +42,7 @@ const num = (n: number) => n.toLocaleString('ko-KR', { maximumFractionDigits: 1 
 
 /** 새 그림이 아직 없는 사람: 그 자리의 배경 앞에 반신으로 */
 function Stand({ who, part }: { who: string; part: LivePart }) {
-  const bg = placeArt(part.task, part.approach);
+  const bg = placeArt(part.task, part.approach, part.start, part.half === 'day' ? undefined : part.half);
   const list = (bustsOf([who]) ?? []).map((b) => standing(b, 'home')).filter((x): x is Standing => !!x);
   return <div class="plive-pic" data-cut={who} style={{ backgroundImage: bg.img, backgroundPosition: '50% 30%', backgroundSize: 'cover' }}>
     <People list={list} spots={[{ x: 326, head: 78, face: 150 }]} w={652} h={459} />
