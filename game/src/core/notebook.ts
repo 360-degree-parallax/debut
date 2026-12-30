@@ -118,7 +118,11 @@ function sheetResult(s: SettleSheet): number {
 function buildSheets(st: GameState, R: Rules, month: number, L: NonNullable<GameState['ledger']>): SettleSheet[] {
   const N = R.notebook, D = N.deductions;
   const n = Math.max(1, st.members.length);
-  const jobs = projectsFor(st, month);
+  const jobs = projectsFor(st, month).filter(j=>{
+    const ad=st.four?.ad;
+    return !ad || ad.month!==month-1 || ad.extra!==j.extra || ad.status==='pending' ||
+      st.processed.includes('personal:work:'+ad.shoot);
+  });
   const sale = L.in[SALE] ?? 0;
   const revenue = revenueOf(L) - sale - jobs.reduce((sum,j)=>sum+j.fee,0);
   const fees = lessonFees(st,L.from,L.out['레슨'] ?? 0);
