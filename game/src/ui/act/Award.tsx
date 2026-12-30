@@ -1,3 +1,4 @@
+import { background } from '../backgrounds';
 // DEC-220 ⑤ 시상식 · DEC-323 새 모양: 붉은 막 앞의 넷, 가운데 봉투를 밀어(누르기도 됨) 연다. 받으면 멤버의 말과 답 두 가지, 못 받으면 불린 팀.
 // 상 이름은 봉투를 연 뒤에만(받은 상만 차례로 나오므로 미리 적으면 결과가 보임). 신인상은 같은 장면을 더 밝고 크게.
 import { useState } from 'preact/hooks';
@@ -38,7 +39,7 @@ function Hall({ s, lit }: { s: GameState; lit: boolean }) {
   const team = s.members.slice(0, 4);
   const spots = SPOTS[team.length] ?? [];
   return <>
-    <i class="aw-curtain" style={{ backgroundImage: cssUrl('scene/portrait/monthly-stage.webp') }} />
+    <i class="aw-curtain" style={{ backgroundImage: cssUrl(background('BG48-01')) }} />
     {lit && <><i class="aw-beam" /><div class="aw-bits" aria-hidden="true">{Array.from({ length: 70 }, (_, i) =>
       <i key={i} style={{ left: `${(i * 37 + 11) % 101}%`, top: `${(i * 53) % 68}%`, rotate: `${(i * 47) % 180}deg`, background: BITS[i % 4] }} />)}</div></>}
     <div class="aw-crew" aria-hidden="true">

@@ -1,3 +1,4 @@
+import { background } from '../backgrounds';
 import { stock as products } from '../../core/studio-catalog';
 // 콘서트 준비(DEC-221 UA1x · UB1x): 공연장 한 장 → 곡 순서(끌기 · 누르기) → 예매 중 객석.
 // 값 · 판정은 core/concert · core/shows 그대로. 여기는 같은 함수를 다른 모양으로 부를 뿐이다. 모양 DEC-299(stage.css).
@@ -64,7 +65,7 @@ function Venue({ s, d, plan, dates, change, next, tickets }: {
     [C.stamina, String(est.stamina).replace('-', '−')], [C.record, d.list.length ? recordMinutes(s, d.list.length) + '분' : fill(C.perSong, { n: recordMinutes(s, 1) })],
   ];
   return (
-    <Big cls="cc life-concert bc-venue" label={C.venueTitle} bg={{ art: STAGE, shade: 'linear-gradient(#120c2490,#120c24f0)' }} onClose={closeConcertDesk}>
+    <Big cls="cc life-concert bc-venue" label={C.venueTitle} bg={{ art: background('BG46-01'), shade: 'linear-gradient(#120c2490,#120c24f0)' }} onClose={closeConcertDesk}>
       <X x={32} y={20} size={27} cls="strong">{C.venueTitle}</X>
       <B x={928} y={16} w={80} kind="sub" size={16} onClick={closeConcertDesk}>{BIG.common.close}</B>
       {R.concert.tiers.map((t, i) => {
@@ -157,7 +158,7 @@ function Songs({ s, run, d, plan, dates, change, back }: {
   }, [panel]);
   const dragged = drag && (list.find((t) => t.song === drag.song) ?? { song: drag.song, members: s.members.map((m) => m.id) });
   return (
-    <Big cls="cc life-concert bc-list" label={C.listTitle} bg={{ art: STAGE, shade: 'linear-gradient(#120c2470,#120c2420 30%,#120c24f4 86%)' }} onClose={back}>
+    <Big cls="cc life-concert bc-list" label={C.listTitle} bg={{ art: background('BG46-01'), shade: 'linear-gradient(#120c2470,#120c2420 30%,#120c24f4 86%)' }} onClose={back}>
       <Glow ids={s.members.map((m) => m.id)} o={0.25} h={90} />
       <X x={32} y={20} size={27} cls="strong">{C.listTitle}</X>
       <X x={32} y={62} size={17} cls="soft">{hall(d.tier)} · {kindName(d.kind)} · DAY {plan.day + 1} · {C.price[d.price]}</X>
@@ -244,7 +245,7 @@ function Booking({ s, run, p, tickets }: { s: GameState; run: Run; p: ConcertPla
   const cancelled = p.rescue === 'cancel';
   const ids = s.members.map((m) => m.id);
   return (
-    <Big cls="cc life-concert bc-book" label={fill(C.booking, { 유형: kindName(p.kind) })} bg={{ art: STAGE, shade: 'linear-gradient(#120c2400 34%,#120c24d0 52%),' + dim(0.2) }} onClose={closeConcertDesk}>
+    <Big cls="cc life-concert bc-book" label={fill(C.booking, { 유형: kindName(p.kind) })} bg={{ art: background('BG46-01'), shade: 'linear-gradient(#120c2400 34%,#120c24d0 52%),' + dim(0.2) }} onClose={closeConcertDesk}>
       <div class="cc-band" style={at(300, 16, 440, 200)} aria-hidden="true">{ids.map((id, i) => <Crop key={id} id={id} w={250} cx={220 + (i - (ids.length - 1) / 2) * 110} cy={76} />)}</div>
       <Glow ids={ids} o={0.22} h={250} />
       <Seats ratio={cancelled ? 0 : r.seats ? r.seatsSold / r.seats : 0} ids={ids} />
@@ -277,7 +278,7 @@ function Booking({ s, run, p, tickets }: { s: GameState; run: Run; p: ConcertPla
 
 function Tickets({ s, back }: { s: GameState; back: () => void }) {
   return (
-    <Big cls="cc life-concert bc-tickets" label={C.tickets} bg={{ art: STAGE, shade: 'linear-gradient(#120c24d0,#120c24f4)' }} onClose={back}>
+    <Big cls="cc life-concert bc-tickets" label={C.tickets} bg={{ art: background('BG46-01'), shade: 'linear-gradient(#120c24d0,#120c24f4)' }} onClose={back}>
       <X x={32} y={20} size={27} cls="strong">{C.tickets}</X>
       <B x={928} y={16} w={80} kind="sub" size={16} onClick={back}>{BIG.common.back}</B>
       <div class="bc-ticketlist" style={at(32, 80, 976, 384)}>{(s.concert?.history ?? []).slice().reverse().map((r, i) => <Ticket key={i} s={s} r={r} />)}</div>

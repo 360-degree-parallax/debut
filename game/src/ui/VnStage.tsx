@@ -1,3 +1,4 @@
+import { background, locationArt, storyBackground } from './backgrounds';
 import { ceoImg, CEO_HALF } from './ceo-art';
 import { memberImg, memberArtOn, parseMember, memberPath, MemberScreen } from './member-art';
 import { bondPath, storyPath } from './StoryArt';
@@ -536,8 +537,12 @@ export function VnStage(p: VnStageProps) {
       else if (tab === null && anim.playState === 'paused') anim.play();
     }
   }, [tab, motion, actor, start, visibleArt]);
-  const cafe = 'scene/ceo/cafe.webp';
-  const bgSrc = ceo === '03-cafe' && available(cafe) ? cafe : stand?.bg && available(stand.bg) ? stand.bg : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
+
+  const minute = p.state?.minute ?? 840;
+  const room = storyBackground(p.attrs?.['data-scene'], p.art, minute, cur?.sourceLine);
+  const base = stand?.bg && available(stand.bg) ? stand.bg : img?.kind === 'layer' ? img.bg : p.bg;
+  const bgSrc = img?.kind === 'cg' ? img.cg : ceo === '03-cafe' ? background('BG25-01')
+    : room ?? (base ? locationArt(base, minute) : null);
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : ''; // 예전 검사 · 모양 선택자(.modal.urgent · .modal.wide) 유지
   const book = p.book !== false;
@@ -553,7 +558,7 @@ export function VnStage(p: VnStageProps) {
     <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${panel ? 'vn-panel' : ''} ${p.class ?? ''}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
         <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-scene-art={ratio?'':undefined} style={ratio?{'--scene-ar':ratio}:undefined} data-standing={motion} data-crowd={crowd.length > 1 || undefined} data-cut={showShot ? story ?? cut ?? 'picture' : undefined} aria-hidden="true">
-          {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
+          {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} alt=""/>}
           {p.scenery}
           {!still && !staticArt && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
           <div class="sl-world" style={staticArt ? {transitionProperty: 'translate'} : {transform: `scale(${zoom})`}}>

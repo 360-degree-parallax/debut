@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-30 · Codex · [#536](https://github.com/360-degree-parallax/debut/pull/536) 병합 시 적용 · 배경 74장과 시간대 연결, 이벤트 도구 배경 목록 추가. 이벤트와 제작 진행판 집계 유지. 가로 브라우저에서 1일차와 HOME, 연습 진행, 숙소 확인. 다음 검수는 실기기.
+
 2026-12-30 · Codex · codex/six-stories · [#533](https://github.com/360-degree-parallax/debut/pull/533) 데뷔 후 여섯 사건과 후속 34장면, 선택지 25개를 연결했다. [선택지 증감 기준](00-bible/03-scenario.md)을 추가했다. 신규 산출물 없이 기존 사건을 확장해 제작 합계 유지.
 
 2026-12-30 · Claude · 시간대별 카드 그림 연결 · 신규 행동 26종 중 14종을 기존 활동 카드 그림에 이었습니다([지시서](game/docs/assets/schedule-card-brief.md)). 신규 제작 12종은 그림을 고른 뒤 잇습니다. 그림 파일 수와 제작 진행판 합계는 유지.

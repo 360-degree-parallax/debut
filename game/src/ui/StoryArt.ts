@@ -1,3 +1,4 @@
+import { light } from './backgrounds';
 import type { GameState } from '../core/model';
 
 // Static illustrations never select a different sender or infer an event from the caption.
@@ -36,7 +37,7 @@ export const firstTeam=(ids:string[])=>ids.length===4 && members.every(id=>ids.i
 export function depositArt(id:string,kind:'paid'|'settle'){
   return members.includes(id)?storyPath(kind+'-'+id):undefined;
 }
-export const dormLight=(minute:number)=>storyPath(minute<360||minute>=1200?'dorm-night':minute>=1020?'dorm-pm':'dorm-am');
+export const dormLight=(minute:number)=>light('BG10',minute);
 
 // Match the rendered line, since choices can remove earlier lines from a scene.
 const cuts=new Map([
