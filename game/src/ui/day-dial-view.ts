@@ -1,4 +1,4 @@
-// 시계 판(DEC-464)의 순수 계산. 좌표는 확정 시안(720×406)의 것이고 화면에서는 % 로 옮긴다. DOM · 규칙 없음.
+// 시계 판(DEC-468)의 순수 계산. 좌표는 확정 시안(720×406)의 것이고 화면에서는 % 로 옮긴다. DOM · 규칙 없음.
 import TEXT from '../../data/home-dial.json';
 import type { Rules } from '../core/config';
 import type { GameState } from '../core/model';

@@ -67,7 +67,7 @@
     { "code": "A04", "task": "act_showcase_rehearsal" },
     { "code": "C01", "task": "slot_photo" },
     { "code": "S03", "task": "slot_sound" },
-    { "code": "C09", "task": "slot_hello" },
+    { "code": "D13", "task": "slot_hello" },
     { "code": "C06", "task": "slot_dance" },
     { "code": "S10", "task": "slot_local" },
     { "code": "A12", "task": "slot_sign" },
@@ -78,6 +78,10 @@
     { "code": "S07", "task": "slot_extra" },
     { "code": "H01", "task": "slot_talk" },
     { "code": "H10", "task": "slot_out" },
-    { "code": "H04", "task": "slot_sleep" }
+    { "code": "D14", "task": "slot_sleep" },
+    { "code": "D06", "task": "slot_radio" },
+    { "code": "D08", "task": "slot_audition" },
+    { "code": "D11", "task": "slot_film" },
+    { "code": "D12", "task": "slot_letter" }
   ]
 }

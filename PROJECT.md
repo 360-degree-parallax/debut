@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-- 2026-12-30 · Claude · `claude/free-weekend-6` · 병합될 때 적용. [#525](https://github.com/360-degree-parallax/debut/pull/525)(#511 포함)의 저녁 일정을 HOME 원판에 합치고, 멤버와의 만남은 일정을 잡지 않아도 비주얼노벨로 생기게 했다. 토 · 일은 매니저 자유 행동, 네 칸 화면은 일요일 저녁에만 나온다([DEC-467](06-decisions/decision-log.md)). 새 원고는 만남 이음말 1줄(초안), 이벤트맵에서 만남 간격 · 횟수를 고친다. 제작 합계 유지. 아침 일간표는 원래 배치 그대로 두고, 저녁은 오후로 넘긴 뒤에만 보인다(DEC-464). #511 · #529가 들어간 `main`과 합쳤다.
+- 2026-12-30 · Claude · `claude/free-weekend-6` · 병합될 때 적용. [#525](https://github.com/360-degree-parallax/debut/pull/525)(#511 포함)의 저녁 일정을 HOME 원판에 합치고, 멤버와의 만남은 일정을 잡지 않아도 비주얼노벨로 생기게 했다. 토 · 일은 매니저 자유 행동, 네 칸 화면은 일요일 저녁에만 나온다([DEC-467](06-decisions/decision-log.md)). 새 원고는 만남 이음말 1줄(초안), 이벤트맵에서 만남 간격 · 횟수를 고친다. 제작 합계 유지. 아침 일간표는 원래 배치 그대로 두고, 저녁은 오후로 넘긴 뒤에만 보인다(DEC-468). #511 · #529가 들어간 `main`과 합쳤다.
 
 2026-12-30 · Claude · 시간대별 카드 그림 연결 · 신규 행동 26종 중 14종을 기존 활동 카드 그림에 이었습니다([지시서](game/docs/assets/schedule-card-brief.md)). 신규 제작 12종은 그림을 고른 뒤 잇습니다. 그림 파일 수와 제작 진행판 합계는 유지.
 
@@ -15,6 +15,8 @@
 2026-12-30 · Codex · codex/three-slots · #511 후속 작업 진행 중. [세 칸 편성과 58개 행동](game/SCHEDULE.md), 이벤트맵 운영 수치와 100시드 비교 추가. 기존 제작 수량과 마일스톤 판정 유지. 다음 검수는 주말 탐방 충돌, 가로 기기별 편성 및 108주 경제 추이.
 
 - 2026-12-30 · Codex · [#511](https://github.com/360-degree-parallax/debut/pull/511) · 진행 중. 업무 판정 근거와 [방송·무대·연습·갈등 후속 처리](game/src/core/recovery.ts)를 연결. 기존 원고 재사용. 이벤트맵 LINK › 일 결과 뒤 톡 및 데이터베이스 › 운영 › 사건 후속 대응에서 편집. 산출물 집계 변화 없음. [개별 편성](game/src/core/free-time.ts)과 매니저·멤버의 자율 시간은 운영 › 개별 편성과 자율 시간에서 편집. [주말 탐방](game/src/core/weekend-room.ts)과 자율 사건을 연결. 이벤트맵 데이터베이스 › 운영 › 주말 탐방과 자율 사건에서 조정. 주말은 주간표 무대와 HOME 체력 고리를 공유하며 장소와 멤버 일정을 한 화면에서 편성.
+- 2026-12-30 · Codex · [PULSE 써방명](00-bible/03-scenario.md#첫-팀-써방명)을 기록하고 [진태건 악플 사건 원고](04-scenario/taegeon-search-draft.md)에 녹화와 공개 후 분기를 작성했다. [#528](https://github.com/360-degree-parallax/debut/pull/528) 병합 기준. 첫 팀 활동기 진태건 전용 분기와 이벤트맵 연결. 공개 모집 판의 두 칸 시뮬레이션과 기존 판정 보정을 분리하고 주말 탐방·아침 신호 화면 검사 순서를 갱신했다. 관련 27개 검사 통과. 다음 검수는 공개 후 장면 재개. 제작 집계와 플레이 판정 유지.
+
 - 2026-12-30 · Codex · [이벤트맵 원고 검토](08-spec/systems/content-108/debut-content-review.md) · [#521](https://github.com/360-degree-parallax/debut/pull/521) · 미평가 1,705편의 원문 대조 등급과 사유를 반영했다. [선택지 지표 기획](08-spec/systems/content-108/choice-consequences.md)을 추가했다. 기존 798편의 평가는 유지했다. 현행 선택지 3,966개에 원본 효과와 추가 지표를 연결하고 이벤트맵에서 답별 효과를 편집하도록 했다. 다음 검수는 C 73편의 조건과 후속 결과다.
 
 - 2026-12-30 · Codex · `codex/weekend-content-brief` · [주말 자유 일정과 자율 사건 지시서](08-spec/systems/weekend-autonomy.md) · [#517](https://github.com/360-degree-parallax/debut/pull/517) · [108주 발주서](08-spec/systems/content-108/README.md)와 기존 원고 791건의 연결·개작 작업표 추가. 이벤트 목록과 발주 CSV에 제작 분류 6종 추가. 원고·조건 기반 자동 분류와 GitHub 보정 저장 연결. [분류 검토표](08-spec/systems/content-108/classification-review.csv) 1,737건 중 1,162건 변경. 게임 원고·진행 규칙 유지. M1~5 판정과 산출물 합계 유지. 다음 검수는 25주 이후 새 접점과 주말 사건의 실제 노출.
@@ -29,7 +31,7 @@
 
 2026-12-29 · Codex · [codex/routes-24](04-scenario/routes-24.md) · 24명별 첫 접점·회복·우정과 연애 결말 설계안. 본편과 이벤트 데이터 변경 없음.
 - 2026-12-30 · Claude · `claude/weekend-four-5` · [#527](https://github.com/360-degree-parallax/debut/pull/527) · 병합될 때 적용(#518 · #520 · #522 · #526 다음). 평소 주말의 토요일을 네 칸 화면으로 바꾼다([DEC-465](06-decisions/decision-log.md)). 네 멤버가 저마다 할 일을 정하고, 매니저는 한 사람과 같이 가거나 혼자 쉰다. 일요일 밤에 넷의 결과와 다음 주로 이어지는 말 한 줄을 본다. 잡힌 일정과 약속은 덮지 않는다. 첫 주말, 정기권이 오는 주말, 보충 연습을 고르는 토요일은 그대로다. 저장은 선택 칸(`weekendRoom.now.four` · `from` · `wish`)만 늘고 번호는 그대로다. 화면 시험 `weekend-four-ui`를 더함. 새 그림 없음. 제작 완료 수 · 분모 · 합계 유지. 남은 일 원고 승인, 보충 연습 주말의 네 칸, 실제 폰 확인.
-- 2026-12-30 · Claude · `claude/home-evening-4` · [#526](https://github.com/360-degree-parallax/debut/pull/526) · 병합될 때 적용(#518 · #520 · #522 다음). HOME을 오전 · 오후 · 저녁 세 칸의 시계 판으로 바꾼다([DEC-464](06-decisions/decision-log.md)). 주간표를 확정하기 전 HOME, 아침 카드 화면, 하루 진행, 밤의 저녁 고르기가 같은 판을 쓴다. 저녁은 #520의 약속과 #522의 초대 · 찾아가기를 그대로 부르고 새 만남 규칙을 만들지 않는다. 저장은 선택 칸 하나(`dayFlow.eve`)만 늘고 번호는 그대로다. 화면 시험 `day-dial-ui`를 더함. 문구와 움직임 값은 이벤트맵 「원본 자료」의 `home-dial.json`에서 고친다. 제작 완료 수 · 분모 · 합계 유지. 남은 일 회사 일정이 있는 날의 HOME, 문구 승인, 실제 폰 확인.
+- 2026-12-30 · Claude · `claude/home-evening-4` · [#526](https://github.com/360-degree-parallax/debut/pull/526) · 병합될 때 적용(#518 · #520 · #522 다음). HOME을 오전 · 오후 · 저녁 세 칸의 시계 판으로 바꾼다([DEC-468](06-decisions/decision-log.md)). 주간표를 확정하기 전 HOME, 아침 카드 화면, 하루 진행, 밤의 저녁 고르기가 같은 판을 쓴다. 저녁은 #520의 약속과 #522의 초대 · 찾아가기를 그대로 부르고 새 만남 규칙을 만들지 않는다. 저장은 선택 칸 하나(`dayFlow.eve`)만 늘고 번호는 그대로다. 화면 시험 `day-dial-ui`를 더함. 문구와 움직임 값은 이벤트맵 「원본 자료」의 `home-dial.json`에서 고친다. 제작 완료 수 · 분모 · 합계 유지. 남은 일 회사 일정이 있는 날의 HOME, 문구 승인, 실제 폰 확인.
 - 2026-12-30 · Claude · `claude/meet-weekend-3` · [#522](https://github.com/360-degree-parallax/debut/pull/522) · 병합될 때 적용(#518 · #520 다음). 개발 지시서 v2의 3단계 앞부분. #442의 멤버가 먼저 청하는 만남, #438의 찾아가기와 7일 효과 감소, #444의 장소 장면 60개가 밤 LINK 한 길로 들어온다. 만남은 초대로 오든 직접 찾아가든 하루 한 번이고 발생 ID도 `life/meet/날` 하나다. 주말 밤과 주말 약속을 물은 금요일에는 멤버가 먼저 청하지 않는다. 장소 · 효과 · 횟수는 이벤트맵 「게임 수치」에서 고친다. 자율 행동과 주말 동행(#511 · #517)은 다음 PR. 산출물 합계는 그대로
 - 2026-12-30 · Claude · `claude/shared-memory-2` · [#520](https://github.com/360-degree-parallax/debut/pull/520) · 병합될 때 적용(#518 다음). 개발 지시서 v2의 2단계. #437의 함께한 날 · 지킨 약속 · 개인 목표가 관계 단계의 바닥이 되고, #445의 약속 · 비밀 기억과 #443의 개인 목표 일곱 장, #454의 약속 · 데려다주기 LINK가 밤 LINK로 들어온다. 약속은 LINK에서 잡고, 만날 시간을 묻기 전에는 어긴 것으로 보지 않는다. 들은 비밀은 나흘 뒤 대표가 한 번 묻는다. LINK 선택지 길이를 가장 긴 것에 맞췄다. 글 `game/data/world-ask.json` · `world-memo.json` · `world-story.json`(초안), 값은 이벤트맵 › 데이터베이스 › 운영 › 약속과 개인 목표. 산출물 · 확인 칸 합계 유지.
 - 2026-12-30 · Claude · `claude/team-recovery-1` · [#518](https://github.com/360-degree-parallax/debut/pull/518) · 병합될 때 적용. 개발 지시서 v2의 1단계. 새 저장의 네 명은 팀을 떠나지 않고 보충 캐스팅도 열리지 않는다([DEC-466](06-decisions/decision-log.md)). 아침 신호(#516)는 그대로 두고, 풀지 못한 상담은 나중에 면담이나 식사로 푼다. #436의 불참 재발 · 28일 회복과 #511의 실패 뒤 회복(개인 기억만)을 옮겼다. 규칙 `game/src/core/team-care.ts` · `absence.ts` · `recovery.ts`, 글과 값 `game/data/team-care.json` · `game/config/recovery.json`(이벤트맵 › 데이터베이스 › 운영 › 고민과 회복). 새 글은 초안이라 문장 승인이 남음. 다음은 2단계 공유 경험 · 약속(#437 · #445 · #443). 산출물 · 확인 칸 합계 유지.
@@ -115,6 +117,8 @@
 2026-12-27 · Codex · codex/first-exam-training · 첫 월말과 초반 훈련 조정안 검토 중. [12주 비교](game/docs/first-exam-training.md)에서 첫 평가 통과가 100판 중 4판에서 22판으로 늘었다.
 
 2026-12-27 · Codex · 프롤로그~w1.fall 검수 반영. 새 첫 팀 편성은 week1-day, week2-8-day와 주간 프롤로그를 합친 이벤트맵 vnCalendar 참조.
+
+2026-12-30 · Claude · `card-art-33` · 39차에서 고른 24장(시간대별 행동 6 · 활동 카드 8 · PULSE 사진첩 5 · 월~금 카드 4 · 연습 1)을 색 검토 뒤 넣음([DEC-464](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 남은 일 시간대별 행동 8종과 고르지 않은 그림 다시 그리기.
 
 2026-12-30 · Claude · `card-art-32` · 38차에서 고른 22장(PULSE 사진첩 7 · 활동 카드 12 · 월~금 카드 1 · 연습 2)을 색 검토 뒤 넣음([DEC-463](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 남은 일 고르지 않은 둘 그림 · 사진첩 · 활동 카드 다시 그리기.
 

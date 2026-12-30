@@ -19,9 +19,9 @@
     "old": ["A02", "A04", "A05", "A07", "A09", "H03", "H07", "H10", "M05", "S05", "S06", "S09", "T11", "T14"],
     "four": ["practice_group", "train_team4", "song_rehearsal"],
     "tasks": {
-      "train_solo:vocal": ["T01", "A06", "S03", "C05"], "train_solo:dance": ["T02", "C02"], "train_solo:charm": ["T04", "C07", "A08"],
+      "train_solo:vocal": ["T01", "A06", "S03", "C05"], "train_solo:dance": ["T02", "C02"], "train_solo:charm": ["T04", "A08"],
       "lesson_ext:vocal": ["T10", "T13", "A06"], "lesson_ext:dance": ["C03", "T02"], "lesson_ext:rap": ["T03"], "lesson_ext:stage": ["C03"], "lesson_ext:variety": ["T06"], "lesson_ext:comm": ["C12", "C08"], "lesson_ext:allure": ["T04", "A08"],
-      "train_variety:drill": ["T06"], "train_variety:camera": ["C04", "T04"], "train_variety:talk": ["C12"], "train_variety:concept": ["C07", "A08"],
+      "train_variety:drill": ["T06"], "train_variety:camera": ["C04", "T04"], "train_variety:talk": ["C12"], "train_variety:concept": ["A08", "T04"],
       "rel_meal:their": ["H01"], "care_talk:deep": ["S01"], "care_dinner": ["S04"], "rel_mediate": ["S01"],
       "rest_dorm": ["H04", "H05"], "rest_one": ["H04", "H05", "H09"], "rest_out": ["H08"], "sched_rest": ["H05", "H04", "H08"],
       "field_escort": ["C14"], "pr_fan:live": ["C01", "C12"], "pr_fan:letter": ["C09", "S11"], "pr_fan:concept": ["C08"], "pr_monitor": ["M03"]
@@ -75,14 +75,15 @@
     "people": {
       "A01": "sj tg", "A02": "sj jh", "A03": "dh", "A04": "tg jh", "A05": "dh jh", "A06": "sj", "A07": "jh dh", "A08": "dh", "A09": "sj tg dh jh", "A10": "tg", "A11": "jh", "A12": "sj", "A13": "dh tg",
       "C01": "dh", "C02": "jh", "C03": "tg sj", "C04": "tg", "C05": "dh", "C06": "dh jh", "C07": "sj", "C08": "tg jh", "C09": "tg", "C10": "dh", "C11": "sj dh", "C12": "jh", "C13": "sj", "C14": "dh tg",
+      "D06": "tg jh", "D08": "jh", "D11": "tg dh", "D12": "dh", "D13": "tg", "D14": "sj",
       "H01": "tg jh", "H02": "sj dh", "H03": "sj tg dh jh", "H04": "sj", "H05": "dh", "H06": "jh", "H07": "sj tg jh", "H08": "tg", "H09": "dh", "H10": "sj tg dh jh",
-      "M01": "ceo", "M02": "ceo", "M03": "jh", "M04": "dh", "M05": "sj tg dh jh", "M06": "ceo", "M07": "ceo", "M08": "tg", "M09": "ceo", "M10": "ceo", "M11": "jh", "M12": "dh", "M13": "ceo",
+      "M01": "ceo", "M02": "ceo", "M03": "jh", "M04": "sj", "M05": "sj tg dh jh", "M06": "ceo", "M07": "ceo", "M08": "tg", "M09": "ceo", "M10": "ceo", "M11": "jh", "M12": "dh", "M13": "ceo",
       "S01": "jh", "S02": "dh", "S03": "sj", "S04": "tg dh", "S05": "jh dh", "S06": "ceo tg", "S07": "jh", "S08": "ceo", "S09": "jh sj", "S10": "tg sj", "S11": "dh",
       "T01": "tg", "T02": "sj", "T03": "jh", "T04": "dh", "T05": "jh", "T06": "tg", "T07": "sj jh", "T08": "dh tg", "T09": "sj", "T10": "dh", "T11": "sj tg dh jh", "T12": "jh", "T13": "tg", "T14": "sj dh", "T15": "sj"
     },
     "alt": {
       "train_solo:vocal": ["A06", "S03", "C05", "S07"], "lesson_ext:vocal": ["A06", "S03", "C05", "S07"],
-      "train_solo:dance": ["C02", "A07", "M12"], "train_solo:charm": ["C07", "A08", "C04", "C01"], "train_variety": ["C07", "A08", "C04", "C01", "C12"],
+      "train_solo:dance": ["C02", "A07", "M12"], "train_solo:charm": ["A08", "C04", "C01"], "train_variety": ["A08", "C04", "C01", "C12"],
       "variety_solo": ["T06"], "rest_dorm": ["H05", "H08"], "rest_one": ["H04", "H05", "H08"], "rest_out": ["H05", "H08", "H04"], "sched_rest": ["H04", "H08"],
       "pr_fan": ["C09", "C01", "S11"], "fan_meeting": ["C11"], "ad_small": ["C07"]
     },

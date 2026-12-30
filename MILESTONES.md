@@ -1,6 +1,6 @@
 # DEBUT 본편 마일스톤
 
-2026-12-30 · Claude · `claude/free-weekend-6` · 병합될 때 적용. M1~M5 평일 저녁과 주말 흐름이 바뀐다(저녁 일정 · 저절로 생기는 만남 · 토일 자유 행동 · 일요일 저녁 네 칸, [DEC-467](06-decisions/decision-log.md)). 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 만남이 너무 잦거나 드물지 않은지, 일요일 저녁까지 흐름이 이어지는지. 아침 일간표는 원래 배치 그대로 두고, 저녁은 오후로 넘긴 뒤에만 보인다(DEC-464). #511 · #529가 들어간 `main`과 합쳤다.
+2026-12-30 · Claude · `claude/free-weekend-6` · 병합될 때 적용. M1~M5 평일 저녁과 주말 흐름이 바뀐다(저녁 일정 · 저절로 생기는 만남 · 토일 자유 행동 · 일요일 저녁 네 칸, [DEC-467](06-decisions/decision-log.md)). 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 만남이 너무 잦거나 드물지 않은지, 일요일 저녁까지 흐름이 이어지는지. 아침 일간표는 원래 배치 그대로 두고, 저녁은 오후로 넘긴 뒤에만 보인다(DEC-468). #511 · #529가 들어간 `main`과 합쳤다.
 
 2026-12-30 · Claude · 시간대별 카드 그림 연결 · 신규 행동 26종 중 14종을 기존 활동 카드 그림에 이었습니다([지시서](game/docs/assets/schedule-card-brief.md)). 신규 제작 12종은 그림을 고른 뒤 잇습니다. 플레이 판정 유지. 다음 검수는 신규 12종 연결 뒤 가로 3종 크기.
 
@@ -15,6 +15,8 @@
 2026-12-30 · Codex · codex/three-slots · #511 후속 작업 진행 중. [세 칸 편성과 58개 행동](game/SCHEDULE.md), 이벤트맵 운영 수치와 100시드 비교 추가. 기존 제작 수량과 마일스톤 판정 유지. 다음 검수는 주말 탐방 충돌, 가로 기기별 편성 및 108주 경제 추이.
 
 2026-12-30 · Codex · [#511](https://github.com/360-degree-parallax/debut/pull/511) · 방송·무대·연습·갈등 반응과 팀 방침을 연결 중. M1~5 판정 및 합계 유지. 다음 검수는 첫 주 이후 LINK 답변, 둘이 연습 대실패 뒤 면담 및 주간표 가로 화면 확인. 평일 개별 편성·빈칸 자동 결정 추가. 다음 검수는 장기 저장에서 멤버 교체 후 개인별 편성 유지 여부. 주말 장소 선택·일요일 동행·자율 사건 기억 추가. 다음 검수는 필수 일정이 겹치는 장기 저장의 일요일 복귀. 주말은 주간표 무대와 HOME 체력 고리를 공유하며 장소와 멤버 일정을 한 화면에서 편성.
+2026-12-30 · Codex · [PULSE 써방명](00-bible/03-scenario.md#첫-팀-써방명)을 기록하고 [진태건 악플 사건 원고](04-scenario/taegeon-search-draft.md)에 녹화와 공개 후 분기를 작성했다. [#528](https://github.com/360-degree-parallax/debut/pull/528) 병합 기준. 첫 팀 활동기 진태건 전용 분기와 이벤트맵 연결. 공개 모집 판의 두 칸 시뮬레이션과 기존 판정 보정을 분리하고 주말 탐방·아침 신호 화면 검사 순서를 갱신했다. 관련 27개 검사 통과. 다음 검수는 공개 후 장면 재개. 제작 집계와 플레이 판정 유지.
+
 2026-12-30 · Codex · [이벤트맵 원고 검토](08-spec/systems/content-108/debut-content-review.md) · [#521](https://github.com/360-degree-parallax/debut/pull/521) · 미평가 1,705편의 원문 대조 등급과 사유를 반영했다. [선택지 지표 기획](08-spec/systems/content-108/choice-consequences.md)을 추가했다. 기존 798편의 평가는 유지했다. 현행 선택지 3,966개에 원본 효과와 추가 지표를 연결하고 이벤트맵에서 답별 효과를 편집하도록 했다. 다음 검수는 C 73편의 조건과 후속 결과다.
 
 2026-12-30 · Codex · `codex/weekend-content-brief` · [주말 자유 일정과 자율 사건 지시서](08-spec/systems/weekend-autonomy.md) · [#517](https://github.com/360-degree-parallax/debut/pull/517) · [108주 발주서](08-spec/systems/content-108/README.md)와 기존 원고 791건의 연결·개작 작업표 추가. 이벤트 목록과 발주 CSV에 제작 분류 6종 추가. 원고·조건 기반 자동 분류와 GitHub 보정 저장 연결. [분류 검토표](08-spec/systems/content-108/classification-review.csv) 1,737건 중 1,162건 변경. 게임 원고·진행 규칙 유지. M1~5 판정과 산출물 합계 유지. 다음 검수는 25주 이후 새 접점과 주말 사건의 실제 노출.
@@ -30,7 +32,7 @@
 
 2026-12-30 · Claude · `claude/weekend-four-5` · [#527](https://github.com/360-degree-parallax/debut/pull/527) · 네 사람이 따로 보내는 주말(DEC-465) · 영향 M1~M5의 토 · 일과 관계 · 다음 검수는 한 멤버와 여러 주말을 이어 보낼 때의 성장과 관계, 실제 폰에서 좁은 칸의 글. 자동 검사만 했으므로 체크와 판정은 유지
 
-2026-12-30 · Claude · `claude/home-evening-4` · [#526](https://github.com/360-degree-parallax/debut/pull/526) · HOME 세 칸 시계 판과 저녁 고르기(DEC-464) · 영향 M1~M5의 아침 HOME · 하루 진행 · 밤 · 다음 검수는 실제 폰에서 판 밀기와 카드 누르기가 섞이지 않는지, 저녁을 쉬고 하루를 마치는 흐름. 자동 검사만 했으므로 체크와 판정은 유지.
+2026-12-30 · Claude · `claude/home-evening-4` · [#526](https://github.com/360-degree-parallax/debut/pull/526) · HOME 세 칸 시계 판과 저녁 고르기(DEC-468) · 영향 M1~M5의 아침 HOME · 하루 진행 · 밤 · 다음 검수는 실제 폰에서 판 밀기와 카드 누르기가 섞이지 않는지, 저녁을 쉬고 하루를 마치는 흐름. 자동 검사만 했으므로 체크와 판정은 유지.
 
 2026-12-30 · Claude · `claude/meet-weekend-3` · [#522](https://github.com/360-degree-parallax/debut/pull/522) · 먼저 청하는 만남 · 저녁에 찾아가기 · 영향 M1~M5의 밤 LINK와 관계 · 다음 검수는 같은 멤버를 이레 안에 네 번 넘게 찾아갈 때와 초대를 내일로 미룬 뒤의 연락을 실제 폰에서 확인. 자동 검사와 자동 플레이만 했으므로 체크와 판정은 그대로 둔다.
 
@@ -81,6 +83,8 @@
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 밤의 「숙소」 창을 LINK에 합침([DEC-455](06-decisions/decision-log.md)) · 영향 M1~M2 평일 밤 · 다음 검수 실제 폰에서 합동 연습을 한 밤. 체크와 구간 판정은 유지.
 
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 「지나온 길」 첫 주 사진 벽의 잘림과 중복 그림 수정 · 영향 M1 첫 주 TEAM 화면 · 다음 검수 실제 폰에서 첫 주 화면. 체크와 구간 판정은 유지.
+
+2026-12-30 · Claude · `card-art-33` · 시간대별 행동 카드 6장을 더하고 활동 카드 8장 · PULSE 사진첩 5장을 바꿈. 월~금 카드 4장 · 연습 그림 1장 추가([DEC-464](06-decisions/decision-log.md)) · 영향 주간 편성의 오전 · 오후 · 저녁 카드, 월~금 카드, PULSE 사진 글, 연습 결과 · 다음 검수 남은 행동 8종을 이은 뒤 가로 3종 크기. 체크와 구간 판정은 유지.
 
 2026-12-30 · Claude · `card-art-32` · PULSE 사진첩 7장 · 활동 카드 12장을 바꾸고 월~금 카드 1장 · 연습 그림 2장을 더함([DEC-463](06-decisions/decision-log.md)) · 영향 PULSE 사진 글 · 활동 카드 · 월~금 카드 · 연습 결과 · 다음 검수 568×320에서 둘이 나오는 카드의 얼굴이 잘리지 않는지. 체크와 구간 판정은 유지.
 

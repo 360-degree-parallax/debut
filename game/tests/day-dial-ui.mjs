@@ -1,4 +1,4 @@
-// 시계 판(DEC-464): 오전 · 오후 · 저녁을 돌려 보기 → 진행 → 저녁에 저절로 생기는 만남(DEC-467). 가로 여섯 크기에서 확인.
+// 시계 판(DEC-468): 오전 · 오후 · 저녁을 돌려 보기 → 진행 → 저녁에 저절로 생기는 만남(DEC-467). 가로 여섯 크기에서 확인.
 // 실행(game/에서): node tests/day-dial-ui.mjs   (LAYOUT_SHOTS=폴더 를 주면 화면을 남김. SIZE=720x406 이면 그 크기만 · SAVES=폴더 를 주면 직접 해 볼 저장 파일을 남김)
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';

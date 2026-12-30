@@ -562,7 +562,7 @@ export function noteGrow(st: GameState, R: Rules, cards: HandCard[], from?: numb
 export function placeCard(st: GameState, slot: SlotId, uid: string, R: Rules): boolean {
   const h = handOf(st);
   const c = cardOf(st, uid);
-  if (!planning(st) || !c || !allowed(c.task,slot) || !fitsSpan(st,slot,c.task,R) || c.kind === 'urgent' || isLocked(st, slot)) return false; // 급한 일은 칸에 넣지 않고 들어주기(DEC-235)
+  if (!planning(st) || !c || ((!st.opening || st.opening.flow==='fixed4') && (!allowed(c.task,slot) || !fitsSpan(st,slot,c.task,R))) || c.kind === 'urgent' || isLocked(st, slot)) return false; // 급한 일은 칸에 넣지 않고 들어주기(DEC-235)
   if (!canAfford(st, R, c.task, slot) || lessonFull(st, R, c.task, slot) || leaveConflict(st, R, slot, c.task, c.members)) return false; // DEC-129 돈 · 휴가
   for (const s of SLOTS) { const p = h.slots[s]; if (p?.type === 'card' && p.card === uid) h.slots[s] = null; } // 한 장은 한 칸에만
   h.slots[slot] = { type: 'card', card: uid, approach: defaultApproach(st, c.task, c.approach, R) };
@@ -765,7 +765,7 @@ export function startHandDay(st: GameState, R: Rules): boolean {
   for (const o of [...st.queue]) dequeue(st, o.uid); // 예전 큐가 남아 있으면 비움
   let spent = 0; // DEC-129 오늘 칸에 건 돈(잔고는 칸이 끝날 때 줄어서)
   for (const slot of SLOTS) {
-    if(SLOTS.slice(0,SLOTS.indexOf(slot)).some((x,i)=>h.slots[x]&&span(slotOrder(st,x,R)?.task??'')>SLOTS.indexOf(slot)-i))continue;
+    if((!st.opening || st.opening.flow==='fixed4') && SLOTS.slice(0,SLOTS.indexOf(slot)).some((x,i)=>h.slots[x]&&span(slotOrder(st,x,R)?.task??'')>SLOTS.indexOf(slot)-i))continue;
     if(slot==='eve'&&!h.slots.eve)continue; // 옛 저장에서 비어 있는 저녁에 연습을 추가하지 않는다.
     let o = slotOrder(st, slot, R)!;
     if (taskCost(o.task, R) > 0 && st.company.balance - spent - taskCost(o.task, R) < R.support.minBalance) o = { task: PRACTICE_TASK, approach: 'routine', members: [] }; // DEC-129 그새 돈이 모자라면 연습 맡기기로
@@ -777,7 +777,7 @@ export function startHandDay(st: GameState, R: Rules): boolean {
     if (err) continue; // 하루를 통째로 쓴 날(오디션 등)
     spent += taskCost(o.task, R);
     const q = st.queue[st.queue.length - 1]!;
-    q.minutes = R.hand.slotMinutes[slot]*span(o.task);
+    q.minutes = R.hand.slotMinutes[slot]*(st.opening && st.opening.flow!=='fixed4'?1:span(o.task));
     q.slot = slot;
     if (o.card) {
       q.card = o.card.uid;

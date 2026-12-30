@@ -42,6 +42,8 @@ try {
     const { startBye, byeScenes } = await import('/src/core/friday-bye.ts');
     const quiet = (s) => {
       s.incidents = s.incidents.filter((i) => i.status !== 'open');
+      // 수신 중에는 tutPick이 비므로 먼저 전화를 닫고 아침 장면을 처리한다.
+      if (s.chat?.call) act.chat.decline(s);
       for (let i = 0; i < 40; i++) { const t = tutPick(s, R, s.phase === 'night' ? 'night' : 'morning'); if (!t) break; act.tut.done(s, t.id); }
       if (needsChoice(s, R) === 'morning' || s.chat?.call) act.chat.decline(s);
       if (pendingCheckIn(s)) answerCheckIn(s, R, false);
@@ -314,7 +316,16 @@ try {
       // DEC-425: LINK 방에서 뒤로 가면 방 목록이 아니라 밤 HOME
       await p.locator('.lkx-room .lkx-back').first().click(); await p.locator('.nm-todo').waitFor();
     }
-    for (const to of ['joint', 'duo']) { p = await open('next-' + to); await p.locator('.md-line[data-note]').waitFor(); await shot('12-next-' + to, '[data-morning]'); }
+    for (const to of ['joint', 'duo']) { p = await open('next-' + to);
+      // 새 위기 신호는 전날 답변보다 먼저 나온다. 한 사람씩 확인하고 원래 메모로 돌아간다.
+      await p.locator('.vn-skip:visible, .md-line[data-exit-sign], .md-line[data-note]').first().waitFor();
+      if (await p.locator('.vn-skip:visible').count()) await p.locator('.vn-skip:visible').first().click();
+      await p.locator('.md-line[data-exit-sign], .md-line[data-note]').first().waitFor();
+      for (let n=0; n<4 && await p.locator('[data-exit-sign]').isVisible(); n++) {
+        await p.locator('[data-exit-sign]').click();
+        await p.locator('.xw-back').click();
+      }
+      await p.locator('.md-line[data-note]').waitFor(); await shot('12-next-' + to, '[data-morning]'); }
     p = await open('friday'); await skipEvening(p); await p.locator('.df-go').waitFor(); await shot('13-friday');
     p = await open('lights'); await p.locator('[data-week-result]').waitFor();
     assert.match(await p.locator('[data-week-result]').innerText(), /둘의 합\s*달성/); await shot('14-friday-result', '.fb');

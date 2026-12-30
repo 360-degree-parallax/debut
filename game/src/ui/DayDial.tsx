@@ -1,4 +1,4 @@
-// 시계 판(DEC-464, 확정 시안 3안): 오전 · 오후 · 저녁이 한 판에 있고, 판 둘레의 눈금과 「저녁 ›」 글자로 더 돌아간다는 것을 보여 준다.
+// 시계 판(DEC-468, 확정 시안 3안): 오전 · 오후 · 저녁이 한 판에 있고, 판 둘레의 눈금과 「저녁 ›」 글자로 더 돌아간다는 것을 보여 준다.
 // 돌리기는 미리 보기일 뿐이다. 시간은 각 화면의 시작 단추로만 간다. 계산은 day-dial-view.ts, 화면마다의 내용은 부르는 쪽이 준다.
 import type { ComponentChildren, RefObject } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';

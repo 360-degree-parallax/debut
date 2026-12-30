@@ -1,4 +1,4 @@
-/* 시계 판(DEC-464). 자리는 DayDial.tsx가 정하고 여기는 생김새만. 가로 전용 */
+/* 시계 판(DEC-468). 자리는 DayDial.tsx가 정하고 여기는 생김새만. 가로 전용 */
 .wrap.app .dd{position:absolute;inset:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .dd[data-turning]{cursor:grabbing}
 .dd-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
