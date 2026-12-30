@@ -267,6 +267,9 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   // 새로 고른 그림 5장(DEC-464)
   [day('dinner-T01-T03')]: .50, [day('mediate-T01-T03')]: .52, [day('mediate-T02-T20')]: .50, [day('specialty-T03-T20')]: .54,
   [practice('T20-dance11-good')]: .50,
+  // 새로 고른 그림 6장(DEC-465)
+  [day('choreo-T01-T03')]: .45, [day('joint-T02-T20')]: .55, [day('letter-T01-T03')]: .45, [practice('T02-vocal07-good')]: .60,
+  [practice('T20-vocal08-good')]: .42, [practice('T01-team-bad')]: .55,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);

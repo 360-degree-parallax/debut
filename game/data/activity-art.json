@@ -77,11 +77,13 @@
     { "code": "C08", "task": "slot_live" },
     { "code": "S07", "task": "slot_extra" },
     { "code": "H01", "task": "slot_talk" },
-    { "code": "H10", "task": "slot_out" },
+    { "code": "D15", "task": "slot_out" },
     { "code": "D14", "task": "slot_sleep" },
     { "code": "D06", "task": "slot_radio" },
     { "code": "D08", "task": "slot_audition" },
     { "code": "D11", "task": "slot_film" },
-    { "code": "D12", "task": "slot_letter" }
+    { "code": "D12", "task": "slot_letter" },
+    { "code": "D03", "task": "slot_fit" },
+    { "code": "D10", "task": "slot_demo" }
   ]
 }
