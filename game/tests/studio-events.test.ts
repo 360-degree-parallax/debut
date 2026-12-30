@@ -1,6 +1,7 @@
 import {nightDays} from '../src/core/career-scenes';
 import {it,expect} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
+import {reclassify} from '../src/core/relations';
 import {ensureHand} from '../src/core/hand';
 import {serialize,deserialize} from '../src/core/save';
 import {draft,launch,routine,ST,type StudioState} from '../src/core/studio';
@@ -64,7 +65,7 @@ for(const def of catalog)for(const n of [0,1])it(def.id+' 선택 '+n+' 즉시 �
  expect(t).toBeDefined();
  const ids=base.members.map(m=>m.id).sort(a=>a===def.lead?-1:1).slice(0,t.arity);
  const s=period(night(14,task,ids,def.approach??t.approaches[0]!.id),def.id);
- if(def.trust)s.rel.mgr.T02!.high={rapport:true,chemi:false};
+ if(def.trust){s.rel.mgr.T02!.rapport=R.hiLo.up;reclassify(s,R);}
  if(def.clip)s.studio!.receipts[0]!.note='네 명 합동 촬영 완료';
  if(def.public)s.feed={posts:[{kind:'official',at:1}]} as typeof s.feed;
  const e=candidates(s,R).find(x=>x.id===def.id)!;
@@ -229,7 +230,7 @@ import bible from '../../04-scenario/event-production-bible.md?raw';
 const ALL4=['T01','T02','T03','T20'];
 // 원고(§11 · §10 W16)의 숙번호 → 게임 사건 번호. 숙01은 W16과 같은 편이라 한 번만 등록한다.
 const dorm:Record<string,string>={'숙01':'W16',...Object.fromEntries(Array.from({length:19},(_,i)=>['숙'+String(i+2).padStart(2,'0'),'H'+String(i+2).padStart(2,'0')]))};
-const md=bible.split('\n');
+const md=bible.split(/\r?\n/);
 // 원고 → 데이터 변환 규칙은 기존 W13~15 연결과 같다: 빈 줄을 없애 한 줄씩, 인용 표시(> )를 벗김, 머리 줄(업무 · task / approach)과 앵커는 제외.
 function manuscript(key:string){
  const at=md.findIndex(l=>new RegExp('^### '+(key==='숙01'?'W16':key)+'　').test(l));

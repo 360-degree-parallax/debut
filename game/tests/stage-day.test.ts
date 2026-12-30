@@ -1,4 +1,5 @@
 // 음악방송 날(DEC-204): 판정 한 번 저장 · 네 명 엔딩 · 합동 준비 · 대기실 · 이번 주 순위 · 1위 보상 · 숨김 값.
+import { note } from '../src/core/story-mark';
 import { describe, expect, it } from 'vitest';
 import { act, F, newStoryGame, R } from '../src/game';
 import { ensureHand } from '../src/core/hand';
@@ -222,8 +223,12 @@ describe('합동 준비 · 대기실(DEC-182)', () => {
     sit(a.s, 'T02'); answerLocker(a.s, 'duo'); toStage(a.s); afterStage(a.s, R);
     expect(endingCards(a.s, R)).toHaveLength(5);
     const b = prepared(true);
-    const before = serialize({ ...b.s, activity: { ...b.s.activity!, today: undefined } as ActivityState });
-    sit(b.s, null);
+    expect(a.s.story?.seen['STAGE/seat#duo=both']).toBe(a.s.day);
+    const expected = structuredClone(b.s);
+    note(expected, R, 'STAGE/seat', 'none', 'seat'); note(expected, R, 'STAGE/seat');
+    const before = serialize({ ...expected, activity: { ...expected.activity!, today: undefined } as ActivityState });
+    sit(b.s, null); sit(b.s, null);
+    expect(b.s.story?.seen['STAGE/seat#seat=none']).toBe(b.s.day);
     expect(serialize({ ...b.s, activity: { ...b.s.activity!, today: undefined } as ActivityState })).toBe(before);
     afterStage(b.s, R);
     expect(endingCards(b.s, R)).toHaveLength(5);

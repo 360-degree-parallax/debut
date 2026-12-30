@@ -519,7 +519,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
   const baseline=w.baseline??Object.fromEntries(s.members.map(m=>[m.id,{vocal:m.skills.vocal,dance:m.skills.dance,rap:m.skills.rap}]));
   for(const q of trial.queue)if(q.card&&q.slot)hand.played[q.slot]=hand.cards.find(c=>c.uid===q.card)!;
   for(const c of hand.cards)if(c.kind==='chance'&&!c.follow&&!c.song&&trial.queue.some(q=>q.card===c.uid))markBooked(s,c,cardTitle(c)); // POST 메일함: 같은 제안을 「확정」으로
-  noteGrow(s,R,hand.cards.filter(c=>trial.queue.some(q=>q.card===c.uid)));
+  if(!w.plan)noteGrow(s,R,hand.cards.filter(c=>trial.queue.some(q=>q.card===c.uid)));
   hand.cards=hand.cards.filter(c=>!trial.queue.some(q=>q.card===c.uid));
   if(split)s.firstWeek08!.day2='training';
   if(pm)s.firstWeek08!.day2='afternoon';

@@ -1,4 +1,5 @@
 import {it,expect} from 'vitest';
+import {note} from '../src/core/story-mark';
 import {act,newStoryGame,F,R} from '../src/game';
 import {beginTutorialB} from '../src/core/tutorial-b';
 import {editIntro} from '../src/core/tutscene';
@@ -27,11 +28,14 @@ function saturdayGame(post=false,appointment=false){
 it.each(['cutlet','kimchi'])('첫 토요일 %s · 한 표만 기록하고 원고와 개인 시간을 보존',id=>{
  const s=saturdayGame(id==='kimchi',true);
  expect(saturdayMorning(s)).toBe(true);
+ expect(s.story?.seen['STORY/first-post#답=group']).toBe(4);
  expect(lunchThread(s)?.read).toBe(false);
  expect(linkLists(s).chats.some(r=>r.id==='group'&&r.unread>0)).toBe(true);
  expect(lunchThread(s)?.lines.map(l=>l.text)).toEqual(['다시 해 봐','여기다요?','어','점심 뭐 먹을래','똑같잖아']);
  expect(selectActivity(s,5,'am','free')).toBe(true);
- const {chat,...rest}=structuredClone(s);
+ const expected=structuredClone(s);
+ note(expected,R,'FIRST/day6',id);
+ const {chat,...rest}=expected;
  const pending=waitingCount(s);
  expect(voteLunch(s,'pizza')).toBe(false);
  expect(voteLunch(s,id)).toBe(true);
@@ -39,6 +43,7 @@ it.each(['cutlet','kimchi'])('첫 토요일 %s · 한 표만 기록하고 원고
  expect(waitingCount(s)).toBe(pending);
  const {chat:updated,...actual}=s;
  expect(actual).toEqual(rest);
+ expect(s.story?.seen['FIRST/day6#main='+id]).toBe(s.day);
  expect(fridayThread(s)?.read).toBe(id==='kimchi'?false:undefined);
  const saved=deserialize(serialize(s));
  startLunch(saved);

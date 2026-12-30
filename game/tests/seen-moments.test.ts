@@ -1,3 +1,4 @@
+import { note } from '../src/core/story-mark';
 import {untilContact} from './contact-turn';
 // DEC-341 직접 본 장면 · LINK 방문 약속: 같은 판에서 약속 이행 · 다른 방 · 회사 일정 · 읽지 않음을 견주고, 두 번째는 이어지고 세 번째는 없는지 본다.
 import {describe,expect,it} from 'vitest';
@@ -82,9 +83,10 @@ describe('방문 약속',()=>{
     expect(v.lines[2]!.text).toContain('태건이 보더라');
     expect(v.choices[1]!.label).toBe('태건아, 방금 그다음부터 둘이 해 볼래?');
     expect(act.life.seenClose(s)).toBe(false); // 답을 고르기 전에는 닫히지 않음
-    const before=numbers(s);
+    const expected=structuredClone(s);
+    note(expected,R,'SEEN/T20-start','1');
     clearScene(s,1);
-    expect(numbers(s)).toBe(before);
+    expect(numbers(s)).toBe(numbers(expected));
     expect(s.seen!.shots.at(-1)).toMatchObject({key:'t20.look',day:15,ids:expect.arrayContaining(['T02','T20'])});
     expect(link(s,'other')).toBeUndefined();
     expect(seenView(s)).toBeNull();

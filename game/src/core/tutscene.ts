@@ -2,7 +2,7 @@ import rivalWeek from '../../data/rival-week8.json';
 import { applyEdits, NAMES, optionText } from './event-edits';
 import { eventChoose, eventDone, eventView, isEvent, ready, watchRel, type RelMove } from './event-run';
 import { gaugeOf, joinGauges, type FxGauge } from './stat';
-import { note, open } from './story-mark';
+import { has, note, open } from './story-mark';
 import {pulseLinkLife} from './link-life';
 import {tutorialChannels} from './story-inbox';
 import {adaptWeekly,scriptScene} from './weekly-scripts';
@@ -900,6 +900,7 @@ export function redialPick(st:GameState,id:string){
     t.lines[6]!.text='“아뇨. 얘들은… 야, 너는 왜 가.”';
   }
   t.chosen.push(id);
+  note(st,RULES,'LINK/d2-first',id,'통화');
   c.cursor=4;
   return true;
 }
@@ -930,18 +931,23 @@ export function tutCardGreet(st: GameState, id: string): string | null {
   return c ? c[tutFlags(st)['d1.greet'] === 'A' ? 'A' : 'B'] ?? null : null;
 }
 
-// 공식 검수 요청과 별개인 첫 팀 소개. 승인 전까지 검색·게시·보상 대상이 아니다.
+// 공식 검수 요청과 별개인 첫 팀 소개. 선택 기록과 실제 게시 시점은 분리한다.
+function markIntro(s:GameState, action:string, beat:string){
+ const ev='STORY/first-post';
+ // 초안을 번갈아 열어 같은 답을 다시 눌러도 선택 보상은 한 번만 준다.
+ if(!has(s,{ev,beat,ans:action}))note(s,RULES,ev,action,beat);
+}
 export function editIntro(s:GameState, action:'profile'|'team'|'ask'|'name'|'group'|'keep'){
  const w=s.firstWeek08;
  if(!w||s.day<(weekly(s)?32:2)||firstWeekend(s)||w.decision==='posted')return;
  if(action==='keep'){
-  if(s.day>=4&&w.draft){w.decision='keep';note(s,RULES,'STORY/first-post','keep','올리기');note(s,RULES,'STORY/first-post');}
+  if(s.day>=4&&w.draft){w.decision='keep';markIntro(s,action,'올리기');note(s,RULES,'STORY/first-post');}
   return;
  }
  if(action==='profile'||action==='team'){
   if((action==='team'&&!w.video)||action===w.draft)return;
   w.draft=action;
-  note(s,RULES,'STORY/first-post',action,'자료');note(s,RULES,'STORY/first-post');
+  markIntro(s,action,'자료');note(s,RULES,'STORY/first-post');
   delete w.review;
   delete w.decision;
   return;
@@ -954,6 +960,7 @@ export function editIntro(s:GameState, action:'profile'|'team'|'ask'|'name'|'gro
   introLog(s,key+':name','T03',[['T03','매니저님 저 이름이 하나 더 있는데요'],['manager','어디? 남도하 맞는데?'],['T03','네. 그 밑에도 저라서요'],['manager','임재하?'],['T03','네'],['manager','그건 네가 맡았던 역할이잖아'],['T03','알아요'],['T03','근데 아까부터 다들 밑에 것만 읽으셔서…']]);
  }else if((action==='group'||action==='name')&&w.review==='requested'){
   w.review=action==='group'?'team':'name';
+  markIntro(s,action,'답');
   introLog(s,key+':approved','T03',[['manager',action==='group'?'그럼 이번엔 이름만 쓰자.':'첫 줄을 네가 써 볼래?'],['T03',action==='group'?'네. 그럼 남도하만 남는 거죠?':introCopy(s).split('\n')[0]!]]);
  }
 }
