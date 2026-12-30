@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-31 · Claude · `claude/outside-red-17` · [#544](https://github.com/360-degree-parallax/debut/pull/544) · 병합될 때 적용. M4 · M5 팀 밖 사람과의 만남에 런 온 레드와 ±0의 네 사람(최원석 · 황인성 · 윤상길 · 이서강)이 더해진다. 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 데뷔 뒤 밤에 최원석을 만나 연락처를 받고 LINK로 먼저 온 연락에 답하기.
+
 2026-12-31 · Claude · `claude/outside-alt-16` · [#543](https://github.com/360-degree-parallax/debut/pull/543) · 병합될 때 적용. M4 · M5 팀 밖 사람과의 만남에 ALT+1 네 사람(한지율 · 여준서 · 맹지후 · 이범진)이 더해진다. 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 데뷔 뒤 밤에 한지율을 만나 연락처를 받고 LINK로 먼저 온 연락에 답하기.
 
 2026-12-31 · Claude · `claude/outside-nhf-15` · [#542](https://github.com/360-degree-parallax/debut/pull/542) · 병합될 때 적용. M4 · M5 팀 밖 사람과의 만남에 NHF 네 사람(탁이현 · 신동혁 · 염재오 · 문준영)이 더해진다. 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 데뷔 뒤 밤에 탁이현을 만나 연락처를 받고 LINK로 먼저 온 연락에 답하기.
