@@ -57,7 +57,7 @@ describe('월~금 카드의 그림(DEC-419)', () => {
     expect(dayPart('joint', ['T20', 'T01', 'T02'])).toBe('art/day/joint-T01-T20.webp'); // 새 그림(DEC-450)
     expect(dayPart('joint', ['T01', 'T02'])).toBe('art/day/joint-T01-T02.webp'); // 새 그림(DEC-456)
     expect(dayPart('joint', ['T03', 'T20'])).toBe('art/day/joint-T03-T20.webp'); // 새 그림(DEC-457)
-    expect(dayPart('joint', ['T02', 'T20'])).toBeUndefined();
+    expect(dayPart('joint', ['T02', 'T20'])).toBe('art/day/joint-T02-T20.webp'); // 새 그림(DEC-465)
     expect(dayPart('rehearsal', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/rehearsal-T01-T03.webp');
     expect(dayPart('rehearsal', ['T20', 'T01', 'T02'])).toBe('art/day/rehearsal-T01-T20.webp'); // 새 그림(DEC-450)
     expect(dayPart('rehearsal', ['T02', 'T20'])).toBeUndefined(); // 그려진 사람이 팀에 다 있어야 함
