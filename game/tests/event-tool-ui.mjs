@@ -544,7 +544,7 @@ try {
     await by('이벤트 찾기', 'searchbox').fill(''); await p.evaluate(() => { TOOL.ui.f.who = ''; TOOL.ui.peek = null; });
     // 통합 검색: 갈래를 나누고, 누르면 그 줄로
     await by('플로우').click(); await by('이벤트 찾기', 'searchbox').fill('빈 연습실');
-    assert.match(await p.locator('.hits h4').first().textContent(), /본문 언급 \d+/);
+    assert.match((await p.locator('.hits h4').allTextContents()).join(), /본문 언급 \d+/); // 제목에 같은 말이 든 이벤트가 있으면 그 묶음이 앞에 온다
     await p.locator('.hits button', { hasText: '놓은 이야기' }).first().click(); await p.locator('.pane .hitline').first().waitFor();
     assert.match(await p.locator('.pane .hitline').first().textContent(), /빈 연습실/);
     await by('이벤트 찾기', 'searchbox').fill('진태건');
