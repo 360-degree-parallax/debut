@@ -1,0 +1,70 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>먼저 알아차리기 · 시안</title>
+<!-- 시안. 바탕은 게임을 찍은 그림, 위에 얹은 것만 새 화면이다. ?entry=a|b|c &who=1|2|0 &size=l|s &view=home|detail -->
+<style>
+@font-face{font-family:P;src:local('Pretendard Variable'),local('Pretendard')}
+*{box-sizing:border-box}body{margin:0;background:#241747;color:#fff;font:500 15px/1.45 'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans CJK KR','Malgun Gothic',sans-serif;letter-spacing:-.02em}
+button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:2px solid #bafffc;outline-offset:2px}
+.set{display:flex;flex-wrap:wrap;gap:4px 18px;padding:12px 16px;font-size:14px}.set span{display:flex;align-items:center;gap:4px;color:#d5c9ea}
+.set button{min-height:36px;padding:0 10px;border-bottom:1px solid #8570c4}.set button[aria-pressed=true]{background:#7142ca;border-color:#fff}
+#g{position:relative;overflow:hidden;width:844px;height:390px;margin:0 auto;background:#120c24}#g.s{width:720px;height:406px}
+#g>.bg{position:absolute;inset:0;width:100%;height:100%}
+.shade{text-shadow:0 1px 6px #0d0819cc,0 0 2px #0d081999}
+/* A 한 줄 */
+.a{position:absolute;right:24px;bottom:108px;min-height:48px;display:flex;align-items:center;gap:10px;padding:0 4px 0 0;background:linear-gradient(#ffb3b3,#ffb3b3) left bottom/100% 1px no-repeat,linear-gradient(0deg,#120c24f2,#120c24b8 65%,#120c2400);font-size:16px;font-weight:600;white-space:nowrap}
+.a img,.tabs img{width:34px;height:34px;image-rendering:pixelated}.a em{font-style:normal;color:#d5c9ea;font-weight:500;padding-left:4px}
+.a{padding-left:8px}.s .a{right:26px;bottom:160px;font-size:15px}
+/* B 얼굴 아래 */
+.b{position:absolute;top:283px;width:52px;height:58px}.b i{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;color:#120c24;background:#ffc4f0;padding:0 5px;line-height:18px}
+.s .b{top:254px}.s .b i{bottom:-4px}
+/* C 오른쪽 자리 */
+.c{position:absolute;left:432px;right:0;top:54px;height:289px;clip-path:polygon(3.3% 0,100% 13%,100% 100%,0 100%);overflow:hidden}
+.c img{position:absolute;right:-92px;top:-6px;height:306px;-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 42%);mask-image:linear-gradient(90deg,transparent 2%,#000 42%)}
+.c::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#120c24e6 10%,#120c2400 58%),linear-gradient(0deg,#120c24 22%,#120c2400 56%)}
+.c span{position:absolute;z-index:2;left:26px;top:52px;font-size:17px;font-weight:600;line-height:1.5}.c span small{display:block;font-size:14px;color:#eee8fa;font-weight:500}
+.c u{text-decoration:none;display:inline-block;margin-top:8px;padding-bottom:3px;border-bottom:1px solid #ffb3b3;font-size:15px}
+.cb{position:absolute;left:435px;top:287px;font-size:14px;color:#d5c9ea;font-weight:600;line-height:22px}.cb b{display:block;color:#fff;font-size:16px}
+.cg{position:absolute;right:24px;bottom:56px;width:148px;height:44px;display:grid;place-items:center;font-size:17px;font-weight:600;background:linear-gradient(90deg,#fff,#a673ff) left bottom/100% 2px no-repeat,linear-gradient(0deg,#8f58f5b8,#7a42e066 38%,#7a3fe000 96%)}
+.s .c{left:356px;top:60px;height:262px}.s .c img{height:285px}.s .c span{top:44px;font-size:16px}.s .cb{left:371px;top:256px}.s .cg{right:26px;bottom:92px;width:164px;height:54px}
+/* 자세히 */
+.d{position:absolute;inset:0;background:#120c24}
+.d .art{position:absolute;left:0;top:0;bottom:0;width:54%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 62%,transparent);mask-image:linear-gradient(90deg,#000 62%,transparent)}.d .art img{position:absolute;height:112%;left:var(--x);top:-4%}
+.d .art::after{content:'';position:absolute;inset:0;background:linear-gradient(#120c24c8,transparent 26%),linear-gradient(0deg,#120c24e0,transparent 34%)}
+.s .d .art img{left:calc(var(--x) - 62px)}
+.back{position:absolute;z-index:3;left:16px;top:8px;min-height:44px;display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600}.back span{font-size:30px;line-height:1}
+.tabs{position:absolute;z-index:3;left:16px;bottom:16px;display:flex;gap:6px}.tabs button{min-height:48px;display:flex;align-items:center;gap:8px;padding:0 12px 0 8px;font-size:16px;color:#d5c9ea;background:linear-gradient(#8570c4,#8570c4) left bottom/100% 1px no-repeat,#120c24b0}
+.tabs button[aria-pressed=true]{color:#fff;font-weight:600;background:linear-gradient(90deg,#fff,#a673ff) left bottom/100% 2px no-repeat,linear-gradient(0deg,#8f58f5b8,#120c24b0)}
+.txt{position:absolute;left:51%;right:24px;top:22px;bottom:16px;display:flex;flex-direction:column}
+.txt ol{list-style:none;margin:0;padding:0}.txt li{position:relative;padding:0 0 15px 20px}.txt li::before{content:'';position:absolute;left:0;top:7px;width:7px;height:7px;background:#ffc4f0}.txt li:not(:last-child)::after{content:'';position:absolute;left:3px;top:18px;bottom:-4px;width:1px;background:#ffc4f066}
+.txt li small{display:block;font-size:14px;color:#d5c9ea}.txt li b{display:block;font-size:18px;font-weight:600;line-height:1.4}.txt li q{quotes:none;font-size:15px;color:#e6dcf7}
+.now{margin:auto 0 10px;color:#d5c9ea;font-size:15px}.now b{color:#fff;font-weight:600}
+.act{display:grid;grid-template-columns:1.45fr 1fr;gap:12px}.act button{min-height:54px;padding:5px 12px;text-align:center;font-weight:600;font-size:17px;line-height:1.3}.act small{display:block;font-size:13px;font-weight:500;color:#e6dcf7}
+.m{background:linear-gradient(90deg,#fff,#a673ff) left bottom/100% 2px no-repeat,linear-gradient(0deg,#8f58f5b8,#7a42e066 38%,#7a3fe000 96%)}.n{background:linear-gradient(#8570c4,#8570c4) left bottom/100% 1px no-repeat}
+#care{position:absolute;inset:0;width:100%;height:100%}#care img{width:100%;height:100%;display:block}
+</style></head><body>
+<div class="set"><span>알리는 곳 <button data-k="entry" data-v="a">A 한 줄</button><button data-k="entry" data-v="b">B 얼굴</button><button data-k="entry" data-v="c">C 오른쪽 자리</button></span>
+<span>상황 <button data-k="who" data-v="1">한 명</button><button data-k="who" data-v="2">두 명</button><button data-k="who" data-v="0">아무 일 없음</button></span>
+<span>크기 <button data-k="size" data-v="l">844×390</button><button data-k="size" data-v="s">568×320 폰</button></span></div>
+<div id="g"></div>
+<script>
+const q=new URLSearchParams(location.search),S={entry:q.get('entry')||'a',who:q.get('who')||'1',size:q.get('size')||'l',view:q.get('view')||'home',id:q.get('id')||'T02'};
+const P='../../game/public/',face=i=>P+'ui/px-face-'+i+'.webp';
+const D={T02:{n:'태건',x:-112,art:P+'art/practice/T02-team-bad.webp',rows:[['월요일 밤 · LINK','「괜찮아요」 한마디만 남겼어요','「오늘 하루 어땠어?」라고 물은 날이에요.'],['오늘 아침 · 트레이너','개인 연습에 나오지 않았어요','「요즘 자주 빠진다」고 적어 보냈어요.']],now:'오늘 오전은 <b>라이브 연습</b>, 오후는 <b>비어 있어요</b>.'},
+T20:{n:'준희',x:-40,art:P+'art/practice/T20-dance04-bad.webp',rows:[['어제 밤 · LINK','「네」 한마디만 남겼어요','「오늘 하루 어땠어?」라고 물은 날이에요.']],now:'오늘 오전은 <b>라이브 연습</b>, 오후는 <b>비어 있어요</b>.'}};
+const g=document.querySelector('#g'),two=()=>S.who==='2',small=()=>S.size==='s';
+const go=o=>{Object.assign(S,o);draw()};
+function home(){let h=`<img class="bg" src="base/home${small()?'-small':''}.webp" alt="평일 아침 화면">`;if(S.who==='0')return h;
+ if(S.entry==='a')h+=`<button class="a shade" data-go="T02"><img src="${face('T02')}" alt="">${two()?`<img src="${face('T20')}" alt="">태건 · 준희가 평소와 달라요`:'태건이 오늘 개인 연습에 빠졌어요'}<em>›</em></button>`;
+ if(S.entry==='b'){const x=small()?[187,295]:[261,363];h+=`<button class="b" style="left:${x[0]}px" data-go="T02" aria-label="태건 · 연습 빠짐"><i>연습 빠짐</i></button>`;if(two())h+=`<button class="b" style="left:${x[1]}px" data-go="T20" aria-label="준희 · 짧은 답"><i>짧은 답</i></button>`}
+ if(S.entry==='c')h+=`<button class="c shade" data-go="T02"><img src="${D.T02.art}" alt=""><span><small>월요일 밤엔<br>「괜찮아요」 한마디</small>오늘은 태건이<br>연습에 안 나왔어요<br><u>${two()?'태건 · 준희 보기':'태건 보기'} ›</u></span></button><p class="cb shade" style="margin:0">오후 12:00<b>여유</b></p><b class="cg shade">하루 시작</b>`;
+ return h}
+function detail(){const d=D[S.id];return `<div class="d"><div class="art"><img style="--x:${d.x}px" src="${d.art}" alt=""></div><button class="back shade" data-back><span aria-hidden="true">‹</span>요즘 ${d.n}</button>
+ ${two()?`<div class="tabs">${['T02','T20'].map(i=>`<button data-id="${i}" aria-pressed="${i===S.id}"><img src="${face(i)}" alt="">${D[i].n}</button>`).join('')}</div>`:''}
+ <div class="txt"><ol>${d.rows.map(r=>`<li><small>${r[0]}</small><b>${r[1]}</b><q>${r[2]}</q></li>`).join('')}</ol><p class="now">${d.now}</p>
+ <div class="act"><button class="m" data-care>오늘 오후에 챙기기<small>면담 · 병원 · 식사 · 휴가</small></button><button class="n" data-back>그대로 진행</button></div></div></div>`}
+function draw(){g.className=small()?'s':'';g.innerHTML=S.view==='detail'?detail():S.view==='care'?`<button id="care" data-back aria-label="챙기기 화면(지금 게임). 누르면 돌아가기"><img src="base/care${small()?'-small':''}.webp" alt=""></button>`:home();
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v))}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.k)go({[d.k]:d.v,view:'home',id:'T02'});else if(d.go)go({view:'detail',id:d.go});else if(d.id)go({id:d.id});else if('care' in d)go({view:'care'});else if('back' in d)go({view:S.view==='care'?'detail':'home'})});
+draw();
+</script></body></html>
