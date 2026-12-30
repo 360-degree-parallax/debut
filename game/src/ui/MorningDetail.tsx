@@ -1,7 +1,8 @@
 // 아침 포토카드(DEC-338, 2026-12-25 사용자 승인 시안): 고른 카드 = 매니저가 가는 곳. 오전 한 곳 · 오후 한 곳을 고르고 「하루 시작」.
 // 처음부터 한 장씩 골라져 있어 한 번이면 된다. 능력치 숫자는 월요일에만 있고 여기서는 관계(신뢰도 · 호감도 · 호흡)만 보인다.
 // 규칙은 core/morning-card.ts · morning-detail.ts. 자리는 화면 크기를 재서 정한다(cardLayout).
-import {useLayoutEffect,useMemo,useRef,useState} from 'preact/hooks';
+import type {ComponentChildren} from 'preact';
+import {useCallback,useLayoutEffect,useMemo,useRef,useState} from 'preact/hooks';
 import HOME from '../../data/home-a.json';
 import {R} from '../game';
 import {pairKey,type GameState} from '../core/model';
@@ -39,6 +40,8 @@ import {Face,UI,given,say} from './week-lights';
 import {startMorning} from './week-run';
 import {useHomeChips} from './home-chips';
 import {useBox} from './use-box';
+import {DialNames,useDial} from './DayDial';
+import {DIAL,eveArt,eveText,mix} from './day-dial-view';
 import {arcOf,cardLayout,type Box,type Layout} from './morning-card-layout';
 import './day-arc.css';
 import './morning-detail.css';
@@ -66,7 +69,11 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
   // 이탈 신호: 줄을 누르면 「요즘 ○○」, 거기서 챙기기로
   const [watch,setWatch]=useState(''),[care,setCare]=useState(false);
   const look=(id:string)=>{setError('');setWatch(id);run(x=>seeSign(x,id))};
-  const once=useRef(0),{ref,box}=useBox<HTMLElement>();
+  const once=useRef(0),{ref,box}=useBox<HTMLElement>(),names=useRef<(HTMLElement|null)[]>([]);
+  // 시계 판(DEC-464): 한 번 돌리면 오후 · 저녁. 보기만 하고, 하루는 「하루 시작」으로만 간다
+  const lay=useRef<{L:Layout;whole:boolean;at:number}|null>(null);
+  const {ref:hold,el:turn,at,go}=useDial<HTMLElement>({now:0,max:1,paint:u=>{const v=lay.current;if(v&&turn.current)paintTurn(turn.current,names.current,v.L,v.whole,v.at,u)}});
+  const both=useCallback((el:HTMLElement|null)=>{ref(el);hold(el)},[ref,hold]);
   // 전체 메뉴 「주간표」: 밤과 같은 주간표를 보기만 하고, 뒤로 가면 아침으로
   const [week,setWeek]=useState(false);
   useShellRequest(['weekly'],()=>{setSwap(null);setAll(false);setEach(null);setWatch('');setCare(false);setWeek(true)});
@@ -97,23 +104,28 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
       {each&&<FocusSheet s={s} d={detailOf(each)} half={each} set={set} close={()=>setEach(null)}/>}
     </SwapPage>
   </MemberScreen.Provider>;
-  const at=timetable(w.jobs,R),clock=(half:Half)=>clockOf((()=>{const c=at.find(x=>x.half===half)?.job.company?.time.match(/^(\d{1,2}):(\d{2})/);return c?+c[1]!+ +c[2]!/60:(R.dayStartMinute+(half==='pm'?R.hand.slotMinutes.am:0))/60})());
+  const table=timetable(w.jobs,R),clock=(half:Half)=>clockOf((()=>{const c=table.find(x=>x.half===half)?.job.company?.time.match(/^(\d{1,2}):(\d{2})/);return c?+c[1]!+ +c[2]!/60:(R.dayStartMinute+(half==='pm'?R.hand.slotMinutes.am:0))/60})());
   // 약속한 방에 오전에도 오후에도 가지 않으면 알려 준다
   const away=!!vow&&!Object.values(picks).includes(vow.join('|')),line=away?SEEN.promise.miss:promise?.line??(invite?say(FRI.line,{이름:invite.name}):note);
   // 차례: 오류 · 약속 · 이탈 신호 · 어젯밤 한 줄
   const signs=error||away||promise?.line||invite?[]:newSigns(s);
   const L=box&&cardLayout(box.w,box.h);
   // 오전에 시작해 오후까지 이어지는 일 하나만 한 장으로. 넷이 함께하는 날도 오전 · 오후로 나눔(DEC-407)
-  const [am,pm]=list,whole=!!am&&!!pm&&am.kind!=='pick'&&pm.kind!=='pick'&&am.name===pm.name&&!at.some(r=>r.half==='pm'),shown=whole?[am]:list;
-  return <MemberScreen.Provider value="home"><section ref={ref} class="arc md" data-morning="cards" style={L?{'--k':L.k}:undefined}>
+  const [am,pm]=list,whole=!!am&&!!pm&&am.kind!=='pick'&&pm.kind!=='pick'&&am.name===pm.name&&!table.some(r=>r.half==='pm'),shown=whole?[am]:list;
+  const slots=[...(whole?[{j:0,label:DIAL.slot.day}]:[{j:0,label:DIAL.slot.am},{j:1,label:DIAL.slot.pm}]),{j:2,label:DIAL.slot.eve}];
+  lay.current=L?{L,whole,at}:null;
+  return <MemberScreen.Provider value="home"><section ref={both} class="arc md" data-morning="cards" data-dial={at} style={L?{'--k':L.k}:undefined}>
     {L&&<>
       <Scene L={L} list={list} whole={whole}/>
       <Strip s={s}/>
       <div class="md-top"><ReadyBadge s={s}/>{chips.map(c=><button key={c.key} type="button" class="md-chip" data-chip={c.kind} onClick={c.open}><span>{c.short}</span></button>)}<MenuButton s={s}/></div>
       {signs.length?<SignLine s={s} signs={signs} open={()=>look(signs[0]!.id)}/>:(error||line)&&<p class="md-line" role={error?'alert':undefined} data-promise={!error&&promise?'':undefined} data-note={!error&&!promise&&!invite&&note?'':undefined} data-promise-miss={away&&!error?'':undefined}>{error||line}</p>}
-      {shown.map(h=><HalfView key={h.half} s={s} h={h} at={whole?L.day:L[h.half]} L={L} time={clock(h.half)} pick={picks[h.half]} vow={vow} change={!!promise?.change}
-        choose={id=>set(x=>setPick(x,R,h.half,id))} set={set} swap={()=>setSwap(h.half)}/>)}
-      <Stamina s={s} L={L} key={'stamina'+L.w+':'+s.day}/>
+      {shown.map(h=>{const d=(h.half==='pm'?1:0)-at;return <Seat key={h.half} j={h.half==='pm'?1:0} left={d===0||whole}>
+        <HalfView s={s} h={h} at={whole?at?L.am:L.day:d===1?L.pm:L.am} L={L} time={clock(h.half)} pick={picks[h.half]} vow={vow} change={!!promise?.change}
+          choose={id=>set(x=>setPick(x,R,h.half,id))} set={set} swap={()=>setSwap(h.half)}/></Seat>})}
+      <Seat j={2}><EveHalf s={s} L={L}/></Seat>
+      <DialNames names={slots} at={at} min={0} max={1} span={2} go={go} refs={names}/>
+      <Stamina s={s} L={L} key={'stamina'+L.w+':'+s.day+':'+at}/>
       {invite?<button type="button" class="md-go is-invite" data-morning-invite onClick={()=>requestLinkRoom(INVITE_ROOM)}>{FRI.go}</button>
         :<button type="button" class="md-go" data-morning-start onClick={start}>{T.start}</button>}
     </>}
@@ -126,7 +138,7 @@ function Stamina({s,L}:{s:GameState;L:Layout}){
   // 오른쪽 끝 = 가운데 사선의 아래 끝 앞
   const end=L.mid-L.slant-8*L.k,[fit,setFit]=useState({d:41*L.k,gap:10*L.k});
   useLayoutEffect(()=>{
-    const act=ref.current?.parentElement?.querySelector<HTMLElement>('.md-half.is-am .md-act');
+    const act=ref.current?.parentElement?.querySelector<HTMLElement>('[data-left] .md-act');
     const room=end-(act?act.offsetLeft+act.offsetWidth:L.am.x)-8*L.k,d=Math.min(41*L.k,(room-2*(n-1))/n),gap=Math.max(2,Math.min(10*L.k,(room-d*n)/Math.max(1,n-1)));
     if(Math.abs(d-fit.d)>.5||Math.abs(gap-fit.gap)>.5)setFit({d,gap});
   });
@@ -137,15 +149,66 @@ function Stamina({s,L}:{s:GameState;L:Layout}){
   })}</ul>;
 }
 
-/** 하늘 · 해가 지나는 길 · 오전과 오후의 방 */
+/** 하늘 · 눈금 띠 · 해 · 세 칸의 방. 자리는 paintTurn이 정한다 */
 function Scene({L,list,whole}:{L:Layout;list:HalfCards[];whole:boolean}){
-  const a=arcOf(L.w,L.h),mid=whole?L.w:L.mid;
   const room=(half:Half)=>roomOf(list.find(x=>x.half===half));
+  const rooms:[number,string,string][]=[[0,'am',room('am')],...(whole?[]:[[1,'pm',room('pm')] as [number,string,string]]),[2,'eve',cssUrl(eveArt())]];
   return <div class="md-scene" aria-hidden="true">
-    {(whole?['am'] as const:['am','pm'] as const).map(half=>{const x=half==='am'?0:mid-L.slant,to=half==='am'?mid:L.w;
-      return <i key={half} class="md-dome" style={{left:x+'px',width:to-x+'px',clipPath:a.clip(half==='am'?0:mid,to,x,L.slant),backgroundImage:`linear-gradient(#120c2400 30%,#120c2470 52%,#120c24d9 78%,#120c24),${room(half)}`}}/>})}
-    <svg viewBox={`0 0 ${L.w} ${L.h}`}><path d={a.road} stroke-opacity=".6"/>{!whole&&<path d={`M${mid} ${a.y(mid)}L${mid-L.slant} ${L.h}`} stroke-opacity=".8"/>}</svg>
-    <i class="md-sun" style={{left:L.w*.2+'px',top:a.y(L.w*.2)+'px'}}/>
+    <i class="md-dusk"/>
+    {rooms.map(([j,key,art])=><i key={key} class={'md-dome is-'+key} data-dome={j}><b style={{backgroundImage:art}}/></i>)}
+    <svg viewBox={`0 0 ${L.w} ${L.h}`}><path class="md-rim"/><path class="md-inner"/><path class="md-tick"/><path class="md-tick big"/><path class="md-road"/><path class="md-seam"/><path class="md-seam"/></svg>
+    <i class="md-sun"/>
+  </div>;
+}
+/** 돌아가는 칸 하나. left = 지금 왼쪽에 앉은 칸 */
+const Seat=({j,left,children}:{j:number;left?:boolean;children:ComponentChildren})=><div class="md-seat" data-seat={j} data-left={left?'':undefined}>{children}</div>;
+/** u(0 = 오전 · 오후, 1 = 오후 · 저녁)에 맞춰 방 · 눈금 · 이름 · 카드 줄을 옮긴다 */
+function paintTurn(el:HTMLElement,names:(HTMLElement|null)[],L:Layout,whole:boolean,at:number,u:number){
+  const a=arcOf(L.w,L.h),{w,h}=L,S=Math.max(L.mid,w-L.mid)+2*L.slant,t=RIM_MD*L.k,x0=L.am.x,gap=L.pm.x-L.am.x;
+  const pos=(d:number)=>d<0?x0+d*S:d<=1?x0+d*gap:L.pm.x+(d-1)*S,seam=(j:number)=>L.mid+(j-u)*S; // j칸과 다음 칸 사이의 선
+  for(const e of el.querySelectorAll<HTMLElement>('[data-seat]')){
+    const j=+e.dataset.seat!,long=whole&&j===0,d=j-u,d0=j-at,off=long?false:d<=-.98||d>=1.98;
+    e.style.display=off?'none':'';
+    e.style.transform=Math.abs(u-at)<.001?'':`translateX(${(pos(d)-(d0<0?x0:d0>1?L.pm.x:pos(d0))).toFixed(1)}px)`;
+  }
+  for(const e of el.querySelectorAll<HTMLElement>('[data-dome]')){
+    const j=+e.dataset.dome!,from=j?Math.max(0,Math.min(w,seam(j-1))):0,to=Math.max(0,Math.min(w,seam(whole&&j===0?1:j))),hide=to-from<1;
+    e.style.visibility=hide?'hidden':'';
+    if(hide)continue;
+    const left=Math.max(0,from-L.slant);
+    e.style.left=left+'px';e.style.width=to-left+'px';e.style.clipPath=a.clip(from,to,left,L.slant);
+  }
+  const line=(c:string,d:string)=>el.querySelector(c)?.setAttribute('d',d),edge=(y0:number)=>Array.from({length:31},(_,i)=>`${(w*i/30).toFixed(1)} ${(a.y(w*i/30)+y0).toFixed(1)}`);
+  line('.md-road',a.road);line('.md-inner','M'+edge(t).join('L'));line('.md-rim','M'+edge(0).join('L')+'L'+edge(t).reverse().join('L')+'Z');
+  const seams=el.querySelectorAll('.md-seam');
+  for(const [i,j] of [whole?1:0,1].entries()){const x=seam(j);seams[i]?.setAttribute('d',x>0&&x<w&&!(whole&&i)?`M${x} ${a.y(x)}L${x-L.slant} ${h}`:'')}
+  // 이름: 앞에 있는 두 칸은 제 칸 위에, 다음 칸과 지난 칸은 양 끝에
+  const js=whole?[0,2]:[0,1,2],side=26*L.k,mid1=L.mid/2,mid2=(L.mid+w)/2;
+  const nameX=(d:number)=>d<=-1?side+(d+1)*S:d<0?mix(mid1,side,-d):d<=1?mix(mid1,mid2,d):mix(mid2,w-side,Math.min(1,d-1));
+  const xs=js.map(j=>whole&&j===0?mix(w/2,mid1,u):nameX(j-u));
+  js.forEach((_,i)=>{const e=names[i];if(!e)return;const x=xs[i]!,s=Math.atan((a.y(x+1)-a.y(x-1))/2);
+    e.style.left=x+'px';e.style.top=a.y(x)+t/2+'px';e.style.visibility=x<side*.6||x>w-side*.6?'hidden':'';(e.firstElementChild as HTMLElement).style.transform=`rotate(${s}rad)`});
+  let big='',small='';
+  const n=S/12;
+  for(let i=Math.floor((u*S-L.mid)/n)-1;;i++){
+    const x=L.mid+i*n-u*S;
+    if(x>w)break;
+    if(x<0||xs.some(v=>Math.abs(v-x)<30*L.k))continue;
+    const b=i%12===0,y=a.y(x),d=`M${x.toFixed(1)} ${(y+3*L.k).toFixed(1)}L${x.toFixed(1)} ${(y+t*(b?.86:.42)).toFixed(1)}`;
+    if(b)big+=d;else small+=d;
+  }
+  line('.md-tick',small);line('.md-tick.big',big);
+  const sun=el.querySelector<HTMLElement>('.md-sun'),sx=w*(.2+.42*u);
+  if(sun){sun.style.left=sx+'px';sun.style.top=a.y(sx)+'px'}
+  const dusk=el.querySelector<HTMLElement>('.md-dusk');if(dusk)dusk.style.opacity=String(.75*u);
+}
+const RIM_MD=22;
+/** 저녁 칸(미리 보기): 약속이 있으면 그 사람, 없으면 밤에 고른다는 안내 */
+function EveHalf({s,L}:{s:GameState;L:Layout}){
+  const v=eveText(s,R),c:PhotoCard={id:'',who:v.id?[v.id]:s.members.map(m=>m.id),room:[],name:v.id?v.sub:v.name,task:'',gain:false,from:0,to:0};
+  return <div class="md-half is-eve" data-half="eve" data-kind={v.id?'meet':'open'}>
+    <Card s={s} c={c} b={L.cards(L.pm,1,0,false,0)[0]!} L={L} on kind="rest" art={cssUrl(eveArt())} vowed={false} choose={()=>{}}/>
+    <p class="md-act" style={{left:L.pm.x+'px'}}><time>{DIAL.slot.eve} {DIAL.time}</time><b>{v.id?v.name:v.sub}</b></p>
   </div>;
 }
 

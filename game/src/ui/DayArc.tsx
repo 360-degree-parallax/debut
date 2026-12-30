@@ -54,6 +54,8 @@ import {
 import './day-arc.css';
 import './day-px.css';
 
+import { DialStage, type DialSlot } from './DayDial';
+import { DIAL, eveArt, eveText } from './day-dial-view';
 type Run = (f: (x: GameState) => unknown) => void;
 const fill = (t: string, v: Record<string, string>): string => t.replace(/\{(\S+?)\}/g, (all, k) => v[k] ?? all);
 const art = T.art as unknown as Record<string, string>;
@@ -442,9 +444,7 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
   const r = s.running!, v = runView(s, R);
   const slot: SlotId = r.order.slot ?? (s.minute >= 720 ? 'pm' : 'am');
   const progress = v?.progress ?? 0;
-  const hour = runHour(s, R, slot, progress), x = tx(hour);
-  const split = slot === 'am' ? 820 : W - 820;
-  const end = tx(Math.min(22, hourOf(slotTime(s, R, 'pm')) + 4));
+  const hour = runHour(s, R, slot, progress);
   const pending = !!pendingCheckIn(s);
   const blocking = openIncidents(s).find((i) => i.blocking) ?? dayStop(s);
   const message = blocking && s.inbox.find((m) => m.incident === blocking.uid);
@@ -460,21 +460,21 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
   }, 0), 0);
   const nameOfSlot = (id: SlotId) => { const p = s.hand?.slots[id]; return showOf(s, id)?.name ?? (p?.type === 'fixed' ? p.label : ''); };
   const name = nameOfSlot(slot) || jobName(r.order);
-  const otherName = nameOfSlot(other) || (otherPlan?.type === 'card' ? cardTitle(s.hand!.cards.find((c) => c.uid === otherPlan.card) ?? { task: s.queue[0]?.task ?? '' } as never) : done.find((c) => c.slot === other)?.title.replace(/^[^·]+· /, '') ?? '');
+  const otherName = nameOfSlot(other) || (otherPlan?.type === 'card' ? cardTitle(s.hand!.cards.find((c) => c.uid === otherPlan.card) ?? { task: s.queue[0]?.task ?? '' } as never) : done.find((c) => c.slot === other)?.title.replace(/^[^·]+· /, '') ?? '') || (slot === 'am' && s.queue[0] ? jobName(s.queue[0]) : '');
   const left = s.minute < r.startedAt ? `${clockOf(r.startedAt / 60)} 시작` : `${durationText(Math.max(0, r.endsAt - s.minute))} 남음`;
   // 앞 칸 결과를 지금 일정의 설명처럼 붙이지 않음(DEC-418: 팬사인회에 음악방송 글이 붙었음)
   const doneText = s.results.filter((c) => c.day === s.day && (c.slot ? c.slot === slot : c.work) && c.text).at(-1)?.text;
   const line = studio?.line ?? (doneText ? doneText.trim().split(/(?<=[.!?])\s/)[0]! : RUN.now);
-  const activeX = slot === 'am' ? 30 : split + 40;
-  const run2 = (['am', 'pm'] as SlotId[]).map((id) => {
-    const f = s.hand?.slots[id];
-    // 지금 일정만 사람이 서고, 다른 칸은 장소 그림
-    const src = id === slot ? taskArt(s, r.order.task, r.order.approach, r.order.members, f?.type === 'fixed') : f?.type === 'fixed' ? placeArt(f.task, f.approach) : roomArt();
-    const a = id === 'am' ? 0 : split, b = id === 'am' ? split : W;
-    const n = src.people?.length ?? 0;
-    // 진행 중인 칸의 글 · 얼굴 줄은 왼쪽이라 사람은 오른쪽에 섬
-    return { id, a, b, src, at: n ? (n === 1 ? stand(1, a + 340, b, 250, true) : stand(n, a + 370, b - 50, 285, false, false)) : undefined };
-  });
+  // 시계 판(DEC-464): 지금 칸이 늘 왼쪽에 크게 서고, 칸이 끝나면 판이 저절로 돌아간다
+  const activeX = 30, cut = 704, j = slot === 'am' ? 0 : 1, eve = eveText(s, R);
+  const artOf = (id: SlotId): Art => { const f = s.hand?.slots[id]; return id === slot ? taskArt(s, r.order.task, r.order.approach, r.order.members, f?.type === 'fixed') : f?.type === 'fixed' ? placeArt(f.task, f.approach) : roomArt(); };
+  const src = artOf(slot), n = src.people?.length ?? 0; // 글 · 얼굴 줄은 왼쪽이라 사람은 오른쪽에 섬
+  const spot = n ? (n === 1 ? stand(1, activeX + 340, cut, 250, true) : stand(n, activeX + 370, cut - 50, 285, false, false)) : undefined;
+  const dial: DialSlot[] = [
+    { j: 0, key: 'am', label: DIAL.slot.am, sky: 'morn', art: artOf('am').img, bare: true, name: '' },
+    { j: 1, key: 'pm', label: DIAL.slot.pm, sky: 'noon', art: artOf('pm').img, bare: j === 1 || !otherName, time: slotTime(s, R, 'pm'), name: otherName },
+    { j: 2, key: 'eve', label: DIAL.slot.eve, sky: 'night', night: true, art: cssUrl(eveArt()), time: DIAL.time, name: eve.name, sub: eve.sub },
+  ];
   // 글 묶음은 길 아래에서 시작
   const textY = Math.round(Math.max(172, ay(activeX) + 20));
   const finished = done.some((c) => c.slot === other);
@@ -482,21 +482,17 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
   const rn = head ? ' df df-running' + (pending ? ' is-asking' : '') : '';
   return <MemberScreen.Provider value="home"><div class={'arc sun arc-running' + rn} data-arc="run" data-home="a" data-day={s.day % 7}>
     <div class="arc-canvas">
-      <Back sky={skyOf(hour)} orb={x} ray white={x} mint={[x, end]} cuts={[split]}
-        men={run2.map((v) => v.at && <Men key={v.id} a={v.a} b={v.b} slant={96} list={v.src.people!} at={v.at} />)}>
-        {run2.map((v) => <Panel key={v.id} a={v.a} b={v.b} slant={96} src={v.src} shade={v.id === slot ? 'bot' : 'side'} cls="slide" />)}
-      </Back>
+      <DialStage slots={dial} now={j} max={2} fixed extra={progress * (j ? .3 : .5)} men={spot && <Men key={slot} a={0} b={cut} slant={96} list={src.people!} at={spot} />} />
       {head ?? <Top s={s} />}
       {(urgent.length > 0 || !!half || !!asking) && <div class="arc-news">{!!half && <span class="arc-half" data-half-line role="status">{half}</span>}{asking && <UrgentChip say={asking} open={goRoom} answer={URGENT.urgent.answer} />}{urgent.map((c) => <button type="button" key={c.key} class={`arc-note k-${c.kind}`} data-chip={c.kind} onClick={c.open}>{c.label}</button>)}</div>}
       {!head && <Menu />}
-      {otherName && <p class={`arc-next ${other}`} style={at(slot === 'am' ? 846 : 30, finished ? 200 : 232)}><time>{slotTime(s, R, other)}</time><b>{otherName}</b>
-        {got && <span class="got">{got.label} <em>{got.value}</em></span>}</p>}
       <div class="arc-now" style={at(activeX, textY)}>
         <Title x={0} y={0} time={clockOf(hour)} name={name} sub={line} />
         <div class="arc-time">
           <div class="arc-progress" role="progressbar" aria-label={v?.name} aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}><PxCells v={progress} n={16} w={4} /></div>
           <p class="arc-left" role="status">{left}</p>
         </div>
+        {got && <p class="run-got"><span>{DIAL.slot[other]}</span> {got.label} <em>{got.value}</em></p>}
       </div>
       <div class="run-row" style={{ '--x': px(activeX) }}><RunFaces s={s} on={ids} ups={ups} onPick={onPick} /></div>
       {after && <details class="arc-after" style={head ? { right: px(W - 780), top: py(350) } : undefined}><summary class="arc-chip">{T.alerts}</summary><div>{after}</div></details>}

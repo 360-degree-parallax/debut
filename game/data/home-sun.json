@@ -15,5 +15,6 @@
   "popularity": "인기",
   "record": "오늘 기록",
   "stamina": "체력",
+  "todoList": "지금 답할 일",
   "names": {"stamina": "체력", "mental": "멘탈", "motivation": "의욕", "fandom": "팬덤", "popularity": "인기"}
 }

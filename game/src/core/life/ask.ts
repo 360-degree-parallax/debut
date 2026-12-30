@@ -55,13 +55,19 @@ export function sweepAsk(s:State,R:Rules){
   t.status='ignored';t.turn=-1;t.read=true
  }
 }
-export function sendAsk(s:State,R:Rules,kinds:readonly AskKind[]):boolean{
+/** 이미 물었던 약속을 그 멤버 방에 다시 연다(저녁 칸에서 고른 때만). */
+export function askAgain(s:State,id:string,R:Rules):boolean{
+ delete book(s).numbers['askDue'+id]
+ return sendAsk(s,R,['due'],id)
+}
+export function sendAsk(s:State,R:Rules,kinds:readonly AskKind[],only?:string):boolean{
  if(s.phase!=='night'||s.opening?.flow!=='fixed4')return false
  const b=book(s),W=R.worldAsk.when
  for(const kind of kinds){
   // 대표의 질문은 저녁을 쓰지 않는다
   if(kind!=='boss'&&b.personal===s.day)continue
   const next=s.members.filter(m=>{
+   if(only&&m.id!==only)return false
    const room=kind==='boss'?BOSS:m.id
    if(!here(s,m.id)||isClosed(s,room)||!person(m.id)||!open(s,b,m.id,kind,R)||!gate(s,'VOW/'+kind+'-'+m.id)||s.chat?.threads.some(t=>t.room===room&&t.status==='wait'))return false
    // 약속은 정한 날 하나에 한 번만 묻는다(미루면 새 날짜로 한 번 더)

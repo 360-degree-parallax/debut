@@ -19,11 +19,11 @@ import { cssUrl, portraitUrl } from './Face';
 import { MemberScreen, memberBg, memberImg, standing } from './member-art';
 import { FaceCrop } from './DayParts';
 import { StaminaRing } from './stamina-ring';
-import { Back, Men, Panel, bustArt, placeArt, roomArt, type Art } from './DayArc';
-import { stand } from './day-arc-stand';
-import { H, W, ay, px, roadPath, py, skyOf, topLine, tx, dome } from './day-arc-view';
+import { placeArt, roomArt } from './DayArc';
+import { DialStage, type DialSlot } from './DayDial';
+import { DIAL, eveArt, eveText, nextText } from './day-dial-view';
+import { topLine } from './day-arc-view';
 import URGENT from '../../data/home-a.json';
-import { bgOf, bustsOf } from './day-arc-art';
 import { outfitArt } from './wear';
 import { Sheet } from './kit';
 import { requestShell, useShellRequest } from './shell-nav';
@@ -37,17 +37,10 @@ import './day-arc.css';
 import './sun-home.css';
 
 type Run = (f: (x: GameState) => unknown) => void;
-const CUT = 560;
 const DAY = ['월', '화', '수', '목', '금', '토', '일'];
 
-const flat = (src: string, pos = '50% 60%'): Art => ({ img: cssUrl(src), pos, size: 'cover', card: { pos, size: 'cover' } });
-/** 칸 그림: 장소 + 그 일을 하는 멤버(새 그림). place = 장소만. 앞에 선 사람이 그 일에 있으면(같은 사람이 크게 두 번) 장소만. */
-function slotArt(s: GameState, job: Job | undefined, front: string, place = false): Art {
-  if (!job) return roomArt();
-  const ids = job.members.length ? job.members : participants(s, job);
-  const busts = place || ids.includes(front) ? null : bustsOf(ids);
-  return busts ? bustArt(busts, bgOf(job.task, job.approach)) : placeArt(job.task, job.approach);
-}
+/** 칸 그림: 그 일을 하는 장소. */
+const slotArt = (job?: Job): string => (job ? placeArt(job.task, job.approach) : roomArt()).img;
 /** 앞에 설 멤버: 이 화면에서 누른 얼굴이 먼저, 아니면 저장된 고름 · 자동. */
 export function useFront(s: GameState, jobIds: string[]) {
   const [pick, setPick] = useState('');
@@ -64,7 +57,7 @@ function shade(art: string) {
   return Object.fromEntries(Object.entries(v).flatMap(([k, x]) => [['mask' + k, x], ['WebkitMask' + k, x]]));
 }
 
-function Bust({ s, id, pick }: { s: GameState; id: string; pick: () => void }) {
+export function Bust({ s, id, pick }: { s: GameState; id: string; pick?: () => void }) {
   if (id === 'ceo') return <div key={id} class="sun-bust fresh ceo" data-front={id} aria-hidden="true"><img {...ceoImg('chest', 1)} alt="" /></div>;
   const art = outfitArt(id, wornOutfit(s, id));
   const fresh = !!standing(art, 'home')?.fresh;
@@ -75,7 +68,7 @@ function Bust({ s, id, pick }: { s: GameState; id: string; pick: () => void }) {
       {!fresh && <i style={{ '--m': cssUrl(art), ...shade(art) }} />}
     </div>
     {/* 앞에 선 사람의 몸을 누르면 고르기 창 */}
-    <button type="button" class="sun-bust-hit" data-front-open aria-label={`${T.front} 바꾸기`} aria-haspopup="dialog" onClick={pick} />
+    {pick && <button type="button" class="sun-bust-hit" data-front-open aria-label={`${T.front} 바꾸기`} aria-haspopup="dialog" onClick={pick} />}
   </>;
 }
 
@@ -93,7 +86,7 @@ function Bubble({ s, id, goRoom, urgent }: { s: GameState; id: string; goRoom: (
     : <p class="sun-bubble" data-sun-say aria-label={`${name}: ${say.text}`}>{body}</p>;
 }
 
-function Faces({ s, front, onPick }: { s: GameState; front: string; onPick: (id: string) => void }) {
+export function Faces({ s, front, onPick }: { s: GameState; front: string; onPick: (id: string) => void }) {
   return <ul class="sun-faces" aria-label={`멤버 ${T.stamina}`}>{s.members.map((m) => {
     const v = Math.round(m.state.stamina);
     return <li key={m.id}><button type="button" data-face={m.id} class={[m.id === front ? 'on' : '', v < R.studio.lowStamina ? 'low' : ''].join(' ')}
@@ -112,7 +105,7 @@ export function MenuButton({ s }: { s: GameState }) {
     <i /><i /><i /></button>;
 }
 /** 오른쪽 위: 회사 자금 · 가까운 평가까지 · 메뉴. */
-function TopRight({ s, month, children }: { s: GameState; month?: () => void; children?: ComponentChildren }) {
+export function TopRight({ s, month, children }: { s: GameState; month?: () => void; children?: ComponentChildren }) {
   const t = topLine(s, R);
   const day = <><span>{t.head.replace(/까지$/, '')}</span>{t.n && <b>{t.n}</b>}{t.unit && <small>{t.unit}</small>}</>;
   return <div class="sun-top">
@@ -145,7 +138,7 @@ export function useFrontSheet() {
  * 왼쪽 위: 최대 두 줄. 첫 줄 = 요일 + 단계, 둘째 줄 = 프로듀서 말(아침 HOME). 누르면 전체(안내 글 · 오늘 고정 일정 · 프로듀서).
  * D-day는 오른쪽 위에 있어 여기서는 뺌. 
  */
-function Day({ s, info }: { s: GameState; info?: boolean }) {
+export function Day({ s, info }: { s: GameState; info?: boolean }) {
   const [open, setOpen] = useState(false);
   const v = info ? activityView(s, R, F) : null;
   const first = v?.line.split('. ')[0]!.replace(/\.$/, '') ?? '';
@@ -164,14 +157,8 @@ function Day({ s, info }: { s: GameState; info?: boolean }) {
 }
 
 interface Cell { time?: string; name: string; sub?: ComponentChildren; job?: Job }
-function Seq({ cell, side, onClick }: { cell: Cell; side: 'am' | 'pm'; onClick?: () => void }) {
-  const body = <>{cell.time && <time>{cell.time}</time>}<b class={cell.name.length > 6 ? 'long' : ''}>{cell.name}</b>{cell.sub && <span>{cell.sub}</span>}</>;
-  return onClick
-    ? <button type="button" class={`sun-seq ${side}`} data-home-weekly={side === 'am' ? '' : undefined} data-slot={side} onClick={onClick}>{body}</button>
-    : <div class={`sun-seq ${side}`} data-slot={side}>{body}</div>;
-}
 
-export interface SunChip { key: string; kind?: string; label: string; open: () => void }
+export interface SunChip { key: string; kind?: string; label: string; /** 윗줄에 놓는 짧은 이름 */ short?: string; open: () => void }
 export interface SunHomeProps {
   s: GameState; run: Run; slots: SchedSlot[];
   weekly: () => void; month: () => void; goRoom: (room: string) => void;
@@ -185,53 +172,44 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
   const am = slots.find((x) => x.slot === 'am'), pm = slots.find((x) => x.slot === 'pm');
   const ids = slots.flatMap((x) => x.ids);
   const { front, setPick, say } = useFront(s, ids);
-  const hour = s.minute / 60, sun = tx(hour);
+  const hour = s.minute / 60;
   const cell = (x: SchedSlot | undefined, slot: SlotId): Cell => x?.title
     ? { time: x.time, name: x.title, job: x.job, sub: x.job ? growLine(s, R, x.job, slot) : x.focus }
     : { time: x?.time, name: T.empty, sub: T.open };
   const a = cell(am, 'am'), p = cell(pm, 'pm');
   const half = halfAt(s, am?.time);
   // 「이번 주 순위」 · 개인 일정은 알림 한 줄에 함께(왼쪽 위는 두 줄까지만)
-  const right = slotArt(s, p.job, front);
   const v = activityView(s, R, F);
   const mine = v ? personalRows(s, currentDays(s)) : [];
   const board = more === 'rank' ? weekBoard(s, R) : null;
   const items: SunChip[] = [...(say?.ask ? chips.filter((c) => !c.key.startsWith('talk:')) : chips), // 앞에 선 사람이 물으면 톡 칩은 빼고 나머지 수는 LINK 숫자
     ...(v?.phase === 'live' ? [{ key: 'rank', label: STAGE_TEXT.ui.rankOpen, open: () => setMore('rank') }] : []),
     ...(mine.length ? [{ key: 'personal', label: mine[0]! + (mine.length > 1 ? ` 외 ${mine.length - 1}` : ''), open: () => setMore('personal') }] : [])];
-  const line = !!half || items.length > 0;
-  return <MemberScreen.Provider value="home"><section class={`arc sun sun-home ${line ? 'has-line' : ''}`} data-sun="home">
+  // 저녁 칸(DEC-464): 약속이 있으면 그 사람이 들어감. 오후 칸만 남은 날은 오후부터
+  const eve = eveText(s, R), next = nextText(s, R), now = hour >= 12 ? 1 : 0;
+  const dial: DialSlot[] = [
+    { j: 0, key: 'am', label: DIAL.slot.am, sky: hour < 7 ? 'dawn' : 'morn', art: slotArt(a.job), time: a.time, name: a.name, sub: a.sub, onClick: weekly, attrs: { 'data-home-weekly': '', 'data-slot': 'am' } },
+    { j: 1, key: 'pm', label: DIAL.slot.pm, sky: 'noon', art: slotArt(p.job), time: p.time, name: p.name, sub: p.sub, onClick: weekly, attrs: { 'data-slot': 'pm', ...(now ? { 'data-home-weekly': '' } : {}) } },
+    { j: 2, key: 'eve', label: DIAL.slot.eve, sky: 'night', night: true, art: cssUrl(eveArt()), time: DIAL.time, name: eve.name, sub: eve.sub, attrs: { 'data-slot': 'eve' } },
+    { j: 3, key: 'next', label: next.label, sky: 'morn', art: placeArt(next.task, next.approach).img, time: next.time, name: next.name, attrs: { 'data-slot': 'next' } },
+  ];
+  const meet = eve.id && eve.id !== front ? eve.id : '';
+  return <MemberScreen.Provider value="home"><section class={`arc sun sun-home ${items.length ? 'has-chips' : ''}`} data-sun="home">
     <div class="arc-canvas">
-      <Back sky={skyOf(hour)} stars={skyOf(hour) === 'night'} moon={skyOf(hour) === 'night'} orb={sun} ray white={sun} mint={[sun, 900]} node={{ x: CUT, on: true }} cuts={[CUT]}
-        men={right.people && <Men a={CUT} b={W} slant={96} list={right.people} at={stand(right.people.length, CUT, W, 200, false, false)} />}>
-        {/* 왼쪽은 상반신 바로 뒤라 장소 그림만 */}
-        <Panel a={0} b={CUT} slant={96} src={slotArt(s, a.job, front, true)} shade="bot" />
-        <Panel a={CUT} b={W} slant={96} src={right} shade="bot" />
-      </Back>
-      <button type="button" class="sun-hit" style={hit(0, CUT)} tabIndex={-1} aria-hidden="true" onClick={weekly} />
-      <button type="button" class="sun-hit" style={hit(CUT, W)} tabIndex={-1} aria-hidden="true" onClick={weekly} />
-      <Bust s={s} id={front} pick={() => setPickOpen(true)} />
-      <i class={`arc-orb sun-orb o-${skyOf(hour)} ${skyOf(hour) === 'night' ? 'moon' : ''}`} style={{ left: px(sun), top: py(ay(sun)) }} aria-hidden="true" />
+      <DialStage slots={dial} now={now} max={2} piece={!!say && !say.ask} busts={[{ js: meet ? [0, 1, 3] : [0, 1, 2, 3], node: <Bust s={s} id={front} pick={() => setPickOpen(true)} /> }, ...(meet ? [{ js: [2], node: <Bust s={s} id={meet} /> }] : [])]}>
+        {(at) => at === now && <Bubble s={s} id={front} goRoom={goRoom} urgent={say} />}
+      </DialStage>
       <Day s={s} info />
-      <TopRight s={s} month={month} />
-      <Bubble s={s} id={front} goRoom={goRoom} urgent={say} />
-      {say && !say.ask && <svg class="sun-half-piece" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" data-half-piece>
-        <path class="fill" d={roadPath(sun + 26, Math.min(W, sun + 96))} />
-      </svg>}
-      <Seq side="am" cell={a} onClick={weekly} />
-      <Seq side="pm" cell={p} onClick={weekly} />
-      {line && <div class="sun-line">
-        {half && <p class="sun-half" data-half-line role="status">{half}</p>}
-        {items.length > 0 && <div class="sun-chips">
-          <button type="button" data-chip={items[0]!.kind} onClick={items[0]!.open}>{items[0]!.label}　›</button>
-          {items.length > 1 && <button type="button" class="more" data-chip-more onClick={() => setAll(true)}>+{items.length - 1}</button>}
-        </div>}
-      </div>}
+      <TopRight s={s} month={month}>{items.length > 0 && <div class="sun-chips">
+        <button type="button" data-chip={items[0]!.kind} aria-label={items[0]!.label} onClick={items[0]!.open}><span>{items[0]!.short ?? items[0]!.label}</span></button>
+        {items.length > 1 && <button type="button" class="more" data-chip-more aria-label={`${T.todoList} ${items.length}`} onClick={() => setAll(true)}><span>+{items.length - 1}</span></button>}
+      </div>}</TopRight>
+      {half && <p class="sun-half" data-half-line role="status">{half}</p>}
       <Faces s={s} front={front} onPick={setPick} />
       <button type="button" class={'arc-go sun-go'+(label.length>10?' is-long':'')} data-sun-go disabled={disabled} onClick={proceed}>{label}</button>
     </div>
-    {all && <Sheet class="sun-sheet list" label="지금 답할 일" onDismiss={() => setAll(false)}>
-      <header><b>지금 답할 일</b><button type="button" onClick={() => setAll(false)}>닫기</button></header>
+    {all && <Sheet class="sun-sheet list" label={T.todoList} onDismiss={() => setAll(false)}>
+      <header><b>{T.todoList}</b><button type="button" onClick={() => setAll(false)}>닫기</button></header>
       <ul>{items.map((c) => <li key={c.key}><button type="button" data-chip={c.kind} onClick={() => { setAll(false); c.open(); }}>{c.label}　›</button></li>)}</ul>
     </Sheet>}
     {board && <WeekBoard b={board} s={s} close={() => setMore('')} />}
@@ -242,4 +220,3 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
     {pickOpen && <FrontSheet s={s} run={run} close={() => setPickOpen(false)} done={() => setPick('')} />}
   </section></MemberScreen.Provider>;
 }
-const hit = (a: number, b: number): Record<string, string> => { const d = dome(a, b, 96); return { left: d.left, width: d.width, clipPath: d.clip }; };

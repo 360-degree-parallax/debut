@@ -13,8 +13,6 @@
 .wrap.app .sun .sun-ask button.sun-answer[data-chip=talk]{flex:none;min-width:76px;min-height:44px;margin:0;padding:0 16px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main),linear-gradient(#160e2ecc,#160e2ecc);color:#fff;font:var(--px-w-strong) max(15px,calc(18 * var(--u)))/1 var(--px-ui-font);letter-spacing:var(--px-track)}
 .wrap.app .sun .sun-answer:focus-visible{outline:2px solid var(--px-pick-edge);outline-offset:2px}
 .wrap.app .sun .sun-half{color:#ffc4e4;white-space:nowrap}
-.sun-half-piece{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;fill:none}
-.sun-half-piece .fill{stroke:#ffb6dc;stroke-width:3px;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .wrap.app .sun .sun-bust.ceo{filter:none}
 .wrap.app .sun .sun-bust.ceo img{object-fit:fill}
 @media (orientation:landscape) and (max-height:340px){

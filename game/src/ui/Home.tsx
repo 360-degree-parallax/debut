@@ -282,8 +282,8 @@ export function HomeScreen(p: HomeScreenProps) {
     body = <Detail title={HT.detail.brief} onBack={back}><div class="hm-brief-lines">{p.briefing.map((l, i) => <p key={i}>{l}</p>)}</div></Detail>;
   } else if (photo) {
     const weekly=()=>setView({t:'weekly'});
-    const main=p.cameraRequest?{key:'camera',label:'오늘까지 · 팀 소개 영상',open:p.cameraRequest}:
-      hero.kind==='offer'||hero.kind==='incident'?{key:hero.key,kind:hero.kind==='offer'?'card':'incident',label:(hero.kind==='offer'?[hero.title,hero.info,hero.stamp.split(' · ').at(-1)]:[hero.stamp,hero.title]).filter(Boolean).join(' · '),open:openHero}:undefined;
+    const main=p.cameraRequest?{key:'camera',label:'오늘까지 · 팀 소개 영상',short:'소개 영상',open:p.cameraRequest}:
+      hero.kind==='offer'||hero.kind==='incident'?{key:hero.key,kind:hero.kind==='offer'?'card':'incident',short:hero.kind==='offer'?HT.urgent.chipPostMany.replace('{n}','1'):HT.urgent.incidentShort,label:(hero.kind==='offer'?[hero.title,hero.info,hero.stamp.split(' · ').at(-1)]:[hero.stamp,hero.title]).filter(Boolean).join(' · '),open:openHero}:undefined;
     body=<SunHome s={s} slots={slots} weekly={weekly} run={run} goRoom={p.goRoom} month={()=>p.onNote(true)} chips={main?[...chips,main]:chips}
       label={p.cta.label}
       disabled={p.cta.disabled} proceed={p.cta.toWeekly?weekly:p.cta.onClick??weekly}/>;

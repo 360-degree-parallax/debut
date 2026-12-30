@@ -28,6 +28,8 @@ export interface DayFlow{
   cuts:{day:number;title:string;skill:number;popularity:number}[];
   /** 알림으로 이미 내려온 연락 id */
   shown:string[];
+  /** 저녁 칸을 지나 밤으로 넘어감(DEC-464). 선택 칸 */
+  eve?:boolean;
 }
 
 /** 하루씩 진행을 쓰는 날. DEC-237: 자유 편성으로 시작한 판은 1주차도(옛 흐름의 첫 주만 그대로) */

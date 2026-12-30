@@ -45,6 +45,8 @@ import {FridayBye} from './FridayBye';
 import {readAfter,afterTitle} from '../core/after-broadcast';
 import {nightExtra} from '../core/night-rhythm';
 import {eveLink,eveView} from '../core/evening';
+import {eveningOpen} from '../core/life/evening-slot';
+import {EveHome} from './EveHome';
 import {openEvening,tonight} from '../core/studio-events';
 import {requestPulsePost,requestShell,useShellRequest} from './shell-nav';
 import {gateDay} from './PurchaseGate';
@@ -90,19 +92,20 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
   const flow=s.dayFlow?.day===s.day?s.dayFlow:undefined;
   const reason=needsChoice(s,R),blocked=!!reason;
   const stop=openIncidents(s).find(i=>i.blocking)??dayStop(s);
+  const evening=!blocked&&!guide&&!byeActive(s)&&eveningOpen(s,R); // DEC-464 저녁 칸이 먼저
   // 오늘 업무 결과는 이 화면에서 본 것으로 둠
   useLayoutEffect(()=>{if(s.results.some(c=>c.work&&!c.work.viewed&&c.day<=s.day))run(x=>{for(const c of x.results)if(c.work&&c.day<=x.day)c.work.viewed=true})},[s.day]);
   useEffect(()=>{setTalk('');setToast(undefined);setWeek(false);setExtra('');setReview('');setAnswer('');setBoard(false)},[s.day]);
   // 알림은 장면이 자리 잡은 뒤 한 건씩. 대화 · 선택 · 전화 중에는 멈춤.
   useEffect(()=>{
-    if(talk||week||extra||answer||blocked||byeActive(s))return;
+    if(talk||week||extra||answer||blocked||evening||byeActive(s))return;
     if(toast){const t=setTimeout(()=>setToast(undefined),R.weekDaily.toastMs);return ()=>clearTimeout(t)}
     const next=nextToast(s,R);
     if(!next)return;
     const wait=s.dayFlow!.shown.length?R.weekDaily.toastGapMs:R.weekDaily.toastDelayMs;
     const t=setTimeout(()=>{setToast(next);run(x=>markToast(x,next.ids))},wait);
     return ()=>clearTimeout(t);
-  },[s.day,toast,talk,week,extra,answer,blocked,s.chat?.threads.length]);
+  },[s.day,toast,talk,week,extra,answer,blocked,evening,s.chat?.threads.length]);
   if(week)return <WeekView s={s} run={run} back={()=>setWeek(false)}/>;
   // DEC-210: 호흡이 가득 찬 날은 그날 결과 위에 한 번
   const full=duoFullToday(s)[0];
@@ -141,6 +144,7 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
     gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;finishBye(x);rememberShoot(x);if(dailyWeek(x))act.week.next(x,from,d=>tryStartDay(d),{morning:true});else act.endDay(x)});
   }
   if(byeActive(s)&&!blocked)return <FridayBye s={s} run={run} go={leave}/>;
+  if(evening&&!talk&&!answer)return <EveHome s={s} run={run} goRoom={openRoom}/>;
   const arc=!friday&&companyDay(s); // DEC-228: 회사 일정이 있던 날의 밤. 구성은 다른 날과 같음(DEC-272)
   const rank=arc?rankToday(s):null;
   const fill=(t:string,n:number)=>t.replace('{n}',String(n));

@@ -1,0 +1,51 @@
+/* 시계 판(DEC-464). 자리는 DayDial.tsx가 정하고 여기는 생김새만. 가로 전용 */
+.wrap.app .dd{position:absolute;inset:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.dd[data-turning]{cursor:grabbing}
+.dd-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.dd-scene>:is(.dd-sky,.dd-stars,.dd-shade,.dd-wedge),.dd-svg,.dd-dim{position:absolute;inset:0}
+.dd-sky.sky-dawn{background:linear-gradient(90deg,#ff9d7c,#e8789a 20%,#8f58c0 46%,#4a3596 74%,#2a1c60)}
+.dd-sky.sky-morn{background:linear-gradient(90deg,#e58a9a,#f2b48c 24%,#8f78dc 72%,#6a56b8)}
+.dd-sky.sky-noon{background:linear-gradient(90deg,#d9869c,#f4c49a 24%,#a88ce6 72%,#7a64cc)}
+.dd-sky.sky-dusk{background:linear-gradient(90deg,#3a2a80,#5a3d9c 34%,#b4629c 66%,#f09a86 90%)}
+.dd-sky.sky-night{background:linear-gradient(90deg,#1a1240,#2a1c60 24%,#3d2a80 72%,#5a3d9c)}
+.dd-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
+.dd-wedge{background:#120c24}
+.dd-pic{position:absolute;left:0;top:0;width:77.8%;height:98.5%;background-position:50% 50%;background-size:cover;will-change:transform}
+.dd-wedge.night::after{content:'';position:absolute;inset:0;background:#3f37a6;mix-blend-mode:multiply;opacity:.93}
+.dd-dim{z-index:1;background:#120c24}
+.dd-shade{background:radial-gradient(ellipse 24% 32% at 43% 52%,#120c2494,transparent),linear-gradient(#120c2466,transparent 20%,#120c2400 36%,#120c2447 62%,#120c24eb)}
+.dd-svg{width:100%;height:100%;overflow:hidden}
+.dd-svg path{fill:none;stroke:#fff;vector-effect:non-scaling-stroke}
+.dd-svg .dd-rim{fill:#1c1142;fill-opacity:.78;stroke:none}
+.dd-svg .dd-seam{stroke-width:1.8px}
+.dd-svg .dd-inner{stroke-width:1.2px;stroke-opacity:.55}
+.dd-svg .dd-ticks{stroke-width:1.3px;stroke-opacity:.55}
+.dd-svg .dd-ticks.big{stroke-width:2px;stroke-opacity:.95}
+.dd-svg .dd-outer{stroke-width:1.4px;stroke-opacity:.45}
+.dd-svg .dd-done{stroke:var(--fl-mint);stroke-width:2px}
+.wrap.app .dd .arc-orb{z-index:8;transition:none}
+.dd-bust{position:absolute;inset:0;z-index:7;pointer-events:none}
+.dd-bust button{pointer-events:auto}
+.dd-svg .dd-piece{stroke:#ffb6dc;stroke-width:3px;stroke-linecap:round}
+/* 눈금 띠의 칸 이름 */
+.wrap.app .arc .dd-name{position:absolute;z-index:9;display:grid;place-items:center;min-width:52px;height:44px;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;translate:-50% -50%;color:#fff;font-family:var(--font-ko);font-size:max(16px,calc(22 * var(--u,1px)));font-weight:800;line-height:1;white-space:nowrap;text-shadow:0 1px 4px #120c24}
+.wrap.app .arc p.dd-name{pointer-events:none}
+.wrap.app .arc .dd-name.on{color:var(--fl-mint)}
+.dd-name span{display:flex;align-items:center;gap:3px}
+.dd-name i{font-style:normal;font-size:1.05em;line-height:.8;translate:0 -1px}
+/* 칸 글 */
+.wrap.app .sun .dd .sun-seq.dd-seq.dd-seq.dd-seq{left:0;top:0;transform-origin:0 0;transition:none;max-width:33.3%;will-change:transform}
+.wrap.app .sun .dd .sun-seq.dd-seq.dd-seq.dd-seq:not(.on){max-width:28.5%}
+.wrap.app .sun .dd .sun-seq.dd-seq.dd-seq.dd-seq span{max-width:none;white-space:normal;overflow:visible}
+/* 일정 전 30분 한 줄: 판 밖 왼쪽 윗줄 아래(칸 글 · 경계선과 겹치지 않음) */
+.wrap.app .sun .sun-half{position:absolute;z-index:11;left:max(7.25%,var(--game-left,0px));top:13%;text-align:left}
+/* 답할 일 · 제안: 판 밖 윗줄 */
+.wrap.app .sun .sun-top .sun-chips{gap:2px}
+.wrap.app .sun .sun-top .sun-chips button{padding:0 8px}
+/* 진행: 끝난 칸에서 얻은 것 */
+.wrap.app .arc .run-got{margin:4px 0 0;font-size:max(14px,calc(17*var(--u)));font-weight:700;text-shadow:0 1px 8px #120c24;white-space:nowrap}
+.run-got span{color:#cdbfe8}.run-got em{font-style:normal;color:var(--fl-mint)}
+/* 저녁: 시작 단추 위의 조용한 단추 */
+.wrap.app .sun .eve-skip:not(.main){position:absolute;z-index:11;right:max(7.2%,var(--game-right,0px));bottom:26.5%;min-width:88px;height:44px;margin:0;padding:0 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-size:max(14px,calc(17*var(--u)));font-weight:700;text-shadow:0 1px 8px #120c24}
+.wrap.app .sun .sun-top .sun-chips button.more{min-width:44px}
+.wrap.app .sun .dd .sun-bust-hit{left:3%;width:25.5%}
