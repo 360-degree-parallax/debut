@@ -284,7 +284,8 @@ try {
     assert.ok((await titles()).includes('기간 이야기') && !(await titles()).includes('조건 붙은 메인')); assert.ok(!(await listed('조건 붙은 메인')));
     assert.equal(await p.locator('.items button .tag:not(.br-period):not(.k-지표)').count(), 0);
     await shot('lane-filter');
-    await only.selectOption({ label: '조건' }); assert.ok((await titles()).includes('언젠가 이야기') && !(await titles()).includes('기간 이야기')); assert.ok(!(await listed('기간 이야기')));
+    // 조건 장면이 첫 화면보다 많을 때에도 검색으로 포함과 제외를 모두 확인한다.
+    await only.selectOption({ label: '조건' }); assert.ok(await listed('언젠가 이야기')); assert.ok(!(await titles()).includes('기간 이야기')); assert.ok(!(await listed('기간 이야기')));
     await only.selectOption({ label: '메인' }); assert.ok((await titles()).includes('조건 붙은 메인') && !(await titles()).includes('언젠가 이야기')); assert.ok(!(await listed('언젠가 이야기')));
 
     // 본편 맵: 기간은 걸치는 주마다, 기한 없는 조건은 한 곳에. 시간표에는 메인만
@@ -292,7 +293,12 @@ try {
     await p.evaluate(() => { TOOL.toMap('본편'); for (const k of ['본편|2주', '본편|3주', '본편|조건이 맞는 날']) TOOL.ui.open.add(k); TOOL.go('e.m'); });
     await p.keyboard.press('Escape');
     const faint = await p.evaluate(() => [...TOOL.nodes.values()].filter((n) => n.faint && n.t === 'ev').map((n) => n.k));
-    assert.deepEqual(faint.sort(), ['본편|2주|~>e.p', '본편|3주|~>e.p', '본편|조건이 맞는 날>e.c']);
+    const placements = JSON.parse(readFileSync(new URL('../data/event-days.json', import.meta.url), 'utf8')).scenes;
+    const conditional = Object.keys(placements).filter(id => id.startsWith('e.') && placements[id].day === undefined);
+    assert.deepEqual(faint.sort(), ['본편|2주|~>e.p', '본편|3주|~>e.p', '본편|조건이 맞는 날>e.c',
+      ...conditional.map(id => '본편|조건이 맞는 날>' + id)].sort());
+    // 아래 좌표 드래그는 고정된 세로 길이의 테스트 맵에서 검사한다.
+    const dragFixture = Object.fromEntries(conditional.map(id => [id, null]));
     await p.evaluate(() => TOOL.go('e.p')); // 다른 맵의 것은 그 맵으로
     assert.equal(await p.evaluate(() => TOOL.ui.map), 'm.t');
     await p.evaluate(() => TOOL.toMap('본편', '2주'));
@@ -300,7 +306,7 @@ try {
     assert.equal(await p.evaluate(() => TOOL.ui.map + ' ' + TOOL.ui.sel), 'm.t e.p');
 
     // 본편에 놓아 둔 기간 이벤트도 흐린 가지. 끌어서 옮겨도 기간 길이는 지킨다
-    await seed({ 'e.p': one('기간 이야기') }, { 'e.p': { map: '본편', lane: '2주', sub: '화', order: 10, day: 8, until: 11, spot: 'night' } });
+    await seed({ ...dragFixture, 'e.p': one('기간 이야기') }, { ...dragFixture, 'e.p': { map: '본편', lane: '2주', sub: '화', order: 10, day: 8, until: 11, spot: 'night' } });
     await p.evaluate(() => TOOL.go('e.p'));
     assert.equal(await p.locator('.n.ev.faint.sel').count(), 1);
     assert.equal(await p.locator('.n.ev.sel:not(.faint)').count(), 0);
@@ -314,7 +320,7 @@ try {
     assert.deepEqual([(await day()).day, (await day()).until, (await day()).sub], [9, 12, '수']);
     await p.keyboard.press('Control+z'); assert.deepEqual([(await day()).day, (await day()).until], [8, 11]);
     // 날이 없는(조건) 이벤트를 시간표에 놓으면 메인이 된다
-    await seed({ 'e.p': one('언젠가 이야기') }, { 'e.p': at });
+    await seed({ ...dragFixture, 'e.p': one('언젠가 이야기') }, { ...dragFixture, 'e.p': at });
     await p.evaluate(() => { TOOL.toMap('본편'); for (const k of ['본편|2주', '본편|조건이 맞는 날']) TOOL.ui.open.add(k); TOOL.toMap('본편'); for (const k of ['본편|2주', '본편|조건이 맞는 날']) TOOL.ui.open.add(k); TOOL.setView('list'); TOOL.setView('map'); TOOL.fit(1, .55); }); await p.mouse.move(700, 400); await p.mouse.wheel(0, 240);
     const card = await p.locator('.n.ev.faint', { hasText: '언젠가 이야기' }).first().boundingBox(), slot2 = await p.evaluate(() => { const n = [...TOOL.nodes.values()].find((x) => x.t === 'add' && x.at.lane === '2주' && x.at.sub === '수'), b = n.el.getBoundingClientRect(); return { x: b.x, y: b.y }; });
     await p.mouse.move(card.x + 30, card.y + 15); await p.mouse.down(); await p.mouse.move(card.x + 30, card.y + 30, { steps: 3 }); await p.mouse.move(slot2.x + 20, slot2.y - 6, { steps: 10 });
@@ -380,7 +386,10 @@ try {
     await chip('배치 유형', '독립형'); await p.getByLabel('세부', { exact: true }).selectOption({ label: '기간' }); assert.ok(await listed('기간 이야기')); assert.ok(!(await listed('앞 이야기')));
     await chip('배치 유형', '고정형'); assert.ok(!(await listed('기간 이야기')));
     await chip('배치 유형', '전체'); await p.getByLabel('세부', { exact: true }).selectOption('');
-    assert.ok(await p.locator('.items .place').count());
+    // 독립형은 배지를 숨긴다. 가상 목록에 고정형을 불러와 실제 배지를 검사한다.
+    await chip('배치 유형', '고정형');
+    assert.ok(await p.locator('.items .place.p-fixed').count());
+    await chip('배치 유형', '전체');
     // 저장에 실패하면 옮긴 것이 모두 원래대로
     const before = JSON.stringify(await mine());
     const out = await p.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('full'); }; try { return TOOL.moveEvents(['e.a', 'e.p'], (v, r) => ({ day: r.day + 7 })); } finally { Storage.prototype.setItem = set; } });

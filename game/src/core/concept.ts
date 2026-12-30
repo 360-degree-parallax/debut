@@ -394,7 +394,7 @@ export function conceptMeetingView(st: GameState): ConceptMeetingView | null {
     titles: CONCEPT_DATA.titles.map((x) => ({ ...x })),
     lines: [...mt.lines],
     chosen: mt.chosen ? nameOfConcept(mt.chosen) : null,
-    selfSongs: bSideCandidates(st).map((x) => x.text),
+    selfSongs: [...(st.six?.song?.sold === false ? ['진태건 〈잔상〉 · 네 명이 녹음한 데모'] : []), ...bSideCandidates(st).map((x) => x.text)],
   };
 }
 

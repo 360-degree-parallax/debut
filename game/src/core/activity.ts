@@ -1,3 +1,4 @@
+import { faceVisit } from './six-stories';
 import { rivalLevel } from './member-level';
 import { note } from './story-mark';
 import { adjustment } from './recovery';
@@ -533,6 +534,7 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
   if (appr.id === 'greet') coreV += 0.25;
   if (appr.id === 'avoid') coreV -= 0.1;
   if (coreV) for (const m of st.members) addCore(m.id, coreV * (1 + m.skills.comm * FN.commCore));
+  if (meta.fansign && appr.id === 'face') faceVisit(st);
   if (meta.fansign) { st.processed.push('fansign:ran:' + st.day); a.fansigns++; for (const m of st.members) { const k = a.marks[m.id]; if (k) k.fansign++; } }
   if (meta.stage) {
     const sched = a.sched[st.day];
@@ -571,12 +573,14 @@ export function weekRanking(st: GameState, a: ActivityState, week: number, R: Ru
   const list: RankEntry[] = [{ level, id: 'us', name: st.group.name, score: ours, us: true }];
   const n = Math.max(0, a.cycle - 1);
   for (const r of ACT_DATA.rivals) {
-    const on = rng.next() < K.rivalComebackChance;
+    const sale = st.six?.song;
+    const single = r.id === 'r1' && sale?.sold && sale.cycle === a.cycle;
+    const on = rng.next() < K.rivalComebackChance || single;
     // 스스로 움직이는 팀은 자기 활동 주기를 쓰고, 나머지 팀과 옛 저장의 첫 밤 전에는 이전 식
     const own = rivalScore(st, r, ACT_DATA.novaGroup.grow, K.rivalOffFactor, Math.min(st.day, to - 1), R);
     const s = (own ?? (r.base + r.grow * n) * (on ? 1 : K.rivalOffFactor)) * (1 - K.rivalSpread + 2 * K.rivalSpread * rng.next());
     const opponent=rivalLevel(st,0);
-    list.push({ id: r.id, name: r.name, level:opponent, score:s*rivalFactor(opponent), us:false });
+    list.push({ id: r.id, name: single ? r.name + ' 〈잔상〉' : r.name, level:opponent, score:s*rivalFactor(opponent), us:false });
   }
   if (st.day >= a.nova.debut) {
     const N = ACT_DATA.novaGroup;
@@ -619,6 +623,13 @@ function runRanking(st: GameState, a: ActivityState, week: number, R: Rules): We
     winReward(st, R, res.first, `${a.cycle}.${week}`);
   }
   a.ranks.push(res);
+  const sale = st.six?.song;
+  if (sale?.sold && !sale.result && sale.cycle === a.cycle && res.nominee &&
+      list.slice(0,3).some(x => x.id === 'r1')) {
+    sale.result = res.win ? '우리 이름이 불리자 진태건이 마이크를 들고 뛰어나갔다. 앙코르 첫 소절은 진태건 파트였다.'
+      : list[0]?.id === 'r1' ? '벨로시티가 상을 받았다. 수상 소감에 진태건 이름이 나오자 옆에 있던 애들이 일제히 진태건 등을 두드렸다.'
+      : '1위는 ' + list[0]!.name + '였다. 진태건이 벨로시티 멤버들이랑 같이 모니터를 보다가 박수를 쳤다.';
+  }
   if (res.win) syncTrophies(st, R); // 27 트로피: 실제 1위만 보관(기록만, 다른 값 안 바뀜)
   a.stats.bestRank = a.stats.bestRank === null ? rank : Math.min(a.stats.bestRank, rank);
   if (nominee) { a.stats.nominees++; a.year.nominee++; }

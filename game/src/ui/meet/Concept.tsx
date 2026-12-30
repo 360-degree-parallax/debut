@@ -1,3 +1,4 @@
+import { background } from '../backgrounds';
 // 컴백 콘셉트 회의(DEC-218): ① 센터(노래 줄) → ② 콘셉트(시안 YA3x, 뜻이 갈리면 YB3x) → 제작 예산 + 품의 도장 → ③ 타이틀(사선) → ④ 결과 · 공개 일정.
 // 숨김 값(결재 확률 · 신임 · 대표 성향 · 맞음)은 쓰지 않음.
 import { useState } from 'preact/hooks';
@@ -31,7 +32,7 @@ const POSTER = ROOM.art.poster as Record<string, { who?: string[]; bg: string }>
 /** 대사 앞 이름표가 겹친 옛 글 정리(대표: 대표: …) */
 const say = (l: string) => l.replace(/^(대표: )+/, '대표: ');
 const color = (id: string) => memberColor(id)?.bg ?? '#b794ff';
-const office = (veil: string) => `${veil}, ${art(ROOM.art.office)} 70% 50% / cover`;
+const office = (veil: string) => `${veil}, ${art(background('BG13-01'))} 70% 50% / cover`;
 const labels = { theme: '테마', visual: '이미지', sound: '음악' };
 const choices = { theme: themes, visual: visuals.map((v) => v.visual), sound: Object.keys(sounds) };
 /** 고른 콘셉트 포스터의 사람들 */

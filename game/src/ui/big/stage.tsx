@@ -1,3 +1,4 @@
+import { background } from '../backgrounds';
 // 콘서트 · 운동 대회(DEC-299)가 함께 쓰는 조각. 판 1040×480(stage.css): x · y · w = 시안 px.
 import type { ComponentChildren, CSSProperties, JSX } from 'preact';
 import { portraitUrl } from '../Face';
@@ -7,7 +8,7 @@ import { at, color, fs } from './BigStage';
 import { bust } from './art';
 import './stage.css';
 
-export const STAGE = 'art/story/rival_debut.webp', TRACK = 'art/story/header-T02.webp';
+export const STAGE = 'art/story/rival_debut.webp', TRACK = background('BG47-01');
 /** 새 반신 그림(1024×1536)의 눈 사이 자리. 자를 때 기준. */
 const EYE: Record<string, [number, number]> = { T01: [512, 318], T02: [540, 270], T03: [522, 312], T20: [476, 304] };
 const half = (id: string) => { const p = halfFile(id, 'base', 'A0'); return portraitUrl(hasArt(p) ? p : bust(id)); };
