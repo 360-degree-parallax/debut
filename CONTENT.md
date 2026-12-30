@@ -2,7 +2,7 @@
 
 2026-12-29 · Codex · `codex/pair-84-approved` · 병합 시 팀원 관계 공통 84편 중 확정 4 → 84, 초안 80 → 0. 지문 191줄, 대사 187줄 × 두 말투. 전용 40편은 그대로 유지. 같은 두 사람에게 같은 공통 장면은 한 번만 기록하며 새로운 보상은 없다. 276쌍 × 네 관계는 조합 검증 범위이며 플레이 발생량이 아니다.
 
-2026-12-30 · Claude · `claude/shared-memory-2` · #PR2 · 병합될 때 적용. 약속 · 비밀 · 개인 목표의 LINK 글 초안 세 파일(`world-ask` · `world-memo` · `world-story`)을 더함. 이벤트맵에 LINK 36개가 새로 보임. 잠긴 원고와 이벤트 자료는 바꾸지 않음. 기존 집계 유지.
+2026-12-30 · Claude · `claude/shared-memory-2` · [#520](https://github.com/360-degree-parallax/debut/pull/520) · 병합될 때 적용. 약속 · 비밀 · 개인 목표의 LINK 글 초안 세 파일(`world-ask` · `world-memo` · `world-story`)을 더함. 이벤트맵에 LINK 36개가 새로 보임. 잠긴 원고와 이벤트 자료는 바꾸지 않음. 기존 집계 유지.
 
 2026-12-30 · Claude · `claude/team-recovery-1` · [#518](https://github.com/360-degree-parallax/debut/pull/518) · 병합될 때 적용. 고민 상담 · 되풀이된 불참 · 실패 뒤 회복의 글 초안을 `game/data/team-care.json`에 더함. 잠긴 원고와 이벤트 자료는 바꾸지 않음. 새 저장에서는 `life.json`의 떠나는 글이 나오지 않고 옛 다섯 명 저장에서만 나온다. 기존 집계 유지.
 
