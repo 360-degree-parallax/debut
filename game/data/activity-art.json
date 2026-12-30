@@ -84,6 +84,8 @@
     { "code": "D11", "task": "slot_film" },
     { "code": "D12", "task": "slot_letter" },
     { "code": "D03", "task": "slot_fit" },
-    { "code": "D10", "task": "slot_demo" }
+    { "code": "D10", "task": "slot_demo" },
+    { "code": "D05", "task": "slot_meal" },
+    { "code": "D07", "task": "slot_listen" }
   ]
 }
