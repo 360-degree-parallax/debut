@@ -260,6 +260,8 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   // 새로 고른 그림 6장(DEC-460)
   [practice('T01-dance09-bad')]: .50, [practice('T01-dance10-bad')]: .32, [practice('T02-dance04-good')]: .42, [practice('T03-team-mid')]: .42,
   [practice('T03-vocal05-bad')]: .35, [practice('T20-rap03-bad')]: .40,
+  // 새로 고른 그림 1장(DEC-462)
+  [practice('T02-dance07-bad')]: .55,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
