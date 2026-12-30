@@ -113,3 +113,18 @@ describe('여러 사람', () => {
   });
   it('스무 명 모두 상반신 그림과 얼굴 자리가 있다', () => { for (const [id, x] of Object.entries(OUTSIDE)) { expect(hasArt(guestHalf(id)!), id).toBe(true); const [cx, top, chin] = x.face as [number, number, number]; expect(cx > 300 && cx < 740 && top < chin && chin < 520, id).toBe(true); } });
 });
+
+// 갈림길과 팀 밖 사람들의 답은 어느 것을 골라도 상대(멤버 · 팀 · 돈) 쪽 수치와 매니저 능력치가 함께 움직인다(DEC-476)
+it('모든 답에 상대 수치와 매니저 능력치가 붙어 있다', () => {
+  const lanes = ['갈림길', '팀 밖 사람들'], from = Object.entries(days.scenes).filter(([, r]) => lanes.includes((r as { lane?: string }).lane ?? '')).map(([id]) => id);
+  const all = new Set(from), bare: string[] = [];
+  for (const id of all) for (const c of DB.events[id]?.cmds ?? []) {
+    if (c.c === 'if') for (const a of c.arms) if (a.go) all.add(a.go);
+    if (c.c === 'ask') for (const o of c.opts) {
+      if (o.go) all.add(o.go);
+      const fx = o.fx ?? [];
+      if (!fx.some((f) => f.who === 'manager') || !fx.some((f) => f.who !== 'manager')) bare.push(`${id} ${o.id}`);
+    }
+  }
+  expect(all.size).toBeGreaterThan(60); expect(bare).toEqual([]);
+});
