@@ -1,5 +1,6 @@
 // 한 판을 끝까지 돌리며 플레이어에게 닿은 것을 한 번씩만 적는다.
-import { SEEDS, TIRED, WAYS } from './ways.mjs';
+import { ANY as WAYS, SEEDS, TIRED } from './ways.mjs';
+import { ears } from './ears.mjs';
 
 export const DAYS = 756;
 /** 접점 갈래. 순서가 곧 표의 열이다 */
@@ -79,19 +80,21 @@ const size = (lines) => lines.reduce((n, l) => n + (l.text?.length ?? 0), 0);
 
 /**
  * catalog: 이벤트 id → { area, kind }(이벤트 맵이 나눈 갈래). 메인 시나리오는 적되 main으로 따로 둔다.
- * 돌려주는 rows 한 줄 = [날, 분, 갈래, 글 열쇠, 멤버들, 줄 수, 글자 수, 답(0 없음 · 1 안 답함 · 2 답함), 끝(0·1), 반복(0·1), 메인(0·1), 방]
+ * 돌려주는 rows 한 줄 = [날, 분, 갈래, 글 열쇠, 멤버들, 줄 수, 글자 수, 답(0 없음 · 1 안 답함 · 2 답함), 끝(0·1), 반복(0·1), 메인(0·1), 방, 엶(0·1 · null 자동 플레이가 그 화면을 열지 않아 모름)]
  * hits = 게임이 남긴 이벤트 흔적 { id: [나온 날 수, 처음 날, 마지막 날] }
  */
-export function run(M, P, catalog, way, seed, until = DAYS, { record = true } = {}) {
+export function run(M, P, catalog, way, seed, until = DAYS, { record = true, marks = null } = {}) {
   M = { ...M, WAY: guide };
   const game = P.newGame(M, seed, 'rand'); game.d.way = way; game.d.seed = seed;
-  const found = new Map(), used = new Set(), start = Date.now(), days = []; const hits = {}; let noted = [], last = '', debut = null, left = [];
+  const found = new Map(), used = new Set(), start = Date.now(), days = []; const hits = {}; let noted = [], last = '', heardAt = '', debut = null, left = [];
   const put = (id, make) => { let x = found.get(id); if (!x) { x = make(); if (!x) return null; x.again = used.has(x.key) ? 1 : 0; used.add(x.key); found.set(id, x); } return x; };
+  const heard = record && marks ? ears(marks) : null; // 게임이 본 기록을 안 남기는 원고는 저장에 남은 글로 찾는다
   const say = (text) => '#' + hash(text.replace(NAMES, '○')).toString(36); // 이름만 바뀐 글은 같은 글로 본다
   const see = (s) => {
     const now = s.day * 1440 + s.minute, sig = s.day + s.phase + s.minute;
     if (sig !== last) { last = sig; M.SER.retainSeries(s); M.RUN.deliverEvents(s, M.G.R); M.QUEUE.syncContacts(s); }
     if (!record) return;
+    if (heard && sig !== heardAt) { heardAt = sig; heard.listen(s, now); }
     for (const t of s.chat?.threads ?? []) {
       if (t.room === 'junk' || t.heldForReply || t.kind === 'call' || t.at > now || t.tpl.startsWith('first-')) continue;
       const ask = t.status === 'wait' || t.chosen.length > 0 || !!t.vars.casual && Math.floor(t.at / 1440) === s.day && !!M.CASUAL.casualOptions(s, t.room)?.some((o) => o.thread === t.id);
@@ -100,21 +103,21 @@ export function run(M, P, catalog, way, seed, until = DAYS, { record = true } = 
         const room = t.room === 'group' ? GROUP : !TEAM.has(t.room) || WORKY.test(head) || /^(FOLLOW|URGENT|EVE|WORK|STUDIO|CARE|STATUS)\//.test(k ?? '') || /-end$|-again$/.test(k ?? '') || /:(activity|aside|evening)/.test(t.id) ? WORK : SOLO;
         return { day: Math.floor(t.at / 1440), min: t.at % 1440, ch: room, key: k ?? say(t.tpl + (t.lines[0]?.text ?? '')), who: t.room === 'group' ? [...new Set(t.members)] : TEAM.has(t.room) ? [t.room] : t.members.filter((m) => TEAM.has(m)), main: area === '본편' ? 1 : 0, room: t.room };
       });
-      if (x) { x.n = t.lines.length; x.c = size(t.lines); x.ask = t.chosen.length ? 2 : ask || x.ask ? 1 : 0; x.done = t.status === 'wait' ? 0 : 1; }
+      if (x) { x.n = t.lines.length; x.c = size(t.lines); x.ask = t.chosen.length ? 2 : ask || x.ask ? 1 : 0; x.done = t.status === 'wait' ? 0 : 1; x.open = t.read || t.chosen.length ? 1 : 0; }
     }
     const c = s.chat?.call;
-    if (c && !c.waitingForLink && c.at <= now) { const x = put('c:' + c.id, () => ({ day: Math.floor(c.at / 1440), min: c.at % 1440, ch: CALL, key: 'CALL/' + c.script, who: [c.member], n: 0, c: 0, ask: 1, main: 0, room: c.member })); x.done = c.status === 'done' ? 1 : 0; if (c.status === 'done' || c.status === 'live') x.ask = 2; }
+    if (c && !c.waitingForLink && c.at <= now) { const x = put('c:' + c.id, () => ({ day: Math.floor(c.at / 1440), min: c.at % 1440, ch: CALL, key: 'CALL/' + c.script, who: [c.member], n: 0, c: 0, ask: 1, main: 0, room: c.member })); x.done = c.status === 'done' ? 1 : 0; x.open = c.status === 'done' || c.status === 'live' ? 1 : x.open ?? 0; if (x.open) x.ask = 2; }
     for (const p of s.feed?.posts ?? []) {
       if (p.kind === 'official' || p.at > now) continue;
       put('p:' + p.id, () => ({ day: Math.floor(p.at / 1440), min: p.at % 1440, ch: p.kind === 'member' ? MEMBER : FAN, key: p.personalId ? 'PP/' + p.personalId : say(p.text), who: TEAM.has(p.author) ? [p.author] : [], n: 1 + p.lines.length, c: p.text.length + p.lines.join('').length, ask: 0, done: 1, main: 0, room: p.author }));
     }
     for (const b of s.feed?.buzz ?? []) if (b.at <= now) put('b:' + b.id, () => ({ day: Math.floor(b.at / 1440), min: b.at % 1440, ch: FAN, key: say(b.template ?? b.title), who: [], n: 1, c: b.title.length + (b.excerpt?.join('').length ?? 0), ask: 0, done: 1, main: 0, room: 'buzz' }));
-    for (const i of s.incidents) { const x = put('i:' + i.uid, () => { const k = M.MARK.incKey(i)[0]; return { day: i.day, min: i.minute ?? 0, ch: URGENT, key: k, who: i.members.filter((m) => TEAM.has(m)), n: 0, c: 0, ask: 1, main: catalog[k]?.area === '본편' ? 1 : 0, room: '' }; }); x.ask = i.chosen ? 2 : 1; x.done = i.status === 'open' ? 0 : 1; }
-    for (const [id, r] of Object.entries(s.series ?? {})) { const x = put('s:' + id, () => ({ day: r.unlocked ?? r.day, min: s.minute, ch: SCENE, key: 'SERIES/' + id, who: catalog['SERIES/' + id]?.who ?? [], n: 0, c: 0, ask: 0, main: 0, room: '' })); x.done = r.done ? 1 : 0; if (r.choice !== undefined) x.ask = 2; }
+    for (const i of s.incidents) { const x = put('i:' + i.uid, () => { const k = M.MARK.incKey(i)[0]; return { day: i.day, min: i.minute ?? 0, ch: URGENT, key: k, who: i.members.filter((m) => TEAM.has(m)), n: 0, c: 0, ask: 1, main: catalog[k]?.area === '본편' ? 1 : 0, room: '' }; }); x.ask = i.chosen ? 2 : 1; x.done = i.status === 'open' ? 0 : 1; x.open = i.chosen ? 1 : 0; }
+    for (const [id, r] of Object.entries(s.series ?? {})) { const x = put('s:' + id, () => ({ day: r.unlocked ?? r.day, min: s.minute, ch: SCENE, key: 'SERIES/' + id, who: catalog['SERIES/' + id]?.who ?? [], n: 0, c: 0, ask: 0, main: 0, room: '' })); x.done = x.open = r.done ? 1 : 0; if (r.choice !== undefined) x.ask = 2; }
     for (const [ev, ans, day, min] of noted) {
       const e = catalog[ev], ch = !e ? -1 : e.kind === '주말 이벤트' ? WEEKEND : /^(개인|관계) 이벤트$/.test(e.kind) && !/^(EVE|SERIES|LINK|CALL|CONTACT|MEMORY|DAILY|CASUAL|PP|DRAFT)\//.test(ev) && e.show !== 'LINK' && e.show !== 'PULSE' && e.show !== 'POST' ? SCENE : -1;
       if (ch < 0) continue;
-      const x = put(`n:${ev}:${day}`, () => ({ day, min, ch, key: ev, who: e.who, n: 0, c: 0, ask: 0, done: 1, main: 0, room: '' })); if (ans !== undefined) x.ask = 2;
+      const x = put(`n:${ev}:${day}`, () => ({ day, min, ch, key: ev, who: e.who, n: 0, c: 0, ask: 0, done: 1, open: 1, main: 0, room: '' })); if (ans !== undefined) x.ask = 2;
     }
     noted = [];
     if (days.length <= s.day) {
@@ -131,8 +134,8 @@ export function run(M, P, catalog, way, seed, until = DAYS, { record = true } = 
   globalThis.__noted = (s, ev, ans) => { noted.push([ev, ans, s.day, s.minute]); const h = hits[ev]; if (h) { if (h[2] !== s.day) { h[0]++; h[2] = s.day; } } else hits[ev] = [1, s.day, s.day]; };
   const out = P.play(M, game, until, { observe: see }); see(game.s);
   globalThis.__noted = undefined;
-  const rows = [...found.values()].map((x) => [x.day, x.min, x.ch, x.key, x.who.join(' '), x.n, x.c, x.ask, x.done, x.again, x.main, x.room]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const rows = [...found.values()].map((x) => [x.day, x.min, x.ch, x.key, x.who.join(' '), x.n, x.c, x.ask, x.done, x.again, x.main, x.room, x.open ?? null]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const { s } = game, over = out.problems.length ? '멈춤' : s.day >= until ? '끝까지' : '일찍 끝남';
-  return { way, seed, end: s.day, state: over, why: out.problems.slice(-2), debut, members: left, ms: Date.now() - start, tally: out.n, hits, days, rows, save: hash(M.SAVE.serialize(Object.assign(s, { lastReal: 0 }))) };
+  return { way, seed, end: s.day, state: over, why: out.problems.slice(-2), debut, members: left, ms: Date.now() - start, tally: out.n, hits, taps: heard?.found ?? {}, evals: (s.opening?.evals ?? []).map((e) => ({ ...e, seen: undefined })), days, rows, save: hash(M.SAVE.serialize(Object.assign(s, { lastReal: 0 }))) };
 }
 export { SEEDS };

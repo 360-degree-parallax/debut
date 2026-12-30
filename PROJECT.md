@@ -9,6 +9,8 @@
 
 - 2026-12-29 · Codex · [#506](https://github.com/360-degree-parallax/debut/pull/506) · [#505](https://github.com/360-degree-parallax/debut/pull/505)의 24인 시작 나이를 기준으로 공통 장면 84편을 재검수하고 A 33편·B 13편 문장 수정. 초안 84편 및 노출 조건 유지. 산출물·확인 칸 합계 유지. 설정·중복 검토 4편 보류.
 
+- 2026-12-29 · Claude · `claude/pr503-follow` · 병합될 때 적용. [108주 자동 플레이 600판](game/docs/event-tool/dashboard/LIFE-108W.md)으로 「생활 콘텐츠」를 다시 채우고 평가 · 빈틈 · 미측정 표를 더함. 「오늘 확인」을 읽기 쉽게 다시 묶고, 관계 장면도 답마다 비교에서 게임 규칙으로 돌림. 떠난 멤버의 전화와 준희 글 댓글 결함 두 건을 고침. 준희 B15 후속 원고는 사용자 지시로 보류([초안과 시험](09-handoff/event-map-b15/README.md)). 원고와 저장 형식은 그대로. 산출물 27/33, 확인 칸 87/99 유지.
+
 - 2026-12-29 · Codex · `codex/roster-age-24` · 병합 시 [명부](game/data/roster-seeds.json)의 미정 20명 시작 나이 반영. 첫 팀 유지. [호칭 기준](00-bible/02-character.md#voice-07) 갱신. 기존 데이터 보완으로 산출물·확인 칸 합계 유지.
 
 - 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. LINK 방에서 다른 톡이 시작되는 자리에 「오늘 21:00」처럼 날과 시각을 넣음. 앞 톡과 같은 시각이면 12px만 더 띄움. 산출물과 합계 유지.

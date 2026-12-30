@@ -1,0 +1,44 @@
+import { expect, it } from 'vitest';
+import { act, R } from '../src/game';
+import { bondNight, bondView } from '../src/core/bond-scenes';
+import { compare, compareEvent } from '../src/dev/branches';
+import { deserialize, serialize } from '../src/core/save';
+import { has } from '../src/core/story-mark';
+import { threadOptions } from '../src/core/chat';
+import { deliverEvents, ready } from '../src/core/event-run';
+import type { GameState } from '../src/core/model';
+import { prepare } from '../src/dev/test-start';
+const said = (s: GameState) => (s.chat?.threads ?? []).filter((t) => t.tpl === 'ev:e.b15r');
+const first = { a: '매니저님 한 명', b: '오늘 국물 두 개', c: '어제 그 단어' } as Record<string, string>;
+const { got, read: only } = compareEvent({ id: 'BOND/B15' });
+if (typeof got === 'string') throw Error(got);
+const go = (s: GameState, day: number) => { for (let i = 0; i < 60 && s.day < day; i++) { const d = s.day; if (s.phase !== 'night') { act.finishAll(s); s.phase = 'night'; } deliverEvents(s, R); act.endDay(s); if (s.life) s.life.exit = null; if (s.bondScenes) s.bondScenes.pending = null; if (s.day === d) throw Error('막힘 ' + d); } };
+it('세 답이 실제 규칙으로 갈리고 답만 남는다', () => {
+  expect(only).toBe(false); expect(got.rows.map((r) => r.id)).toEqual(['a', 'b', 'c']);
+  for (const r of got.rows) { console.log(r.id, r.label, r.lines.length, JSON.stringify(r.changes), r.next); expect(r.changes).toEqual([]); expect(r.next).toEqual([]); const s = deserialize(r.save!); expect(s.bondScenes!.seen.B15!.pick).toBe(r.id); }
+});
+it.each(['a', 'b', 'c'])('%s: 그날은 안 오고 다음 날 뒤 한 번, 다시 읽어도 한 번', (id) => {
+  let s = deserialize(got.rows.find((r) => r.id === id)!.save!); const day = s.day;
+  act.life && s; expect(said(s)).toHaveLength(0);
+  s.phase = 'night'; act.endDay(s); // 밤 처리
+  let when = 0; for (let n = 0; n < 10; n++) { s = deserialize(serialize(s)); if (said(s).length && !when) when = s.day; go(s, s.day + 1); }
+  const t = said(s); console.log(id, 'B15', day, 'LINK', Math.floor(t[0]!.at / 1440), t[0]!.lines.map((l) => (l.from === 'T20' ? '준' : l.from) + ' ' + l.text));
+  expect(t).toHaveLength(1); expect(Math.floor(t[0]!.at / 1440)).toBeGreaterThan(day); expect(t[0]!.lines).toHaveLength(7); expect(t[0]!.lines[0]!.text).toContain(first[id]!);
+});
+it('고른 기록이 없는 옛 저장에는 오지 않는다', () => {
+  const s = prepare({ id: 'BOND/B15', answers: [] })!.s!; s.bondScenes!.pending = null; s.bondScenes!.seen.B15 = { day: s.day }; (s.story!.seen as any)['BOND/B15'] = s.day;
+  go(s, s.day + 8); expect(said(s)).toHaveLength(0); expect(ready(s, 'e.b15r')).toBe(false);
+});
+it('B16-P · B16은 세 답과 답 없음에서 같은 날 같은 조건으로 열린다', () => {
+  const at = (save: string) => { const s = deserialize(save), out: string[] = [], start = s.day; for (const m of s.members) Object.assign(s.rel.mgr[m.id]!, { chemi: 90, rapport: 90, guard: 0 });
+    for (let d = 1; d < 40; d++) { s.day = start + d; for (const t of ['field_escort', 'train_solo']) s.processed.push(`d${s.day}:${t}.basic:T20:u${d}`); bondNight(s, R); if (!s.bondScenes!.pending) continue; const v = bondView(s)!; out.push(d + ' ' + v.id); if (!v.done) act.life.bondPick(s, v.choices[0]!.id); act.life.bondClose(s); }
+    return out; };
+  const none = deserialize(got.before); act.life.bondPick(none, 'a'); none.bondScenes!.pending = null; none.bondScenes!.seen.B15 = { day: none.day };
+  const base = at(serialize(none)); console.log('B16', base.join(' / ')); expect(base.some((x) => x.endsWith(' B16-P'))).toBe(true); expect(base.some((x) => x.endsWith(' B16'))).toBe(true);
+  for (const r of got.rows) expect(at(r.save!)).toEqual(base);
+});
+it('밀린 답이 없으면 바로 다음 날 온다 · 있으면 답한 뒤에 온다', () => {
+  for (const r of got.rows) for (const reply of [true, false]) { const s = deserialize(r.save!), day = s.day; let seen = 0;
+    for (let n = 0; n < 12 && !seen; n++) { for (let k = 0; reply && k < 30; k++) { const t = s.chat!.threads.find((x) => threadOptions(s, x).length); if (!t || !act.chat.reply(s, t.id, threadOptions(s, t)[0]!.id)) break; } if (said(s).length) { seen = s.day; break; } go(s, s.day + 1); }
+    console.log('B16 도착', r.id, reply ? '답함' : '미룸', Math.floor(said(s)[0]!.at / 1440) - day); expect(Math.floor(said(s)[0]!.at / 1440) - day).toBe(1); }
+});

@@ -260,6 +260,15 @@ function dropMember(st: GameState, id: string): void {
   st.queue = st.queue.filter((o) => !o.members.includes(id));
   for (const i of st.incidents) if (i.status === 'open' && i.members.includes(id)) { i.status = 'done'; i.chosen = null; }
   for (const t of st.feed?.tasks ?? []) if (t.status === 'open' && t.member === id) t.status = 'done';
+  // 걸려 오던 전화도 함께 끝낸다. 남겨 두면 받을 상대가 없어 「받기」가 듣지 않고 자동 진행이 멈춘다
+  const ch = st.chat, call = ch?.call;
+  if (call?.member === id && ['ring', 'later', 'live'].includes(call.status)) {
+    const t = ch!.threads.find((x) => x.id === call.thread);
+    if (t && t.status !== 'done') { t.turn = -1; t.status = 'done'; }
+    call.status = 'missed';
+    delete call.waitingForLink;
+  }
+  if (ch?.callbacks) ch.callbacks = ch.callbacks.filter((c) => c.member !== id);
 }
 
 /** 탈퇴 장면을 닫음(결과를 본 뒤). */

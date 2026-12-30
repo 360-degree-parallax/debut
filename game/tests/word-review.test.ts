@@ -108,6 +108,16 @@ it('승인 원고 24편 중 준희 후속 글은 실제 댓글이 붙고 7분 �
   expect(posts.find(p=>p.text==='앙증맞다도 금지')!.at).toBe(first.at+7);
  } finally {cuts.pop()}
 });
+it('올린 글에 나중에 붙은 댓글은 원고에 남지 않아 다음 새 게임에서 미리 나오지 않는다',()=>{
+ const s=game(),t=s.feed!.tasks.at(-1)!,script=data.bible.find(b=>b.id==='PULSE-V1-J01')!,had=[...script.comments!];
+ t.member='T20';t.cutId=script.id;
+ cuts.push({id:t.cutId,member:t.member,name:'준희',title:'연습',caption:'원본',alt:'연습',preview:'preview',original:'original',paid:false});
+ try {
+  expect(submitReview(s,R,uid,revision(s,uid)!,'ok')).toBeNull();
+  s.feed!.posts.find(p=>p.cutId===t.cutId)!.lines.push('귀','엽');
+  expect(script.comments).toEqual(had);
+ } finally {script.comments!.splice(had.length);cuts.pop()}
+});
 it('대체 자료가 없으면 원본을 수정본으로 올리지 않는다',()=>{
  const s=game(),t=s.feed!.tasks.at(-1)!;
  t.cutId='PULSE-V1-S06';
