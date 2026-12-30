@@ -45,7 +45,7 @@ try {
   await make.close();
   if (process.env.SAVES) for (const [k, v] of Object.entries(saves)) writeFileSync(join(process.env.SAVES, 'weekend-four-' + k + '.json'), v);
 
-  const sizes = [[720, 406], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]].filter(([w, h]) => !process.env.SIZE || process.env.SIZE.split(',').includes(`${w}x${h}`));
+  const sizes = [[568, 320], [720, 406], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]].filter(([w, h]) => !process.env.SIZE || process.env.SIZE.split(',').includes(`${w}x${h}`));
   // 글끼리 · 글과 단추가 겹치지 않고, 단추는 44px 이상, 글은 13px 이상이며 화면 안에 있다
   const check = (page, at) => page.evaluate(() => {
     const root = document.querySelector('.wf4'), R = root.getBoundingClientRect(), bad = [];

@@ -1,5 +1,6 @@
 /* 네 사람이 따로 보내는 주말(주말 1안 「네 칸」). 칸의 너비와 기울기는 WeekendFour.tsx가 정하고 여기는 생김새만. 가로 전용 */
 .wrap.app .wf4{position:absolute;inset:0;z-index:20;overflow:hidden;background:#fff;color:#fff}
+.wrap.app:has(.wf4)>nav.mtabs{display:none}
 .wf4-stage{position:absolute;inset:0;overflow:hidden}
 .wrap.app .wf4-panel{position:absolute;top:0;bottom:0;margin:0;padding:0;border:0;border-radius:0;background:#1b1235;box-shadow:none;color:#fff;font:inherit;text-align:left;overflow:hidden;transition:left .22s ease-out,width .22s ease-out}
 .wf4-art{position:absolute;top:0;bottom:0;background-size:cover;background-repeat:no-repeat;transition:filter .22s}
