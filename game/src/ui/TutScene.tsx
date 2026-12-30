@@ -95,7 +95,7 @@ export function TutScene({ s, v, run, go, extra: given_, hideEnd: hide, endLabel
   // 새로 넣은 줄은 앞뒤 원화가 같으면 그 원화를 이어 보여 준다
   const cuts=v.lines.map(l=>l.add?undefined:lineCut(v.id,l));
   v.lines.forEach((l,i)=>{if(l.add&&cuts[i-1]===cuts[v.lines.findIndex((x,k)=>k>i&&!x.add)])cuts[i]=cuts[i-1];});
-  const pages=storyPages(v.id,v.lines.map((l,i):VnLine=>({...toVn(l),storyCut:cuts[i],ceoCut:firstCeoCut(v.id,l.n??i)})),
+  const pages=storyPages(v.id,v.lines.map((l,i):VnLine=>({...toVn(l),sourceLine:l.n??i,storyCut:cuts[i],ceoCut:v.id==='d1.pro-a' && (l.n??i)>=16 ? 'stairs' : firstCeoCut(v.id,l.n??i)})),
     picked?pickLines(s,v,picked.label):[], picked?picked.lines.map(toVn):[], waiting?[]:v.after.map(toVn),short,{main:v.size?.lines,reply:picked?.size,end:v.size?.after});
   const lines=pages.lines;
   const label = v.end?.label ?? endLabel ?? '다음';

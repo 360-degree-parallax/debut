@@ -1,0 +1,547 @@
+{
+  "cuts": {
+    "BG02-01": [
+      "계단참",
+      "낮"
+    ],
+    "BG02-02": [
+      "계단참",
+      "저녁"
+    ],
+    "BG03-01": [
+      "사무실전경",
+      "아침"
+    ],
+    "BG03-02": [
+      "사무실전경",
+      "점심"
+    ],
+    "BG03-03": [
+      "사무실전경",
+      "저녁"
+    ],
+    "BG04-01": [
+      "매니저책상",
+      "실내 공통"
+    ],
+    "BG05-01": [
+      "대표실",
+      "실내 공통"
+    ],
+    "BG06-01": [
+      "복도",
+      "복도등"
+    ],
+    "BG07-01": [
+      "대연습실",
+      "아침"
+    ],
+    "BG07-02": [
+      "대연습실",
+      "점심"
+    ],
+    "BG07-03": [
+      "대연습실",
+      "저녁"
+    ],
+    "BG08-01": [
+      "소연습실",
+      "낮"
+    ],
+    "BG08-02": [
+      "소연습실",
+      "밤"
+    ],
+    "BG09-01": [
+      "녹음부스",
+      "작업"
+    ],
+    "BG10-01": [
+      "숙소거실",
+      "낮"
+    ],
+    "BG10-02": [
+      "숙소거실",
+      "해질녘"
+    ],
+    "BG10-03": [
+      "숙소거실",
+      "밤"
+    ],
+    "BG11-01": [
+      "숙소옥상",
+      "낮"
+    ],
+    "BG11-02": [
+      "숙소옥상",
+      "밤"
+    ],
+    "BG12-01": [
+      "월말평가장",
+      "준비"
+    ],
+    "BG12-02": [
+      "월말평가장",
+      "평가 중"
+    ],
+    "BG13-01": [
+      "회의실",
+      "실내 공통"
+    ],
+    "BG15-01": [
+      "조정실",
+      "작업등"
+    ],
+    "BG16-01": [
+      "촬영연습벽",
+      "작업"
+    ],
+    "BG17-01": [
+      "숙소현관",
+      "현관등"
+    ],
+    "BG18-01": [
+      "숙소식탁",
+      "식탁등"
+    ],
+    "BG19-01": [
+      "숙소방",
+      "커튼 친 실내"
+    ],
+    "BG20-01": [
+      "매니저방",
+      "낮"
+    ],
+    "BG20-02": [
+      "매니저방",
+      "밤"
+    ],
+    "BG22-01": [
+      "밴내부",
+      "낮"
+    ],
+    "BG22-02": [
+      "밴내부",
+      "밤"
+    ],
+    "BG23-01": [
+      "골목",
+      "낮"
+    ],
+    "BG23-02": [
+      "골목",
+      "밤"
+    ],
+    "BG24-01": [
+      "편의점",
+      "매장등"
+    ],
+    "BG25-01": [
+      "카페",
+      "실내 공통"
+    ],
+    "BG26-01": [
+      "식당",
+      "실내 공통"
+    ],
+    "BG27-01": [
+      "병원대기실",
+      "실내 공통"
+    ],
+    "BG29-01": [
+      "음반점",
+      "점심"
+    ],
+    "BG30-01": [
+      "중고 잡지 매대",
+      "점심"
+    ],
+    "BG31-01": [
+      "영화관",
+      "아침"
+    ],
+    "BG32-01": [
+      "빵집",
+      "낮"
+    ],
+    "BG33-01": [
+      "미용실",
+      "작업등"
+    ],
+    "BG34-01": [
+      "편집실",
+      "작업"
+    ],
+    "BG36-01": [
+      "무대옆통로",
+      "대기"
+    ],
+    "BG36-02": [
+      "무대옆통로",
+      "공연 중"
+    ],
+    "BG37-01": [
+      "대기실",
+      "분장등"
+    ],
+    "BG38-01": [
+      "방송국복도",
+      "복도등"
+    ],
+    "BG39-01": [
+      "음악방송",
+      "리허설"
+    ],
+    "BG39-02": [
+      "음악방송",
+      "본방"
+    ],
+    "BG40-01": [
+      "쇼케이스",
+      "준비"
+    ],
+    "BG40-02": [
+      "쇼케이스",
+      "본공연"
+    ],
+    "BG41-01": [
+      "팬사인회",
+      "행사 중"
+    ],
+    "BG42-01": [
+      "포토스튜디오",
+      "작업"
+    ],
+    "BG43-01": [
+      "예능세트",
+      "작업"
+    ],
+    "BG44-01": [
+      "라디오부스",
+      "방송 중"
+    ],
+    "BG45-01": [
+      "공연장입구",
+      "개장 직전"
+    ],
+    "BG46-01": [
+      "콘서트무대",
+      "준비"
+    ],
+    "BG46-02": [
+      "콘서트무대",
+      "본공연"
+    ],
+    "BG46-03": [
+      "콘서트무대",
+      "철수"
+    ],
+    "BG47-01": [
+      "체육관",
+      "경기 중"
+    ],
+    "BG48-01": [
+      "시상식",
+      "시상식"
+    ],
+    "BG53-01": [
+      "버스 정류장",
+      "저녁"
+    ],
+    "BG54-01": [
+      "마트",
+      "실내"
+    ],
+    "BG55-01": [
+      "회사 휴게실",
+      "저녁"
+    ],
+    "BG56-01": [
+      "시내버스 안",
+      "저녁"
+    ],
+    "BG57-01": [
+      "객석에서 본 무대",
+      "소극장"
+    ],
+    "BG57-02": [
+      "객석에서 본 무대",
+      "대형 공연장"
+    ],
+    "BG02A": [
+      "사무실입구",
+      "낮"
+    ],
+    "BG03A": [
+      "사무실소파",
+      "낮"
+    ],
+    "BG06A": [
+      "연습실문앞",
+      "낮"
+    ],
+    "BG31": [
+      "영화관",
+      "낮"
+    ],
+    "BG53": [
+      "정류장",
+      "낮"
+    ],
+    "BG55": [
+      "회사휴게실",
+      "낮"
+    ],
+    "BG56": [
+      "시내버스",
+      "낮"
+    ]
+  },
+  "routes": {
+    "TUT/d1.pro-a": "BG02-01",
+    "TUT/d1.pro-b": "BG03-01",
+    "TUT/d1.door": "BG06-01",
+    "TUT/d1.call": "BG07-01",
+    "TUT/d1.call-b": "BG07-01",
+    "TUT/d1.meet": "BG07-01",
+    "TUT/w1.first": "BG07-01",
+    "TUT/d1.first-practice": "BG07-02",
+    "TUT/d1.name": "BG07-02",
+    "TUT/d1.named": "BG07-02",
+    "TUT/d1.night": "BG07-03",
+    "TUT/d1.leave": "BG03-03",
+    "TUT/d2.morning": "BG07-01",
+    "TUT/d2.office": "BG03-01",
+    "TUT/w1.fall": "BG07-03",
+    "TUT/b.mirror": "BG07-03",
+    "TUT/w1.wrong": "BG07-02",
+    "TUT/d2.junhee": "BG03-03",
+    "TUT/d3.time-a": "BG20-01",
+    "TUT/d3.none": "BG03-01",
+    "TUT/d3.front": "BG07-02",
+    "TUT/w02.lesson": "BG07-03",
+    "TUT/w02.side-lost": "BG07-03",
+    "TUT/w02.lyrics": "BG08-01",
+    "TUT/w02.monitor": "BG34-01",
+    "TUT/w02.office": "BG03-03",
+    "TUT/d1.greet": "BG07-03",
+    "TUT/w3.files": "BG03-02",
+    "TUT/w03.side-cover": "BG07-03",
+    "TUT/d3.files": "BG03-03",
+    "TUT/w3.retake": "BG16-01",
+    "TUT/d3.night": "BG03-03",
+    "TUT/d4.morning": "BG07-03",
+    "TUT/w04.side-radio": "BG22-02",
+    "TUT/w4.intro": "BG03-01",
+    "TUT/w04.open": "BG03-03",
+    "TUT/d2.doha": "BG03-02",
+    "TUT/w05.side-train": "BG07-03",
+    "TUT/d5.office": "BG03-01",
+    "TUT/w06.side-bill": "BG06-01",
+    "TUT/d6.fatigue": "BG03-01",
+    "TUT/d6.visit": "BG03-01",
+    "TUT/d6.doha": "BG03-01",
+    "TUT/d6.pick": "BG03-01",
+    "TUT/d6.chair": "BG03-03",
+    "TUT/d6.ask": "BG03-03",
+    "TUT/d6.meet-known": "BG03-03",
+    "TUT/d6.meet-known-b": "BG03-03",
+    "TUT/d6.meet-unknown": "BG03-03",
+    "TUT/w07.side-route": "BG03-03",
+    "TUT/d7.rental": "BG07-01",
+    "TUT/d7.rental-pre": "BG03-01",
+    "TUT/d7.exit": "BG02-01",
+    "TUT/w8.pay": "BG03-01",
+    "TUT/w08": "BG03-02",
+    "TUT/w8.again": "BG07-02",
+    "TUT/w08.side-wedding": "BG04-01",
+    "TUT/w08.side-receipt": "BG04-01",
+    "TUT/w08.side-bell": "BG03-03",
+    "TUT/w10": "BG42-01",
+    "WEEKEND/out-0": "BG29-01",
+    "WEEKEND/out-1": "BG30-01",
+    "WEEKEND/out-2": "BG31-01",
+    "WEEKEND/out-3": "BG32-01",
+    "WEEKEND/meet-0": "BG25-01",
+    "WEEKEND/meet-1": "BG07-02",
+    "WEEKEND/meet-2": "BG33-01",
+    "WEEKEND/meet-3": "BG34-01",
+    "BOND/B01": "BG37-01",
+    "BOND/B02": "BG22-02",
+    "BOND/B03": "BG37-01",
+    "BOND/B04": "BG42-01",
+    "BOND/B05": "BG23-02",
+    "BOND/B06": "BG22-02",
+    "BOND/B07": "BG38-01",
+    "BOND/B08": "BG07-01",
+    "BOND/B09": "BG10-01",
+    "BOND/B10": "BG06-01",
+    "BOND/B11": "BG04-01",
+    "BOND/B12": "BG03-01",
+    "BOND/B13": "BG37-01",
+    "BOND/B14": "BG15-01",
+    "BOND/B15": "BG37-01",
+    "BOND/B16-P": "BG25-01",
+    "BOND/B16": "BG07-01",
+    "BOND/B17-T01": "BG03-03",
+    "BOND/B18-T01": "BG07-01",
+    "BOND/B17-T02": "BG03-01",
+    "BOND/B18-T02": "BG07-03",
+    "BOND/B17-T03": "BG03-01",
+    "BOND/B18-T03": "BG03-01",
+    "BOND/B17-T20": "BG07-01",
+    "승01": "BG07-03",
+    "승02": "BG07-03",
+    "승03": "BG09-01",
+    "승04": "BG22-02",
+    "승05": "BG03-03",
+    "승06": "BG42-01",
+    "승07": "BG37-01",
+    "승08": "BG34-01",
+    "승09": "BG34-01",
+    "승10": "BG07-03",
+    "태01": "BG07-01",
+    "태02": "BG54-01",
+    "태03": "BG07-03",
+    "태04": "BG24-01",
+    "태05": "BG37-01",
+    "태06": "BG53-01",
+    "태07": "BG07-03",
+    "태08": "BG07-02",
+    "태09": "BG36-01",
+    "태10": "BG07-03",
+    "도01": "BG37-01",
+    "도02": "BG42-01",
+    "도03": "BG22-02",
+    "도04": "BG55-01",
+    "도05": "BG07-03",
+    "도06": "BG24-01",
+    "도07": "BG37-01",
+    "도08": "BG07-03",
+    "도09": "BG42-01",
+    "도10": "BG17-01",
+    "준01": "BG07-03",
+    "준02": "BG09-01",
+    "준03": "BG07-03",
+    "준04": "BG07-03",
+    "준05": "BG07-03",
+    "준06": "BG42-01",
+    "준07": "BG53-01",
+    "준08": "BG06-01",
+    "준09": "BG07-03",
+    "준10": "BG34-01",
+    "H04": "BG18-01",
+    "H07": "BG23-02",
+    "H13": "BG17-01",
+    "H17": "BG10-02",
+    "H19": "BG10-03",
+    "H02": "BG17-01",
+    "H03": "BG10-02",
+    "H09": "BG18-01",
+    "H11": "BG56-01",
+    "H14": "BG10-03",
+    "H15": "BG19-01",
+    "H05": "BG17-01",
+    "H06": "BG10-03",
+    "H08": "BG10-02",
+    "H12": "BG10-02",
+    "H16": "BG10-02",
+    "INC/alone_practice": "BG08-02",
+    "INC/skip_meal": "BG07-02",
+    "INC/hair_shop": "BG33-01",
+    "INC/after_stage": "BG37-01",
+    "INC/name_search": "BG19-01",
+    "INC/act_fan_obsess": "BG37-01",
+    "INC/shoot_two_left": "BG42-01",
+    "AFTER/shop": "BG26-01",
+    "AFTER/event": "BG36-02",
+    "AFTER/music": "BG25-01",
+    "AFTER/prerec": "BG38-01",
+    "AFTER/live": "BG15-01",
+    "AFTER/radio": "BG44-01",
+    "AFTER/return": "BG38-01",
+    "AFTER/revisit": "BG38-01",
+    "TASK/sched_coord": "BG04-01",
+    "TASK/sched_rest": "BG10",
+    "TASK/care_clinic": "BG27-01",
+    "TASK/care_talk": "BG08",
+    "TASK/prod_session": "BG15-01",
+    "TASK/lesson_ext": "BG09-01",
+    "TASK/care_leave": "BG19-01",
+    "TASK/care_dinner": "BG26-01",
+    "TASK/train_solo": "BG07",
+    "TASK/train_joint": "BG07",
+    "TASK/train_team4": "BG07",
+    "TASK/train_open": "BG07",
+    "TASK/train_drill": "BG07",
+    "TASK/song_rehearsal": "BG07",
+    "TASK/train_variety": "BG16-01",
+    "TASK/rel_meal": "BG26-01",
+    "TASK/rel_mediate": "BG08",
+    "TASK/field_escort": "BG22",
+    "TASK/field_shoot": "BG42-01",
+    "TASK/ext_meeting": "BG13-01",
+    "TASK/ext_fee": "BG13-01",
+    "TASK/pr_monitor": "BG04-01",
+    "TASK/pr_statement": "BG13-01",
+    "TASK/pr_fan": "BG04-01",
+    "TASK/co_report": "BG04-01",
+    "TASK/co_ceo": "BG05-01",
+    "TASK/ad_small": "BG42-01",
+    "TASK/fan_meeting": "BG40-02",
+    "TASK/variety_solo": "BG43-01",
+    "TASK/ad_big": "BG42-01",
+    "TASK/concert_door": "BG45-01",
+    "TASK/overseas_offer": "BG13-01",
+    "TASK/act_prep_concept": "BG13-01",
+    "TASK/act_prep_record": "BG09-01",
+    "TASK/act_prep_dance": "BG07",
+    "TASK/act_prep_shoot": "BG42-01",
+    "TASK/act_card_song": "BG15-01",
+    "TASK/act_card_part": "BG08",
+    "TASK/act_card_rec_coach": "BG09-01",
+    "TASK/act_card_dance_extra": "BG07",
+    "TASK/act_card_looks": "BG33-01",
+    "TASK/act_card_teaser": "BG42-01",
+    "TASK/act_card_rehearsal": "BG39-01",
+    "TASK/act_showcase_rehearsal": "BG40-01",
+    "TASK/act_showcase": "BG40-02",
+    "TASK/act_prerec": "BG39-01",
+    "TASK/act_live": "BG39-02",
+    "TASK/act_fansign": "BG41-01",
+    "TASK/act_variety": "BG43-01",
+    "TASK/practice_group": "BG07",
+    "TASK/rest_dorm": "BG10",
+    "TASK/rest_one": "BG19-01",
+    "TASK/rest_out": "BG23",
+    "TASK/fan_host": "BG41-01",
+    "TASK/train_solo:vocal": "BG09-01",
+    "TASK/train_solo:rap": "BG09-01",
+    "TASK/train_solo:charm": "BG16-01",
+    "TASK/train_solo:weak": "BG08"
+  },
+  "screens": {
+    "BG02A": "1일차 사무실 입구",
+    "BG03A": "1일차 소파",
+    "BG06A": "1일차 문 앞",
+    "BG02-02": "계단참 저녁",
+    "BG03": "HOME · 사무실",
+    "BG07": "HOME · 연습 진행",
+    "BG10": "숙소",
+    "BG11": "옥상",
+    "BG12-01": "월말평가 · 모의 평가",
+    "BG12-02": "평가 무대",
+    "BG20": "주말 외출",
+    "BG46-01": "콘서트 준비",
+    "BG46-02": "콘서트 공연",
+    "BG46-03": "콘서트 종료",
+    "BG47-01": "체육대회",
+    "BG48-01": "시상식",
+    "BG57-01": "한 곡 · 객석",
+    "BG57-02": "공연일 · 객석",
+    "BG31": "예비",
+    "BG53": "예비",
+    "BG55": "예비",
+    "BG56": "예비"
+  }
+}
