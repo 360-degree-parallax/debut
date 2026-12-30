@@ -31,7 +31,7 @@ export const DEAF = [
   // 일부만 적는 종류
   '^STORY/(?!first-post#)', '^FIRST/(offer|day5)#', '^END/(year|show)#', '^BYE/(T\\d\\d|lights)#', '^MONTH/(found|grade)#', '^SETTLE/(?!sheet#)',
   '^SEEN/(promise|photo-talk)#', '^JOB/[^/]+/(release|fan)#', '^CAST/reply#', '^PHOTO/record:', '^LIFE/press#', '^SONG/(rehearsal|release)#', '^STAGE/(rank|next)#',
-  '^SHOW/(teaser-post|parts-talk|result|offer|wrap)#', '^SHOOT/done#', '^WEEKEND/action#', '^WORK/[^/]+/(release|meeting)#', '^ALUMNI/(?![^/]+/link#)', '^PULSE/(A|L14|L12|E|B)#',
+  '^SHOW/(teaser-post|parts-talk|result|offer|wrap)#', '^SHOOT/done#', '^WEEKEND/action#', '^WORK/([^/]+/(release|meeting)|entrust)#', '^ALUMNI/(?![^/]+/link#)', '^PULSE/(A|L14|L12|E|B)#',
   // 아직 올라오지 않는 글(personal-pulse.ts의 waiting)
   '^PP/(S19|S23|S34|S52|T16|T25|T30|T36|D18|D19|D20|J17|J29)#',
   // 검수 메일(T44, D36)은 보류 목록에 있으나 승인과 반려를 모두 기록한다.

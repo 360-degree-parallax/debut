@@ -3,9 +3,10 @@ import script from '../data/world-work.json'
 import {act,newStoryGame,R} from '../src/game'
 import {book} from '../src/core/life/shared'
 import {entrusted,setEntrust} from '../src/core/life/delegate'
-import {bundled,followOf,followText,isGeneral,logLine,noteWork,roomFor,slotsToday,takeSlot} from '../src/core/life/workload'
+import {bundled,followOf,followText,isGeneral,logLine,markFollow,noteWork,roomFor,slotsToday,takeSlot} from '../src/core/life/workload'
 import {checkIncidents,incidentDef,INCIDENTS} from '../src/core/incidents'
 import {inEight} from '../src/core/free-eight'
+import {has} from '../src/core/story-mark'
 import {Rng} from '../src/core/rng'
 import {serialize,deserialize} from '../src/core/save'
 import type {GameState,Incident} from '../src/core/model'
@@ -77,6 +78,11 @@ describe('반복 업무 줄이기',()=>{
   noteWork(s,'skip_meal',['T02'],'rule',undefined,false,R);expect(followOf(s,'skip_meal',['T02'],R)).toBe('again');expect(followOf(s,'skip_meal',['T03'],R)).toBeUndefined()
   noteWork(s,'sasaeng',['T01'],'guard',undefined,false,R);expect(followOf(s,'sasaeng',['T03'],R)).toBe('settled')
   s.day+=57;expect(followOf(s,'skip_meal',['T02'],R)).toBeUndefined()
+ })
+ it('되돌아온 연락과 묶은 일은 이벤트맵에서 이을 수 있게 적힌다',()=>{
+  const s=start(72);noteWork(s,'sasaeng',['T01'],'curtain',undefined,false,R);markFollow(s,'sasaeng',['T01'],R);expect(has(s,{ev:'WORK/sasaeng'})).toBe(true)
+  noteWork(s,'budget_cut',[],'report',false,false,R);markFollow(s,'budget_cut',[],R);expect(has(s,{ev:'WORK/budget_cut',beat:'again'})).toBe(true)
+  had(s,'late_night',70);bundled(s,'late_night',R);expect(has(s,{ev:'WORK/bundle'})).toBe(true)
  })
  it('정한 답은 모두 실제 선택지이고, 되돌아온 글이 있다',()=>{
   for(const [id,map] of Object.entries(R.worldWork.follow)){

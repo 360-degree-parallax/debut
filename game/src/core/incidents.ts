@@ -1,6 +1,6 @@
 import {noteAbsence} from './link-care';
 import {entrusted} from './life/delegate';
-import {bundled,followOf,followText,isGeneral,logWork,noteWork,roomFor,slotsToday,takeSlot} from './life/workload';
+import {bundled,followOf,followText,isGeneral,logWork,markFollow,noteWork,roomFor,slotsToday,takeSlot} from './life/workload';
 import {absenceSafe,absenceTold,previous,remember} from './absence';
 import CARE from '../../data/team-care.json';
 import {doorDef,doorCue,resolveDoor} from './door-story';
@@ -307,6 +307,7 @@ function openOne(st: GameState, def: IncidentDef, members: string[], hard: boole
   members=inc.members;
   st.incidents.push(inc);
   st.cooldown[k] = st.day + def.cooldown;
+  if (back && !storyText) markFollow(st, def.id, members, RULES);
   if (def.selfTrain) for (const id of members) noteSelfTraining(st, id, st.day);
   leaderOnIncident(st, inc, def.family, RULES); // 대표 지시는 리더가 먼저 받음(DEC-095)
   const again = def.id === 'skip_practice' && members[0] && previous(st, members[0]) ? previous(st, members[0]) + ' ' : '';

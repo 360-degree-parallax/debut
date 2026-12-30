@@ -3,7 +3,7 @@
 import script from '../../../data/world-work.json'
 import type {Rules} from '../config'
 import {introduced} from '../first-team-stories'
-import {movedAt} from '../story-mark'
+import {movedAt,note as mark} from '../story-mark'
 import {book,val,week,type Book,type State} from './shared'
 
 export type Follow='settled'|'renew'|'again'
@@ -48,7 +48,7 @@ export function roomFor(s:State,id:string,R:Rules,members:readonly string[]=[]):
 /** 같은 유형이 며칠 안에 또 왔으면 묶는다. 묶은 것이면 true */
 export function bundled(s:State,id:string,R:Rules,members:readonly string[]=[]):boolean{
  if(!applies(s)||!isGeneral(id,R)||kept(s,id,members)||!s.incidents.some(i=>i.id===id&&!i.page8&&s.day-i.day<R.worldWork.limit.bundle))return false
- takeSlot(s);logWork(s,book(s),'bundle',1,id)
+ takeSlot(s);logWork(s,book(s),'bundle',1,id);mark(s,R,'WORK/bundle')
  return true
 }
 const followKey=(id:string,members:readonly string[])=>'work:'+id+(id==='budget_cut'||id==='sasaeng'?'':':'+(members[0]??''))
@@ -64,6 +64,11 @@ export function followOf(s:State,id:string,members:readonly string[],R:Rules):Fo
  if(!next||!applies(s))return
  const gone=s.day-Number(day)
  return next==='settled'?!movedAt('INC/'+id)&&gone<(R.worldWork.rest[id]??0)?next:undefined:gone<=R.worldWork.memory?next:undefined
+}
+/** 되돌아온 글로 연락이 온 것을 적는다. 이벤트맵의 대목 = 첫 글은 main, 다음은 그 이름(talk-work.mjs) */
+export function markFollow(s:State,id:string,members:readonly string[],R:Rules){
+ const next=followOf(s,id,members,R),first=Object.keys((script.follow as Record<string,object>)[id]??{})[0]
+ if(next)mark(s,R,'WORK/'+id,undefined,next===first?'main':next)
 }
 /** 되돌아온 연락의 첫 글. 없으면 원래 글을 쓴다. */
 export function followText(s:State,id:string,members:readonly string[],R:Rules):string|undefined{
