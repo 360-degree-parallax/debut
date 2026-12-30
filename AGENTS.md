@@ -25,6 +25,15 @@ Codex와 Claude, 맡긴 하위 작업 모두에 적용한다.
 
 기능을 추가하거나 변경할 때 제작자가 조정할 데이터는 **같은 PR에서 이벤트 맵으로 편집하고 본편에 반영할 수 있게 한다.** 기존 편집 경로를 우선 사용하고 [데이터 편집·검증 절차](AGENT-WORKFLOWS.md#codex-event-editing)를 따른다. 조정할 데이터가 없으면 PR에 이유를 적는다.
 
+## 절대 규칙 — 문체는 박상영 + 장류진 + 백덕수 (DEC-483 · 2026-12-31 사용자 확정)
+
+**게임에 들어가는 이야기 글과 기획 예문은 모두 이 조합으로 쓴다. 비중은 속말 5(박상영), 일 3(장류진), 대화와 진행 2(백덕수)다.** Codex와 Claude, 맡긴 하위 작업 모두에 적용한다.
+
+- 한 줄이라도 쓰거나 고치기 전에 [금지 문장 예시 30쌍](00-bible/03-scenario.md#no-verdict)과 [문장 종류별 예시 100개](00-bible/03-scenario.md#style-writers)를 연다. 기억이나 요약으로 대신하지 않는다. 하위 작업 지시서에도 두 링크를 적는다.
+- 단정, 역산, 지난 일 요약이 한 줄이라도 있으면 넣지 않는다. 매니저가 자기 일에 대해 하는 속말은 지우지 않는다.
+- PR에 「문체: 박상영 + 장류진 + 백덕수」와 대조한 예시 번호, 확인한 지문 수와 고친 수를 적는다. 없으면 완료로 보고하지 않는다.
+- 작가의 문장, 고유한 사건, 설정, 인물은 옮기지 않는다. 예시 문장도 원고에 그대로 붙이지 않는다.
+
 ## 새 세션의 첫 작업
 
 1. 최신 사용자 지시 → [결정·정정 기록](06-decisions/decision-log.md) → [담당 바이블](00-bible/README.md) 순으로 판단한다. 실제 동작은 main에서 대조한다. 열린 PR이나 테스트만으로 채택을 추정하지 않는다.
@@ -44,7 +53,7 @@ Codex와 Claude 모두 변경·제작·검수 작업 시작 시 [PROJECT.md](PRO
 |---|---|---|
 | 기획·운영·밸런스 | [GAME](00-bible/01-game.md) | [기획과 실측](AGENT-WORKFLOWS.md#planning) |
 | 인물·관계·호칭 | [CHARACTER](00-bible/02-character.md) | [화법](00-bible/02-character.md#voice) |
-| 대사·SNS·사건·예시 한 줄 | [SCENARIO](00-bible/03-scenario.md) · [단정·역산 절대 금지(DEC-481)](00-bible/03-scenario.md#no-verdict) | [초고 전 필수 원문과 문체 검수](AGENT-WORKFLOWS.md#writing) |
+| 대사·SNS·사건·예시 한 줄 | [SCENARIO](00-bible/03-scenario.md) · [단정·역산·지난 일 요약 절대 금지(DEC-481 · 483)](00-bible/03-scenario.md#no-verdict) · [문체는 박상영 + 장류진 + 백덕수](00-bible/03-scenario.md#style-writers) | [초고 전 필수 원문과 문체 검수](AGENT-WORKFLOWS.md#writing) |
 | 화면·시안·모션 | [UX/BX · 어두운 톤(DEC-209) · 픽셀 재질(DEC-259)](00-bible/04-ux-bx.md#fanlight) | [화면 규격과 상태](AGENT-WORKFLOWS.md#ux-bx) |
 | 도트·CG·이미지 | [ART](00-bible/05-art.md) · [고른 그림은 모두 색 검토와 톤 보정](00-bible/05-art-color.md) | [승인 원화와 연결](AGENT-WORKFLOWS.md#assets) |
 
