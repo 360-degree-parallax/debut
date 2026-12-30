@@ -120,9 +120,9 @@ try {
     p = await open('roof'); await reach(p, '5-roof');
     p = await open('link'); for (let i = 0; i < 60 && await p.locator('.vn').count(); i++) { const c = p.locator('.vn .vn-choices button'); if (await c.count()) await c.last().click({ timeout: 2000 }).catch(() => {}); else await next(p); } // 그날 밤의 다른 장면을 먼저 읽는다
     await p.locator('.mtabs button', { hasText: 'LINK' }).first().click(); const row = p.locator('[data-room=T05], [data-contact=T05]').first(); await row.waitFor();
-    await shot('6-list'); await row.click(); await p.getByText('말을 너무 많이 해서').first().waitFor(); await shot('7-room');
+    await shot('6-list'); await row.click(); await p.getByText('말은 많이 안 해도 되면').first().waitFor(); await shot('7-room');
     assert.equal(await p.locator('.lkx-side .lkx-gauges').count(), 0, '팀의 관계 수치는 쓰지 않는다'); assert.equal(await p.locator('.lkx-side small').innerText(), '아는 사람');
-    await p.locator('.pane-chat button', { hasText: '저 근처예요' }).click({ timeout: 30000 }); await p.getByText('인사 안 할 거예요').first().waitFor(); await shot('8-reply');
+    await p.locator('.pane-chat button', { hasText: '저 근처예요' }).click({ timeout: 30000 }); await p.getByText('고깃집인데 괜찮으세요').first().waitFor(); await shot('8-reply');
     assert.ok(await p.locator('img[src*="portrait/T05"]').count(), 'LINK 얼굴');
   };
   const sizes = [...SIZES]; // 세 크기씩 동시에
