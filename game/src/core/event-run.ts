@@ -1,4 +1,5 @@
 // 이벤트 툴에서 만든 이벤트(e.…)를 돌린다. 화면은 본편 장면 · LINK · PULSE · 메일을 그대로 쓴다.
+import { fourReady, fourChoice, fourText } from './four-stories';
 import { candidates, contract, sceneText } from './six-stories';
 import days from '../../data/event-days.json';
 import bondScenes from '../../data/bond-scenes.json';
@@ -50,7 +51,8 @@ export const isPeriod = (p: Place): boolean => p.day !== undefined && (p.until ?
 function rank(id: string): [number, number, number] {
   const p = placeOf(id);
   if (!p) return [-1, 0, 0];
-  const order = p.order ?? (Object.keys(table).indexOf(baseId(id)) + 1) * 10;
+  // 실제 출연일·마감에 묶인 장면은 기한 없는 후보보다 먼저. 편집기의 지정 순서는 유지한다.
+  const order = p.order ?? (id.startsWith('e.cFour') ? 0 : (Object.keys(table).indexOf(baseId(id)) + 1) * 10);
   return p.day === undefined ? [2, 0, order] : isPeriod(p) ? [1, p.until!, order] : [0, 0, order];
 }
 export const byRank = (a: string, b: string): number => {
@@ -70,6 +72,7 @@ const free = (s: GameState, d: EventDef): boolean => !d.bond || (guest(s, d) ? p
 export function ready(s: GameState, id: string): boolean {
   const d = eventOf(id);
   if (s.story?.runs[id]) return true;
+  if (id.startsWith('e.cFour') && !fourReady(s,RULES,id)) return false;
   if (id.startsWith('e.six') && !candidates(s).includes(id)) return false;
   return !!d && (d.who ?? []).every((x) => !/^T\d/.test(x) || !!member(s, x) || guest(s, d, x))
     && (!!s.story?.due.includes(id) || !has(s, { ev: id }) && free(s, d) && (!guest(s, d) && !!s.story?.held?.includes(id) || close(s, d) && check(s, d.cond)));
@@ -95,7 +98,7 @@ function fill(s: GameState, text: string): string {
   return render(put, { 이름: s.manager.name, 그룹: s.group.name }) ?? put.replace(/\{[^}]*\}/g, '');
 }
 const row = (s: GameState, c: Say): TutLineView => ({
-  who: c.who, name: c.who && (member(s, c.who)?.name ?? outsideName(c.who) ?? TS.roles[c.who] ?? c.who), text: fill(s, sceneText(s, c.text)), ...(c.mood ? { mood: c.mood } : {}),
+  who: c.who, name: c.who && (member(s, c.who)?.name ?? outsideName(c.who) ?? TS.roles[c.who] ?? c.who), text: fill(s, sceneText(s, fourText(s, c.text))), ...(c.mood ? { mood: c.mood } : {}),
 });
 const nameOf = (s: GameState, who: string) => (who === 'manager' ? '나' : who === 'team' ? s.group.name : given(member(s, who)?.name ?? outsideName(who) ?? ''));
 /** 관계 값 하나의 움직임. 대본 기록의 결과 줄(DEC-150)과 두 불빛 연출(DEC-195)이 읽는다 */
@@ -131,7 +134,7 @@ function askAt(s: GameState, run: Run): number {
 function options(s: GameState, run: Run | undefined): Opt[] {
   const c = run && !run.end ? eventOf(run.ev)?.cmds[askAt(s, run)] : undefined;
   if (c?.c !== 'ask') return [];
-  const seen = c.opts.filter((o) => check(s, o.if));
+  const seen = c.opts.filter((o) => check(s, o.if) && (run?.ev !== 'e.cFourMeal' || s.four?.meal?.choices.includes(o.id)));
   return seen.length ? seen : c.opts; // 기다리는 동안 모두 가려지면 멈춰 버리므로 다 보인다
 }
 /** 화면이 이어지면(장면 → 장면, 같은 방의 LINK) 같은 기록에 잇고, 아니면 이번 것을 끝낸 뒤 따로 낸다 */
@@ -164,6 +167,11 @@ function finish(s: GameState, R: Rules, id: string): void {
   const g = storyOf(s), run = g.runs[id]!;
   delete g.runs[id];
   if (g.held?.includes(id)) g.held = g.held.filter((x) => x !== id);
+  const ad=s.four?.ad;
+  if(run.ev==='e.cFourAda1' && ad?.status==='solo' && ad.signed==null && s.day<ad.shoot){
+    ad.signed=s.day;
+    s.log.push({day:s.day,minute:s.minute,eventId:run.ev,text:'과거 영상 유지와 답변 범위 서면 확인 · 안준희 동의로 단독 광고 계약 체결'});
+  }
   note(s, R, run.ev);
   if (run.next && !g.due.includes(run.next)) g.due.push(run.next);
 }
@@ -203,10 +211,12 @@ export function eventChoose(s: GameState, R: Rules, id: string, optId: string): 
   const moved = watchRel(s, R), gauges = applySets(s, R, o.fx ?? [], label).map((g) => ({ ...g, name: nameOf(s, g.who) }));
   if (gauges.length) run.log.push({ who: '', name: '', text: '', kind: 'result', gauges, rel: moved(gauges) });
   for (const l of o.list ?? []) if (check(s, l.only)) run.log.push(row(s, l));
+  fourChoice(s, R, run.ev, o.id);
   contract(s, R, run.ev, o.id);
   note(s, R, run.ev, o.id);
   const d = eventOf(run.ev)!;
   if (guest(s, d)) mark(s, d.bond!.who, o.id);
+  if (run.ev === 'e.cFourDance') run.next = run.ev + o.id + '1';
   if (o.go) jump(s, R, run, o.go);
   else run.at++;
   push(s, R, run);
