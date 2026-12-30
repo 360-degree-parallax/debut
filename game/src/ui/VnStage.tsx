@@ -29,7 +29,7 @@ import { npcBodyPath } from './Npc';
 import { faceArt } from './new-art';
 import { EmoteIcon } from './EmoteIcon';
 import { readResultLines } from './result-pref';
-import { VnGauge } from './VnGauge';
+import { VnGauge, VnGaugeMe } from './VnGauge';
 import { given } from '../core/talk';
 import { REL_FX_GUARD_MS, REL_FX_MS, relFxPlan, type RelFxPlan } from './rel-fx';
 import { RelFx } from './RelFx';
@@ -252,6 +252,7 @@ export function VnStage(p: VnStageProps) {
   const read = useRef(new Set<number>());
   useEffect(() => () => { read.current.add(idx); }, [idx]);
   const gauges = showResult && idx >= born.current && !read.current.has(idx) && !artOnly && tab === null && !hold.paused ? steps[idx]?.flatMap((l) => l.gauges ?? []) ?? [] : [];
+  const mine = gauges.filter((x) => x.who === 'manager'), theirs = gauges.filter((x) => x.who !== 'manager');
   const endRel = () => { if (performance.now() - relAt.current >= REL_FX_GUARD_MS) setRelFx(null); };
 
   const fired = useRef(false); // 끝 누르기 한 번만
@@ -595,7 +596,7 @@ export function VnStage(p: VnStageProps) {
           onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long') && book) open('script'); }}>
           {past && <div class={`sl-past ${past.note?'note':''}`}><small>{past.name}</small>{past.text}</div>}
           {now && <div class={`sl-reading ${now.note?'note':''}${now.text.length > 70 ? ' lengthy' : ''}${more ? ' has-more' : ''}`} data-voice={voice} data-who={now.who || undefined} aria-live="polite" ref={readEl}>
-            <b class="sl-name">{now.name && <><span>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</span><SpeakerSign name={now.name}/></>}</b>
+            <b class="sl-name">{now.name && <><span>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</span><SpeakerSign name={now.name}/></>}{mine.length > 0 && <VnGaugeMe key={'m' + idx} rows={mine} named={!!now.name}/>}</b>
             <div class="sl-scroll">
               <div class="sl-text">{now.text}</div>
               {now.results.map((r,i) => <div key={i} class="sl-result">{r}</div>)}
@@ -611,7 +612,7 @@ export function VnStage(p: VnStageProps) {
           {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}>{L.auto}</button>
             <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip} title={p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'}>건너뛰기</button></>}
         </div>
-        {gauges.length > 0 && <VnGauge key={'g' + idx} rows={gauges} nameOf={(id) => id === 'manager' ? '나' : id === 'team' ? p.state?.group.name || '우리 팀' : given(p.state?.members.find((m) => m.id === id)?.name ?? '')} />}
+        {theirs.length > 0 && <VnGauge key={'g' + idx} rows={theirs} nameOf={(id) => id === 'team' ? p.state?.group.name || '우리 팀' : given(p.state?.members.find((m) => m.id === id)?.name ?? '')} />}
         {relNow && <RelFx key={relNow.at} plan={relNow} onTap={endRel}/>}
       </div>
       {artOnly && <button class="vn-return" aria-label="대화 화면으로 돌아가기" onClick={() => showArt(false)}/>}
