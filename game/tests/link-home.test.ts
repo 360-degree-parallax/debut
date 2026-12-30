@@ -207,4 +207,9 @@ describe('방 안 「1」(내 말풍선 안 읽음)', () => {
     const xs = [b('a', 100, 'manager'), b('b', 200, 'T01'), b('c', 1500, 'manager'), b('d', 1600, 'T01')];
     expect([...unreadMine(xs, 1440)]).toEqual(['c']);
   });
+  it('직접 만난 장면이 이어지면 내 말은 읽은 것이다', () => {
+    const met = { life: 'spot:cafe' }, talk = { life: 'free-1' };
+    const row = (thread: { life: string }) => [{ key: 'a', at: 1, from: 'manager', thread }, { key: 'b', at: 1, from: 'system', kind: 'note', thread }];
+    expect([...unreadMine(row(met))]).toEqual([]); expect([...unreadMine(row(talk))]).toEqual(['a']);
+  });
 });

@@ -72,7 +72,7 @@ import './chat.css';
 import { Clock } from './num';
 import { LinkCard, LinkWork } from './LinkCard';
 import type { Choice } from './link-drafts';
-import { unreadMine } from './link-rooms';
+import { isMet, unreadMine } from './link-rooms';
 import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
 import { playAlert } from './channel-alerts';
@@ -710,7 +710,7 @@ function BubbleView({ s, b, apart, timed, prev, next, unread, typeIt, onTyped, f
   if (b.kind === 'result') return <p class="chat-result" role="status">{b.text}</p>; // 결과 한 줄(DEC-138): 말풍선 밖, 답 직후 한 번
   // DEC-377 실력 사진: 안내 줄에는 시각을 붙이지 않고, 큰 사진 아래에 사진첩으로 가는 줄
   const skill = !!b.thread && isPosterThread(b.thread);
-  const met = /^(story|ask|meet|spot):/.test(b.thread?.life ?? ''); // 만나서 본 장면: 안내 줄보다 크게 읽힌다(#443)
+  const met = isMet(b.thread?.life); // 만나서 본 장면: 안내 줄보다 크게 읽힌다(#443)
   if (isNote(b)) return <p class={met ? 'chat-note met' : 'chat-note'}>{b.text}{!skill && !(isNote(prev) && prev!.at === b.at) && <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span>}</p>; // 이어진 지문은 첫 줄에만 시각
   const frames=personalAttachments(b.thread?.tpl,b.from,b.text);
   const pass=b.kind==='photo'&&b.thread?.id===ticketId;
