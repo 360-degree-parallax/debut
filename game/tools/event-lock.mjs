@@ -13,7 +13,7 @@ export const LABEL = '이벤트 직접 수정 허락';
 
 // 이벤트 원고 · 배치 자료(game/data/<이름>.json). 설정 숫자 · 화면 이름표 자료는 넣지 않는다.
 const NAMES = `event-days event-db event-copy
-  tutorial-scenes week1-review week02-additions week03-additions weekly-scripts first-team-final rival-week8 weekend-scenes settlement-scenes
+  taegeon-search tutorial-scenes week1-review week02-additions week03-additions weekly-scripts first-team-final rival-week8 weekend-scenes settlement-scenes
   week2-intros speech-edits run-a2 firstweek first-takes seen-moments birthday call-cards review asks poster-photo morning last-look duo-practice
   opening day1-practice day2-practice day5 day6 day7 one-song friday-bye finale
   chat link-casual link-casual-end link-daily link-daily-later link-events link-life link-care urgent-link followups return-loop open-up invite-talk weekly-link
