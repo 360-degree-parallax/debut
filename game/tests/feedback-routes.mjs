@@ -153,7 +153,7 @@ try {
       },mode);
       await p.reload({timeout:30000});
       await p.addStyleTag({content:'.devdock{display:none!important}'});
-      await p.locator('.mtabs').waitFor();
+      await p.locator(mode==='weekend'?'.trip-board .wb-cta, .wk-vn':'.mtabs').first().waitFor();
     }
     async function compare(origin) {
       await check(origin+'-review');
@@ -199,7 +199,8 @@ try {
     await p.locator('.df-go').click();
     await compare('home');
     await start('weekend');
-    // DEC-273: 방 없이 그 일이 바로 VN 창으로 열림
+    // 토요일 장소 선택이 있는 주에는 탐방을 시작한 뒤 장면을 확인한다.
+    if (await p.locator('.trip-board .wb-cta').isVisible()) await p.locator('.trip-board .wb-cta').click();
     await p.locator('.wk-vn').waitFor();
     await check('weekend-activity');
     while(await p.locator('.wk-vn .vn-next:visible').count()&&!(await p.locator('.wkr-answer:visible, .wkr-go:visible').count()))await p.locator('.wk-vn .vn-next').click({force:true});

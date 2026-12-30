@@ -6,11 +6,14 @@ const OPEN = [45, 48, 50];
 /** 옛 판의 성장 · 기준으로 돌리고 원래 값으로 되돌림(검사 파일들이 같은 rules를 나눠 씀) */
 export function openTeam<A extends unknown[], T>(run: (...a: A) => T): (...a: A) => T {
   return (...a) => {
+    // 공개 모집 판의 두 칸 일정에는 DEC-128 레슨비를 사용한다.
+    const fee = R.pressure.trainFeeMult;
+    R.pressure.trainFeeMult = 6;
     const cps = R.opening.checkpoints, ext = R.opening.extension, band = R.growth.band, crowd = R.recognition.crowd;
     R.opening.checkpoints = cps.map((c, i) => ({ ...c, target: OPEN[i]! }));
     R.opening.extension = { ...ext, ease: 2, easeMax: 8 };
     delete R.growth.band;
     delete R.recognition.crowd; // 인기 · 팬덤 폭(DEC-411)도 고정 4인의 값
-    try { return run(...a); } finally { R.opening.checkpoints = cps; R.opening.extension = ext; if (band) R.growth.band = band; if (crowd) R.recognition.crowd = crowd; }
+    try { return run(...a); } finally { R.pressure.trainFeeMult = fee; R.opening.checkpoints = cps; R.opening.extension = ext; if (band) R.growth.band = band; if (crowd) R.recognition.crowd = crowd; }
   };
 }

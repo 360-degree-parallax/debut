@@ -1,4 +1,4 @@
-// HOME 셋째 칸 「저녁」(DEC-464). 약속 · 미룬 초대가 있으면 그 사람이 들어가고, 없으면 밤에 만날 사람을 고르거나 쉰다.
+// HOME 셋째 칸 「저녁」(DEC-468). 약속 · 미룬 초대가 있으면 그 사람이 들어가고, 없으면 밤에 만날 사람을 고르거나 쉰다.
 // 여기는 읽기와 「지나감」 표시뿐이다. 만남의 효과와 하루 한 번 제한은 원래 길(ask · invite · place → meet)에 그대로 있다.
 import type {Rules} from '../config'
 import {arrived,isClosed} from '../chat'

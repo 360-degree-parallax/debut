@@ -6,7 +6,7 @@ import { openTeam } from './open-team-rules';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { recordTaskPerformance } from '../src/core/activity';
 import { endDay, finishAll, runUrgent } from '../src/core/day';
-import { ensureHand, placeFixed, slotTakenByIncident, startHandDay, SLOTS } from '../src/core/hand';
+import { ensureHand, placeFixed, slotTakenByIncident, startHandDay } from '../src/core/hand';
 import { answerTier, chooseCut, cutOptions, financeOptions, takeFinance } from '../src/core/company';
 import { fansOf } from '../src/core/activity';
 import type { GameState } from '../src/core/model';
@@ -51,7 +51,8 @@ export function companyAnswers(st: GameState, style: Style, run: YearRun): void 
 export function playHandDay(st: GameState, style: Style, policy: Rng, errors: string[]): void {
   ensureHand(st, R);
   const used = new Set<string>();
-  for (const slot of SLOTS) {
+  // 공개 모집 판은 debut-sim과 같이 오전과 오후만 편성한다. 저녁 자동 추가 금지.
+  for (const slot of ['am','pm'] as const) {
     if (st.hand!.slots[slot]) continue; // 활동기 고정 일정
     pickSlot(st, style, slot, used, policy);
     if (!st.hand!.slots[slot]) placeFixed(st, slot, { type: 'practice' });
