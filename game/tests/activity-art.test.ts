@@ -15,10 +15,10 @@ const FILES = Object.keys(import.meta.glob(['../public/activity-cards/*.webp', '
 const all = hasArt;
 
 describe('활동 카드 그림 대응표', () => {
-  it('그림 76장 + 대응표의 번호가 실제 파일 · 이름표(manifest)와 맞음', () => {
+  it('그림 82장 + 대응표의 번호가 실제 파일 · 이름표(manifest)와 맞음', () => {
     const codes = new Set(manifest.map((m) => m.code));
-    expect(codes.size).toBe(76);
-    expect(FILES.length).toBe(76);
+    expect(codes.size).toBe(82);
+    expect(FILES.length).toBe(82);
     const small = import.meta.glob('../public/activity-cards/*.sm.webp');
     for (const m of manifest) {
       expect(FILES).toContain(table.dir + '/' + m.src);
@@ -47,10 +47,10 @@ describe('활동 카드 그림 대응표', () => {
       for (const a of task.approaches) expect(activityArt(task.id, a.id, all), task.id + ':' + a.id).toBeTruthy();
     }
   });
-  it('시간대별 행동 14종은 제작 지시서가 정한 기존 그림을 쓴다', () => {
-    const pairs = { photo: 'C01', sound: 'S03', hello: 'C09', dance: 'C06', local: 'S10', sign: 'A12', edit: 'M03', review: 'S06', walk: 'S09', live: 'C08', extra: 'S07', talk: 'H01', out: 'H10', sleep: 'H04' };
+  it('시간대별 행동 18종은 제작 지시서가 정한 그림을 쓴다', () => {
+    const pairs = { photo: 'C01', sound: 'S03', hello: 'D13', dance: 'C06', local: 'S10', sign: 'A12', edit: 'M03', review: 'S06', walk: 'S09', live: 'C08', extra: 'S07', talk: 'H01', out: 'H10', sleep: 'D14', radio: 'D06', audition: 'D08', film: 'D11', letter: 'D12' };
     for (const [id, code] of Object.entries(pairs)) expect(activityArt(`slot_${id}`, 'standard', all), id).toBe(`activity-cards/${code}.webp`);
-    expect(table.entries.filter((e) => e.task.startsWith('slot_'))).toHaveLength(14);
+    expect(table.entries.filter((e) => e.task.startsWith('slot_'))).toHaveLength(18);
   });
   it('방식 줄이 먼저, 없으면 업무 줄, 표에 없으면 null · 파일이 없으면 null', () => {
     expect(activityArt('train_solo', 'vocal', all)).toBe('activity-cards/T01.webp');
@@ -73,7 +73,7 @@ describe('활동 카드 그림 대응표', () => {
     expect(cardArtPath('ext_fee', '대외', () => false, 'accept')).toBeNull();
   });
   it('그림 폴더가 그림 목록(virtual:art 같은 규칙)에 들어감', () => {
-    expect(artList().filter((p) => p.startsWith('activity-cards/')).length).toBe(76);
+    expect(artList().filter((p) => p.startsWith('activity-cards/')).length).toBe(82);
   });
 });
 
