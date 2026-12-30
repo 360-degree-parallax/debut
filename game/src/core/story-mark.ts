@@ -87,6 +87,8 @@ const pools = returns.dm.pools as Record<string, { id: string }[]>;
 const owner = (room: string) => Object.entries(rules.memberWork.seed.value.tipper).find(([, by]) => by === room)?.[0] ?? room;
 const listed = (list: { id: string }[], id: string) => list.some((x) => x.id === id);
 
+/** 개인 목표 일곱 장(stories.ts CHAPTERS 차례) */
+const STORY = ['hear', 'choose', 'finish', 'clash', 'help', 'result', 'recall'];
 /** LINK 대화 → 툴 id. 답이 차례와 대목을 바꾸므로 답하기 전에 읽는다. 고른 답의 id는 bare()로 바꾼다 */
 export function threadKey(t: ChatThread): [ev: string, beat?: string] | null {
   const { vars: v, room, turn, tpl, life } = t, page = v.page || v.story;
@@ -101,9 +103,12 @@ export function threadKey(t: ChatThread): [ev: string, beat?: string] | null {
     case undefined: break;
     case 'side': return ['CONTACT/' + id, turn < 0 ? undefined : 'p' + turn];
     case 'care': return id === 'absent' ? ['CARE/absent-' + room] : ['CARE/' + id!.replace(/\d+$/, ''), id];
+    case 'story': return ['DREAM/' + room, STORY[+id!]! + (+id! > 1 ? '-' + (v.path ?? 1) : '') + (+id! === 5 ? '-' + (v.help ?? 1) : '')];
+    case 'memo': return [`MEMO/${id}-${room}`, v.kind];
+    case 'ask': return [`VOW/${id}-${v.member ?? room}`];
     case 'seen': return ['SEEN/' + (id!.startsWith('end.') ? '' : 'link-') + id!.replaceAll('.', '-')];
     case 'poster': return ['PHOTO/poster', room];
-    default: return [(life!.startsWith('free-') ? 'FREETALK/' : 'LINKLIFE/') + life, turn === 1 ? 'follow' + t.chosen[0]?.slice(1) : 'main'];
+    default: return life === 'mend' ? ['MEMO/mend-' + room] : [(life!.startsWith('free-') ? 'FREETALK/' : 'LINKLIFE/') + life, turn === 1 ? 'follow' + t.chosen[0]?.slice(1) : 'main'];
   }
   const [head, a = '', b = '', late] = tpl.split(':') as [string, ...string[]];
   const intro = v.source?.startsWith('intro:') ? v.source.slice(6) : '';
@@ -135,7 +140,7 @@ export function threadKey(t: ChatThread): [ev: string, beat?: string] | null {
   return from ? [`CHAT/${from}/${tpl}`, turn === 1 ? 'main1' : 'main'] : null;
 }
 /** 고른 답의 id → 툴의 답 id: care-rest → rest · side-0-1 → a1 · poster0 → 0 */
-export const bare = (optId: string): string => optId.replace(/^care-|^poster(?=\d)/, '').replace(/^side-\d+-/, 'a');
+export const bare = (optId: string): string => optId.replace(/^(?:care|ask|memo|story)-|^poster(?=\d)/, '').replace(/^side-\d+-/, 'a');
 
 /** 문 앞 촬영은 고른 답이 어느 장면의 답인지로 나뉜다 */
 const SHOOT: Record<string, string> = { lock: 'lock', again: 'lock', bag: 'first' };

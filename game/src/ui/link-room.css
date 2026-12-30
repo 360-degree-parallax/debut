@@ -102,7 +102,7 @@
 .wrap.app:is(.tab-chat,.tab-today) .lkx .bav,.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-who{display:none}
 .wrap.app:is(.tab-chat,.tab-today) .lkx[data-lk-room=group] :is(.bav,.chat-who){display:revert}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .chat-date{margin:4px 0 0;font-size:11px;color:#a99cc4}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-note,.wrap.app:is(.tab-chat,.tab-today) .lkx .muted{color:#a99cc4}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-note:not(.met),.wrap.app:is(.tab-chat,.tab-today) .lkx .muted{color:#a99cc4}
 
 /* 옛 말풍선 · 시트 바탕 지움 */
 .wrap.app.tab-chat main.tabbed .pane-chat.chat :is(.bub,.bub.me,.bub.them){background:none;border:0;box-shadow:none;padding:0}

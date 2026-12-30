@@ -85,6 +85,9 @@ invite-talk 주말 약속
 last-look 첫 방송 다시 보기
 life 고민 상담·기사·연례 행사
 team-care 고민 상담·연습 불참·실패 뒤 회복
+world-story 개인 목표
+world-memo 지난 약속과 비밀
+world-ask 약속·비밀·데려다주기
 link-care LINK 챙기는 말
 link-casual LINK 일상 톡
 link-casual-end LINK 일상 톡 마무리

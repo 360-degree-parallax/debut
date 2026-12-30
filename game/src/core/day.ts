@@ -43,6 +43,7 @@ import type { MonthReport } from './model';
 import { featureOpen, openingNight } from './opening';
 import { mendRift } from './team-care';
 import { absenceTask } from './absence';
+import { share } from './life/shared';
 import { recoveryStep } from './recovery';
 import { clamp, CORE_SKILLS, type GameState, type TaskOrder } from './model';
 import { decayOneDay, reclassify, thawGuardWeekly } from './relations';
@@ -188,6 +189,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
   recordAfterBroadcast(st,R,res.order);
   offDay(st,order);
+  if(R.worldMemo.share.includes(res.def.id)&&res.order.members.length<3)for(const id of res.order.members)share(st,id); // 함께한 날(#437)
   const extra=nextPractice(st,order)??follow8(st,order);
   const mended=[...felt,...mendRift(st,R,res.def.id,res.order.members),...absenceTask(st,res.def.id,res.order.members)];
   if(extra||mended.length)res.note=[res.note,extra,...mended].filter(Boolean).join('\n');

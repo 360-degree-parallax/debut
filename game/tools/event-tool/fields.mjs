@@ -66,6 +66,16 @@ function more() {
   for (const k in care.recovery.burden) { put(['recovery', 'burden', k], '실패 뒤 회복', `${FELT[k]} · 부담이 남을 때`); put(['recovery', 'over', k], '실패 뒤 회복', `${FELT[k]} · 풀렸을 때`); }
   for (const [k, name] of Object.entries({ rest: '쉬고 싶을 때', talk: '얘기하고 싶을 때', same: '다시 하고 싶을 때', solo: '혼자 하고 싶을 때' })) put(['recovery', 'want', k], '실패 뒤 회복', name);
   put(['recovery', 'ready'], '실패 뒤 회복', '준비가 됐을 때');
+  // 약속 · 비밀 · 개인 목표의 때와 효과. 글은 이벤트맵의 LINK에서 고친다
+  const RU = 'config/rules.json', tie = (at, sec, short, unit, lo, hi) => add(RU, at, `${sec} · ${short}`, ['운영', '약속과 개인 목표', sec, short, unit], { min: lo, max: hi, integer: true }), AX = { chemi: '호감도', rapport: '신뢰도', guard: '경계심', stamina: '체력', mental: '멘탈', motivation: '의욕' };
+  const got = (key, box, sec, names) => { for (const [k, name] of Object.entries(names)) for (const ax in rules[key][box].value[k]) tie([key, box, 'value', k, ax], sec, `${name} · ${AX[ax]}`, '점', -20, 20); };
+  for (const [k, name, unit, lo, hi] of [['due', '만날 시간을 묻기 시작하는 날', '일 전', 0, 2], ['wait', '연락이 못 가면 미뤄 주는 기간', '일', 1, 14], ['stamina', '데려다 달라고 하는 체력', '점 미만', 0, 100], ['weary', '팀에서 다시 청하기까지', '일', 1, 28], ['again', '같은 멤버가 다시 청하기까지', '일', 1, 56], ['boss', '비밀을 들은 뒤 대표가 묻기까지', '일', 1, 13], ['expire', '답을 기다리는 기간', '일', 1, 7]]) tie(['worldAsk', 'when', 'value', k], '약속 · 비밀의 때', name, unit, lo, hi);
+  got('worldAsk', 'effects', '약속 · 비밀의 효과', { keep: '약속을 지킴', broken: '약속을 어김', secret: '비밀을 14일 지킴', leak: '비밀을 말함' });
+  for (const [k, name, unit, lo, hi] of [['eve', '평가 전에 꺼내는 때', '일 전', 1, 7], ['quiet', '좋은 일을 다시 꺼내기까지', '일', 1, 56], ['sore', '어긴 일을 꺼내기까지', '일', 1, 28], ['keep', '좋은 일이 남는 기간', '일', 7, 365], ['gap', '팀에서 다음 말까지', '일', 1, 28], ['mend', '사과한 뒤 풀리기까지', '일', 1, 56], ['expire', '답을 기다리는 기간', '일', 1, 7]]) tie(['worldMemo', 'when', 'value', k], '지난 일을 꺼내는 때', name, unit, lo, hi);
+  got('worldMemo', 'gains', '지난 일을 나눈 효과', { kept: '지킨 약속', secret: '지킨 비밀', broken: '어긴 약속을 사과', leak: '말한 비밀을 사과', mend: '서운함이 풀림' });
+  ['관심사', '고민', '첫 작품', '갈등', '도움', '결과', '회상'].forEach((name, i) => { tie(['worldStory', 'days', 'value', i], '개인 목표의 때', `${name} · ${i === 6 ? '데뷔하고 나서' : '가장 이른 날'}`, i === 6 ? '일 뒤' : '일째부터', 0, 700); if (i) tie(['worldStory', 'gaps', 'value', i], '개인 목표의 때', `${name} · 앞 장 뒤로`, '일 뒤', 0, 56); });
+  tie(['worldStory', 'link', 'value', 'perWeek'], '개인 목표의 때', '한 주에 먼저 오는 수', '번', 0, 7); tie(['worldStory', 'link', 'value', 'again'], '개인 목표의 때', '답이 없으면 다시 묻기까지', '일', 1, 28);
+  got('worldStory', 'effects', '개인 목표의 효과', { clash: '갈등', help1: '첫째 도움', help2: '둘째 도움', result: '결과', recall: '회상' });
   return out;
 }
 /** [{ id, file, at, label, type, min, max, integer, options, conditions, locked, tab, page, sec, short, unit, hint }] */

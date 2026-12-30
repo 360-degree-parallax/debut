@@ -580,6 +580,152 @@
       "source": "08-spec/systems/con-05-offseason-rules.md §1 — 컴백 42일 전 ~ 컴백 포함 28일 = 활동기(컴백 준비 · 활동), 나머지 = 공백기. 주는 월~일. PR #237(2026-12-18): 두 구간 모두 하루 모드 주간표(평일 3블록 · 주말 2일)로 돌고, 이 값은 공백기 · 활동기 구분(데뷔 뒤 공백기 주말 = 매니저 개인 일정, 선연락 몫 등)에만 씀"
     }
   },
+  "worldStory": {
+    "days": {
+      "value": [
+        0,
+        14,
+        28,
+        42,
+        56,
+        70,
+        14
+      ],
+      "status": "가안",
+      "source": "P1-02 인계안. 관심사 1~2주 · 고민 3~4주 · 첫 작품 5~6주 · 갈등 7~8주 · 개입 9~10주 · 결과 11~12주. 마지막은 데뷔 뒤 날 수"
+    },
+    "gaps": {
+      "value": [
+        0,
+        3,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "status": "가안",
+      "source": "P1-02 앞 장을 본 뒤 기다리는 날. 앞의 셋은 기존 3일 · 7일 유지. 늦게 시작해도 한꺼번에 열리지 않음"
+    },
+    "link": {
+      "value": {
+        "perWeek": 2,
+        "again": 7
+      },
+      "status": "가안",
+      "source": "개인 이야기 연락은 팀 주 2회(네 명 × 여섯 장이 12주에 들어가는 최소), 답하지 않으면 7일 뒤 다시"
+    },
+    "effects": {
+      "value": {
+        "clash": {
+          "mental": -4
+        },
+        "help1": {
+          "rapport": 3,
+          "guard": -3,
+          "mental": 4
+        },
+        "help2": {
+          "motivation": 8,
+          "mental": 4,
+          "stamina": -4
+        },
+        "result": {
+          "motivation": 5
+        },
+        "recall": {
+          "chemi": 2,
+          "motivation": 4
+        }
+      },
+      "status": "가안",
+      "source": "갈등 · 첫째 도움 · 둘째 도움 · 결과 · 회상. #443 stories.ts에 있던 값 그대로"
+    }
+  },
+  "worldMemo": {
+    "when": {
+      "value": {
+        "eve": 2,
+        "keep": 56,
+        "expire": 2,
+        "gap": 3,
+        "mend": 14,
+        "quiet": 10,
+        "sore": 3
+      },
+      "status": "가안",
+      "source": "P1-04 인계안. 평가 이틀 전부터 · 좋은 기억 56일 · 답 기다림 2일 · 팀 3일 간격(평가 전은 예외) · 사과 뒤 14일 동안 약속을 지키면 신뢰 회복. 별일 없는 밤에는 좋은 기억 10일 · 어긴 일 3일 뒤"
+    },
+    "gains": {
+      "value": {
+        "kept": {
+          "mental": 6,
+          "motivation": 4
+        },
+        "secret": {
+          "mental": 4,
+          "guard": -3
+        },
+        "broken": {
+          "rapport": 2,
+          "guard": -2
+        },
+        "leak": {
+          "guard": -4
+        },
+        "mend": {
+          "rapport": 5,
+          "guard": -4
+        }
+      },
+      "status": "가안",
+      "source": "P1-04 기억 하나에 한 번. 누설로 잃은 신뢰(-10)보다 회복이 작다"
+    },
+    "share": {
+      "value": [
+        "care_talk",
+        "rel_meal",
+        "care_clinic"
+      ],
+      "status": "가안",
+      "source": "둘 또는 셋이 함께한 날로 세는 업무(#437의 함께한 날). 한 명이나 두 명과 한 일만"
+    }
+  },
+  "worldAsk": {
+    "when": {
+      "value": {
+        "due": 1,
+        "stamina": 45,
+        "again": 42,
+        "weary": 7,
+        "expire": 2,
+        "boss": 4,
+        "wait": 7
+      },
+      "status": "가안",
+      "source": "약속은 마감 전날부터 한 번(연락이 못 가면 최대 7일 미룸) · 회복 동행은 체력 45 미만일 때 팀 7일에 한 번, 같은 멤버는 42일에 한 번(글이 한 가지라 되풀이를 줄임) · 답 기다림 2일 · 비밀을 들은 지 4일 뒤 대표가 묻는다"
+    },
+    "effects": {
+      "value": {
+        "keep": {
+          "rapport": 4
+        },
+        "broken": {
+          "rapport": -5
+        },
+        "secret": {
+          "rapport": 2,
+          "guard": -3
+        },
+        "leak": {
+          "rapport": -10,
+          "guard": 8
+        }
+      },
+      "status": "가안",
+      "source": "약속을 지킴 · 어김 · 14일 동안 비밀을 지킴 · 비밀을 말함. promise.ts에 있던 값(#437 · #445) 그대로"
+    }
+  },
   "linkCare": {
     "seungjae": {
       "value": {"fromDay": 14, "stage": 1, "stamina": 40, "follow": 2, "close": 4},

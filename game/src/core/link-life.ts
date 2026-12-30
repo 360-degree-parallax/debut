@@ -1,4 +1,7 @@
 import {careOptions,isCare,replyCare,sendCare,sweepCare} from './link-care';
+import {askOptions,isAskThread,replyAsk,sendAsk,sweepAsk} from './life/ask';
+import {isMemoThread,memoOptions,replyMemo,sendMemo,sweepMemo} from './life/memo';
+import {isStoryThread,replyStory,sendStory,storyOptions,sweepStory} from './life/story-link';
 import {doorShare} from './door-story';
 import { dailyPing } from './link-daily';
 import {syncDebut,debutRooms} from './contact-debut';
@@ -10,7 +13,7 @@ import {busyForExtras,hasDailyContact} from './daily-rhythm';
 import raw from '../../data/link-life.json';
 import { absNow, arrived, CHAT, chatOpen, ensureChat, invitedGroup, isClosed, linkOpen, roomTail } from './chat';
 import type { ChatThread } from './chat-model';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
 import { GROUP_SHOT } from './gallery';
 import { hasBlocking } from './incidents';
 import type { GameState } from './model';
@@ -194,6 +197,9 @@ function selected(t: ChatThread, scene?: Scene) {
 }
 export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
   if (isCare(t)) return careOptions(s,t);
+  if (isAskThread(t)) return askOptions(s,t,RULES);
+  if (isMemoThread(t)) return memoOptions(s,t,RULES);
+  if (isStoryThread(t)) return storyOptions(s,t,RULES);
   if (isContact(t)) return contactOptions(t);
   if (isSeenThread(t)) return seenOptions(s,t);
   if (isPosterThread(t)) return posterOptions(t);
@@ -209,6 +215,9 @@ export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
 export function replyLife(s: GameState, t: ChatThread, choice: Choice): boolean {
   const at = Math.max(absNow(s),roomTail(s,t.room));
   if(isCare(t))return replyCare(s,t,choice.id,at);
+  if(isAskThread(t))return replyAsk(s,t,choice.id,at,RULES);
+  if(isMemoThread(t))return replyMemo(s,t,choice.id,at,RULES);
+  if(isStoryThread(t))return replyStory(s,t,choice.id,at,RULES);
   if(isContact(t))return answerContact(s,t,choice.id,at);
   if (isSeenThread(t)) return replySeen(s,t,choice.id,at);
   if (isPosterThread(t)) return replyPoster(t,choice.id,at);
@@ -272,6 +281,9 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   }
   syncDebut(s);
   sweepCare(s,R);
+  sweepStory(s);
+  sweepMemo(s,R);
+  sweepAsk(s,R);
   if (s.pendingScene || hasBlocking(s) || ch.call?.status==='ring' || ch.call?.status==='live') return;
   // 정규 연락을 먼저 처리해 같은 방의 예정된 질문을 보호한다. 그 한도와 POST 순서는 공유하지 않는다.
   regularLife(s,R,trigger,members,p);
@@ -345,11 +357,14 @@ function regularLife(s: GameState, R: Rules, trigger: 'morning' | 'slot' | 'nigh
       return;
     }
   }
+  if (trigger==='night' && sendAsk(s,R,['due'])) return; // 내가 잡은 약속은 다른 연락이 있던 날에도 묻는다(#454)
   if (p.pushDay===s.day) return;
   if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
   if (sendCare(s,R,trigger,!!limit)) { recordPush(p,s.day); return; } // DEC-416: 이어지는 고민 · 불참 연락
+  if (!limit && movedLife(s, R, trigger, members, p)) return; // 툴에서 날짜를 정한 연락이 먼저다
+  // 지난 약속과 비밀(#445) · 지친 멤버와 대표의 질문(#454) · 개인 목표(#443). 하루 한 통은 지키고 원고 연락의 주 두 통 몫은 쓰지 않는다
+  if (trigger==='night' && p.invitation && (sendMemo(s,R) || sendAsk(s,R,['boss','weary']) || sendStory(s,R))) { p.pushDay=s.day; return; }
   if (limit) return;
-  if (movedLife(s, R, trigger, members, p)) return;
   if (second||(s.firstWeek08?.free&&s.day>=56&&s.day<84)) return;
   if (!p.invitation && trigger==='night') {
     const item = CHAT.junk.find(j=>j.id===invitation);

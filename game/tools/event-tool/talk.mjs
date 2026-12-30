@@ -5,6 +5,7 @@ import './talk-chat.mjs';
 import './talk-scenes.mjs';
 import './talk-daily.mjs';
 import './talk-life.mjs';
+import './talk-together.mjs';
 import './talk-contacts.mjs';
 import './talk-rest.mjs';
 import './talk-visit.mjs';
