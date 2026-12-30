@@ -26,3 +26,7 @@ dialog.ind-week[open]{display:flex;flex-direction:column;gap:10px}
 
 .wrap.app dialog.ind-week section{overflow:auto;min-width:0}
 .wrap.app dialog.ind-week nav button{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-height: 350px) and (orientation: landscape){
+  dialog.ind-week[open]{max-height:calc(100dvh - 6px);height:calc(100dvh - 6px);padding:6px 10px;gap:4px}
+  .wrap.app dialog.ind-week nav{row-gap:3px}
+}

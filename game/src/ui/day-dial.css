@@ -32,6 +32,7 @@
 .wrap.app .arc p.dd-name{pointer-events:none;height:28px}
 .wrap.app .arc .dd-name.on{color:var(--fl-mint)}
 .dd-name span{display:flex;align-items:center;gap:3px}
+.dd-name b{font-weight:inherit}
 .dd-name i{font-style:normal;font-size:1.05em;line-height:.8;translate:0 -1px}
 /* 칸 글 */
 .wrap.app .sun .dd .sun-seq.dd-seq.dd-seq.dd-seq{left:0;top:0;transform-origin:0 0;transition:none;max-width:33.3%;will-change:transform}

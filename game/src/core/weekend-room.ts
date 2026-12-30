@@ -1,9 +1,9 @@
-import { earn } from './exchange';
 import {freeResult,validPlan,type FreePlan} from './free-time';
 import {growthAmount} from './effects';
 import {preference,recent,rememberDiscovery} from './discovery';
 import {places} from './weekend';
 import tripRules from '../../config/weekend-free.json';
+import { earn } from './exchange';
 // 주말 = 매니저의 방(DEC-203). 토요일에 소식 하나가 찾아오고, 다녀오면 방에 물건이 남음.
 // 무엇이 올지는 여기서 정해 저장(다시 열어도 같음). 화면 · 브라우저 API를 쓰지 않는다.
 // 첫 주말(DAY 6 · 7)도 이 방. 승인 원고의 오전 · 오후 칸은 settleRoom이 차례로 채워 연다.

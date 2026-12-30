@@ -12,6 +12,6 @@ export async function readMeet(p) {
     if (await end.count()) { await end.click(); await p.locator('.meet-vn').waitFor({ state: 'detached' }); return; }
     if (await pick.count()) await pick.first().click();
     else if (await next.count()) await next.click({ force: true });
-    await p.waitForTimeout(40);
+    await new Promise((r) => setTimeout(r, 40)); // iframe 안(FrameLocator)에서도 씀
   }
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { createServer } from 'vite';
+import { skipEvening } from './skip-evening.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', {
@@ -77,6 +78,13 @@ try {
         }, { scale });
         assert.deepEqual(bad, [], `${width} ${kind} ${label}`);
       };
+      // 저장 직후 팬사인회가 이어지는 날에는 먼저 쪽지를 전달하고 HOME으로 돌아온다.
+      const sign = at('.ax-sign[role=dialog]');
+      for (let n = 0; n < 10 && await sign.isVisible(); n++) {
+        await sign.locator('.ax-btn:enabled, [data-give]:enabled').first().click({ timeout: 30000 });
+        await p.waitForTimeout(250);
+      }
+      assert.equal(await sign.isVisible(), false);
       await check('아침');
       let picked = [];
       const saved = () => p.evaluate(() => localStorage.getItem('debut-save'));
@@ -165,11 +173,13 @@ try {
         if (await box.isVisible().catch(() => false)) { quiet = 0; await box.locator('button:not([disabled])').last().click({ timeout: 2000 }).catch(() => {}); } else quiet++;
         await p.waitForTimeout(250);
       }
+      await skipEvening(game()); // 저절로 생긴 저녁 만남(DEC-467)
       // 이야기 LINK에 답이 남았으면 단추가 그 방을 연다. 답해야 「퇴근」이 된다
       for (let i = 0; i < 20 && /LINK 답하기|단톡 답하기/.test(await at('.df-foot .arc-go').innerText()); i++) {
         const pic = game().locator('dialog[open]').last(); // 답 뒤에 뜬 사진은 닫고
         if (await pic.isVisible().catch(() => false)) { await pic.locator('button:not([disabled])').last().click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400); continue; }
         await at('.df-foot .arc-go').click();
+        await p.waitForTimeout(650); // LINK 전환 중 이전 HOME 단추가 남아 있을 수 있음
         for (let n = 0; n < 40; n++) {
           if (await at('.df-foot .arc-go').isVisible() && !await game().locator('.df-talk').first().isVisible()) break;
           const o = game().locator('.chat-opt:visible:not([disabled]), .lkx-answers button:visible:not([disabled]), .chat-log[data-step=manual]:visible').first();

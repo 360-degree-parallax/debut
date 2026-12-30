@@ -88,7 +88,7 @@ it('일정이 개인 업무뿐이면 단체 인사나 촬영 결과가 생기지
  expect(tutFlags(s)['d1.greet']).toBeUndefined();
  expect(s.firstWeek08?.video).toBeFalsy();
 });
-it('HOME 칸 안에 같은 시간대의 후속 업무도 시간순으로 모두 표시',()=>{
+it('HOME 세 칸 안에 같은 시간대의 후속 업무도 시간순으로 모두 표시',()=>{
  const s=wednesday(true);
  act.tut.done(s,'d3.time-a');
  const jobs=[routine(),{task:'care_talk',approach:'listen',members:['T01']},{task:'co_report',approach:'plain',members:[]}];

@@ -196,7 +196,7 @@ describe('멤버 케어', () => {
     expect(act.hand.program(st, 'am', 'leave', [a!])).toBe(true);
     expect(leaveConflict(st, R, 'pm', 'train_solo', [a!])).toBe(true);
     expect(act.hand.program(st, 'pm', 'solo', [a!])).toBe(false);
-    expect(act.hand.program(st, 'pm', 'solo', [b!])).toBe(false);
+    expect(act.hand.program(st, 'pm', 'solo', [b!])).toBe(false); // 휴가는 하루 세 칸을 모두 사용
     // 반대로: 오후에 이미 a가 연습이면 오전 휴가를 못 넣음
     const st2 = ready();
     expect(act.hand.program(st2, 'pm', 'solo', [a!])).toBe(true);
@@ -241,12 +241,16 @@ describe('저장 · 옛 저장 · 숨김 값', () => {
     const [a, b] = ids(st);
     act.hand.program(st, 'am', 'lesson', [a!]);
     act.hand.approach(st, 'am', 'rap');
-    expect(act.hand.program(st, 'pm', 'leave', [b!])).toBe(false); // 하루 휴가는 온종일
-    act.hand.program(st, 'pm', 'solo', [b!]);
+    expect(act.hand.program(st, 'pm', 'leave', [b!])).toBe(false);
     const back = deserialize(serialize(st));
     expect(back.version).toBe(SAVE_VERSION);
     expect(back.hand!.slots.am).toMatchObject({ type: 'program', task: 'lesson_ext', approach: 'rap' });
-    expect(back.hand!.slots.pm).toMatchObject({ type: 'program', task: 'train_solo' });
+    const holiday = ready();
+    expect(act.hand.program(holiday, 'am', 'leave', [b!])).toBe(true);
+    const restored = deserialize(serialize(holiday));
+    expect(restored.hand!.slots.am).toMatchObject({ type: 'program', task: 'care_leave' });
+    run(restored);
+    expect(restored.company.balance).toBe(holiday.company.balance - S.leave.cost);
     const bal = back.company.balance;
     run(back);
     expect(back.company.balance).toBe(bal - S.lesson.cost);

@@ -374,7 +374,10 @@ export function planOffer(s: GameState, R: Rules, uid: string): Plan {
   // 겹침: 카드가 아닌 기존 일정 하나를 다른 날로 옮기면 풀리는지 본다(튜토리얼 · 승재 녹화처럼 고정된 날은 옮기지 않음)
   const locked = dilemma(s, w, R);
   const days = moveDays(s, w, R);
-  const fix = locked || !days.length ? [] : w.jobs.map((j, i) => ({ j, i })).filter(({ j, i }) => !j.card && !issue(s, { ...w, jobs: fitIn(s, w, w.jobs.filter((_, n) => n !== i), job, R) }, R));
+  const rest = (i: number) => w.jobs.filter((_, n) => n !== i);
+  const all = locked || !days.length ? [] : w.jobs.map((j, i) => ({ j, i })).filter(({ j, i }) => !j.card && !issue(s, { ...w, jobs: fitIn(s, w, rest(i), job, R) }, R));
+  // 옮기고 맨 뒤에 바로 붙는 안이 먼저. 저녁 일정에 막혀 그런 안이 없을 때만 앞쪽 빈 칸에 끼우는 안을 준다
+  const plain = all.filter(({ i }) => !issue(s, { ...w, jobs: [...rest(i), job] }, R)), fix = plain.length ? plain : all;
   const moves: MoveOpt[] = fix.flatMap(({ j, i }) => days
     .filter(day=>!j.ending||(!prepBlock({...s,day},j)&&!w.pinned?.includes((day-w.week*7)+'-am')))
     .map(day=>({jobIndex:i,day,jobName:j.ending?prepName[j.ending.kind]:taskName(j.task)})));

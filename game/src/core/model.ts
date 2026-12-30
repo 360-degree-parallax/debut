@@ -289,10 +289,10 @@ export interface BookState {
 }
 
 export interface GameState {
-  exchange?: import('./exchange').ExchangeBook;
   schedule?: import('./schedule').Ledger;
   teamPolicy?: import('./recovery').Policy;
   broadcastPrepUntil?: number;
+  exchange?: import('./exchange').ExchangeBook;
   formerLevels?: Record<string,{skills:Member['skills'];progress:import('./member-level').Progress}>;
   teamOps?:import('./life/shared').Book;
   filmBook?:import('./free-eight').FilmBook;

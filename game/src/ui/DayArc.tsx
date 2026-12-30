@@ -370,7 +370,7 @@ export function ArcHome(p: ArcHomeProps) {
       <Menu />
       {p.tutorial && <div class="arc-tut">{p.tutorial}</div>}
       {sides.map(side)}
-      {!choosing&&<button type="button" class="arc-note" style={{position:'absolute',left:px(36),top:py(365),zIndex:12}} disabled={slot('eve').locked} onClick={()=>again('eve')}>저녁 · {slot('eve').order?taskDef(slot('eve').order!.task)?.name:'추가'}{slot('eve').order?' ×':''}</button>}
+      {!choosing&&<button type="button" class="arc-note" style={{position:'absolute',left:'36%',maxWidth:'22%',top:py(350),zIndex:12}} disabled={slot('eve').locked} onClick={()=>again('eve')}>저녁 · {slot('eve').order?taskDef(slot('eve').order!.task)?.name:'추가'}{slot('eve').order?' ×':''}</button>}
       {asking0 && <DayPick s={s} slot={choosing!} v={v} left={mirrored ? W - 634 : 30} time={slotTime(s, R, choosing!)} reroll={() => { v.reset(); run((x) => { act.hand.reroll(x); }); }} />}
       {addEvening&&<button type="button" class="arc-note" data-add-evening disabled={!v.on} style={{position:'absolute',right:'calc(40 * var(--u) + max(130px, 172 * var(--u)))',top:py(354),zIndex:12}} onClick={()=>{put();setPicked('eve')}}>저녁 추가</button>}
       {asking0 && moreEmpty ? <button type="button" class="arc-go dp-go" style={{ top: py(354) }} data-arc-put disabled={!v.on} onClick={put}>{fill(HAND_DATA.home.putIn, { 칸: SLOT_NAME[choosing!] })}</button>

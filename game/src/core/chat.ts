@@ -1,6 +1,6 @@
-import { archiveContact } from './link-bond';
 import {sleeping} from './schedule';
 import {policyFor,policyName} from './recovery';
+import { archiveContact } from './link-bond';
 import {pulseCasual} from './link-casual';
 import { dailyChoices, dailyKey, dailyText, dailyReplies, settleDaily, beginDaily, finishDaily } from './link-daily';
 import {queued,syncContacts} from './contact-queue';

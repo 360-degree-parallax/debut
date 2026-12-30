@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { createServer } from 'vite';
+import { skipEvening } from './skip-evening.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'] }));
@@ -196,6 +197,7 @@ try {
     await g.getByText('오늘 녹음 끝. 목이 다 쉬었다.').first().waitFor(); await shot('13-pulse');
     await close();
     ({ g, shot, close } = await open(saves.mail)); // 메일은 연락이 없는 시간에 오므로 밤에 본다
+    await skipEvening(g);
     await tap(g.locator('.mtabs button', { hasText: 'POST' }));
     await tap(g.getByText('토요일 라이브 초대').first()); await g.getByText('두 자리를 비워 둘게요.').first().waitFor(); await shot('14-mail');
     await close();

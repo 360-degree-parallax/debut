@@ -41,7 +41,7 @@ import {startMorning} from './week-run';
 import {useHomeChips} from './home-chips';
 import {useBox} from './use-box';
 import {DialNames,useDial} from './DayDial';
-import {DIAL,eveArt,eveText,mix} from './day-dial-view';
+import {DIAL,clamp,eveArt,eveText,mix} from './day-dial-view';
 import {arcOf,cardLayout,type Box,type Layout} from './morning-card-layout';
 import './day-arc.css';
 import './morning-detail.css';
@@ -190,6 +190,8 @@ function paintTurn(el:HTMLElement,names:(HTMLElement|null)[],L:Layout,whole:bool
   const xs=js.map(j=>whole&&j===0?mix(w/2,mid1,u):nameX(j-u));
   js.forEach((_,i)=>{const e=names[i];if(!e)return;const x=xs[i]!,s=Math.atan((a.y(x+1)-a.y(x-1))/2);
     e.style.left=x+'px';e.style.top=a.y(x)+t/2+'px';e.style.visibility=x<side*.4||x>w-side*.4?'hidden':'';(e.firstElementChild as HTMLElement).style.transform=`rotate(${s}rad)`});
+  // 저녁은 오후로 넘겼을 때만 보인다. 넘기기 전에는 「›」만 남긴다
+  const eve=names[js.indexOf(2)]?.querySelector('b');if(eve)eve.style.opacity=String(clamp(u*2-.6));
   let big='',small='';
   const n=S/12;
   for(let i=Math.floor((u*S-L.mid)/n)-1;;i++){

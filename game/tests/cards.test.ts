@@ -1,5 +1,5 @@
+import {allowed,periods as slotsOfDay} from '../src/core/schedule';
 // 업무 카드 개편(DEC-101): 직접 일정 잡기(시기마다 기본 프로그램 3~5개, 늘 고를 수 있음) · 손패는 조건 카드만 · 카드 종류 6 · 한도 · 옛 저장.
-import { allowed } from '../src/core/schedule';
 import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { endDay, finishAll } from '../src/core/day';
@@ -55,8 +55,9 @@ describe('직접 일정 잡기 — 기본 프로그램', () => {
       st.hand!.cards = [];
       for (const p of ps) {
         const members = p.arity === 0 ? [] : st.members.slice(0, p.arity).map((m) => m.id);
-        // 회식 · 두 멤버 식사처럼 오전에 못 하는 일은 오후에
-        expect(placeProgram(st, allowed(p.task, 'am') ? 'am' : 'pm', p.id, members, R)).toBe(true);
+        const slot = slotsOfDay.find(h => allowed(p.task, h))!;
+        st.hand!.slots = { am: null, pm: null, eve: null };
+        expect(placeProgram(st, slot, p.id, members, R)).toBe(true);
       }
     });
   }
