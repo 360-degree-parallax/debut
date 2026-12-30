@@ -44,11 +44,12 @@ async function bundle() {
       load: (s) => {
         if (s === 'entry') return js(entry);
         if (s === 'none') return js('export default []');
-        if (s.endsWith('/data/event-db.json')) return js(`export default ${JSON.stringify(EMPTY)}`);
+        if (s.replaceAll('\\', '/').endsWith('/data/event-db.json')) return js(`export default ${JSON.stringify(EMPTY)}`);
         const file = /[\\/]data[\\/]([\w-]+\.json)$/.exec(s)?.[1];
         return file && (PATCH || ON) ? { code: JSON.stringify(patched(file, JSON.parse(readFileSync(s, 'utf8')))), moduleType: 'json' } : null;
       },
       transform(code, file) {
+        file = file.replaceAll('\\', '/');
         if (ON && /\/src\/.*\.ts$/.test(file)) code = traceCode(file.split('/src/').at(-1), code);
         const names = file.includes('/src/core/') && HIDDEN[basename(file, '.ts')];
         return names ? `${code}\nexport { ${names.split(' ').map((n) => `${n} as $${n}`).join(', ')} };` : ON ? code : null;

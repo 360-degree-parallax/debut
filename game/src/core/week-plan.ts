@@ -1,7 +1,10 @@
 import {rememberPlan} from './plan-compare'
 import {withLead} from './week-lead';
 import {weekRanges} from './week-growth';
-import {missionPending} from './mission-flow';
+import {actFor} from './week-blocks';
+import {noteGrow} from './hand';
+import {note} from './story-mark';
+import {goalIds,missionPending} from './mission-flow';
 import {modeOn, weekday} from './calendar';
 import type { GameState } from './model';
 import { RULES, type Rules } from './config';
@@ -90,6 +93,20 @@ const unchanged = (w:StudioState,v:StudioState,R:Rules) =>
   w.day===v.day && w.mission?.selected===v.mission?.selected && w.mission?.also===v.mission?.also && w.goal===v.goal && w.plan?.edits.length===v.plan?.edits.length &&
   JSON.stringify(slots(w,R))===JSON.stringify(slots(v,R));
 
+/** 편집이 끝난 원안에서 종류별로 한 번만 기록한다. 고정 업무와 매니저 개인 주말은 건너뛴다. */
+function markConfirmedWeek(s:GameState,w:StudioState,original:Slots,R:Rules) {
+  const from=w.week*7;
+  const jobs=Object.entries(original).filter(([slot])=>Number(slot[0])<5)
+    .flatMap(([,batch])=>batch).filter(j=>!j.company && !j.concurrent && !j.urgentHalf);
+  const acts=new Set(jobs.map(j=>actFor(s,R,j)).filter(Boolean));
+  const mark=(id:string,answer:string)=>{
+    if((s.story?.seen[id]??-1)>=from)return;
+    note(s,R,id,answer);note(s,R,id);
+  };
+  for(const id of acts)mark('ACT/'+id,'put');
+  for(const goal of goalIds(w.mission))mark('WEEK/'+goal,'pick');
+  noteGrow(s,R,(s.hand?.cards??[]).filter(c=>jobs.some(j=>j.card===c.uid)),from);
+}
 export function confirmWeek(s:GameState,w:StudioState,R:Rules,opts:{daily?:boolean}={}) {
   if(missionPending(w) || (s.studio && missionPending(s.studio)) || (!w.week&&!s.firstWeek08?.free) || w.plan || s.phase!=='morning'|| w.started===s.day || !unchanged(draft(s,R),w,R))return false;
   const next=structuredClone(w.lead?withLead(s,w,w.lead):w),original=structuredClone(slots(next,R));
@@ -103,6 +120,7 @@ export function confirmWeek(s:GameState,w:StudioState,R:Rules,opts:{daily?:boole
   rememberPlan(s,next,R);
   s.studio=next;
   sealPractice(s,next);sealPair(s,next);
+  markConfirmedWeek(s,next,original,R);
   return true;
 }
 
