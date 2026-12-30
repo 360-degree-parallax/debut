@@ -59,7 +59,7 @@ export function scheduleConflict(s: GameState, member: string, dates: number[], 
   if(s.concert?.plan&&dates.includes(s.concert.plan.day))out.push({day:s.concert.plan.day,kind:'booked'});
   const cal = s.calendar;
   for (const day of dates) {
-    if (assignmentAt(s, day)?.member === member || s.soloCareer?.sched.some((x) => x.member === member && x.day === day)) out.push({ day, kind: 'booked' });
+    if ((member==='T01' && s.four?.ad?.status==='duo' && s.four.ad.shoot===day) || assignmentAt(s, day)?.member === member || s.soloCareer?.sched.some((x) => x.member === member && x.day === day)) out.push({ day, kind: 'booked' });
     if (cal) {
       const w = windowOf(day, cal, R);
       if (w.phase === 'live') out.push({ day, kind: 'comeback_live' });

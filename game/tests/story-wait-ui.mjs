@@ -45,7 +45,7 @@ try {
     assert.equal(await day(), 22, '날이 안 넘어감');
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/story-wait-${width}x${height}-room.png` });
     await opt.click(); await p.waitForTimeout(500);
-    await p.goto(url); await skipEvening(p); // 답할 LINK가 없어지면 저절로 생긴 저녁 만남(DEC-467)이 먼저 열림
+    await p.goto(url); await skipEvening(p); // 답할 LINK가 없어지면 저절로 생긴 저녁 만남(DEC-488)이 먼저 열림
     await go.waitFor(); await p.waitForTimeout(400);
     assert.ok(!/LINK 답하기/.test(await go.textContent()), await go.textContent());
     assert.deepEqual(errors, []);

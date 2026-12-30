@@ -1,3 +1,4 @@
+import { routed } from './backgrounds';
 import roster from '../../data/roster-seeds.json';
 import { memberImg, useMemberScreen, type ArtScreen } from './member-art';
 import {pairKey,type GameState} from '../core/model';
@@ -42,7 +43,7 @@ export function DuoHome({s,jobs,compact}:{s:GameState;jobs:Job[];compact?:boolea
     <summary><small>{scene.pair.map(id=>names[id]).join(' · ')}</small><strong>{scene.title}</strong></summary>
     <Lines scene={scene}/>
   </details>;
-  const art=portraitUrl(ROOM_ART[place(scene)]!);
+  const art=portraitUrl(routed(scene.id,s.minute) ?? ROOM_ART[place(scene)]!);
   return <details class="duo duo-home" key={scene.id}>
     <summary>
       <span class="duo-stage" style={{backgroundImage:'url('+art+')'}}>
