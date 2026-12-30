@@ -4,6 +4,7 @@ import type { LinkLifeReaction, LinkLifeShare } from './link-life';
 
 /** 말풍선 한 줄. at = 절대 게임 분(day*1440+minute). from = 멤버 id | 'manager' | 바깥 인물 방 id | 'system'. */
 export interface ChatLine {
+  tone?: 'warm' | 'hurt' | 'line';
   at: number;
   from: string;
   text: string;
@@ -20,7 +21,7 @@ export interface ChatLine {
 
 /** c 호감도 · r 신뢰도 · g 경계심 · s 체력 · m 의욕 · n 정신 · x 툴에서 만든 지표(이름은 label, 팀 지표는 id가 team). 화면에 이미 공개한 값만. */
 export interface LineFx {
-  bits: { id: string; k: 'c' | 'r' | 'g' | 's' | 'm' | 'n' | 'x'; d: number; label?: string }[];
+  bits: { id: string; k: 'c' | 'r' | 'g' | 's' | 'm' | 'n' | 'e' | 'x'; d: number; label?: string }[];
   /** 관계 단계가 올랐을 때만. 그 멤버가 처음 이 단계에 올랐을 때(cheer)만 크게 보여 줌. */
   up?: { id: string; from: number; to: number };
 }
@@ -102,6 +103,7 @@ export interface MemberArcState {
 }
 
 export interface ChatState {
+  contactHistory?: Record<string, import('./link-bond').ContactHistory>;
   delivery?:{day:number;active:string;wait:string[];last:number;slots:Record<string,number>};
   /** 연습 라이브 중 LINK(core/live-link.ts). rang = 오늘 알림을 띄운 것, floor = 연습 중에 답한 시각(절대 게임 분) */
   live?:{day:number;rang:string[];floor?:number};
