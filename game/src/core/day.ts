@@ -1,3 +1,4 @@
+import { earnTask, settleChat } from './exchange';
 import { settleLevels } from './member-level';
 import {lifeNight as operationsNight} from './life/index'
 import {afterPair,nextPractice,pitches,offDay,fiftieth} from './first-team-stories';
@@ -179,7 +180,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   bandGains(res.event.deltas,res.def.id,R,partsOf(res.order,st.members.length),res.order); // DEC-408 한 번에 오르는 폭
   attachDuo(st,res.order.uid,res.event,R);
   recoveryGrowth(st, res, R);
-  applyEvent(st, res.event, R);
+  if (applyEvent(st, res.event, R).applied) earnTask(st,order);
   const felt = recoveryStep(st, res); // 실패의 부담 · 회복(#511)
   duoDone(st, R, res.order); // DEC-210 호흡
   recordPractice(st, res.order, res.event.id, R); // 멤버가 고른 연습(T1): 끝낸 연습만
@@ -337,6 +338,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   settleLevels(st);
   recordGrowth(st);
   posterEvening(st, R); // DEC-377 밤 화면을 거치지 않은 날
+  settleChat(st);
   st.day += 1;
   closeMonths(st, R.idol.monthDays); // DEC-239 끝난 달은 고정비까지 들어간 잔고로 닫음
   st.mode = modeFor(st, st.day, F, R); // 하루 ↔ 주 전환은 달력으로(DEC-059). 창업 판은 데뷔 전 늘 하루

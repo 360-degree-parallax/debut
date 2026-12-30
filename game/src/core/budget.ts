@@ -1,3 +1,4 @@
+import { earn } from './exchange';
 // DEC-129 ② 컴백 제작 예산(기본 · 보통 · 크게) + 대표 결재(품의). 화면 · 브라우저 API를 쓰지 않는다.
 // 흐름(DEC-218): 콘셉트 회의 ① 센터 → ② 콘셉트 → ②' 제작 예산 → ③ 타이틀. 기본은 결재 없이(지금의 자동 제작비 그대로), 보통 · 크게는 대표가 결재 · 보류 · 반려.
 // 판정은 눈에 보이는 것(잔고 · 제작비 · 신임 · 고정비 몇 달치)과 숨은 대표 성향으로. 성향은 반려 · 보류 말투로만 드러남. 신임은 숫자로 안 보임.
@@ -103,6 +104,7 @@ export function submitBudget(st: GameState, level: BudgetLevel, R: Rules): strin
     mt.step = mt.chosen ? 'title' : 'concept';
     return null;
   }
+  earn(st,'ceo','work');
   let cur = level as BudgetLevel;
   let v = budgetVerdict(st, cur, R);
   const first = v;

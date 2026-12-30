@@ -31,6 +31,7 @@ export type ThreadKind = 'member' | 'group' | 'outsider' | 'junk' | 'first' | 'c
 export type ThreadStatus = 'wait' | 'done' | 'ignored' | 'read';
 
 export interface ChatThread {
+  credited?: true;
   id: string; // 결정적: c날.뽑기:틀:사람
   kind: ThreadKind;
   room: string; // 멤버 id | 'group' | 바깥 방(ceo · senior · family:T03 …) | 'junk'
