@@ -209,7 +209,7 @@ export function ArcHome(p: ArcHomeProps) {
 
   const slot = (id: SlotId) => plans.find((x) => x.slot === id)!;
   const empties = SLOTS.filter((id) => slot(id).kind === 'empty'&&!slot(id).locked);
-  const choosing: SlotId | null = picked && empties.includes(picked) ? picked : empties[0] ?? null;
+  const choosing: SlotId | null = picked && empties.includes(picked) ? picked : empties.find(id=>id!=='eve') ?? null;
   const v = useDayPick(s, choosing); // DEC-425 카드와 직접 잡는 일을 HOME에서 바로
   const freeSlots = SLOTS.filter((id) => !slot(id).locked);
   const mirrored = choosing === 'pm'||choosing==='eve';
@@ -348,7 +348,8 @@ export function ArcHome(p: ArcHomeProps) {
     </div>;
   };
 
-  const moreEmpty = empties.length > 1; // 빈 칸이 더 있으면 넣고 다음 칸, 마지막이면 바로 시작
+  const addEvening=choosing&&choosing!=='eve'&&empties.length===2&&empties.includes('eve');
+  const moreEmpty = empties.length > 1&&!addEvening; // 빈 칸이 더 있으면 넣고 다음 칸, 마지막이면 바로 시작
   return <MemberScreen.Provider value="home"><div class={'arc wf-home' + (asking0 ? ' picking' : '')} data-arc="home" data-home="a">
     <div class="arc-canvas">
       <Back sky={skyOf(showSlot && amHour < 8 ? 6 : now)} stars={amHour < 7} orb={orbX} ray white={orbX}
@@ -367,8 +368,9 @@ export function ArcHome(p: ArcHomeProps) {
       <Menu />
       {p.tutorial && <div class="arc-tut">{p.tutorial}</div>}
       {sides.map(side)}
-      {!choosing&&<button type="button" class="arc-note" style={{position:'absolute',left:px(36),top:py(365),zIndex:12}} disabled={slot('eve').locked} onClick={()=>again('eve')}>저녁 · {slot('eve').order?taskDef(slot('eve').order!.task)?.name:'자율'} ×</button>}
+      {!choosing&&<button type="button" class="arc-note" style={{position:'absolute',left:px(36),top:py(365),zIndex:12}} disabled={slot('eve').locked} onClick={()=>again('eve')}>저녁 · {slot('eve').order?taskDef(slot('eve').order!.task)?.name:'추가'}{slot('eve').order?' ×':''}</button>}
       {asking0 && <DayPick s={s} slot={choosing!} v={v} left={mirrored ? W - 634 : 30} time={slotTime(s, R, choosing!)} reroll={() => { v.reset(); run((x) => { act.hand.reroll(x); }); }} />}
+      {addEvening&&<button type="button" class="arc-note" data-add-evening disabled={!v.on} style={{position:'absolute',right:'calc(40 * var(--u) + max(130px, 172 * var(--u)))',top:py(354),zIndex:12}} onClick={()=>{put();setPicked('eve')}}>저녁 추가</button>}
       {asking0 && moreEmpty ? <button type="button" class="arc-go dp-go" style={{ top: py(354) }} data-arc-put disabled={!v.on} onClick={put}>{fill(HAND_DATA.home.putIn, { 칸: SLOT_NAME[choosing!] })}</button>
         : <button type="button" class={'arc-go' + (asking0 ? ' dp-go' : '')} style={asking0 ? { top: py(354) } : mirrored ? at(25, 350) : { top: py(350), right: px(25) }} data-arc-start onClick={press}>{startLabel}</button>}
     </div>

@@ -1,6 +1,7 @@
 import {untilContact} from './contact-turn';
 // DEC-341 직접 본 장면 · LINK 방문 약속: 같은 판에서 약속 이행 · 다른 방 · 회사 일정 · 읽지 않음을 견주고, 두 번째는 이어지고 세 번째는 없는지 본다.
-import {describe,expect,it} from 'vitest';
+import {describe,expect,it,vi} from 'vitest';
+import * as followup from '../src/core/followup';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
 import {answerCheckIn,draft,pendingCheckIn} from '../src/core/studio';
@@ -32,7 +33,7 @@ function rooms(s:GameState,day:number,mate:string,mine:Focus,theirs:Focus='rap')
   for(const j of [w.calendar[day%7],w.afternoons?.[day%7],...(day===s.day?w.jobs:[])])if(j)fix(j);
 }
 function week(monday:number,acts=['duo','duo','duo','duo']){
-  const s=newStoryGame(4); // PR #411 시작 값: 시드 3은 밤 사건 연락이 먼저 차례를 잡음
+  const s=newStoryGame(4);
   act.nameCompany(s,'일신기획');act.prologue(s,'한결','f','nerve');act.t4.done(s,true);act.t4.nameGroup(s,'테스트');act.t4.done(s,false);
   s.day=monday;s.hand=null;s.minute=R.dayStartMinute;s.phase='morning';
   s.calendar??={comebacks:[],day0Weekday:0} as never;
@@ -48,9 +49,13 @@ function week(monday:number,acts=['duo','duo','duo','duo']){
 /** 밤까지. 그날의 장면은 열어 둔 채로 돌려준다 */
 function night(s:GameState,who?:string){
   if(who){const i=visitRooms(s,draft(s,R),R).findIndex(r=>r.ids.includes(who));expect(i).toBeGreaterThanOrEqual(0);expect(confirmMorning(s,R,i)).toBe('')}
+  // 방문 약속 자체를 검사할 때 무작위 연습 결과 톡이 하루 한 통의 자리를 먼저 쓰지 않도록 한다.
+  const draw=vi.spyOn(followup,'followDraw').mockReturnValue([]);
+  try{
   for(let i=0;i<9&&s.phase!=='night';i++){quiet(s);if(pendingCheckIn(s))answerCheckIn(s,R,false);act.week.run(s)}
   expect(s.phase).toBe('night');
   act.chat.pulse(s);
+  }finally{draw.mockRestore()}
   untilContact(s,s.chat?.threads.find(t=>isSeenThread(t)&&t.status==='wait')?.id);
 }
 function morning(s:GameState){const d=s.day;for(let i=0;i<6&&s.day===d;i++){quiet(s);clearScene(s);act.endDay(s)}expect([s.day,s.phase]).toEqual([d+1,'morning']);quiet(s)}

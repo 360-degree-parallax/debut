@@ -21,7 +21,7 @@ export interface FanOffer{sig:string;week:number;pair:string;kind:'repeat'|'expe
 
 /** 밀어도 되는 칸: 비어 있거나 보통의 개인 연습만 있는 칸. 휴식 · 섭외 · 회사 · 방송 준비 · 둘이 연습은 그대로 */
 const free=(j?:Job)=>!j||!j.card&&!j.company&&!j.ending&&bundle(j).every(x=>x.task==='train_solo'&&!x.duoSync&&x.approach!=='weak');
-const cellsOf=(s:GameState,w:StudioState,R:Rules)=>board(s,w,R).filter(c=>!c.past).sort((a,b)=>a.day-b.day||a.half.localeCompare(b.half));
+const cellsOf=(s:GameState,w:StudioState,R:Rules)=>board(s,w,R).filter(c=>!c.past&&c.half!=='eve').sort((a,b)=>a.day-b.day||a.half.localeCompare(b.half));
 const costOf=(s:GameState,R:Rules,j:Job)=>bundle(j).reduce((n,x)=>n+jobCost(s,x,R),0);
 const before=(s:GameState,jobs:(Job|undefined)[])=>{
   const names=[...new Set(jobs.flatMap(j=>j?bundle(j).map(x=>scheduleName(x)):[]))];

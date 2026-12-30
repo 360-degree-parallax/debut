@@ -36,7 +36,7 @@ it('급한 일 카드로 바꾼 칸도 지킨 것으로 센다',()=>{
  expect(planScore(s.studio!.plan!).done).toBeGreaterThan(0);
 });
 it('긴 카드에 밀려 뺀 연습도 지킨 것으로 센다',()=>{
- const {s,w}=planned([practice]);
+ const {s,w}=planned([practice,solo]);
  const job=card('long1','field_shoot','tight',[]);
  const r=dropToFit(s,w,job,R)!;
  expect(r.dropped.length).toBe(1);

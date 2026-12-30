@@ -84,6 +84,12 @@ try {
         assert.match(await at('.arc-dday').innerText(), /쇼케이스까지/);
         // DEC-425: 카드 · 직접 잡는 일을 HOME에서 세 장씩. 고르기만 해서는 저장이 바뀌지 않음
         const seen = new Set(), names = () => at('.dp-card').evaluateAll((l) => l.map((x) => x.dataset.card));
+        // 오전에는 두 멤버 식사가 없고, 오후 녹음 뒤 저녁에 편성할 수 있다.
+        assert.equal(await at('[data-card="prog:meal"]').count(),0);
+        for(let n=0;n<12&&!await at('[data-card="prog:rest"]').count();n++)await at('[data-more]').click();
+        await at('[data-card="prog:rest"]').click();
+        await at('[data-add-evening]').click();
+        await p.waitForTimeout(350);
         const kept = await saved();
         assert.equal(await at('.dp-card').count(), 3);
         for (let i = 0; i < 12; i++) { const now = await names(); if (now.every((x) => seen.has(x))) break; now.forEach((x) => seen.add(x)); await check(`고르기 ${i + 1}쪽`); await at('[data-more]').click(); }
@@ -132,10 +138,10 @@ try {
       await check('진행');
       const before = await saved();
       if (kind === 'prep') { // 고른 일 · 사람 · 방식 그대로 시작
-        const am = await p.evaluate(() => { const find = (o) => o && typeof o === 'object' ? (o.hand?.slots ? o : Object.values(o).map(find).find(Boolean)) : null; return find(JSON.parse(localStorage.getItem('debut-save'))).hand.slots.am; });
-        assert.equal(am.task, 'rel_meal');
-        assert.deepEqual([...am.members].sort(), [...picked].sort());
-        assert.equal(am.approach, 'store');
+        const eve = await p.evaluate(() => { const find = (o) => o && typeof o === 'object' ? (o.hand?.slots ? o : Object.values(o).map(find).find(Boolean)) : null; return find(JSON.parse(localStorage.getItem('debut-save'))).hand.slots.eve; });
+        assert.equal(eve.task, 'rel_meal');
+        assert.deepEqual([...eve.members].sort(), [...picked].sort());
+        assert.equal(eve.approach, 'store');
       }
       assert.ok(before);
       await p.reload({ timeout: 120000 });
@@ -164,10 +170,12 @@ try {
         const pic = game().locator('dialog[open]').last(); // 답 뒤에 뜬 사진은 닫고
         if (await pic.isVisible().catch(() => false)) { await pic.locator('button:not([disabled])').last().click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400); continue; }
         await at('.df-foot .arc-go').click();
-        for (let n = 0; n < 40 && !(await at('.df-foot .arc-go').isVisible().catch(() => false)); n++) {
-          const o = game().locator('.chat-opt:not([disabled])').first();
+        for (let n = 0; n < 40; n++) {
+          if (await at('.df-foot .arc-go').isVisible() && !await game().locator('.df-talk').first().isVisible()) break;
+          const o = game().locator('.chat-opt:visible:not([disabled]), .lkx-answers button:visible:not([disabled]), .chat-log[data-step=manual]:visible').first();
           if (await o.isVisible().catch(() => false)) await o.click({ timeout: 2000 }).catch(() => {});
-          else if (n > 4) await game().locator('.mtabs button', { hasText: 'HOME' }).first().click({ timeout: 2000 }).catch(() => {});
+          else if (n > 9 && await game().locator('.df-talk .lkx-back').isVisible()) await game().locator('.df-talk .lkx-back').click();
+          else if (n > 9) await game().locator('.mtabs button', { hasText: 'HOME' }).first().click({ timeout: 2000 }).catch(() => {});
           await p.waitForTimeout(400);
         }
       }
