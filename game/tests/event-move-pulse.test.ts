@@ -1,5 +1,5 @@
 // PULSE · 시리즈 · 팬 글의 옮길 수 있는 범위: 범위 첫날 · 끝날로 옮기면 게임이 뽑고, 그 밖은 저장 검사가 막는다.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { R } from '../src/game';
 import { eligibleStories } from '../src/core/conditional';
 import { pickFanLife } from '../src/core/fan-life';
@@ -22,6 +22,9 @@ import { on } from './move/harness';
 
 type Range = { from: number; to: number; min?: number; minWhy?: string };
 const ranges = RANGE as Record<string, Range>;
+// 시험 파일들이 이벤트 자료를 나눠 쓰므로(isolate: false) 끝나면 원래 옮김 표시를 돌려놓음. 안 그러면 뒤에 도는 자동 진행 시험의 결과가 달라짐
+const was = structuredClone(DB.marks);
+afterAll(() => { for (const k of Object.keys(DB.marks)) delete DB.marks[k]; Object.assign(DB.marks, was); });
 afterEach(() => { for (const k of Object.keys(DB.marks)) delete DB.marks[k]; });
 
 /** 그날의 새 판: 데뷔 평가 날(83)부터는 데뷔한 저장 */
