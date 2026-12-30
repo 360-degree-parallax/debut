@@ -116,6 +116,7 @@ export function taskChance(st: GameState, o: Pick<TaskOrder, 'task' | 'approach'
 }
 
 export interface TaskResult {
+  discovery?:import('./discovery').Discovery;
   meeting?:string;
   order: TaskOrder;
   def: TaskDef;
@@ -190,7 +191,7 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   if(order.task===FREE){
     const result=freeResult(st,order.individual??{members:{}},R,growthAmount);
     ev.deltas.push(...result.deltas);
-    return {order,def,approach:appr,roll,event:ev,note:result.lines.join('\n'),meeting:result.meeting};
+    return {order,def,approach:appr,roll,event:ev,note:result.lines.join('\n'),meeting:result.meeting,discovery:result.discovery};
   }
   return { order, def, approach: appr, roll, event: ev, note };
 }

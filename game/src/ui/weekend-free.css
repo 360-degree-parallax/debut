@@ -1,0 +1,17 @@
+.wrap.app .trip-board{position:absolute;inset:0;display:flex;flex-direction:column;padding:2% 3%;gap:12px;color:#f4f5ff;background:#10192b;font-size:clamp(13px,1.5vw,18px);z-index:5}
+.trip-board .trip-head,.trip-people label{display:flex;align-items:center;gap:10px}
+.trip-head strong,.trip-people strong{font-size:1.2em}
+.trip-head strong{margin-right:auto}
+.trip-board .trip-grid{display:grid;grid-template-columns:1fr 1.04fr;gap:16px;flex:1;min-height:0}
+.trip-board .trip-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(85px,1fr));gap:9px;overflow:auto}
+.wrap.app .trip-board :is(button,select){padding:6px 10px;border:1px solid #526287;border-radius:8px;background:#23304b;color:inherit;cursor:pointer;font:inherit}
+.wrap.app .trip-board :is(button[aria-pressed=true],.trip-primary){background:#a7efdf;color:#122533}
+.trip-board .trip-list button{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:3px}
+.trip-board .trip-list i{flex:1;border-radius:4px;background-size:200% 200%}
+.trip-board .trip-home{grid-column:span 2;text-align:center}
+.trip-board .trip-people{overflow:auto;background:#1b2740;border-radius:10px;padding:12px 16px;line-height:1.45}
+.trip-board .trip-people p{margin:6px 0}
+.trip-board .trip-people label{justify-content:space-between;margin:5px 0}
+.trip-board small{display:block;font-size:.9em;opacity:.85}
+.trip-board .trip-row{border-top:1px solid #394766;padding:5px 0}
+.trip-board .trip-people b{color:#a7efdf}

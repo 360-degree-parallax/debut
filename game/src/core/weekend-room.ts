@@ -1,3 +1,8 @@
+import {freeResult,validPlan,type FreePlan} from './free-time';
+import {growthAmount} from './effects';
+import {preference,recent,rememberDiscovery} from './discovery';
+import {places} from './weekend';
+import tripRules from '../../config/weekend-free.json';
 // 주말 = 매니저의 방(DEC-203). 토요일에 소식 하나가 찾아오고, 다녀오면 방에 물건이 남음.
 // 무엇이 올지는 여기서 정해 저장(다시 열어도 같음). 화면 · 브라우저 API를 쓰지 않는다.
 // 첫 주말(DAY 6 · 7)도 이 방. 승인 원고의 오전 · 오후 칸은 settleRoom이 차례로 채워 연다.
@@ -26,6 +31,8 @@ import {meeting,storeLabel,weekendInfo,idle,weekendOptions,weekendStage,scripted
 
 export interface RoomItem{id:string;week:number;title:string;line:string}
 export interface RoomNow{
+  explore?:boolean;
+  trip?:{place:string;guest?:string;lines:string[]};
   week:number;
   /** 이번 주에 온 것(활동 id). '' = 소식 없음 */
   pick:string;
@@ -248,6 +255,7 @@ export function toNight(s:GameState){
 export function leaveRoom(s:GameState,R:Rules,endDay:(s:GameState)=>boolean,finishPersonal:(s:GameState)=>boolean):'monday'|'sunday'|'choice'|'stuck'{
   const week=weekOf(s);
   const now=s.weekendRoom?.now;
+  if(now?.week===week&&now.explore&&sundayNow(s)&&!now.trip)return 'choice';
   if(now?.week===week)now.stage='night';
   const story=storyWeekend(s);
   for(let guard=0;guard<4&&weekOf(s)===week&&roomDay(s,R);guard++){
@@ -270,7 +278,7 @@ export function leaveRoom(s:GameState,R:Rules,endDay:(s:GameState)=>boolean,fini
     }
     const before=s.day;
     if(!endDay(s)||s.day===before)return 'stuck';
-    if(story&&weekOf(s)===week){settleRoom(s,R);return 'sunday'}
+    if((story||now?.explore)&&weekOf(s)===week){settleRoom(s,R);return 'sunday'}
   }
   return weekOf(s)>week?'monday':'stuck';
 }
@@ -279,4 +287,76 @@ export function closeBusy(s:GameState,R:Rules){
   const now=openRoom(s,R);
   if(!now.busy)return false;
   now.closed=true;return true;
+}
+
+/** 이미 잡힌 약속과 첫 주 원고는 유지한다. */
+export function canExplore(s:GameState,R:Rules){
+  const now=s.weekendRoom?.now;
+  if(!now||now.week!==weekOf(s)||firstWeekend(s)||now.busy||!roomDay(s,R)||sundayNow(s))return false;
+  const sun=s.day+1;
+  return !s.studio?.personal?.[sun%7+'-am']&&!s.studio?.personal?.[sun%7+'-pm']&&
+    !!(now.practice||now.gain||!now.pick);
+}
+export function requestSunday(s:GameState,R:Rules){
+  if(!canExplore(s,R))return false;
+  s.weekendRoom!.now!.explore=true;
+  return true;
+}
+export function canSwitchPlace(s:GameState,R:Rules){
+  const now=s.weekendRoom?.now;
+  return !!now&&now.week===weekOf(s)&&roomDay(s,R)&&!firstWeekend(s)&&!sundayNow(s)&&
+    !now.busy&&!now.practice&&!now.gain&&!now.drill&&!now.explore&&
+    !s.studio?.personal?.['5-am']&&!s.studio?.personal?.['5-pm']&&
+    (!now.pick||activityOf(s,now.pick)?.tab===0);
+}
+export function switchPlace(s:GameState,R:Rules,id:string){
+  if(!canSwitchPlace(s,R)||!places.some(x=>x.id===id))return false;
+  const now=s.weekendRoom!.now!;
+  now.pick=id;now.story=weekendStage(s,id);now.stage='news';
+  return true;
+}
+export function travelInterest(s:GameState,m:GameState['members'][number]){
+  return recent(m,s.day)??preference(m,s.day);
+}
+export type TripChoice='rest'|'comm'|'stage';
+export function sundayTrip(s:GameState,R:Rules,id:string,guest:string,choice:TripChoice,plan:FreePlan){
+  const room=s.weekendRoom,now=room?.now;
+  const place=places.find(x=>x.id===id),m=s.members.find(x=>x.id===guest);
+  if(!room||!now?.explore||now.trip||now.week!==weekOf(s)||!sundayNow(s)||!roomDay(s,R)
+    ||s.phase!=='morning'||s.running||s.queue.length||roomScene(s,R)||needsChoice(s,R)
+    ||s.studio?.personal?.['6-am']||s.studio?.personal?.['6-pm']
+    ||(!place&&id!=='free')||(guest&&(!m||!place||plan.members[guest]))
+    ||!['rest','comm','stage'].includes(choice)||!validPlan(plan)||plan.meeting||plan.manager)return false;
+  const title=place?.name??idle.name;
+  const {deltas,lines,discovery}=freeResult(s,plan,R,growthAmount,{guest});
+  const visits=room.visits[id]??0;
+  if(place){
+    const by=tripRules.xp*(visits?tripRules.repeat:1);
+    deltas.push({kind:'xp',skill:place.skill!,by});
+    lines.unshift(title+' · '+(visits?'재방문':'첫 방문')+' · 매니저 경험 +'+by);
+  }
+  if(m){
+    const p=travelInterest(s,m),match=places[p.place]?.id===id;
+    const stat=choice==='rest'?'stamina':choice==='comm'?'mental':'motivation';
+    const by=choice==='rest'?tripRules.energy:choice==='comm'?tripRules.mental:tripRules.drive;
+    deltas.push({kind:'state',member:m.id,stat,by},{kind:'mgr',member:m.id,axis:'rapport',by:tripRules.rapport});
+    if(match)deltas.push({kind:'state',member:m.id,stat:'mental',by:tripRules.bonus});
+    lines.unshift(m.name+' · '+p.reason+' · '+({rest:'함께 쉬기',comm:'이야기 듣기',stage:'연습 계획 세우기'}[choice])
+      +(match?' · 희망 장소 방문':''));
+  }
+  const applied=applyEvent(s,{id:'weekend:'+s.day+':am',kind:'weekend',day:s.day,minute:s.minute,
+    deltas,contacts:[],memories:[],log:lines.join(' · ')},R);
+  if(!applied.applied)return false;
+  rememberDiscovery(s,discovery);
+  if(place)room.visits[id]=visits+1;
+  if(m){
+    m.weekendWish={action:choice,until:s.day+tripRules.lasting};
+    delete m.discovery;
+  }
+  now.trip={place:id,guest,lines};
+  const studio=draft(s,R);
+  (studio.personal??={})['6-am']=title;
+  s.studio=studio;
+  if(s.firstWeek08)s.firstWeek08.weekend={day:s.day,am:title,pm:title,result:title};
+  return true;
 }

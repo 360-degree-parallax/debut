@@ -1,3 +1,4 @@
+import {rememberDiscovery} from './discovery';
 import {recoveryStep} from './recovery';
 import {afterBroadcast} from './broadcast';
 import { settleLevels } from './member-level';
@@ -178,6 +179,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   attachDuo(st,res.order.uid,res.event,R);
   recoveryGrowth(st, res, R);
   applyEvent(st, res.event, R);
+  rememberDiscovery(st,res.discovery);
   const response=[...afterBroadcast(st,res,R),...recoveryStep(st,res)];
   if(response.length&&res.def.nocheck)res.note=[res.note,...response].filter(Boolean).join('\n');
   else if(response.length)(res.roll.review??=[]).push(...response);

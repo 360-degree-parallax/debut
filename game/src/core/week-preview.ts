@@ -1,3 +1,4 @@
+import {rememberDiscovery} from './discovery';
 import {rubric} from './life/rubric'
 import {bandGains,partsOf} from './gain-band';
 import {duoDone,duoOrder} from './duo-practice';
@@ -109,6 +110,7 @@ function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecover
         bandGains(res.event.deltas,res.def.id,R,partsOf(order,st.members.length),order);
         recoveryGrowth(st,res,R);
         applyUncapped(st,res.event,R);
+        rememberDiscovery(st,res.discovery);
         duoDone(st,R,order); // 복사본에만 반영
         recordTaskDone(st,res,R);
       });

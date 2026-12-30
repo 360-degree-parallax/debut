@@ -205,3 +205,4 @@ import './alert-wall.css';
 import './day-pick.css';
 
 import './individual-week.css';
+import './weekend-free.css';

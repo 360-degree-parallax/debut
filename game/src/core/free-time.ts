@@ -1,3 +1,4 @@
+import {discover} from './discovery';
 import balance from '../../config/free-time.json';
 import type {growthAmount} from './effects';
 import {active,wantsTalk} from './recovery';
@@ -27,6 +28,7 @@ export function autoMember(m:Member,day:number){
   const pick=(action:Action,why:string)=>({action,why});
   if(m.state.stamina<=balance.stamina)return pick('rest','체력 부족');
   if(m.state.mental<=balance.mental)return pick('walk','기분 전환');
+  if(m.weekendWish&&m.weekendWish.until>=day)return pick(m.weekendWish.action,'주말에 정한 일');
   const b=m.broadcast;
   if(b&&day<=b.until&&b.phase!=='ready'&&b.phase!=='overcome')
     return pick(choices[balance[b.phase]]!,'방송 이후');
@@ -53,10 +55,12 @@ export function freeChoices(s:GameState,plan:FreePlan,day=s.day){
   const manager=plan.manager??(press?'press':concern?'observe':subjects[balance.manager]!);
   return {members,manager,meet};
 }
-export function freeResult(s:GameState,plan:FreePlan,R:Rules,grow:typeof growthAmount){
-  const {members,manager,meet}=freeChoices(s,plan);
-  const deltas:Delta[]=meet?[]:[{kind:'xp',skill:manager,by:balance.study}];
-  const lines=['매니저 · '+(meet?meet.name+' 면담':studies[manager])+(plan.manager||plan.meeting?'':' (자율)')];
+export function freeResult(s:GameState,plan:FreePlan,R:Rules,grow:typeof growthAmount,outing?:{guest?:string}){
+  const picked=freeChoices(s,plan);
+  const members=picked.members.filter(x=>x.m.id!==outing?.guest);
+  const {manager}=picked,meet=outing?undefined:picked.meet;
+  const deltas:Delta[]=outing||meet?[]:[{kind:'xp',skill:manager,by:balance.study}];
+  const lines=outing?[]:['매니저 · '+(meet?meet.name+' 면담':studies[manager])+(plan.manager||plan.meeting?'':' (자율)')];
   for(const {m,action,why} of members){
     if(m===meet){
       deltas.push({kind:'state',member:m.id,stat:'mental',by:balance.meeting},
@@ -73,5 +77,10 @@ export function freeResult(s:GameState,plan:FreePlan,R:Rules,grow:typeof growthA
         {kind:'state',member,stat:'stamina',by:-balance.trainingCost});
     }
   }
-  return {lines,deltas,meeting:meet?.id};
+  const discovery=discover(s,members.filter(x=>x.m!==meet&&!plan.members[x.m.id]),deltas);
+  if(discovery){
+    const name=s.members.find(m=>m.id===discovery.member)!.name;
+    lines.push(name+' · '+discovery.detail+' · 주말 제안 '+['음반점','독립 서점','영화관','동네 빵집'][discovery.place]+' ('+discovery.reason+')');
+  }
+  return {lines,deltas,meeting:meet?.id,discovery};
 }
