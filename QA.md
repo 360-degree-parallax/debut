@@ -45,7 +45,7 @@
 - 배치 자료를 한 표로 합치기 전후를 저장 119가지 × 75일 × 여덟 시간대에서 견줘 장면 순서 · 글 · 시작 상태가 모두 같다. 24주를 여섯 판 지낸 기록도 `story` 칸 말고 같다.
 - `cd game && node tests/event-tool-ui.mjs`: 툴에서 지표 · 이벤트 · 맵을 만들고 옮기고 되돌리고 저장한다. `node tests/test-play.mjs`: 종류마다 테스트 플레이가 고친 글로 열리고 하던 저장은 그대로다. `node tests/event-tool-play.mjs`: 새 장면 · LINK · PULSE · 메일이 게임에 나온다.
 - 이벤트 규칙(앞뒤 순서 · 옮길 수 없는 장면 · 지표 범위)은 `event-rules.test.ts`와 `tools/event-tool/check-db.mjs`가 본다. 잠금은 `event-lock.test.ts`.
-- `node tests/vn-gauge.mjs`: 고르기 전에는 지표가 없고, 고르면 적은 만큼 한 번 바뀌며, 네 사람의 지표가 셋씩 바뀌어도 화면 안에 든다. 667×375 · 720×406 · 844×390 · 932×430 · 1363×800.
+- `node tests/vn-gauge.mjs`: 고르기 전에는 지표가 없고, 고르면 적은 만큼 한 번 바뀌며, 네 사람의 지표가 셋씩 바뀌어도 화면 안에 들고 얼굴 · 대사 · 버튼을 가리지 않는다. 매니저 능력치는 「나」 옆에 보이고 단계가 오르면 별이 뜬다(DEC-477). 667×375 · 720×406 · 844×390 · 932×430 · 1024×768 · 1363×800.
 - main의 Actions에서 실제로 저장하는 것과 실기기는 확인 전이다.
 
 2026-12-27 · Codex · codex/predebut-retention · [이탈 상담 검증](game/docs/predebut-retention.md) · 상담 방식 세 가지와 40개 시드 비교. 두 이유의 순서, 저장 복귀, 중복 답변과 데뷔 후 판정을 검사한다.
