@@ -36,7 +36,7 @@ export interface WeekPreview{
   /** BLOCKS 순서. 남은 날이 없으면 null */
   blocks:({before:PreviewSnap;after:PreviewSnap}|null)[];
   /** 첫날(오늘)의 오전 · 오후 한 칸씩(아침 세부, DEC-319) */
-  halves:Partial<Record<'am'|'pm',{before:PreviewSnap;after:PreviewSnap}>>;
+  halves:Partial<Record<'am'|'pm'|'eve',{before:PreviewSnap;after:PreviewSnap}>>;
 }
 
 /** 지금 목표인 평가가 쓰는 점수(month-exam): 데뷔 평가면 데뷔조 인원 상위, 월말은 전원 본업 평균. */
@@ -99,7 +99,7 @@ function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecover
     const before=blocks[b]?.before??snapOf(st,R);
     const used=new Set<string>(),dayStart=structuredClone(st);
     timetable(dayJobs(week,day),R).forEach(({job,start},i)=>{
-      const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
+      const slot:'am'|'pm'|'eve'=start<R.hand.slotMinutes.am?'am':start<R.hand.slotMinutes.am+R.hand.slotMinutes.pm?'pm':'eve';
       const from=day===first?halves[slot]?.before??snapOf(st,R):undefined;
       bundle(job).forEach((x,k)=>{
         const order:TaskOrder={uid:`preview:${day}:${i}:${k}`,task:x.task,approach:x.approach,members:[...x.members],individual:x.individual,

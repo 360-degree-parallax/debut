@@ -1,3 +1,4 @@
+import {dailyCosts} from './fixed-cost';
 import { crowdGain } from './crowd';
 import { monthSnapshot } from './career-history';
 import { issueOffers, completeAssignment, preparationOf, postProject, projectsFor, firstPaid, lessonFees } from './personal-settlement';
@@ -93,7 +94,7 @@ export function chargeDaily(st: GameState, R: Rules): void {
   const N = R.notebook;
   const deltas: Delta[] = [];
   const cuts = st.ops?.cuts ?? {}; // 구조조정(company.ts)
-  for (const [cat, v0] of Object.entries(N.fixedCostPerDay[st.company.tier] ?? {})) {
+  for (const [cat, v0] of Object.entries(dailyCosts(st,R))) {
     const v = Math.round(v0 * (cuts[cat] ?? 1));
     if (v) deltas.push({ kind: 'company', key: 'balance', by: -v, cat });
   }
@@ -255,7 +256,7 @@ function ceoLines(st: GameState, R: Rules, book: MonthReport['book'], L: NonNull
   const C = R.notebook.ceoScore;
   const cap = (v: number) => Math.max(-C.max, Math.min(C.max, v));
   const net = sumOf(book.in) - sumOf(book.out);
-  const fixedDay = sumOf(R.notebook.fixedCostPerDay[st.company.tier] ?? {});
+  const fixedDay = sumOf(dailyCosts(st,R));
   const budget = isDebuted(st) ? 0 : -fixedDay * book.days; // 데뷔 전엔 고정비만큼 쓰는 것이 예산
   const money = cap(Math.round((net - budget) / C.moneyUnit));
   const avg = st.members.reduce((a, m) => a + (m.state.stamina + m.state.mental + m.state.motivation) / 3, 0) / Math.max(1, st.members.length);

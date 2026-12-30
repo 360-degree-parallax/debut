@@ -1,3 +1,4 @@
+import {additions,allowed,blocked,span} from './schedule';
 import {FREE,validPlan,freeChoices} from './free-time';
 import missions from '../../data/weekly-missions.json';
 import { note } from './story-mark';
@@ -60,10 +61,10 @@ export type StudioState = {
   /** 확정한 뒤 회사 일정이 들어와 빠진 일이 있음(company-slots.ts) */
   lost?:true;
   /** 오늘 아침의 추천 활동(today-swap.ts). 바꾼 뒤에도 되돌릴 수 있게 */
-  rec?: {day:number;acts:Partial<Record<'am'|'pm',string>>};
+  rec?: {day:number;acts:Partial<Record<'am'|'pm'|'eve',string>>};
   /** 평일 자동 진행 기록(마지막 한 번). 결과 창을 닫으면 seen */
   runLog?: import('./week-auto').RunLog;
-  afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
+  weekendJobs?:Record<string,Job>; evenings?:Record<number,Job>; afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
   selectedReply?:boolean|'special'; replyEnd?:number; actual?:Record<number,Job[]>;
   expectedGrowth?:Record<string,{low:number;high:number}>;
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
@@ -81,12 +82,12 @@ export const weekNo = (s:GameState) => Math.floor(s.day/7);
 export const studioDay = (s:GameState) => s.day % 7;
 export const available = (s:GameState,R:Rules) => s.opening?.flow==='fixed4' && handActive(s,R) &&
   s.day>=R.studio.firstDay && s.phase==='morning' && !s.queue.length && !!s.hand && s.hand.day===s.day &&
-  (!s.hand.slots.am && !s.hand.slots.pm || weekRuns(s) && [s.hand.slots.am,s.hand.slots.pm].every(x=>!x||x.type==='fixed')) && !s.running;
+  (!s.hand.slots.am && !s.hand.slots.pm && !s.hand.slots.eve || weekRuns(s) && [s.hand.slots.am,s.hand.slots.pm,s.hand.slots.eve].every(x=>!x||x.type==='fixed')) && !s.running;
 const group = (s:GameState) => s.members.map(m=>m.id);
-const all = [FREE,'field_shoot','practice_group','rest_dorm','rest_out','care_dinner','fan_meeting','variety_solo','concert_door','overseas_offer',FAN_TASK];
+const all = [FREE,'slot_fit','slot_check','slot_listen','slot_local','slot_sign','slot_snack','slot_film','field_shoot','practice_group','rest_dorm','rest_out','care_dinner','fan_meeting','variety_solo','concert_door','overseas_offer',FAN_TASK];
 export const participants = (s:GameState,j:Job) => all.includes(j.task)?group(s):j.members;
 export const elapsed = (jobs:Job[]) => jobs.reduce((n,j)=>n+taskMinutes(j),0);
-export const capacity = (s:GameState,R:Rules) => Math.max(0,Math.min(R.workdayMinutes,R.hand.slotMinutes.am+R.hand.slotMinutes.pm)-(s.minute-R.dayStartMinute));
+export const capacity = (s:GameState,R:Rules) => Math.max(0,Math.min(R.workdayMinutes,R.hand.slotMinutes.am+R.hand.slotMinutes.pm+R.hand.slotMinutes.eve)-(s.minute-R.dayStartMinute));
 import { prepCost } from './shoot-partner';
 export function jobCost(s:GameState,j:Job,R:Rules){
   const t=taskDef(j.task);
@@ -199,7 +200,7 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   if(cleared.length)w.left=[...new Set([...(w.left??[]),...cleared.map(j=>render(ST.memberLeft.cleared,{업무:jobName(j)})??'')])];
   // 오늘 아침에 빠져 오늘 일이 하나도 남지 않으면 기본 일정으로 다시 채운다(비워 두면 확정한 주는 고칠 단추가 없어 진행이 멈춤)
   const refill=!!w.plan&&!!w.left?.length&&!w.jobs.length&&s.phase==='morning';
-  if(w.day===s.day&&!refill)return w;
+  if(w.day===s.day&&!refill)return checkReservations(s,w,R);
   w.day=s.day;
   const member=s.members[s.day%s.members.length];
   const focus=proposals(s,R).find(x=>x.job.task==='song_rehearsal');
@@ -224,9 +225,33 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
     if(!booked||w.jobs[0]!==booked)w.jobs=[];
     w.jobs.push({...pm,half:'pm'});
   }
+  const eve=w.evenings?.[d];
+  if(eve&&!dilemma(s,w,R)&&!(d===3&&route(w)===0))w.jobs.push({...eve,half:'eve'});
   if(firstJoint(s,R))w.jobs=[];
   if(s.firstWeek08 && s.day<7){delete w.calendar[5];delete w.calendar[6];delete w.afternoons?.[5];delete w.afternoons?.[6];if(firstWeekend(s))w.jobs=[]}
-  return fitDay(s,syncCompany(s,w,R),R);
+  return fitDay(s,checkReservations(s,syncCompany(s,w,R),R),R);
+}
+function checkReservations(s:GameState,synced:StudioState,R:Rules){
+  const d=studioDay(s);
+  // 월요일 이후 잔고나 멤버 상태가 바뀌어도 확정 주간표를 다시 열 수 없는 날이 막히지 않게 한다.
+  if(synced.plan&&d<5&&s.phase==='morning'){
+    // 주중 활동기 전환으로 공백기 전용 프로그램이 닫힐 수 있다.
+    const programs=programsFor(s,R),weekly=weeklyPrograms(s,R);
+    let cash=s.company.balance-synced.jobs.filter(x=>x.company||x.card||x.ending).reduce((sum,x)=>sum+jobCost(s,x,R),0);
+    synced.jobs.forEach((j,i)=>{
+      if(j.company||j.card||j.ending)return;
+      const cost=jobCost(s,j,R);
+      const expired=j.task==='field_escort'&&!dilemma(s,synced,R)&&!((s.schedule?.stock['audition'+j.members[0]]??-1)>=s.day);
+      const closed=(j.task==='train_joint'||j.task==='train_variety')&&!dilemma(s,synced,R)&&
+        !programs.some(p=>p.task===j.task)&&!weekly.some(p=>p.task===j.task&&p.approach===j.approach);
+      const lessonFull=j.task==='lesson_ext'&&lessonOver(s,R,synced.jobs.slice(0,i+1));
+      const why=lessonFull?SUPPORT_TEXT.ui.lessonLimit:closed?'활동 기간 변경':expired?'이미 사용한 제안':cost>0&&cash-cost<R.support.minBalance?'잔고 부족':j.task.startsWith('slot_')?blocked(s,j,synced.jobs.slice(0,i)):'';
+      if(!why){cash-=cost;return}
+      synced.jobs[i]={task:FREE,approach:'custom',members:[],individual:{members:{}},half:j.half};
+      (synced.left??=[]).push(jobName(j)+' · '+why+' → 자율');
+    });
+  }
+  return synced;
 }
 export function firstJoint(s:GameState,R:Rules){
   if(!R.opening.fixed4.cardDays.includes(s.day)||s.opening?.skipTips||s.opening?.t4?.skipped||s.opening?.t4?.coachOff)return;
@@ -258,7 +283,7 @@ export const weeklyBasics=[
   {task:'co_report',approach:'plain'},
 ];
 export function weeklyPrograms(s:GameState,R:Rules){
-  return (s.day>=7||s.firstWeek08?.free)&&studioDay(s)<5&&(s.company.debutDay!=null||programsFor(s,R).some(p=>p.task==='train_solo'))?weeklyBasics:[];
+  return (s.day>=7||s.firstWeek08?.free)&&studioDay(s)<5&&(s.company.debutDay!=null||programsFor(s,R).some(p=>p.task==='train_solo'))?[...weeklyBasics,...taskDef('co_ceo')!.approaches.filter(a=>approachOpen(s,a,R)).map(a=>({task:'co_ceo',approach:a.id}))]:[];
 }
 const SOLO_GROUP:[string,string][]=[['train_solo',''],['lesson_ext',''],['pr_fan','letter'],['pr_fan','live'],['train_variety','camera'],['sched_rest','half']];
 export function issue(s:GameState,w:StudioState,R:Rules){
@@ -317,6 +342,12 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   const c=route(w);
   if(dilemma(s,w,R)&&(c<0||jobs[0]?.task!==['field_escort','practice_group','train_joint'][c]))return '승재에게 먼저 답해 주세요.';
   let times=timetable(jobs,R);
+  // POST에서 두 칸짜리 촬영·공연을 넣을 때 이미 잡은 오후 일정을 자동으로 덮지 않는다.
+  let occupied=0;
+  for(const row of times){
+    occupied=Math.max(occupied,row.half==='am'?0:row.half==='pm'?1:2)+span(row.job.task);
+    if(row.job.card&&span(row.job.task)>1&&occupied>3)return FIT_ERROR;
+  }
   if(times.some(row=>row.job.half==='am'&&row.half!=='am'))return '오전 일정을 먼저 조정해 주세요.';
   if((times.at(-1)?.end??0)>limit&&step!=='plan'){
     const fit=morningFirst(jobs,R,limit); // 긴 오후 일정은 오전으로 자동 배치
@@ -327,7 +358,11 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   const taken=new Set<string>(),leave=jobs.filter(j=>j.task==='care_leave');
   let cash=s.company.balance;
   const free=programsFor(s,R).map(p=>p.task);
-  if((w.week>0||s.firstWeek08?.free)&&studioDay(s)<5&&!dilemma(s,w,R))free.push(FREE);
+  if((w.week>0||s.firstWeek08?.free)&&studioDay(s)<5&&!dilemma(s,w,R))free.push(FREE,...additions.map(x=>x.id));
+  const offer=s.schedule?.stock.offer;
+  const escorts=jobs.filter(j=>j.task==='field_escort'&&!j.card&&!j.company&&!j.ending);
+  if(escorts.length>1)return R.weekBlocks.text.offerUsed;
+  if(offer&&s.day>offer-7&&s.day<=offer&&escorts.some(j=>s.schedule?.stock['audition'+j.members[0]]===offer))free.push('field_escort');
   // A+C: same duration, one explicit assignment per member and at most one manager.
   const basics=weeklyPrograms(s,R);
   // 데뷔 후에도 같은 주간표를 쓴다. 활동기와 공백기의 손패에는 개인 연습이 없다.
@@ -394,6 +429,21 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
       if(leave.some(l=>participants(s,j).includes(l.members[0]!)))return '휴가와 다른 일정이 겹쳐요. 참여 멤버를 바꿔 주세요.';
       continue;
     }
+    if(j.task==='co_ceo'){
+      if(!allowed(j.task,times[i]!.half))return '이 시간에 배치할 수 없어요.';
+      const why=blocked(s,j,jobs.slice(0,i));if(why)return why;
+    }
+    if(!j.ending&&(w.week>0||s.firstWeek08?.free)&&jobs.some(x=>x.half==='eve'||x.task.startsWith('slot_'))){
+      const row=times[i]!;
+      if(!allowed(j.task,row.half))return '이 시간에 배치할 수 없어요.';
+      if(j.half&&j.half!==row.half)return '앞 일정과 시간이 겹쳐요.';
+      const reason=blocked(s,j,jobs.slice(0,i));if(reason)return reason;
+      if(span(j.task)>1&&times[i+1]&&times[i+1]!.start<row.start+span(j.task)*240)return '연속된 빈칸이 필요해요.';
+      for(const m of s.members){
+        if(jobs.filter(x=>{const t=taskDef(x.task),a=t?.approaches.find(y=>y.id===x.approach);
+          return (!x.members.length||x.members.includes(m.id))&&(x.task==='slot_live'||(t?.success['m.stamina']??t?.success['all.stamina']??a?.always?.['m.stamina']??a?.always?.['all.stamina']??0)<=-10)}).length>2)return m.name+' · 고강도 활동은 하루 두 번까지예요.';
+      }
+    }
     const problem=prepBlock(s,j);
     if(problem)return problem;
     const t=taskDef(j.task),a=t&&approachOf(t,j.approach);
@@ -408,7 +458,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
     if(dilemma(s,w,R)&&c!==1&&i>0&&participants(s,j).includes('T01'))return '승재는 녹화 중이에요.';
     if(dilemma(s,w,R)&&c===1&&j.task==='field_escort'&&j.members.includes('T01'))return '오늘 승재의 녹화는 거절했어요.';
     if(leave.some(l=>l!==j&&participants(s,j).includes(l.members[0]!)))return '휴가와 다른 일정이 겹쳐요. 참여 멤버를 바꿔 주세요.';
-    if(jobs.filter(x=>x.task===j.task).length>R.studio.repeatLimit)return '오늘은 같은 업무를 더 추가할 수 없어요.';
+    if(j.task!==FREE&&jobs.filter(x=>x.task===j.task).length>R.studio.repeatLimit)return '오늘은 같은 업무를 더 추가할 수 없어요.';
     if(j.task===FAN_TASK&&jobs.filter(x=>x.task===FAN_TASK).length>1)return '팬 행사는 하루에 하나만 열 수 있어요.';
     const cost=jobCost(s,j,R);
     cash-=cost;
@@ -475,7 +525,7 @@ export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
   }
   if(accept){
     const start=endOfDay(s,R)-R.dayStartMinute,j=c.job;
-    const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
+    const slot:'am'|'pm'|'eve'=start<R.hand.slotMinutes.am?'am':start<R.hand.slotMinutes.am+R.hand.slotMinutes.pm?'pm':'eve';
     const used=[s.running.order,...s.queue].some(q=>q.slot===slot);
     const uid='extra-'+s.day;
     s.queue.push({...j,uid,...(used?{}:{slot})});
@@ -512,8 +562,8 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
     if(j.duoSync)order.duoSync=duoOrder(s,j);
     if(j.share)order.share=j.share;
     if(order.alongside)order.alongside=order.alongside.map(x=>x.duoSync?{...x,duoSync:duoOrder(s,x)}:x);
-    if(j.half==='pm')starts[order.uid]=(pm?R.dayStartMinute:s.minute)+start;
-    const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
+    if(j.half==='pm'||j.half==='eve')starts[order.uid]=(pm?R.dayStartMinute:s.minute)+start;
+    const slot:'am'|'pm'|'eve'=start<R.hand.slotMinutes.am?'am':start<R.hand.slotMinutes.am+R.hand.slotMinutes.pm?'pm':'eve';
     if(!used.has(slot)){order.slot=slot;used.add(slot)}
     if(j.card)order.card=j.card;
     if(j.ending)order.ending={...j.ending};

@@ -70,7 +70,7 @@ export function SwapPage({s,half,set,all,close,detail:d,focus,way,children}:Prop
   };
   const mine=!!pick?.on&&!who?d:undefined;
   const {rows}=places(s);
-  return <section class="arc sw" data-swap-page aria-label={say(T.sheet,{날:day,칸:UI.half[half]})+' '+T.swap}>
+  return <section class="arc sw" data-swap-page aria-label={say(T.sheet,{날:day,칸:({ ...UI.half,eve:'저녁' })[half]})+' '+T.swap}>
     <div class="sw-bg" style={{backgroundImage:art(PRACTICE_BG)}} aria-hidden="true"/>
     {rows.map(r=>stander(r.id)?<Man key={r.id} id={r.id} x={r.x} face={110} head={64}/>:<span key={r.id} class="wl-solo" style={{'--x':r.x}}><Face id={r.id}/></span>)}
     <div class="sw-veil" aria-hidden="true"/>
@@ -83,7 +83,7 @@ export function SwapPage({s,half,set,all,close,detail:d,focus,way,children}:Prop
     <header class="sw-head">
       <button type="button" class="sw-back" data-close aria-label={T.close} onClick={close}><Back/></button>
       <h2>{day}요일 {T.swap}</h2>
-      <p class="sw-span" data-span={pick?.whole?'day':half}>{SPANS.map((x,i)=>{const on=(pick?.whole?'day':half)===x;return <span key={x}>{i>0&&' · '}<span class={on?'is-on':''} aria-current={on?'true':undefined}>{UI.half[x]}</span></span>})}</p>
+      <p class="sw-span" data-span={pick?.whole?'day':half}>{SPANS.map((x,i)=>{const on=(pick?.whole?'day':half)===x;return <span key={x}>{i>0&&' · '}<span class={on?'is-on':''} aria-current={on?'true':undefined}>{({ ...UI.half,eve:'저녁' })[x]}</span></span>})}</p>
       <span class="sw-space"/>
       {pick?.id==='lesson'&&lead&&<div class="sw-pupils" role="radiogroup" aria-label={pick.name}>{s.members.map(m=><button key={m.id} type="button" role="radio" aria-checked={(who??lead)===m.id} aria-label={given(s,m.id)} data-pupil={m.id}
         onClick={()=>{setPupil(m.id);setError('')}}><Face id={m.id}/></button>)}</div>}

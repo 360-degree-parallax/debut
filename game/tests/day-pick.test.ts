@@ -16,15 +16,23 @@ const day = () => {
 describe('일정 고르기', () => {
   it('오늘 들어온 카드가 먼저, 그다음 직접 잡는 일이 빠짐없이', () => {
     const s = day(), rows = planRows(s, R, 'am', {}), cards = s.hand!.cards.filter((c) => c.kind !== 'urgent').map((c) => c.uid);
-    expect(rows.slice(0, cards.length).map((r) => r.uid)).toEqual(cards);
-    expect(rows.slice(cards.length).map((r) => r.uid).sort()).toEqual(programsFor(s, R, 'am').map((p) => 'prog:' + p.id).sort());
+    const offers=rows.filter(r=>!r.uid.startsWith('prog:'));
+    expect(offers.map(r=>r.uid).sort()).toEqual([...cards].sort());
+    for(const off of [false,true]){
+      const group=rows.filter(r=>!!r.off===off);
+      const ordered=cards.filter(id=>group.some(x=>x.uid===id));
+      expect(group.slice(0,ordered.length).map(r=>r.uid)).toEqual(ordered);
+    }
+    expect(rows.filter(r=>r.uid.startsWith('prog:')).map((r) => r.uid).sort()).toEqual(programsFor(s, R, 'am').map((p) => 'prog:' + p.id).sort());
   });
   it('고르기만 해서는 저장이 바뀌지 않고, 넣으면 고른 사람 · 방식 그대로', () => {
-    const s = day(), kept = JSON.stringify(s), who = [s.members[1]!.id, s.members[3]!.id];
-    const row = planRows(s, R, 'am', { 'prog:meal': { way: 'store', who } }).find((r) => r.uid === 'prog:meal')!;
+    const s = day(); s.hand!.slots.pm=null; // 고정 방송이 없는 오후
+    const kept = JSON.stringify(s), who = [s.members[1]!.id, s.members[3]!.id];
+    expect(planRows(s,R,'am',{}).some(r=>r.uid==='prog:meal')).toBe(false);
+    const row = planRows(s, R, 'pm', { 'prog:meal': { way: 'store', who } }).find((r) => r.uid === 'prog:meal')!;
     expect(JSON.stringify(s)).toBe(kept);
-    expect(putPlan(s, 'am', row)).toBe(true);
-    expect(s.hand!.slots.am).toMatchObject({ task: 'rel_meal', approach: 'store', members: who });
+    expect(putPlan(s, 'pm', row)).toBe(true);
+    expect(s.hand!.slots.pm).toMatchObject({ task: 'rel_meal', approach: 'store', members: who });
   });
   it('줄마다 넣을 수 있고, 넣은 업무가 화면의 업무와 같다', () => {
     for (const r of planRows(day(), R, 'am', {}).filter((x) => !x.off)) {

@@ -47,7 +47,7 @@ const RESTING = /^(rest_|sched_rest|care_leave)/;
 const jobsToday = (s: GameState, w: StudioState): Job[] => w.actual?.[s.day % 7] ?? dayJobs(w, s.day % 7);
 /** 그날 회사가 잡은 일정 이름(음악방송 · 녹음 …). */
 export function companyNames(s: GameState): string[] {
-  const names = (['am', 'pm'] as SlotId[]).map((slot) => {
+  const names = (['am', 'pm','eve'] as SlotId[]).map((slot) => {
     const h = s.hand?.day === s.day ? s.hand.slots[slot] : null;
     return showOf(s, slot)?.name ?? s.activity?.sched[s.day]?.[slot]?.label ?? (h?.type === 'fixed' ? h.label : '');
   });

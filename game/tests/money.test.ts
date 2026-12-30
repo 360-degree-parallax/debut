@@ -218,7 +218,7 @@ describe('돈의 흐름 한 장(DEC-376)',()=>{
     buyFacility(s,'booth',R);
     expect(nextGoal(s,R).id).toBe('practice');
     buyFacility(s,'practice',R);
-    const need=fixedPerMonth(s.company.tier,R,s.ops?.cuts)*R.company.tierUp.find(x=>x.to===nextTier(s.company.tier,R.company))!.fixedMonths;
+    const need=fixedPerMonth(s,R,s.ops?.cuts)*R.company.tierUp.find(x=>x.to===nextTier(s.company.tier,R.company))!.fixedMonths;
     expect(nextGoal(s,R)).toMatchObject({id:'company',price:need,short:0});
     s.company.tier=R.company.tiers.at(-1)!;
     expect(nextGoal(s,R)).toMatchObject({id:'top',price:null});

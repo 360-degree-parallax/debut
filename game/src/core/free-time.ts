@@ -73,7 +73,10 @@ export function freeResult(s:GameState,plan:FreePlan,R:Rules,grow:typeof growthA
     if(action==='rest'||action==='walk'){
       deltas.push({kind:'state',member,stat:action==='rest'?'stamina':'mental',by:action==='rest'?balance.rest:balance.walk});
     }else{
-      deltas.push({kind:'skill',member,skill:action,by:grow(s,member,action,balance.growth,R)},
+      const trained=s.schedule?.history.filter(x=>x.day===s.day&&x.task==='free-training'&&x.who.includes(member)).length??0;
+      if(trained>=2){deltas.push({kind:'state',member,stat:'stamina',by:balance.rest});lines.push(m.name+' · 연습 두 번 후 휴식');continue}
+      s.schedule?.history.push({day:s.day,task:'free-training',who:[member],good:true});
+      deltas.push({kind:'skill',member,skill:action,by:grow(s,member,action,trained?0.25:balance.growth,R)},
         {kind:'state',member,stat:'stamina',by:-balance.trainingCost});
     }
   }
