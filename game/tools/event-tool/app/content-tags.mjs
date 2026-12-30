@@ -30,7 +30,7 @@ function manuscript(page) {
   return [...(page.lines??[]),...(page.after??[])].map(x=>x[1])
     .concat((page.ask??[]).flatMap(o=>[o.label,...manuscript(o)]));
 }
-const reviewed = new Set('DREAM MEMO VOW TUT LINK FIRST STORY EARLY FINAL STILL PRACTICE EVAL SEEN DOOR LATER GOAL ASIDE WEEKEND BYE BDAY OLD MONTH SETTLE END CALL BOND PAIR STUDIO SJ CHAT STATUS JUNK TALK WEEK2 DAILY CASUAL LINKLIFE FREETALK CARE URGENT MEMORY FOLLOW RETURN EVE CONTACT FIRST-TALK CEO CLOSER VISIT SERIES INC JOB CAST TAKE PHOTO TOGETHER CHOICE DUET COMBO SONG TEAM SHOW ALBUM LIVE STAGE RIVAL FANSIGN AFTER SHOOT WORK SOLO LIFE EXIT PRESS DEBT BORED ALUMNI PRIZE MILE COMPANY CAREER DORM FAME PP FREE PULSE REPLY PROMISE REPAIR HISTORY RECALL TASK POST DRAFT TROLL OFFICIAL FANPOST CLIP WATCH FANLIFE FANACC TREND BUZZ SCOOP NEWS OFFER ACT ASK GROW FIELD WEEK'.split(' '));
+const reviewed = new Set('DREAM MEMO VOW MEET SPOT TUT LINK FIRST STORY EARLY FINAL STILL PRACTICE EVAL SEEN DOOR LATER GOAL ASIDE WEEKEND BYE BDAY OLD MONTH SETTLE END CALL BOND PAIR STUDIO SJ CHAT STATUS JUNK TALK WEEK2 DAILY CASUAL LINKLIFE FREETALK CARE URGENT MEMORY FOLLOW RETURN EVE CONTACT FIRST-TALK CEO CLOSER VISIT SERIES INC JOB CAST TAKE PHOTO TOGETHER CHOICE DUET COMBO SONG TEAM SHOW ALBUM LIVE STAGE RIVAL FANSIGN AFTER SHOOT WORK SOLO LIFE EXIT PRESS DEBT BORED ALUMNI PRIZE MILE COMPANY CAREER DORM FAME PP FREE PULSE REPLY PROMISE REPAIR HISTORY RECALL TASK POST DRAFT TROLL OFFICIAL FANPOST CLIP WATCH FANLIFE FANACC TREND BUZZ SCOOP NEWS OFFER ACT ASK GROW FIELD WEEK'.split(' '));
 const activity=/음악방송|컴백|앨범 활동|앨범 콘셉트|첫 앨범|쇼케이스|팬사인회|어워즈|가요제/;
 const notifications=['TREND','BUZZ','SCOOP','WATCH','OFFICIAL','RECALL','REPLY','HISTORY','FOLLOW'];
 export function classify(v,t={},links=0) {
@@ -70,7 +70,7 @@ export function classify(v,t={},links=0) {
   if(/체력|멘탈|피로|지쳐|의욕|건강/.test(context)) cause.push('상태 연계');
   if(/친밀|호감|신뢰|사이|관계|가까워진/.test(context)||['PAIR','BOND','URGENT'].includes(group)) cause.push('관계 연계');
   if(memory||['HISTORY','RECALL','MEMORY','MEMO','FOLLOW','REPLY'].includes(group)) { cause.push('기억 연계');arc.push('회수'); }
-  if(/업무|연습|촬영|이전 선택|내가 먼저|일한 날|외출/.test(facts)||['TASK','ACT','JOB','WORK','PROMISE'].includes(group)) cause.push('행동 연계');
+  if(/업무|연습|촬영|이전 선택|내가 먼저|일한 날|외출/.test(facts)||['TASK','ACT','JOB','WORK','PROMISE','SPOT'].includes(group)) cause.push('행동 연계');
   if(known && !cause.length){
     if(/미달|취소|망쳤|실패|싸웠|못 받음/.test(trigger)) cause.push('실패 연계');
     else if(/상을 받음|통과|처음 마|첫 기록|승진|잘됨/.test(trigger)) cause.push('성취 연계');
@@ -86,7 +86,7 @@ export function classify(v,t={},links=0) {
   if(branch||/성장 변주/.test(facts))arc.push('성장 변주');
   if(!arc.length&&known&&/그때|지난번|약속했|기억나/.test(script))arc.push('회수');
   if(!arc.length&&(known||v.beats?.length===1||v.pages?.length===1))arc.push('단편');
-  const replay=/다시 오기까지|재발생 간격/.test(when)||['VOW','MEMO'].includes(group)?'일정 기간 후 재발생':
+  const replay=/다시 오기까지|재발생 간격/.test(when)||['VOW','MEMO','MEET','SPOT'].includes(group)?'일정 기간 후 재발생':
     /조합별|둘마다|짝마다/.test(when)?'멤버 조합별 1회':
     /멤버별 1회|멤버마다 한 번/.test(when)?'멤버별 1회':
     /단계별 1회|단계마다 한 번/.test(when)?'활동 단계별 1회':
