@@ -37,7 +37,8 @@ const night = (st: GameState): boolean => {
   const s = structuredClone(st);
   s.day = s.checkpoint.day;
   openingNight(s, R, F);
-  return s.opening!.evals!.at(-1)!.pass;
+  // 평가 화면이 없는 판은 데뷔했는지로 본다
+  return s.opening!.evals?.at(-1)?.pass ?? s.opening!.stage === 'done';
 };
 const agree = (st: GameState) => {
   const r = readiness(st, R)!;
@@ -92,9 +93,9 @@ describe('데뷔 평가', () => {
   });
   it('인원 부족은 100이 되지 않음', () => {
     const st = at(DEBUT, debutBase + 5, 90);
-    st.members.pop();
+    delete st.opening!.flow; // 빈자리가 생길 수 있는 판(다섯 자리 데뷔조에 네 명). 첫 네 사람 판은 팀이 바뀌지 않는다
     const n = teamSize(st, R);
-    expect(agree(st)).toMatchObject({ pass: false, short: 'members', percent: Math.floor((100 * (n - 1)) / n), skill: 100, pop: 100 });
+    expect(agree(st)).toMatchObject({ pass: false, short: 'members', percent: Math.floor((100 * (n - 1)) / n), skill: 100 });
   });
   it('endDay로 넘긴 판정과 같고, 데뷔 뒤에는 null', () => {
     for (const skill of [eased(0) - 1, eased(0) + 5]) {

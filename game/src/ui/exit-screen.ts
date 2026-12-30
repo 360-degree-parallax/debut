@@ -19,10 +19,10 @@ export function exitPicture(id: string, slot: ExitSlot, has: (path: string) => b
   return row && has(row.src) ? { ...row, full: false } : { src: null, pos: '50% 0', full: false };
 }
 
-export type ExitStep = 'night' | 'answer' | 'money' | 'stay' | 'paid' | 'gone';
+export type ExitStep = 'night' | 'answer' | 'money' | 'stay' | 'paid' | 'rift' | 'gone';
 /** ① 반납 → ② 이유와 답 → ③ 계약 조건 → ④ 말로 남음 · 돈으로 남음 · 떠남. sat = 「옆에 앉아서 듣기」를 누름 */
 export function exitStep(v: Pick<ExitView, 'step' | 'result'>, sat: boolean): ExitStep {
-  if (v.step === 'done') return v.result === 'leave' ? 'gone' : v.result === 'money' ? 'paid' : 'stay';
+  if (v.step === 'done') return v.result === 'leave' ? 'gone' : v.result === 'money' ? 'paid' : v.result === 'rift' ? 'rift' : 'stay';
   if (v.step === 'money') return 'money';
   return sat ? 'answer' : 'night';
 }

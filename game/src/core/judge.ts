@@ -1,10 +1,11 @@
 // 판정: 기술 단계 + 자질 (+ 관계) → 성공 가능성(%) · d100 · 4단계. 식은 가안, 공개는 DEC-073.
 import type { Rules } from './config';
+import { adjustment } from './recovery';
 import { skillLevel } from './manager';
 import type { GameState, Grade, Roll } from './model';
 import type { Rng } from './rng';
 
-export interface CheckSpec { skill: string | null; apt?: string; mod?: number; members?: string[] }
+export interface CheckSpec { task?: string; partner?: string; skill: string | null; apt?: string; mod?: number; members?: string[] }
 
 export function chance(st: GameState, c: CheckSpec, R: Rules): number {
   const J = R.judge;
@@ -15,6 +16,7 @@ export function chance(st: GameState, c: CheckSpec, R: Rules): number {
     const avg = c.members.reduce((a, id) => a + (st.rel.mgr[id]?.rapport ?? 50), 0) / c.members.length;
     t += (avg - 50) * J.relWeight;
   }
+  if (c.task) t += c.partner ? adjustment(st, 'train_joint', [...(c.members ?? []), c.partner]) : adjustment(st, c.task, c.members ?? []); // 지난 실패의 부담 · 회복 준비
   return Math.round(Math.max(J.min, Math.min(J.max, t)));
 }
 

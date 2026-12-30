@@ -38,6 +38,7 @@ function place(f) {
   if (a === 'weekPlan') return ['운영', '한 주 계획', '한 주 계획', last === 'motivation' ? '취소하면 줄어드는 의욕' : '계획대로 하면 더 크는 몫', last === 'motivation' ? '' : '배'];
   if (a === 'showOperations') return ['운영', '공연', '공연 준비와 무대', { recordMinutes: '한 곡 녹음', dailyMinutes: '하루 준비', encoreStamina: '앙코르에 드는 체력', greetMotivation: '인사로 오르는 의욕' }[last], /Minutes/.test(last) ? '분' : ''];
   if (a === 'groupLevel') return ['운영', '그룹 성장', '그룹이 받는 성장 점수', end.startsWith('그룹') ? f.label.split(' · ')[0] : end, '점'];
+  if (f.file === 'config:recovery') return ['운영', '고민과 회복', '실패 뒤 회복', f.label.replace(/ \([^)]*\)$/, ''), /\(([^)]*)\)$/.exec(f.label)?.[1] ?? ''];
   if (a === 'idol') return ['운영', '활동 유형', '활동 유형이 정해지는 기준', f.label.replace(/ \(일\)$/, ''), /기간/.test(f.label) ? '일' : /개월/.test(f.label) ? '개월' : '점'];
   return ['운영', f.group, f.group, f.label.replace(/ \([^)]*\)$/, ''), /\(([^)]*)\)$/.exec(f.label)?.[1] ?? ''];
 }
@@ -55,6 +56,16 @@ function more() {
   const T = data('member-types'), types = T.types.map((t) => [t.id, t.name]);
   for (const m of people) add('data/member-types.json', ['members', m.id], `${m.name} 성격`, ['멤버', '성격', 'members', m.name], { type: 'pick', options: types });
   T.types.forEach((t, i) => { add('data/member-types.json', ['types', i, 'name'], `성격 「${t.name}」 이름`, ['멤버', '성격', t.id, '이름']); add('data/member-types.json', ['types', i, 'does'], `성격 「${t.name}」 설명`, ['멤버', '성격', t.id, '하는 행동']); });
+  // 고민 상담 · 되풀이된 불참 · 실패 뒤 회복의 글과 값
+  const care = data('team-care'), CARE = 'data/team-care.json', FELT = { stage: '무대', practice: '연습', conflict: '둘 사이' }, put = (at, sec, short, x) => add(CARE, at, `${sec} · ${short}`, ['운영', '고민과 회복', sec, short, x?.unit], x), n = (min, max, unit) => ({ min, max, integer: true, unit });
+  for (const [k, name] of Object.entries({ talkWin: '말로 풀었을 때', talkLose: '말로 풀지 못했을 때', moneyIntro: '계약 조건 안내', moneyWin: '조건을 받아들였을 때', moneyLose: '조건을 거절했을 때', later: '더 묻지 않는 답', rift: '풀지 못하고 일어설 때', riftBrief: '다음 날 안내', mended: '나중에 풀었을 때' })) put(['text', k], '고민 상담', name);
+  for (const [k, name, x] of [['rapport', '풀지 못했을 때 신뢰도', n(-20, 0, '점')], ['guard', '풀지 못했을 때 경계심', n(0, 20, '점')], ['motivation', '풀지 못했을 때 의욕', n(-20, 20, '점')], ['repairAfter', '다시 꺼낼 수 있는 날', n(1, 14, '일 뒤')], ['repairRapport', '나중에 풀었을 때 신뢰도', n(0, 20, '점')], ['repairGuard', '나중에 풀었을 때 경계심', n(-20, 0, '점')]]) put(['value', k], '고민 상담', name, x);
+  put(['absence', 'repeatDays'], '되풀이된 불참', '다시 빠진 것으로 보는 기간', n(6, 56, '일')); put(['absence', 'safeDays'], '되풀이된 불참', '풀고 나서 쉬는 기간', n(7, 84, '일'));
+  for (const [k, name] of Object.entries({ ask: '지난번에 이유를 물었을 때', penalty: '지난번에 벌점을 줬을 때', ignore: '지난번에 모른 척했을 때' })) put(['absence', 'previous', k], '되풀이된 불참', name);
+  put(['absence', 'guide'], '되풀이된 불참', '메일 끝 안내'); put(['absence', 'solved', 'talk'], '되풀이된 불참', '면담으로 풀었을 때'); put(['absence', 'solved', 'rest'], '되풀이된 불참', '쉬고 풀었을 때');
+  for (const k in care.recovery.burden) { put(['recovery', 'burden', k], '실패 뒤 회복', `${FELT[k]} · 부담이 남을 때`); put(['recovery', 'over', k], '실패 뒤 회복', `${FELT[k]} · 풀렸을 때`); }
+  for (const [k, name] of Object.entries({ rest: '쉬고 싶을 때', talk: '얘기하고 싶을 때', same: '다시 하고 싶을 때', solo: '혼자 하고 싶을 때' })) put(['recovery', 'want', k], '실패 뒤 회복', name);
+  put(['recovery', 'ready'], '실패 뒤 회복', '준비가 됐을 때');
   return out;
 }
 /** [{ id, file, at, label, type, min, max, integer, options, conditions, locked, tab, page, sec, short, unit, hint }] */

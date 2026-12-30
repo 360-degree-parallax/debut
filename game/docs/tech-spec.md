@@ -163,7 +163,7 @@ game/
 ### 11-1. 얼굴 — `src/core/face.ts` · `src/ui/Face.tsx` (DEC-100 P0-1)
 - 한 사람 = 한 얼굴: `faceSpec(id, mood?)` = 도트(`faceOf(faceSeedOf(id))`, 시드 = `hashStr(id)` — 예전 LINK · 프로필 값 그대로) + `portrait`(roster-profile, 지금 모두 null). 셀렉 · 보충 후보 · 팀 소개 · LINK 방 · 전화(표정 `withMood`) · 수첩 · 프로필 · 결과 카드 멤버 줄이 모두 이것만 씀. 예전 버그: 셀렉 목록은 판마다 뽑은 시드(`SelectCand.face`), LINK · 프로필은 id 해시라 같은 사람이 달라 보였음. `SelectCand.face`는 이제 첫인상 · 면접 글 고르기에만 씀.
 - 화면: `<MemberFace id size mood>` · `<Face face>`. `portrait`가 있으면 `<img>`(상대 경로는 vite base 기준, `public/`), 못 불러오면 도트로. 시험 `tests/p0-1-selection.test.ts`가 화면 코드의 `faceOf(` 직접 호출을 막음.
-- 멤버가 빠지는 장치: 탈퇴(§19, DEC-093). 데뷔 뒤 빈자리면 `castStage`가 보충 캐스팅을 다시 엶(`life.refill`). 해지 · 방출 버튼은 없음.
+- 멤버가 빠지는 장치: 탈퇴(§19, DEC-093). 데뷔 뒤 빈자리면 `castStage`가 보충 캐스팅을 다시 엶(`life.refill`). 옛 다섯 명 저장만이고 새 저장(fixed4)은 떠나지 않는다(DEC-461). 해지 · 방출 버튼은 없음.
 
 ## 12. 회사 운영 — `src/core/company.ts`
 값: `config/rules.json` company(가안, 체급 이름만 확정). 월말에 한 번 부른다.
@@ -277,6 +277,7 @@ game/
 | 신호 | need × 0.33 · 0.6 · 0.85에 하나씩: ① 채팅방에 짧은 답 + 읽음 표시만(`ChatThread` tpl `life_quiet`, `chat.sulk`) ② 브리핑 「연습에 안 나왔다」 ③ 피드 신호 `exit_face`(BUZZ). 세 신호 뒤 need일이면 `life.exit`(「할 얘기 있어요」, 한 번에 한 명) |
 | 붙잡기 | `exitTalk`: 이유 2개(`exitReasons`, 상태 · 라포 · 가드 · 본업 꼴찌) → 첫 이유에 맞는 답 0.8 · 다른 맞는 답 0.4 · 틀린 답 0.1 + 말발 · 마음 단계. 성공 = 라포 · 의욕 · 멘탈 ↑, 약속이면 `promises`(21일 뒤 바닥 + 10 이상이면 지킴, 아니면 깨짐 → 기억 「약속_깨짐」 · 약한 고리 +1). 실패 → `exitMoney`(share · rest · solo, 월 비용 · 6달, 받아들일 확률 0.85 − 전에 돈으로 잡은 횟수 × 0.35, 가드 · 라포 안 바뀜, 약한 고리 +1) 또는 `let` |
 | 나감 | `removeMember` + 손패 · 큐 · 열린 사건 · 글 검수 · 공백 주 계획 정리, 그룹 팬덤 · 인기 · 여론 −, 남은 멤버 의욕 · 멘탈 −, 기사 · `exit_leave` 신호, 사건 `exit_after`(빈자리), `life.refill` |
+| 고정 네 명(DEC-461) | `team-care.ts`: 새 저장(`flow fixed4`)은 「나감」 대신 `leaveRift`(결과 `rift`, 신뢰 · 경계 변화, `life.rifts`) → 며칠 뒤 `care_talk` · `rel_meal`을 끝내면 `mendRift`. `castStage` · `refillOpen` 늘 닫힘. 저장 39판 `settleTeam`이 열려 있던 보충만 닫음. 불참 재발은 `absence.ts`(21일 기억 · 28일 쉼, 기록 칸 `teamOps`), 실패 뒤 부담과 준비는 `recovery.ts`(`Member.recovery`, 판정 `judge.ts chance` · `activity.ts stageChance`에 더함) |
 | 계약 조건 | `chargeContracts`: 날마다 월 비용 ÷ 28을 장부 「계약 조건」으로. 한 사람에 하나: 같은 멤버를 다시 돈으로 잡으면 앞 계약은 그날 끝남 |
 | 기사 대응 | 사건 정의 `press`(scandal · past · slip) 3종은 선택지 `cover · reveal · wait`, 기본 wait. `game.ts onIncident` → `pressOnIncident`: 사실 여부 `truth`(숨김) → 표 효과. 덮기 돈 300만 원(모자라면 신임 −3 · 기력 −10) · 가드 +4 → 10일 뒤 120일 안 하루 2%로 `resurface`(여론 −12 · 팬덤 −3 · 가드 · 멘탈, 「덮었다」 기사). 기다리기 = 3일 `waitDrift` |
 | 운동대회 | `sportsDaysOf(year)` = 해(364일)마다 35 · 263일째. 10일 전 밤 초대(데뷔 뒤 · 2명 이상, 15%는 안 열림). `answerSports` 1~2명 · 빈 배열 = 쉼. 대회 날 밤 `runSports`: 3판 max(체력 × 0.5 + 의욕 × 0.5 + 운 ±15) ≥ 45 · 55 · 65. 메달 → 팬덤 · 인기 · 의욕, 꼴찌 → 의욕 −. 체력 35 미만이면 45%(아니면 3%) 다침 → `sports_injury` 사건 |

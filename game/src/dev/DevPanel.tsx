@@ -220,12 +220,12 @@ export function DevPanel(p: {
         {([['절반', 0.65], ['저조', 0.3], ['취소', 0.2]] as const).map(([k, n]) => <button key={k} disabled={!s.members.length} onClick={() => run((x) => devShow(x, true, n, k === '취소'))}>공연 당일 {k}</button>)}
         <b data-group="">사건 · 방송</b>
         <button disabled={!s.members.length} onClick={() => run((x) => devBirthday(x, R))}>생일 전날 밤으로(자정 톡)</button>
-        <button disabled={!x0(s)} onClick={() => run((x) => {
+        {s.opening?.flow !== 'fixed4' && <button disabled={!x0(s)} onClick={() => run((x) => {
           skipTips(x);
           if (x.members.length >= teamSize(x, R)) removeMember(x, x.members[x.members.length - 1]!.id);
           act.cast(x, 'street');
-        })}>보충 후보 시험(한 명 빼고 길거리)</button>
-        <button disabled={s.members.length < 2} onClick={() => run((x) => devOpenExit(x, R))}>탈퇴 대화 시험</button>
+        })}>보충 후보 시험(한 명 빼고 길거리)</button>}
+        <button disabled={s.members.length < 2} onClick={() => run((x) => devOpenExit(x, R))}>고민 상담 시험</button>
         {(['녹화', '샘', '공개'] as const).map((k) => <button key={k} disabled={s.members.length < 2} onClick={() => run((x) => devMaskedStage(x, k, R))}>가면 {k} 시험</button>)}
         {(['금', '은', '동', '꼴찌', '다침'] as const).map((k) => <button key={k} disabled={s.members.length < 2} onClick={() => run((x) => devSportsEnd(x, k))}>운동대회 결과 {k}</button>)}
         <button disabled={!s.members.length} onClick={() => run((x) => { forceIncident(x, 'rumor_article', [x.members[0]!.id]); })}>기사 대응 시험</button>

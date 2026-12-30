@@ -46,7 +46,7 @@ eval-art 월말 평가 그림
 event-copy 날짜에 맞춘 이야기 말
 event-days 이야기가 나오는 날
 event-db 이벤트 맵에서 만든 것
-exit-watch-ui 이탈 신호 알림
+exit-watch-ui 평소와 다른 멤버 알림
 exit-art 이탈 화면 그림
 expression-alias 표정 이름 짝
 fan-archive 팬 글 모음
@@ -83,7 +83,8 @@ idol-types 아이돌 유형
 incidents 사건과 연락
 invite-talk 주말 약속
 last-look 첫 방송 다시 보기
-life 탈퇴·기사·연례 행사
+life 고민 상담·기사·연례 행사
+team-care 고민 상담·연습 불참·실패 뒤 회복
 link-care LINK 챙기는 말
 link-casual LINK 일상 톡
 link-casual-end LINK 일상 톡 마무리

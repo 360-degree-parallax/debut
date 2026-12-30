@@ -41,6 +41,9 @@ import { recordTask } from './followup';
 import { buildMonthReport, chargeDaily } from './notebook';
 import type { MonthReport } from './model';
 import { featureOpen, openingNight } from './opening';
+import { mendRift } from './team-care';
+import { absenceTask } from './absence';
+import { recoveryStep } from './recovery';
 import { clamp, CORE_SKILLS, type GameState, type TaskOrder } from './model';
 import { decayOneDay, reclassify, thawGuardWeekly } from './relations';
 import { asksNight, familiarNight, recordTaskDone, shapeTaskResult } from './raising';
@@ -176,6 +179,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   attachDuo(st,res.order.uid,res.event,R);
   recoveryGrowth(st, res, R);
   applyEvent(st, res.event, R);
+  const felt = recoveryStep(st, res); // 실패의 부담 · 회복(#511)
   duoDone(st, R, res.order); // DEC-210 호흡
   recordPractice(st, res.order, res.event.id, R); // 멤버가 고른 연습(T1): 끝낸 연습만
   recordPair(st, res.order.members[0]); // 둘이 정한 연습(T2)
@@ -185,7 +189,8 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   recordAfterBroadcast(st,R,res.order);
   offDay(st,order);
   const extra=nextPractice(st,order)??follow8(st,order);
-  if(extra)res.note=[res.note,extra].filter(Boolean).join('\n');
+  const mended=[...felt,...mendRift(st,R,res.def.id,res.order.members),...absenceTask(st,res.def.id,res.order.members)];
+  if(extra||mended.length)res.note=[res.note,extra,...mended].filter(Boolean).join('\n');
   hooks.onTask?.(st, res, before, work);
   return res;
 }

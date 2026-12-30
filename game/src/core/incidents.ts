@@ -1,4 +1,6 @@
 import {noteAbsence} from './link-care';
+import {absenceSafe,absenceTold,previous,remember} from './absence';
+import CARE from '../../data/team-care.json';
 import {doorDef,doorCue,resolveDoor} from './door-story';
 import { introduction, storyReply } from './first-team-stories';
 import { lifeRng, L } from './life';
@@ -302,10 +304,11 @@ function openOne(st: GameState, def: IncidentDef, members: string[], hard: boole
   st.cooldown[k] = st.day + def.cooldown;
   if (def.selfTrain) for (const id of members) noteSelfTraining(st, id, st.day);
   leaderOnIncident(st, inc, def.family, RULES); // 대표 지시는 리더가 먼저 받음(DEC-095)
+  const again = def.id === 'skip_practice' && members[0] && previous(st, members[0]) ? previous(st, members[0]) + ' ' : '';
   const from = def.channel === 'dm' && members[0] ? members[0] : 'system';
   st.inbox.push({
     id: `${inc.uid}#msg`, day: st.day, minute: st.minute, channel: def.channel, from, to: 'manager',
-    text: storyText ?? fillText(st, def.text, members), read: false, incident: inc.uid,
+    text: again + (storyText ?? fillText(st, def.text, members)) + (again && ' ' + CARE.absence.guide), read: false, incident: inc.uid,
   });
   return inc;
 }
@@ -338,6 +341,7 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
         if(key==='T01|T03'&&(st.day<14||st.day>=42&&!prior.length))continue;
         if(st.duoSync?.[key]?.video||prior.length>=2||prior.some(i=>i.story?.prepared))continue;
       }
+      if (def.id === 'skip_practice' && c.members[0] && (absenceSafe(st, c.members[0]) || absenceTold(st, c.members[0]))) continue;
       const k = keyOf(def.id, c.members);
       if ((st.cooldown[k] ?? -1) > st.day) continue;
       if (st.incidents.some((i) => i.status === 'open' && keyOf(i.id, i.members) === k)) continue;
@@ -450,6 +454,7 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   const note = teamOnResolve(st, inc, opt.id, ev.deltas, auto, R); // 리더의 갈등 해결 + · 라이브 실수 파트 바꾸기(DEC-095)
   inc.status = auto ? 'expired' : 'done';
   inc.chosen = opt.id;
+  if (inc.id === 'skip_practice' && inc.members[0]) remember(st, inc.members[0], opt.id, inc.uid);
   shootChosen(st, inc, opt.id, auto, R);
   const who = inc.members[0];
   if(inc.id.startsWith('door_')){

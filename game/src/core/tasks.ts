@@ -90,8 +90,8 @@ export function approachLock(st: GameState, a: Approach, R: Rules): string {
   return !gateOpen(st, R, a.gate) ? RECOG_TEXT.locked : needText(a.need);
 }
 
-export function checkSpec(t: TaskDef, a: Approach, members: string[]): CheckSpec {
-  return { skill: t.skill, apt: t.apt, mod: a.mod, members };
+export function checkSpec(t: TaskDef, a: Approach, members: string[], duo?: TaskOrder['duoSync']): CheckSpec {
+  return { ...(t.id === 'train_solo' && duo && !duo.video ? { partner: duo.with } : {}), task: t.id, skill: t.skill, apt: t.apt, mod: a.mod, members };
 }
 
 // 첫날(DAY 1)과 둘째 날(DAY 2, 2026-12-13 Codex 확정 원고)에 안내를 따라간 네 명의 합동만 보장. 일반 카드와 같은 성공 효과·비용을 적용한다(시간 · 체력 · 성장 · 기록은 정상 성공 한 번).
@@ -107,10 +107,10 @@ export function forcedApproach(st: GameState, task: string): string | null {
 }
 
 /** 화면이 보여 줄 성공 가능성(%). 판정과 같은 식. */
-export function taskChance(st: GameState, o: Pick<TaskOrder, 'task' | 'approach' | 'members'>, R: Rules): number {
+export function taskChance(st: GameState, o: Pick<TaskOrder, 'task' | 'approach' | 'members' | 'duoSync'>, R: Rules): number {
   const t = taskDef(o.task), a = t && approachOf(t, o.approach);
   if (a && firstRehearsal(st, o.task)) return 100;
-  return t && a ? chance(st, checkSpec(t, a, o.members), R) : 0;
+  return t && a ? chance(st, checkSpec(t, a, o.members, o.duoSync), R) : 0;
 }
 
 export interface TaskResult {
@@ -140,7 +140,7 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   // 뒤 사건의 난수 순서는 유지하되 이 판정만 성공으로 고정.
   if (!force && guaranteed && !special && !source?.nocheck) rng.int(1, 100);
   // 고정 메뉴는 판정 없이 성공(난수를 쓰지 않음 — 결과 카드에 주사위도 없음)
-  const roll: Roll = def.nocheck || force ? { target: 100, roll: 0, grade: force ?? 'success', skill: null } : rollCheck(st, checkSpec(def, appr, order.members), rng, R);
+  const roll: Roll = def.nocheck || force ? { target: 100, roll: 0, grade: force ?? 'success', skill: null } : rollCheck(st, checkSpec(def, appr, order.members, order.duoSync), rng, R);
   const good = roll.grade === 'great' || roll.grade === 'success';
   const scale = R.gradeScale[roll.grade] * (appr.scale ?? 1);
   const id = `d${st.day}:${order.task}.${order.approach}:${order.members.join('+')}:${order.uid}`;
@@ -278,13 +278,13 @@ export function previewEffects(st: GameState, def: TaskDef, appr: Approach, R: R
 }
 
 /** 선택 전 미리 보기. 순수 함수(난수 · 상태 변경 없음). 같은 상태 · 같은 주문이면 chance = resolveTask의 roll.target. */
-export function previewTask(st: GameState, order: Pick<TaskOrder, 'task' | 'approach' | 'members'>, R: Rules): TaskPreview | null {
+export function previewTask(st: GameState, order: Pick<TaskOrder, 'task' | 'approach' | 'members' | 'duoSync'>, R: Rules): TaskPreview | null {
   const source = taskDef(order.task);
   const def = source && firstRehearsal(st, order.task) ? { ...source, nocheck: true } : source;
   const appr = def && approachOf(def, order.approach);
   if (!def || !appr) return null;
   const check = !def.nocheck;
-  const spec = checkSpec(def, appr, order.members);
+  const spec = checkSpec(def, appr, order.members, order.duoSync);
   const level = check && def.skill ? skillLevel(st, def.skill, R) : 0;
   return {
     task: def.id, approach: appr.id, name: def.name, approachLabel: appr.label,

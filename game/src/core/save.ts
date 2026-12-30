@@ -2,6 +2,7 @@ import { restoreLevel } from './member-level';
 import firstCast from '../../data/first-cast.json';
 // 저장 · 불러오기. 버전 번호 + 변환 함수. 저장소(localStorage)는 화면 층이 맡는다.
 import { SKILLS, SAVE_VERSION, type GameState } from './model';
+import { settleTeam } from './team-care';
 import roster from '../../data/roster-seeds.json';
 import { RULES } from './config';
 import { hashStr } from './rng';
@@ -106,6 +107,7 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     closeMonths(next);
     return next;
   },
+  38: (s: GameState) => { settleTeam(s); return { ...s, version: 39 }; }, // 고정 네 사람: 걸려 있던 보충 캐스팅만 닫음. 일의 기록 · 결말은 선택 칸
   37: (s) => ({...s,version:38}), // 팀 운영 기록은 처음 사용할 때 생성
   36: (s) => ({ ...s, version: 37 }), // 목표 카드 · 저녁 반응 · 주간 결과는 모두 선택 칸(DEC-338). 이미 고른 목표와 확정한 일정은 그대로 이어 씀
   35: (s) => ({ ...s, version: 36 }), // 멤버가 고른 연습(memberPractice)은 선택 칸. 옛 저장은 빈 기록에서 시작

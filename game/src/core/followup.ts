@@ -23,6 +23,7 @@ import { movedAt, open } from './story-mark';
 import { condOk, type Sent } from './moved-due';
 import { resolveTask, taskDef, type TaskResult } from './tasks';
 import { render } from '../text/josa';
+import { domain, incidentOrder, stageMember } from './recovery';
 
 // ── 타입 ─────────────────────────────────────────────
 export type FollowTier = 'must' | 'option' | 'obs' | 'log';
@@ -116,16 +117,18 @@ export function recordTask(st: GameState, r: TaskResult, R: Rules): FollowUp | n
   const g = r.roll.grade;
   const fromCard = r.order.card ? fs.list.find((f) => f.card === r.order.card) : undefined;
   if (fromCard) fromCard.resolved = true;
-  let kind = kindOf(r.def.id, g, R);
+  const inc = incidentOrder(r), area = domain(inc.task);
+  let kind = kindOf(inc.task, g, R);
+  if (!kind && (g === 'fail' || g === 'botch') && (area === 'stage' || area === 'practice')) kind = kindOf(area === 'stage' ? 'act_live' : 'train_solo', g, R);
   if (fromCard) kind = null; // 대응 카드 업무는 연쇄하지 않음
   const bad = g === 'fail' || g === 'botch';
   if (!kind && !bad) return null;
   const tier: FollowTier = kind?.tier ?? 'log';
-  const target = r.order.members[0] ?? (tier === 'must' ? st.members.reduce((a, b) => (b.state.mental < a.state.mental ? b : a)).id : null);
+  const target = area === 'stage' && bad ? stageMember(st)?.id ?? null : r.order.members[0] ?? (tier === 'must' ? st.members.reduce((a, b) => (b.state.mental < a.state.mental ? b : a)).id : null);
   const pub = feedOpen(st, R);
   const D = FR(R).dm;
   const f: FollowUp = {
-    sourceEventId: id, day: st.day, minute: st.minute, task: r.def.id, approach: r.approach.id, members: [...r.order.members], target,
+    sourceEventId: id, day: st.day, minute: st.minute, task: inc.task, approach: r.approach.id, members: [...inc.members], target,
     actualGrade: g, publicOutcomeTag: kind?.id ?? null, tier, causes: publicCauses(st, r, target, R),
     eligibleChannel: pub ? 'public' : chatOpen(st, R) ? 'link' : 'internal',
     report: null, dm: null, reply: null, card: tier === 'must' || tier === 'option' ? null : '-', resolved: false, expiry: st.day + D.waitDays,

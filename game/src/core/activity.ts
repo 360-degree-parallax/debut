@@ -1,5 +1,6 @@
 import { rivalLevel } from './member-level';
 import { note } from './story-mark';
+import { adjustment } from './recovery';
 import {closeYear} from './career-history';
 import { syncTrophies } from './trophies';
 import { closeLevelDay, recordPerformance } from './group-level';
@@ -452,7 +453,7 @@ export function stageChance(st: GameState, R: Rules, meta: ActMeta = {}): number
   if (meta.prerec) t += S.prerecMod;
   if (meta.showcase) t += S.showcaseMod;
   if (a?.comeback != null) t += levelRule(planFor(st, a.comeback)?.budget?.level, R).stage; // DEC-129 ② 제작 예산: 이번 컴백 무대 성공 가산(기본 0)
-  return Math.round(Math.max(S.min, Math.min(S.max, t)));
+  return Math.round(Math.max(S.min, Math.min(S.max, t + adjustment(st, 'act_live', []))));
 }
 
 /** 업무 하나 판정(day.ts가 부름). 무대 업무는 멤버 판정, 그 밖은 평소 판정 + 활동 기록. */

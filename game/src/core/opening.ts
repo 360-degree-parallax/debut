@@ -50,8 +50,8 @@ export function unlockDay(st: GameState, f: Feature, R: Rules): number {
   if (isFixed4(st)) return R.opening.unlocksFixed4[f];
   return R.opening.unlocks[f === 'link' ? 'incident' : f];
 }
-/** 이 판의 데뷔조 인원: 새 저장(fixed4) 4명(DEC-116), 옛 저장 5명. */
-export const teamSize = (st: GameState, R: Rules): number => (isFixed4(st) ? R.opening.debutTeamSizeFixed4 : R.opening.debutTeamSize);
+/** 이 판의 데뷔조 인원: 새 저장(fixed4)은 4명(DEC-116), 옛 저장 5명. 예전에 멤버가 떠난 fixed4 저장은 남은 사람이 곧 팀이다(보충하지 않으므로 평가가 막히지 않게) */
+export const teamSize = (st: GameState, R: Rules): number => (isFixed4(st) ? Math.min(R.opening.debutTeamSizeFixed4, st.members.length || R.opening.debutTeamSizeFixed4) : R.opening.debutTeamSize);
 /** 아직 안 열린 기능이 남았나(「안내 건너뛰기」 버튼을 보일지). */
 export function tipsLeft(st: GameState, R: Rules): boolean {
   if (!st.opening || st.opening.skipTips || st.opening.stage === 'done') return false;
@@ -410,10 +410,11 @@ export type CastBlock = '닫힘' | '단계' | '시간' | '잔고' | '기술' | '
 /** 길을 지금 쓸 수 있나. null이면 가능. */
 /** 캐스팅 단계: 연습생기, 또는 데뷔 뒤 탈퇴로 빈자리가 생겼을 때(DEC-093, life.refill). */
 export const castStage = (st: GameState, R: Rules): boolean =>
-  st.opening?.stage === 'play' || (st.opening?.stage === 'done' && !!st.life?.refill && st.members.length < teamSize(st, R));
+  !isFixed4(st) && (st.opening?.stage === 'play' || (st.opening?.stage === 'done' && !!st.life?.refill && st.members.length < teamSize(st, R)));
 
 export function routeBlock(st: GameState, route: CastRoute, R: Rules): CastBlock | null {
   const o = st.opening;
+  if (o && isFixed4(st) && o.stage !== 'prologue') return '빈자리 없음'; // 첫 네 사람은 바뀌지 않는다. 보충하지 않는다
   if (!o || !castStage(st, R)) return '닫힘';
   if (!featureOpen(st, route, R)) return '닫힘';
   if (st.phase !== 'morning' && st.phase !== 'queue') return '단계';
