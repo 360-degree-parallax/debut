@@ -34,6 +34,7 @@ try {
   assert.equal(await previews.count(), Object.keys(json('data/backgrounds.json').cuts).length);
   await p.locator('.db input[type=search]').fill('BG02A');
   assert.equal(await previews.count(), 1);
+  await previews.first().evaluate(img => img.decode());
   assert.equal(await previews.first().getAttribute('src'), 'backgrounds/BG02A.webp');
   await show({ db: '운영' });
   const list = await p.evaluate(() => TOOL.DATA.fields), pick = (o, at) => at.reduce((v, k) => v[k], o), value = (f) => pick(json(f.file), f.at);

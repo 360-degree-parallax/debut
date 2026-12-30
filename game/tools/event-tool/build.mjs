@@ -213,6 +213,14 @@ async function run(args) {
   if (arg('--index')) return void write(resolve(arg('--index')), JSON.stringify(Object.fromEntries(events.map((e) => [e.id, e.title]))));
   DATA.branch = arg('--branch') ?? 'main';
   const file = write(resolve(arg('--out') ?? join(GAME, '../play/events.html')), page());
+  // 이벤트 도구 단독 빌드도 게임 빌드와 동일한 상대 경로로 원화를 연다.
+  const source = resolve(GAME, 'public/backgrounds'), target = resolve(dirname(file), 'backgrounds');
+  if (source !== target) {
+    mkdirSync(target, { recursive: true });
+    for (const id of Object.keys(DATA.backgroundLibrary.cuts)) {
+      copyFileSync(join(source, id + '.webp'), join(target, id + '.webp'));
+    }
+  }
   copyFileSync(join(GAME, 'node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2'), join(dirname(file), 'PretendardVariable.woff2'));
   console.log(`${file}　이벤트 ${events.length}개`);
 }
