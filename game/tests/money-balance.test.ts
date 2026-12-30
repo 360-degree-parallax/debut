@@ -6,7 +6,9 @@ import { moneySummary, simulateYear, type YearRun } from './year-sim';
 import type { Style } from './debut-sim';
 
 const SEEDS = Array.from({ length: 30 }, (_, i) => 100 + i * 7);
-const runs = new Map<Style, YearRun[]>((['practice', 'mixed', 'field'] as Style[]).map((s) => [s, SEEDS.map((seed) => simulateYear(s, seed, 470))]));
+// 저녁 칸(#525)을 합친 뒤 섞기 30판은 기준 언저리에서 흔들려(150판 잔고 중앙 4,173만 · 연말 상 59%) 섞기만 90판으로 늘림. 기준값은 그대로
+const MIXED = [0, 1, 2].flatMap((n) => SEEDS.map((x) => x + n));
+const runs = new Map<Style, YearRun[]>((['practice', 'mixed', 'field'] as Style[]).map((s) => [s, (s === 'mixed' ? MIXED : SEEDS).map((seed) => simulateYear(s, seed, 470))]));
 const med = (xs: number[]) => { const v = [...xs].sort((a, b) => a - b); return v[Math.floor(v.length / 2)]!; };
 const MAN = 10000;
 
