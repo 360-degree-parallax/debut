@@ -1,7 +1,9 @@
 import {careOptions,isCare,replyCare,sendCare,sweepCare} from './link-care';
 import {askOptions,isAskThread,replyAsk,sendAsk,sweepAsk} from './life/ask';
+import {inviteOptions,invitesSent,isInviteThread,replyInvite,resumeInvite,sendInvite,sweepInvite} from './life/invite';
+import {isSpotThread,replySpot,sendPlaceNext,spotOptions,sweepSpot} from './life/place';
 import {isMemoThread,memoOptions,replyMemo,sendMemo,sweepMemo} from './life/memo';
-import {isStoryThread,replyStory,sendStory,storyOptions,sweepStory} from './life/story-link';
+import {isStoryThread,replyStory,sendStory,storiesSent,storyOptions,sweepStory} from './life/story-link';
 import {doorShare} from './door-story';
 import { dailyPing } from './link-daily';
 import {syncDebut,debutRooms} from './contact-debut';
@@ -198,6 +200,8 @@ function selected(t: ChatThread, scene?: Scene) {
 export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
   if (isCare(t)) return careOptions(s,t);
   if (isAskThread(t)) return askOptions(s,t,RULES);
+  if (isInviteThread(t)) return inviteOptions(s,t);
+  if (isSpotThread(t)) return spotOptions(s,t,RULES);
   if (isMemoThread(t)) return memoOptions(s,t,RULES);
   if (isStoryThread(t)) return storyOptions(s,t,RULES);
   if (isContact(t)) return contactOptions(t);
@@ -216,6 +220,8 @@ export function replyLife(s: GameState, t: ChatThread, choice: Choice): boolean 
   const at = Math.max(absNow(s),roomTail(s,t.room));
   if(isCare(t))return replyCare(s,t,choice.id,at);
   if(isAskThread(t))return replyAsk(s,t,choice.id,at,RULES);
+  if(isInviteThread(t))return replyInvite(s,t,choice.id,at,RULES);
+  if(isSpotThread(t))return replySpot(s,t,choice.id,at,RULES);
   if(isMemoThread(t))return replyMemo(s,t,choice.id,at,RULES);
   if(isStoryThread(t))return replyStory(s,t,choice.id,at,RULES);
   if(isContact(t))return answerContact(s,t,choice.id,at);
@@ -281,6 +287,8 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   }
   syncDebut(s);
   sweepCare(s,R);
+  sweepInvite(s);
+  sweepSpot(s);
   sweepStory(s);
   sweepMemo(s,R);
   sweepAsk(s,R);
@@ -340,6 +348,10 @@ export function lifeForce(s: GameState, R: Rules, ev: string): Sent {
   return 'sent';
 }
 
+/** 개인 이야기가 먼저지만, 한 통 보낸 주에는 만남 제안에도 한 자리를 내준다(#443) */
+const nightLetter = (s: GameState, R: Rules): boolean =>
+  storiesSent(s) && !invitesSent(s) ? sendInvite(s,R) || sendStory(s,R) : sendStory(s,R) || sendInvite(s,R);
+
 function regularLife(s: GameState, R: Rules, trigger: 'morning' | 'slot' | 'night', members: readonly string[], p: Progress) {
   const ch = ensureChat(s);
   const week = Math.floor(s.day / 7);
@@ -357,13 +369,16 @@ function regularLife(s: GameState, R: Rules, trigger: 'morning' | 'slot' | 'nigh
       return;
     }
   }
+  if (trigger==='night' && resumeInvite(s)) return; // 하루 미룬 만남은 그 멤버가 다시 묻는다(#442)
   if (trigger==='night' && sendAsk(s,R,['due'])) return; // 내가 잡은 약속은 다른 연락이 있던 날에도 묻는다(#454)
   if (p.pushDay===s.day) return;
   if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
   if (sendCare(s,R,trigger,!!limit)) { recordPush(p,s.day); return; } // DEC-416: 이어지는 고민 · 불참 연락
   if (!limit && movedLife(s, R, trigger, members, p)) return; // 툴에서 날짜를 정한 연락이 먼저다
   // 지난 약속과 비밀(#445) · 지친 멤버와 대표의 질문(#454) · 개인 목표(#443). 하루 한 통은 지키고 원고 연락의 주 두 통 몫은 쓰지 않는다
-  if (trigger==='night' && p.invitation && (sendMemo(s,R) || sendAsk(s,R,['boss','weary']) || sendStory(s,R))) { p.pushDay=s.day; return; }
+  // 이번 주에 만남 제안이 없었으면 목요일부터는 제안이 개인 목표보다 먼저다(#454)
+  if (p.invitation && (trigger==='night' && (sendMemo(s,R) || sendAsk(s,R,['boss','weary']) || s.day%7>=3 && !invitesSent(s) && sendInvite(s,R))
+    || sendPlaceNext(s,R) || trigger==='night' && nightLetter(s,R))) { p.pushDay=s.day; return; }
   if (limit) return;
   if (second||(s.firstWeek08?.free&&s.day>=56&&s.day<84)) return;
   if (!p.invitation && trigger==='night') {

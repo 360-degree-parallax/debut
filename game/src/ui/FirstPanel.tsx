@@ -13,15 +13,17 @@ import { portraitUrl } from './Face';
 import { bigPhoto } from './LinkSide';
 import './first-panel.css';
 
+/** 저녁에 만나러 가기(core/life/place.ts visitOption) */
+type Visit = NonNullable<ReturnType<typeof import('../core/life/place').visitOption>>;
 export interface Flight { text: string; top: number; left: number; width: number; height: number }
 /** 가로 그림과 얼굴 자리. 그림이 없는 사람은 방의 사진을 오른쪽에 */
 const WIDE: Record<string, [string, string]> = { T01: ['T01-0', '50% 22%'], T02: ['T02-1', '50% 0'], T03: ['T03-0', '50% 0'], T20: ['T20-1', '50% 0'] };
 const Go = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 const CALL = 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z';
 
-export function FirstPanel({ s, room, name, kinds, waiting, canLife, onSend, onLife, onClose }: {
+export function FirstPanel({ s, room, name, kinds, waiting, canLife, visit, onVisit, onSend, onLife, onClose }: {
   s: GameState; room: string; name: string; kinds: FirstChoice[]; waiting: boolean; canLife: boolean;
-  onSend: (kind: string, flight?: Flight) => void; onLife: () => void; onClose: () => void;
+  onSend: (kind: string, flight?: Flight) => void; onLife: () => void; visit?: Visit; onVisit: () => void; onClose: () => void;
 }) {
   const left = firstLeft(s, R);
   const daily = kinds.length || (!waiting && left > 0) ? dailyChoices(s, room) : [];
@@ -75,6 +77,8 @@ export function FirstPanel({ s, room, name, kinds, waiting, canLife, onSend, onL
       </div>
       <button type="button" class="fp-back" aria-label="먼저 연락하기 닫기" onClick={onClose}>‹ <b>{name}</b></button>
       <div class="fp-top">
+        {visit && <button type="button" class="chat-opt lkx-life fp-visit" data-visit={visit.place} disabled={!visit.rate} onClick={onVisit}>{visit.label}
+          <small>{visit.hint}</small></button>}
         {canLife && <button type="button" class="chat-opt lkx-life" data-link-life-start onClick={onLife}>{T.life}</button>}
         <span>{render(T.left!, { n: String(left) })}</span>
         {call && <button type="button" class="chat-opt" data-first="call" aria-label={T.call} disabled={call.disabled} onClick={() => onSend('call')}><Go d={CALL} /></button>}

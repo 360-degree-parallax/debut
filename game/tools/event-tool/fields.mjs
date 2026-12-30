@@ -67,7 +67,7 @@ function more() {
   for (const [k, name] of Object.entries({ rest: '쉬고 싶을 때', talk: '얘기하고 싶을 때', same: '다시 하고 싶을 때', solo: '혼자 하고 싶을 때' })) put(['recovery', 'want', k], '실패 뒤 회복', name);
   put(['recovery', 'ready'], '실패 뒤 회복', '준비가 됐을 때');
   // 약속 · 비밀 · 개인 목표의 때와 효과. 글은 이벤트맵의 LINK에서 고친다
-  const RU = 'config/rules.json', tie = (at, sec, short, unit, lo, hi) => add(RU, at, `${sec} · ${short}`, ['운영', '약속과 개인 목표', sec, short, unit], { min: lo, max: hi, integer: true }), AX = { chemi: '호감도', rapport: '신뢰도', guard: '경계심', stamina: '체력', mental: '멘탈', motivation: '의욕' };
+  const RU = 'config/rules.json', tie = (at, sec, short, unit, lo, hi) => add(RU, at, `${sec} · ${short}`, ['운영', '약속 · 만남 · 개인 목표', sec, short, unit], { min: lo, max: hi, integer: true }), AX = { chemi: '호감도', rapport: '신뢰도', guard: '경계심', stamina: '체력', mental: '멘탈', motivation: '의욕' };
   const got = (key, box, sec, names) => { for (const [k, name] of Object.entries(names)) for (const ax in rules[key][box].value[k]) tie([key, box, 'value', k, ax], sec, `${name} · ${AX[ax]}`, '점', -20, 20); };
   for (const [k, name, unit, lo, hi] of [['due', '만날 시간을 묻기 시작하는 날', '일 전', 0, 2], ['wait', '연락이 못 가면 미뤄 주는 기간', '일', 1, 14], ['stamina', '데려다 달라고 하는 체력', '점 미만', 0, 100], ['weary', '팀에서 다시 청하기까지', '일', 1, 28], ['again', '같은 멤버가 다시 청하기까지', '일', 1, 56], ['boss', '비밀을 들은 뒤 대표가 묻기까지', '일', 1, 13], ['expire', '답을 기다리는 기간', '일', 1, 7]]) tie(['worldAsk', 'when', 'value', k], '약속 · 비밀의 때', name, unit, lo, hi);
   got('worldAsk', 'effects', '약속 · 비밀의 효과', { keep: '약속을 지킴', broken: '약속을 어김', secret: '비밀을 14일 지킴', leak: '비밀을 말함' });
@@ -75,6 +75,15 @@ function more() {
   got('worldMemo', 'gains', '지난 일을 나눈 효과', { kept: '지킨 약속', secret: '지킨 비밀', broken: '어긴 약속을 사과', leak: '말한 비밀을 사과', mend: '서운함이 풀림' });
   ['관심사', '고민', '첫 작품', '갈등', '도움', '결과', '회상'].forEach((name, i) => { tie(['worldStory', 'days', 'value', i], '개인 목표의 때', `${name} · ${i === 6 ? '데뷔하고 나서' : '가장 이른 날'}`, i === 6 ? '일 뒤' : '일째부터', 0, 700); if (i) tie(['worldStory', 'gaps', 'value', i], '개인 목표의 때', `${name} · 앞 장 뒤로`, '일 뒤', 0, 56); });
   tie(['worldStory', 'link', 'value', 'perWeek'], '개인 목표의 때', '한 주에 먼저 오는 수', '번', 0, 7); tie(['worldStory', 'link', 'value', 'again'], '개인 목표의 때', '답이 없으면 다시 묻기까지', '일', 1, 28);
+  // 만남과 장소(3단계): 멤버가 먼저 청하는 때와 효과, 직접 찾아갔을 때의 효과
+  for (const [k, name, unit, lo, hi] of [['fromDay', '만남이 열리는 날', '일째부터', 0, 84], ['rapport', '먼저 청하는 신뢰도', '점 이상', 0, 100], ['shared', '신뢰도 대신 보는 함께한 날', '일 이상', 0, 60], ['perWeek', '팀에서 한 주에 오는 수', '번', 0, 5], ['gap', '같은 멤버가 다시 청하기까지', '일', 1, 56], ['away', '오래 못 봤다고 보는 날', '일', 1, 56], ['stamina', '지쳤다고 보는 체력', '점 미만', 0, 100]]) tie(['worldInvite', 'when', 'value', k], '먼저 청하는 만남의 때', name, unit, lo, hi);
+  const SPOTS = { 편의점: '편의점', 연습실: '연습실', 카페: '카페', 옥상: '옥상', 숙소: '숙소' };
+  got('worldInvite', 'effects', '먼저 청한 만남의 효과', SPOTS);
+  got('worldPlace', 'effects', '찾아간 만남의 효과', SPOTS);
+  tie(['worldPlace', 'visit', 'value', 'days'], '찾아가기', '자주 만났는지 세는 기간', '일', 1, 28);
+  ['첫 만남', '두 번째', '세 번째', '네 번째'].forEach((name, i) => tie(['worldPlace', 'visit', 'value', 'rate', i], '찾아가기', `그 기간의 ${name} 효과`, '%', 0, 100));
+  tie(['worldPlace', 'again', 'value'], '찾아가기', '같은 장면을 다시 보기까지', '일', 1, 84); tie(['worldPlace', 'wait', 'value'], '찾아가기', '다음 날 톡을 기다리는 기간', '일', 1, 14);
+  for (const [k, name] of [['ask', '그 자리 이야기를 이어 간 효과'], ['talk', '요즘 일을 물은 효과']]) for (const ax in rules.worldPlace[k].value) tie(['worldPlace', k, 'value', ax], '찾아가기', `${name} · ${AX[ax]}`, '점', -20, 20);
   got('worldStory', 'effects', '개인 목표의 효과', { clash: '갈등', help1: '첫째 도움', help2: '둘째 도움', result: '결과', recall: '회상' });
   return out;
 }

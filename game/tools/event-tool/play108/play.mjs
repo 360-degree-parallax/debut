@@ -63,6 +63,7 @@ const guide = {
     if (x.story) { if (!M.STUEV.tonight(s)) M.STUEV.openEvening(s, R); const e = M.STUEV.tonight(s); if (e?.options?.length && e.answer === undefined) M.STUEV.answerStory(s, e.id, e.source, guide.at(d, key + 'story', e.options.length)); log('evening ' + e?.id); }
     else if (x.after) { M.AFT.readAfter(s); log('after'); }
     if (s.day > 7 && roll(d, key + 'life') < way.life) { const rooms = M.LLF.linkLifeShareRooms(s, R).filter((r) => M.LLF.canStartLinkLife(s, R, r)); if (rooms.length) log('life ' + M.LLF.startLinkLife(s, R, rooms[guide.at(d, key + 'room', rooms.length)])); }
+    if (M.SPOT && roll(d, key + 'visit') < way.first) { const who = s.members.filter((m) => M.SPOT.visitOption(s, m.id, R)?.rate); if (who.length) { const t = M.SPOT.startVisit(s, R, who[guide.at(d, key + 'who', who.length)].id); log('visit ' + t?.life); } }
     return false;
   },
   /** 열린 이야기는 밤에 두 편까지 읽는다 */

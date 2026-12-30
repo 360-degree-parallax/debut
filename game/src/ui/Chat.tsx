@@ -7,6 +7,7 @@ import {createPortal} from 'preact/compat';
 import {contactView,isContact} from '../core/contact-flow';
 import {VnStage} from './VnStage';
 import {OFFICE_BG,PRACTICE_BG} from './new-art';
+import { startVisit, visitOption } from '../core/life/place';
 import { canReactLink, canStartLinkLife, isLifeThread, linkLifeReaction, linkLifeSection, reactLink, startLinkLife, type LinkLifeReaction } from '../core/link-life';
 import { FEEDBACK_CHANNEL, signalFeedbackHost } from '../feedback-rail';
 import { galleryItems } from './gallery-defs';
@@ -498,7 +499,16 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
   const canSend = !!first && opts.length === 0 && incs.length === 0 && !talk;
   const canLife = !typing && !talk && canStartLinkLife(s, R, room);
   const sendable = isMember(s, room) && !closed && chatOpen(s, R);
-  const sheetOn = firstOpen && (canSend || canLife);
+  // 저녁에 그 멤버가 있는 곳으로 만나러 가기(#438 · #444). 만나면 이 방에 장면이 이어진다
+  const visit = !typing && !talk && !incs.length ? visitOption(s, room, R) : undefined;
+  const goVisit = () => {
+    play('send');
+    let id: string | undefined;
+    mark((x) => { id = startVisit(x, R, room)?.id; });
+    const t = s.chat?.threads.find((x) => x.id === id), added = t ? heldLines(t.lines, 0) : 0;
+    if (t && added) setTyping({ id: t.id, hide: added, answer: true });
+  };
+  const sheetOn = firstOpen && (canSend || canLife || !!visit);
   useEffect(() => {
     if (!sheetOn) return;
     signalFeedbackHost(FEEDBACK_CHANNEL.cover);
@@ -543,7 +553,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
         <span class="lkx-tools">
           {album ? <button type="button" class="lkx-pill" onClick={closeAlbum}>대화로</button> : <>
             {photos > 0 && openAlbum && <button type="button" class="lkx-pill" data-lk-photos onClick={() => openAlbum()}><PixelIcon name="photo"/>사진 {photos}</button>}
-            {(sendable || canStartLinkLife(s, R, room)) && <button type="button" class="lkx-pill" data-lk-first disabled={!canSend && !canLife} onClick={() => setFirstOpen(true)}>먼저 연락하기{sendable && <> <b>{firstLeft(s, R)}번</b></>}</button>}
+            {(sendable || canStartLinkLife(s, R, room)) && <button type="button" class="lkx-pill" data-lk-first disabled={!canSend && !canLife && !visit} onClick={() => setFirstOpen(true)}>먼저 연락하기{sendable && <> <b>{firstLeft(s, R)}번</b></>}</button>}
             {room === 'junk' && <button type="button" class="lkx-pill" data-lk-act="delete" onClick={() => { run((x) => act.chat.dismissJunk(x)); back(); }}>지우기</button>}
           </>}
         </span>
@@ -637,7 +647,8 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
       </>}
       </div>
-      {sheetOn && <FirstPanel s={s} room={room} name={name} onClose={closeFirst} kinds={canSend && first ? first.kinds : []} waiting={!first && firstLeft(s, R) > 0} canLife={canLife}
+      {sheetOn && <FirstPanel s={s} room={room} name={name} onClose={closeFirst} kinds={canSend && first ? first.kinds : []} waiting={!first && firstLeft(s, R) > 0} canLife={canLife} visit={visit}
+        onVisit={() => { goVisit(); closeFirst(); }}
         onSend={(kind, from) => { sendFirst(kind); closeFirst(); setFlight(from ?? null); }}
         onLife={() => { run((x) => startLinkLife(x, R, room)); closeFirst(); }} />}
       {flight && <p class="fp-flight" aria-hidden="true" onAnimationEnd={() => setFlight(null)} style={{ top: flight.top + 'px', left: flight.left + 'px', width: flight.width + 'px', height: flight.height + 'px' }}>{flight.text}</p>}
@@ -699,7 +710,7 @@ function BubbleView({ s, b, apart, timed, prev, next, unread, typeIt, onTyped, f
   if (b.kind === 'result') return <p class="chat-result" role="status">{b.text}</p>; // 결과 한 줄(DEC-138): 말풍선 밖, 답 직후 한 번
   // DEC-377 실력 사진: 안내 줄에는 시각을 붙이지 않고, 큰 사진 아래에 사진첩으로 가는 줄
   const skill = !!b.thread && isPosterThread(b.thread);
-  const met = /^(story|ask):/.test(b.thread?.life ?? ''); // 만나서 본 장면: 안내 줄보다 크게 읽힌다(#443)
+  const met = /^(story|ask|meet|spot):/.test(b.thread?.life ?? ''); // 만나서 본 장면: 안내 줄보다 크게 읽힌다(#443)
   if (isNote(b)) return <p class={met ? 'chat-note met' : 'chat-note'}>{b.text}{!skill && !(isNote(prev) && prev!.at === b.at) && <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span>}</p>; // 이어진 지문은 첫 줄에만 시각
   const frames=personalAttachments(b.thread?.tpl,b.from,b.text);
   const pass=b.kind==='photo'&&b.thread?.id===ticketId;

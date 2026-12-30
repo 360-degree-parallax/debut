@@ -2,7 +2,7 @@ import type {GameState,Member} from '../model'
 import type {Rules} from '../config'
 import {applyEvent,type Delta} from '../events'
 export type State=GameState
-export type Book={numbers:Record<string,number>;text:Record<string,string>;journal:string[];personal?:number;/** 지키거나 어긴 일의 기억(P1-04). 옛 저장에는 없음 */memos?:import('./memo').Memo[]}
+export type Book={numbers:Record<string,number>;text:Record<string,string>;journal:string[];personal?:number;/** 지키거나 어긴 일의 기억(P1-04). 옛 저장에는 없음 */memos?:import('./memo').Memo[];/** 멤버가 먼저 청한 만남(#442). 답하거나 밤이 지나면 지운다 */invite?:import('./invite').Invite}
 export type Action={id:string;label:string;personal?:boolean;run:()=>void}
 export type Feature={title:string;night?:(s:State,b:Book,R:Rules)=>void;view:(s:State,b:Book,m:Member,R:Rules)=>{detail:string;actions:Action[]}}
 export const book=(s:State):Book=>s.teamOps??={numbers:{},text:{},journal:[]}
@@ -10,6 +10,8 @@ export const val=(b:Book,k:string)=>b.numbers[k]??0
 export const week=(s:State)=>Math.floor(s.day/7)
 export const once=(s:State,b:Book,k:string)=>b.numbers[k]!==week(s)
 export const selected=(s:State,id:string)=>s.members.find(m=>m.id===id)
+/** 저녁 만남은 하루에 한 번이고 발생 ID도 하나다. 초대로 만나든 직접 찾아가든 효과는 한 번만 들어간다. */
+export const meet=(s:State,R:Rules,member:string,g:Gain,rate=1)=>change(s,R,'meet',gains(member,g).map(d=>({...d,by:(d as {by:number}).by*rate}) as Delta))
 /** 둘이 시간을 보낸 날. 하루에 한 번만 센다. */
 export function share(s:State,id:string){
  const rel=s.rel.mgr[id]

@@ -6,7 +6,10 @@ import {chooseLife} from '../src/core/life/index';
 import {askOptions,sendAsk} from '../src/core/life/ask';
 import {memoOptions,sendMemo} from '../src/core/life/memo';
 import {sendStory,storyOptions} from '../src/core/life/story-link';
-import {ensureChat} from '../src/core/chat';
+import {ensureChat,replyChat,threadOptions} from '../src/core/chat';
+import {resumeInvite,sendInvite} from '../src/core/life/invite';
+import {sendPlaceNext,spotOptions,startVisit,visitOption} from '../src/core/life/place';
+import script from '../data/world-place.json';
 import {goals} from '../src/core/life/stories';
 import {bare,threadKey} from '../src/core/story-mark';
 import type {GameState} from '../src/core/model';
@@ -52,4 +55,29 @@ it('개인 목표 일곱 장',()=>{
     seen.add(same(s,storyOptions));
   }
   expect([...answers.keys()].filter(k=>k.startsWith('DREAM/')&&!seen.has(k))).toEqual([]);
+});
+it('먼저 청하는 만남 · 만난 곳 · 다음 날 톡',()=>{
+  const want=[...answers.keys()].filter(k=>/^(MEET|SPOT)\//.test(k)),seen=new Set<string>();
+  const at=(id:string,day:number)=>{const s=night(day);for(const m of s.members)s.rel.mgr[m.id]!.rapport=m.id===id?60:0;return s;};
+  for(const id of IDS){
+    for(const ctx of ['tired','goal','away','usual']){
+      const s=at(id,29),b=book(s);
+      if(ctx==='tired')s.members.find(m=>m.id===id)!.state.stamina=20;
+      if(ctx==='goal')b.numbers['story'+id]=1;
+      if(ctx==='usual')s.rel.mgr[id]!.sharedLast=25;
+      expect(sendInvite(s,R),ctx).toBe(true);seen.add(same(s,x=>threadOptions(x,x.chat!.threads.at(-1)!)));
+      replyChat(s,s.chat!.threads.at(-1)!.id,'meet-later',R);s.day++;expect(resumeInvite(s)).toBe(true);seen.add(same(s,x=>threadOptions(x,x.chat!.threads.at(-1)!)));
+    }
+    for(let day=28;day<60;day++)for(const tired of [false,true])for(const keep of [0,1,2]){
+      if(day%7>4)continue;
+      const s=night(day);if(tired)s.members.find(m=>m.id===id)!.state.stamina=20;
+      const b=book(s),o=visitOption(s,id,R)!,list=script.places[o.place as '카페'];
+      for(const e of list.filter((_,i)=>i!==keep))b.numbers[`place:${id}:${o.place}:${e.id}`]=day-1;
+      startVisit(s,R,id);seen.add(same(s,spotOptions));
+    }
+    for(const k of ['promise','worry','work','usual']){
+      const s=night(30);book(s).text.placeNext=id+'|'+k;book(s).numbers.placeNextDay=30;sendPlaceNext(s,R);seen.add(same(s,()=>[]));
+    }
+  }
+  expect(want.filter(k=>!seen.has(k))).toEqual([]);
 });

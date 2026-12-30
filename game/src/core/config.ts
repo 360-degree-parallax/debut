@@ -84,6 +84,10 @@ export interface Rules {
   worldMemo: import('./life/memo').WorldMemoRules;
   /** 밤 LINK에서 답하는 약속 · 회복 동행 · 비밀(가안) */
   worldAsk: import('./life/ask').WorldAskRules;
+  /** 멤버가 먼저 청하는 만남(가안) */
+  worldInvite: import('./life/invite').WorldInviteRules;
+  /** 찾아간 곳에서 생기는 일(가안) */
+  worldPlace: import('./life/place').WorldPlaceRules;
   opening: OpeningRules;
   /** 하루 업무 카드(DEC-078, con-05-task-cards 가안). */
   hand: HandRules;
@@ -440,6 +444,8 @@ export const RULES: Rules = {
   worldStory: Object.fromEntries(Object.entries(r.worldStory).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldStory'],
   worldMemo: Object.fromEntries(Object.entries(r.worldMemo).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldMemo'],
   worldAsk: Object.fromEntries(Object.entries(r.worldAsk).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldAsk'],
+  worldInvite: Object.fromEntries(Object.entries(r.worldInvite).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldInvite'],
+  worldPlace: Object.fromEntries(Object.entries(r.worldPlace).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldPlace'],
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
   feed: Object.fromEntries(Object.entries(r.feed).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FeedRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,

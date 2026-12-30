@@ -105,6 +105,9 @@ export function threadKey(t: ChatThread): [ev: string, beat?: string] | null {
     case 'care': return id === 'absent' ? ['CARE/absent-' + room] : ['CARE/' + id!.replace(/\d+$/, ''), id];
     case 'story': return ['DREAM/' + room, STORY[+id!]! + (+id! > 1 ? '-' + (v.path ?? 1) : '') + (+id! === 5 ? '-' + (v.help ?? 1) : '')];
     case 'memo': return [`MEMO/${id}-${room}`, v.kind];
+    case 'meet': return [`MEET/${id}-${room}`, v.again ? 'again' : 'main'];
+    case 'spot': return v.spot ? [`SPOT/${id}-${room}`, v.spot] : null;
+    case 'place': return ['SPOT/talk-' + room, id];
     case 'ask': return [`VOW/${id}-${v.member ?? room}`];
     case 'seen': return ['SEEN/' + (id!.startsWith('end.') ? '' : 'link-') + id!.replaceAll('.', '-')];
     case 'poster': return ['PHOTO/poster', room];
@@ -140,7 +143,7 @@ export function threadKey(t: ChatThread): [ev: string, beat?: string] | null {
   return from ? [`CHAT/${from}/${tpl}`, turn === 1 ? 'main1' : 'main'] : null;
 }
 /** 고른 답의 id → 툴의 답 id: care-rest → rest · side-0-1 → a1 · poster0 → 0 */
-export const bare = (optId: string): string => optId.replace(/^(?:care|ask|memo|story)-|^poster(?=\d)/, '').replace(/^side-\d+-/, 'a');
+export const bare = (optId: string): string => optId.replace(/^(?:care|ask|memo|story|meet|spot)-|^poster(?=\d)/, '').replace(/^side-\d+-/, 'a');
 
 /** 문 앞 촬영은 고른 답이 어느 장면의 답인지로 나뉜다 */
 const SHOOT: Record<string, string> = { lock: 'lock', again: 'lock', bag: 'first' };

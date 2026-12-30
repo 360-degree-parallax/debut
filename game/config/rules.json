@@ -691,6 +691,107 @@
       "source": "둘 또는 셋이 함께한 날로 세는 업무(#437의 함께한 날). 한 명이나 두 명과 한 일만"
     }
   },
+  "worldInvite": {
+    "when": {
+      "value": {
+        "fromDay": 7,
+        "rapport": 35,
+        "shared": 3,
+        "perWeek": 2,
+        "gap": 7,
+        "away": 10,
+        "stamina": 35
+      },
+      "status": "가안",
+      "source": "P1-01 인계안. 2주차부터 신뢰 35 이상 또는 함께한 날 3일 이상 · 팀 주 2회 · 같은 멤버 7일 간격"
+    },
+    "effects": {
+      "value": {
+        "숙소": {
+          "chemi": 1,
+          "guard": -2
+        },
+        "연습실": {
+          "chemi": 1,
+          "rapport": 2
+        },
+        "편의점": {
+          "chemi": 2,
+          "rapport": 1
+        },
+        "카페": {
+          "chemi": 2,
+          "rapport": 1
+        },
+        "옥상": {
+          "chemi": 2,
+          "rapport": 1
+        }
+      },
+      "status": "가안",
+      "source": "P1-01 직접 방문 첫 회보다 1 높은 효과. 방문 감쇠에는 넣지 않음"
+    }
+  },
+  "worldPlace": {
+    "again": {
+      "value": 14,
+      "status": "가안",
+      "source": "P1-03 인계안. 같은 멤버에게 같은 장면을 다시 보이지 않는 날 수"
+    },
+    "wait": {
+      "value": 7,
+      "status": "가안",
+      "source": "P1-03 다음 날 연락이 밀려도 되는 날 수. 지나면 보내지 않음"
+    },
+    "ask": {
+      "value": {
+        "chemi": 1
+      },
+      "status": "가안",
+      "source": "P1-03 그 자리의 이야기를 이어 갈 때. 방문 효율(7일 감쇠)을 곱함"
+    },
+    "talk": {
+      "value": {
+        "rapport": 1
+      },
+      "status": "가안",
+      "source": "P1-03 요즘 일을 물어볼 때. 방문 효율(7일 감쇠)을 곱함"
+    },
+    "visit": {
+      "value": {
+        "days": 7,
+        "rate": [
+          100,
+          80,
+          50,
+          20
+        ]
+      },
+      "status": "가안",
+      "source": "#438 최근 7일 방문 횟수별 효과(%). 표의 횟수를 넘으면 만나러 갈 수 없음"
+    },
+    "effects": {
+      "value": {
+        "편의점": {
+          "chemi": 2
+        },
+        "연습실": {
+          "rapport": 1
+        },
+        "카페": {
+          "chemi": 2
+        },
+        "옥상": {
+          "chemi": 2
+        },
+        "숙소": {
+          "guard": -1
+        }
+      },
+      "status": "가안",
+      "source": "#438 장소별 직접 방문 효과. 방문 효율을 곱함"
+    }
+  },
   "worldAsk": {
     "when": {
       "value": {

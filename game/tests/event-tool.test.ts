@@ -119,7 +119,7 @@ it('본편 장면은 툴에 나온 줄을 모두 고칠 수 있고, 고친 글�
 it('툴이 글을 고치는 자료는 잠그거나, 화면 글 · 설정이라 열어 둔 것으로 적는다', () => {
   // 숫자 설정이나 화면 이름표가 함께 있어 툴 밖의 일로도 고치는 자료
   const open = `tasks songs concepts activity month-report hand dorm idol-types weekly-missions review-sources post-ui pulse-ui notebook budget shoot-partner raising
-    album-aim album-spots stage-day pressure signpost team-ui road recognition bonds edition-ui meeting-room support report-ui team-care world-story world-memo world-ask`.split(/\s+/);
+    album-aim album-spots stage-day pressure signpost team-ui road recognition bonds edition-ui meeting-room support report-ui team-care world-story world-memo world-ask world-invite world-place`.split(/\s+/);
   const left = (D.files as string[]).map((f) => f.replace('.json', '')).filter((n) => !LOCKED.includes(`game/data/${n}.json`));
   expect(left.sort()).toEqual(open.sort());
 });
