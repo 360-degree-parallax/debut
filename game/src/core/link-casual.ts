@@ -7,7 +7,7 @@ import type {ChatThread} from './chat-model';
 import {workToday,partOf} from './link-scenes';
 import {hashStr} from './rng';
 import {RULES} from './config';
-import {movedAt,note,open,when} from './story-mark';
+import {movedAt,note,open} from './story-mark';
 import {condOk,type Sent} from './moved-due';
 
 type Row = {
@@ -113,6 +113,13 @@ export function pulseCasual(s:GameState){
   const jobs=workToday(s);
   const windows=['group','personal','activity','aside','extra','evening'] as const;
   const hours=[8,10,13,15,17,19];
+  // 옮긴 날과 조건은 여섯 시간대에서 같아 부를 때마다 연락 하나에 한 번만 본다.
+  const gate=new Map<string,boolean>();
+  const allowed=(id:string)=>{
+    let ok=gate.get(id);
+    if(ok===undefined)gate.set(id,ok=open(s,'CASUAL/'+id,'main',inDays(s)));
+    return ok;
+  };
   for(const [i,slot] of windows.entries()){
     const key=prefix+day+':'+slot;
     const at=start+hours[i]!*60+hashStr(s.group.name+key)%30;
@@ -136,7 +143,7 @@ export function pulseCasual(s:GameState){
         day-Math.floor(last(t)/1440)>=(r.days??2));
       if(group)return r.room==='group';
       return r.room!=='group'&&(slot==='personal'||slot==='evening'&&day%8===0);
-    }).filter(r=>when(s,'CASUAL/'+r.id,inDays(s))&&open(s,'CASUAL/'+r.id)); // 이벤트맵 조회는 느려서 남은 후보에만 한다
+    }).filter(r=>allowed(r.id)); // 이벤트맵 조회는 느려서 남은 후보에만 한다
     // Reserve the evening for promises. Prefer a member who has been quiet.
     const rank=(r:Row)=>(r.after?0:100)+recent(r.room);
     candidates.sort((a,b)=>rank(a)-rank(b)||hashStr(key+a.id+s.group.name)-hashStr(key+b.id+s.group.name));

@@ -1,3 +1,4 @@
+import { workFee } from './six-stories';
 import { queueFandom, publishFandom } from './project-fandom';
 import rules from '../../config/rules.json';
 import copy from '../../data/project-release.json';
@@ -28,6 +29,7 @@ export function publishDue(s: GameState) {
     const done = 'published:' + key;
     if (!m || s.processed.includes(done)) continue;
     s.processed.push(done);
+    workFee(s,RULES,key,job,member);
     const { gain, likes } = release[tier];
     const a = ensureActivity(s, RULES);
     const total = () => { if (!a) return 0; const f = fansOf(a, s, RULES); return f.core + f.light; };

@@ -1,3 +1,4 @@
+import { background, locationArt, storyBackground } from './backgrounds';
 import { ceoImg, CEO_HALF } from './ceo-art';
 import { memberImg, memberArtOn, parseMember, memberPath, MemberScreen } from './member-art';
 import { bondPath, storyPath } from './StoryArt';
@@ -28,7 +29,7 @@ import { npcBodyPath } from './Npc';
 import { faceArt } from './new-art';
 import { EmoteIcon } from './EmoteIcon';
 import { readResultLines } from './result-pref';
-import { VnGauge } from './VnGauge';
+import { VnGauge, VnGaugeMe } from './VnGauge';
 import { outsideName } from '../core/outside';
 import { given } from '../core/talk';
 import { REL_FX_GUARD_MS, REL_FX_MS, relFxPlan, type RelFxPlan } from './rel-fx';
@@ -254,6 +255,7 @@ export function VnStage(p: VnStageProps) {
   const read = useRef(new Set<number>());
   useEffect(() => () => { read.current.add(idx); }, [idx]);
   const gauges = showResult && idx >= born.current && !read.current.has(idx) && !artOnly && tab === null && !hold.paused ? steps[idx]?.flatMap((l) => l.gauges ?? []) ?? [] : [];
+  const mine = gauges.filter((x) => x.who === 'manager'), theirs = gauges.filter((x) => x.who !== 'manager');
   const endRel = () => { if (performance.now() - relAt.current >= REL_FX_GUARD_MS) setRelFx(null); };
 
   const fired = useRef(false); // 끝 누르기 한 번만
@@ -539,8 +541,12 @@ export function VnStage(p: VnStageProps) {
       else if (tab === null && anim.playState === 'paused') anim.play();
     }
   }, [tab, motion, actor, start, visibleArt]);
-  const cafe = 'scene/ceo/cafe.webp';
-  const bgSrc = ceo === '03-cafe' && available(cafe) ? cafe : stand?.bg && available(stand.bg) ? stand.bg : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
+
+  const minute = p.state?.minute ?? 840;
+  const room = storyBackground(p.attrs?.['data-scene'], p.art, minute, cur?.sourceLine);
+  const base = stand?.bg && available(stand.bg) ? stand.bg : img?.kind === 'layer' ? img.bg : p.bg;
+  const bgSrc = img?.kind === 'cg' ? img.cg : ceo === '03-cafe' ? background('BG25-01')
+    : room ?? (base ? locationArt(base, minute) : null);
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : ''; // 예전 검사 · 모양 선택자(.modal.urgent · .modal.wide) 유지
   const book = p.book !== false;
@@ -556,7 +562,7 @@ export function VnStage(p: VnStageProps) {
     <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${panel ? 'vn-panel' : ''} ${p.class ?? ''}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
         <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-scene-art={ratio?'':undefined} style={ratio?{'--scene-ar':ratio}:undefined} data-standing={motion} data-crowd={crowd.length > 1 || undefined} data-cut={showShot ? story ?? cut ?? 'picture' : undefined} aria-hidden="true">
-          {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
+          {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} alt=""/>}
           {p.scenery}
           {!still && !staticArt && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
           <div class="sl-world" style={staticArt ? {transitionProperty: 'translate'} : {transform: `scale(${zoom})`}}>
@@ -593,7 +599,7 @@ export function VnStage(p: VnStageProps) {
           onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long') && book) open('script'); }}>
           {past && <div class={`sl-past ${past.note?'note':''}`}><small>{past.name}</small>{past.text}</div>}
           {now && <div class={`sl-reading ${now.note?'note':''}${now.text.length > 70 ? ' lengthy' : ''}${more ? ' has-more' : ''}`} data-voice={voice} data-who={now.who || undefined} aria-live="polite" ref={readEl}>
-            <b class="sl-name">{now.name && <><span>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</span><SpeakerSign name={now.name}/></>}</b>
+            <b class="sl-name">{now.name && <><span>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</span><SpeakerSign name={now.name}/></>}{mine.length > 0 && <VnGaugeMe key={'m' + idx} rows={mine} named={!!now.name}/>}</b>
             <div class="sl-scroll">
               <div class="sl-text">{now.text}</div>
               {now.results.map((r,i) => <div key={i} class="sl-result">{r}</div>)}
@@ -609,7 +615,7 @@ export function VnStage(p: VnStageProps) {
           {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}>{L.auto}</button>
             <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip} title={p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'}>건너뛰기</button></>}
         </div>
-        {gauges.length > 0 && <VnGauge key={'g' + idx} rows={gauges} nameOf={(id) => id === 'manager' ? '나' : id === 'team' ? p.state?.group.name || '우리 팀' : given(p.state?.members.find((m) => m.id === id)?.name ?? outsideName(id) ?? '')} />}
+        {theirs.length > 0 && <VnGauge key={'g' + idx} rows={theirs} nameOf={(id) => id === 'team' ? p.state?.group.name || '우리 팀' : given(p.state?.members.find((m) => m.id === id)?.name ?? outsideName(id) ?? '')} />}
         {relNow && <RelFx key={relNow.at} plan={relNow} onTap={endRel}/>}
       </div>
       {artOnly && <button class="vn-return" aria-label="대화 화면으로 돌아가기" onClick={() => showArt(false)}/>}
