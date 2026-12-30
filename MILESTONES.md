@@ -13,7 +13,7 @@
 
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 2주차 월요일의 둘째 목표 이야기가 멈추던 것과 장면 · 전화 중에 시계가 가던 것을 고침 · 영향 M1~M2 하루 진행 · 다음 검수 실제 폰에서 목표를 둘 고른 DAY 8과 관계 장면이 뜨는 날. 체크와 구간 판정은 유지.
 
-2026-12-30 · Claude · `claude/home-evening-4` · [#525](https://github.com/360-degree-parallax/debut/pull/525) · HOME 세 칸 시계 판과 저녁 고르기(DEC-464) · 영향 M1~M5의 아침 HOME · 하루 진행 · 밤 · 다음 검수는 실제 폰에서 판 밀기와 카드 누르기가 섞이지 않는지, 저녁을 쉬고 하루를 마치는 흐름. 자동 검사만 했으므로 체크와 판정은 유지.
+2026-12-30 · Claude · `claude/home-evening-4` · [#526](https://github.com/360-degree-parallax/debut/pull/526) · HOME 세 칸 시계 판과 저녁 고르기(DEC-464) · 영향 M1~M5의 아침 HOME · 하루 진행 · 밤 · 다음 검수는 실제 폰에서 판 밀기와 카드 누르기가 섞이지 않는지, 저녁을 쉬고 하루를 마치는 흐름. 자동 검사만 했으므로 체크와 판정은 유지.
 
 2026-12-30 · Claude · `claude/meet-weekend-3` · [#522](https://github.com/360-degree-parallax/debut/pull/522) · 먼저 청하는 만남 · 저녁에 찾아가기 · 영향 M1~M5의 밤 LINK와 관계 · 다음 검수는 같은 멤버를 이레 안에 네 번 넘게 찾아갈 때와 초대를 내일로 미룬 뒤의 연락을 실제 폰에서 확인. 자동 검사와 자동 플레이만 했으므로 체크와 판정은 그대로 둔다.
 
