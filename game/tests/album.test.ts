@@ -121,8 +121,9 @@ describe('마지막 장면',()=>{
   it('사진과 네 명 컷은 선택 효과를 제외하고 같은 평가를 남긴다',()=>{
     const run=(day:number|null)=>{const s=evalDay([],four);finish(s,'T01',day);
       note(s,R,'EVAL/month1',day===null?'photo':'four','cut');
-      return JSON.stringify([s.members,s.opening!.evals!.map(e=>[e.avg,e.pass]),{...s,opening:0,members:0}])};
-    expect(new Set([null,9,16,22].map(run)).size).toBe(1);
+      return [s.members,s.opening!.evals!.map(e=>[e.avg,e.pass]),{...s,opening:0,members:0}]};
+    const base=run(null);
+    for(const day of [9,16,22])expect(run(day)).toEqual(base);
   });
   it('모든 사진에 이름과 장면 글이 있다',()=>{
     const keys=new Set(['first','team','solo','shoot']);
