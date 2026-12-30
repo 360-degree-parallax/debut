@@ -1,3 +1,4 @@
+import { light } from './backgrounds';
 import type { GameState } from '../core/model';
 
 // Static illustrations never select a different sender or infer an event from the caption.
@@ -36,7 +37,7 @@ export const firstTeam=(ids:string[])=>ids.length===4 && members.every(id=>ids.i
 export function depositArt(id:string,kind:'paid'|'settle'){
   return members.includes(id)?storyPath(kind+'-'+id):undefined;
 }
-export const dormLight=(minute:number)=>storyPath(minute<360||minute>=1200?'dorm-night':minute>=1020?'dorm-pm':'dorm-am');
+export const dormLight=(minute:number)=>light('BG10',minute);
 
 // Match the rendered line, since choices can remove earlier lines from a scene.
 const cuts=new Map([
@@ -89,7 +90,25 @@ const cuts=new Map([
     .map(line=>['d7.exit|'+line,'w07-junhee-door'] as [string,string]),
   ...['문이 열리고 안준희가 얼굴을 내밀었다.','매니저님, 바쁘세요?']
     .map(line=>['w08|'+line,'w08-junhee-peek'] as [string,string]),
+  // 데뷔 뒤 사건: 안전띠를 매는 도하 · 구멍 난 무릎을 내미는 준희 · 헤드폰을 쓴 승재 · 이어폰을 내미는 승재(DEC-479)
+  ...['표승재가 먼저 내리고 남도하가 앞자리로 넘어왔다.','“매니저님, 그때 형이 뭐라고 했어요?”','“뭘. 삼월?”','“네. 아, 얘기 안 했구나.”','남도하가 안전띠를 매다 말고 혼자 웃었다.','“제가 형 생일 선물로 향수 사 준 거 있잖아요. 그거 제가 다 썼어요.”']
+    .map(line=>['e.sixPhotob|'+line,'six-photo-b'] as [string,string]),
+  ...['“매니저님 저 이거 또 사도 돼요?”','안준희가 제 무릎을 쑥 내밀었다. 바닥에 쓸려서 허옇게 뜬 데를 손가락으로 조금 당기니 구멍이 뻥 뚫렸다.','“어? 아, 이거 아까는 이만하지 않았는데.”']
+    .map(line=>['e.sixPractice|'+line,'six-practice'] as [string,string]),
+  ...['표승재가 녹음실에 들어간 지 두 시간이 지났다.','“승재야. 너 뭐 녹음해?”','“아, 도하 거요.”','“도하 거를 네가 왜 해?”','“가이드요.”','“그럼 너 이번에 파트 좀 많겠다.”','표승재가 헤드폰을 벗으면서 웃었다.','“저 이번에 별로 없어요.”',
+    '녹음 일정은 분명 다음 주부터였는데 벌써 세 번째였다. 어제는 저녁도 못 먹고 들어가더니 오늘도 비슷하게 생겼다.','프로듀서가 표승재 목소리를 꽤 좋아했다. 시키는 대로 곧잘 부르는 데다 수정해 달라고 하면 군말 없이 몇 번이고 다시 불러 줬다.','이번 앨범에 들어가는 다섯 곡 중 네 곡을 표승재가 먼저 불렀다고 했다.']
+    .map(line=>['e.sixGuide|'+line,'six-guide'] as [string,string]),
+  ...['며칠 뒤 외부 보컬이 부른 가이드를 듣던 표승재가 이어폰 한쪽을 빼서 내 귀에 꽂아 줬다.','“매니저님이 듣기에도 이게 더 나아요? 저 어제 똑같은 데 불러 봤거든요.”']
+    .map(line=>['e.sixGuidea|'+line,'six-guide-a'] as [string,string]),
+  // 어제 라이브: 평소처럼 하라고 한 날의 녹화
+  ...['“혹시 태건 씨 오늘 목이 안 좋아요?”','작가가 내 옆에 와서 물었다. 모니터 안에서 진태건은 표승재가 하는 말에 고개를 끄덕이고 있었다. 무릎에 얹어 놓은 마이크가 아까부터 그대로였다.','쉬는 시간에 물을 갖다 주면서 목은 괜찮냐고 물었다.']
+    .map(line=>['tae.leave|'+line,'tae-live'] as [string,string]),
 ]);
+/** 짧은 사건은 처음부터 끝까지 한 그림(DEC-479) */
+const whole:Readonly<Record<string,string>>={
+  'e.sixPhotoa':'six-photo-a','e.sixGuideb':'six-guide-b','e.sixGuidec':'six-guide-c',
+  'e.sixPay0b':'six-pay-0','e.sixPay1b':'six-pay-1','e.sixPay3b':'six-pay-3','e.sixPay5b':'six-pay-5',
+};
 // Keep the previous script key for saved scenes without indexing a second cut.
 cuts.set('d1.call-b|태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01');
 /** 이벤트 관리자로 고친 줄은 고치기 전 글로 원화를 찾는다 */
@@ -97,6 +116,7 @@ export const lineCut=(scene:string,l:{text:string;was?:string})=>dialogueCut(sce
 export function dialogueCut(scene:string,text:string){
   if(scene==='w8.pay'&&text==='내 통장에 들어왔다.')return 'w08';
   if(scene==='w10'&&text.startsWith('대표가 견적서에서 개인 사진 네 장'))return 'w10';
+  if(Object.prototype.hasOwnProperty.call(whole,scene))return whole[scene];
   return cuts.get((scene==='b.mirror'?'d1.rehearsal':scene)+'|'+text);
 }
 

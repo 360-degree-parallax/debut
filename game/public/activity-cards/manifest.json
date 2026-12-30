@@ -698,5 +698,45 @@
     "src": "D14.webp",
     "width": 612,
     "height": 408
+  },
+  {
+    "code": "D03",
+    "name": "의상 피팅",
+    "category": "시간대별 행동",
+    "src": "D03.webp",
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "D10",
+    "name": "데모 작곡",
+    "category": "시간대별 행동",
+    "src": "D10.webp",
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "D15",
+    "name": "멤버끼리 외출",
+    "category": "시간대별 행동",
+    "src": "D15.webp",
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "D05",
+    "name": "아침 식사 챙기기",
+    "category": "시간대별 행동",
+    "src": "D05.webp",
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "D07",
+    "name": "신곡 사전 청음회",
+    "category": "시간대별 행동",
+    "src": "D07.webp",
+    "width": 612,
+    "height": 408
   }
 ]
