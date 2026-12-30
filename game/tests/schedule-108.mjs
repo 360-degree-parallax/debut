@@ -13,6 +13,7 @@ const instrumentation=async load=>{
   const {taskDef}=await load('/src/core/tasks.ts')
   const {issue,jobCost}=await load('/src/core/studio.ts')
   const {project}=await load('/src/core/plan-tools.ts')
+  const recognition=await load('/src/core/recognition-state.ts')
   const {enterMain,F,R}=await load('/src/game.ts')
   const {finalChapter,finishChapter}=await load('/src/ui/FinalChapter.ts')
   const {tutPick}=await load('/src/core/tutscene.ts')
@@ -21,6 +22,8 @@ const instrumentation=async load=>{
     const rows=out.cards=Object.fromEntries(Object.keys(schedule).map(k=>[k,{eligible:0,picks:0,played:0,success:0}]))
     const policy=process.env.CARD_POLICY||'balanced'
     const weeks=out.audit=[]
+    const daily=out.daily=[]
+    const {tierId}=recognition
     let rnd=seed
     const rand=()=>((rnd=Math.imul(rnd,1664525)+1013904223>>>0)/4294967296)
     const days=new Set(),seen=new Set()
@@ -36,6 +39,7 @@ const instrumentation=async load=>{
       record(s){
         if(days.has(s.day))return
         days.add(s.day);hand(s)
+        daily.push({day:s.day,cash:s.company.balance,top:tierId(s,R)==='top',clip:s.schedule?.stock.clip??0,due:s.activity?.productionDue?s.activity.production:0})
         for(const x of s.schedule?.history??[])if(x.day===s.day&&rows[x.task]){
           const row=rows[x.task];row.played++;row.success+=Number(x.good)
         }

@@ -135,7 +135,7 @@ const GOAL_ART={booth:['scene/portrait/recording-booth.webp','40% 45%'],practice
 export function nextCompany(s:GameState,R:Rules):{name:string;need:number|null}|null{
   const to=nextTier(s.company.tier,R.company),rule=R.company.tierUp.find(x=>x.to===to);
   if(!to||!rule)return null;
-  return {name:M.company.replace('{name}',to),need:rule.fixedMonths>0?fixedPerMonth(s.company.tier,R,s.ops?.cuts)*rule.fixedMonths:null};
+  return {name:M.company.replace('{name}',to),need:rule.fixedMonths>0?fixedPerMonth(s,R,s.ops?.cuts)*rule.fixedMonths:null};
 }
 /** 아직 안 산 것: 녹음 부스 → 전용 연습실 → 다음 회사 */
 export function nextGoal(s:GameState,R:Rules):Goal{

@@ -270,7 +270,7 @@ export interface ActivityRules {
     /** 신인 가산: 활동 번호가 cycles 이하(데뷔 활동)인 동안 우리 점수에 boost를 곱함. */
     rookie?: { cycles: number; boost: number };
   };
-  settle: { albumPerCore: number; fansignAlbum: number; albumPrice: number; productionByTier: Record<string, number>; debutProduction?: number; debutPayAtSettle?: boolean; musicBands: { low: number; high: number } };
+  settle: { albumPerCore: number; fansignAlbum: number; albumPrice: number; productionByTier: Record<string, number>; debutProduction?: number; debutPayAtSettle?: boolean; comebackPayAtSettle?: boolean; musicBands: { low: number; high: number } };
   award: { yearDays: number; day: number; rookieYears: number; spread: number; score: { nominee: number; win: number; perShow: number; per1000Fans: number; bestRankTop10: number } };
   incidents: { prerecStreak: number; obsessMental: number; cancelStamina: number; sasaengCore: number };
 }
@@ -279,6 +279,7 @@ export interface NotebookRules {
   skillGrade: Record<'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SS' | 'SSS', number>; // 실력 등급 아래 경계(표시 점수 10,000점 기준)
   lowBar: number; // 체력 · 멘탈 · 의욕 막대가 빨강이 되는 값 미만
   teamStaminaBar: number; // TEAM 멤버 화면에서 체력이 산호색이 되는 값 미만
+  fixed4Startup: Record<string, number>;
   fixedCostPerDay: Record<string, Record<string, number>>; // 체급 → 분류 → 하루 원
   lessonPerMemberDay: number;
   split: { member: number };

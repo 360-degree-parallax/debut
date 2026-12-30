@@ -57,7 +57,7 @@ export function spendOptions(st: GameState, R: Rules): string[] {
 /** 밤마다: 잔고가 고정비 fixedMonths달치를 넘은 날 수를 세고, afterDays일 이어지면 다음 날 아침 브리핑에 한 번 알림. */
 function spendHintNight(st: GameState, R: Rules, next: number): void {
   const H = R.signpost.spendHint, sp = ensureSignpost(st);
-  const rich = afterFirstComeback(st) && st.company.balance > fixedPerMonth(st.company.tier, R, ensureOps(st).cuts) * H.fixedMonths;
+  const rich = afterFirstComeback(st) && st.company.balance > fixedPerMonth(st, R, ensureOps(st).cuts) * H.fixedMonths;
   sp.rich = rich ? (sp.rich ?? 0) + 1 : 0;
   if (sp.rich < H.afterDays || (sp.spendDay !== undefined && next - sp.spendDay < H.cooldown)) return;
   sp.spendDay = next;

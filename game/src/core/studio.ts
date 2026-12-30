@@ -244,7 +244,8 @@ function checkReservations(s:GameState,synced:StudioState,R:Rules){
       const expired=j.task==='field_escort'&&!dilemma(s,synced,R)&&!((s.schedule?.stock['audition'+j.members[0]]??-1)>=s.day);
       const closed=(j.task==='train_joint'||j.task==='train_variety')&&!dilemma(s,synced,R)&&
         !programs.some(p=>p.task===j.task)&&!weekly.some(p=>p.task===j.task&&p.approach===j.approach);
-      const why=closed?'활동 기간 변경':expired?'이미 사용한 제안':cost>0&&cash-cost<R.support.minBalance?'잔고 부족':j.task.startsWith('slot_')?blocked(s,j,synced.jobs.slice(0,i)):'';
+      const lessonFull=j.task==='lesson_ext'&&lessonOver(s,R,synced.jobs.slice(0,i+1));
+      const why=lessonFull?SUPPORT_TEXT.ui.lessonLimit:closed?'활동 기간 변경':expired?'이미 사용한 제안':cost>0&&cash-cost<R.support.minBalance?'잔고 부족':j.task.startsWith('slot_')?blocked(s,j,synced.jobs.slice(0,i)):'';
       if(!why){cash-=cost;return}
       synced.jobs[i]={task:FREE,approach:'custom',members:[],individual:{members:{}},half:j.half};
       (synced.left??=[]).push(jobName(j)+' · '+why+' → 자율');

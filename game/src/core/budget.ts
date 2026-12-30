@@ -23,7 +23,7 @@ export * from './budget-state';
 
 const fillT = (t: string, v: Record<string, string>) => render(t, v) ?? t.replace(/\{[^}]*\}/g, '').trim();
 
-/** 이번 컴백 앨범의 제작비(원). 기본 = activity.ts가 쇼케이스 날 자동으로 내는 값 그대로. */
+/** 이번 컴백 앨범의 제작비(원). 기본 = activity.ts가 쇼케이스 날 확정하는 값 그대로. */
 export function productionCostAt(st: GameState, level: BudgetLevel, R: Rules): number {
   const S = R.activity.settle;
   const first = (st.activity?.records.length ?? 0) === 0;
@@ -56,7 +56,7 @@ export function ceoApprove(st: GameState, inp: ApproveInput, R: Rules): Verdict 
   const style = ceoStyleOf(st) as BudgetStyle;
   const W = B.style[style] ?? B.style['실리'];
   const left = st.company.balance - inp.cost;
-  const fixed = Math.max(1, fixedPerMonth(st.company.tier, R, ensureOps(st).cuts) + dormUpkeep(st, R) + (inp.extraFixed ?? 0));
+  const fixed = Math.max(1, fixedPerMonth(st, R, ensureOps(st).cuts) + dormUpkeep(st, R) + (inp.extraFixed ?? 0));
   const monthsT = clamp((left / fixed - A.monthsMid) / A.monthsSpan, -1, 1);
   const trustT = clamp(((inp.trust ?? st.company.trust) - A.trustMid) / A.trustSpan, -1, 1);
   const sup = recentSupport(st, R);
@@ -130,7 +130,7 @@ export function submitBudget(st: GameState, level: BudgetLevel, R: Rules): strin
 /** DEC-131 큰 예산 저금 목표(원) = 크게 제작비 + 고정비 한 달치 × rules signpost.saving.fixedMonths. 돈 금액만(숨김 값 없음). */
 export function savingTarget(st: GameState, R: Rules): number {
   const S = R.signpost.saving;
-  return productionCostAt(st, S.bigLevel, R) + Math.round(fixedPerMonth(st.company.tier, R, ensureOps(st).cuts) * S.fixedMonths);
+  return productionCostAt(st, S.bigLevel, R) + Math.round(fixedPerMonth(st, R, ensureOps(st).cuts) * S.fixedMonths);
 }
 /** DEC-131: 잔고가 크게에 모자라 회의에서 잠글 때. 제작 예산 단계가 열린 회의(새 저장 · 시험 도구)만 — 단계가 없는 옛 회의는 해당 없음. */
 export const bigLocked = (st: GameState, R: Rules): boolean => !!st.team?.meeting?.budgetOn && st.company.balance < savingTarget(st, R);

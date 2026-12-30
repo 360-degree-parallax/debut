@@ -1,3 +1,4 @@
+import {dailyCosts} from './fixed-cost';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {dayJobs} from './week-grid';
@@ -14,7 +15,7 @@ export function cashFlow(s:GameState,R:Rules){
    const spent=rows.reduce((n,e)=>n+Math.max(0,-e.by),0);
    return {start,rows,income,spent,net:income-spent};
  }).filter(v=>v.start>=0&&v.rows.length);
- const daily=Object.entries(R.notebook.fixedCostPerDay[s.company.tier]??{}).reduce((n,[k,v])=>n+Math.round(v*(s.ops?.cuts?.[k]??1)),0);
+ const daily=Object.entries(dailyCosts(s,R)).reduce((n,[k,v])=>n+Math.round(v*(s.ops?.cuts?.[k]??1)),0);
  let fixed=0,booked=0;
  const w=s.studio;
  for(let day=s.day;day<monday+7;day++){
@@ -22,5 +23,9 @@ export function cashFlow(s:GameState,R:Rules){
    if(!w||w.week!==Math.floor(day/7)||day===s.day&&(w.started===day||s.phase!=='morning'))continue;
    for(const j of dayJobs(w,day%7))booked+=jobCost(s,j,R);
  }
- return {weeks,fixed,booked,remaining:s.company.balance-fixed-booked};
+ // 아직 확정되지 않은 앨범 매출은 예상 잔고에 넣지 않는다.
+ const a=s.activity;
+ const due=a?.comeback==null?-1:a.comeback+R.offseason.calendar.activeDays-1;
+ const production=a?.productionDue&&due>=s.day&&due<monday+7?a.production:0;
+ return {weeks,fixed,booked,production,remaining:s.company.balance-fixed-booked-production};
 }

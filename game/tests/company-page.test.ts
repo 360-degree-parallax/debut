@@ -17,7 +17,7 @@ describe('조건 줄', () => {
     const s = game();
     s.company.balance = 5_400_000;
     s.ops!.history = [month(s.company.tier, 100_000)] as never;
-    const need = fixedPerMonth(s.company.tier, R, s.ops!.cuts) * 18;
+    const need = fixedPerMonth(s, R, s.ops!.cuts) * 18;
     expect(row(s, NET)).toMatchObject({ done: false, have: '1', need: '3달' });
     expect(row(s, NET).fill).toBeCloseTo(1 / 3);
     expect(row(s, TEAM.office.cash)).toMatchObject({ done: false, have: '540만', need: man(need) });

@@ -368,7 +368,7 @@ describe('품의 공용 판정 · 제작 예산은 그대로', () => {
       expect(budgetVerdict(st, level, R)).toEqual(direct);
       // 예전 식(숙소 · extraFixed 없음)을 손으로 다시 계산해도 같음
       const left = bal - productionCostAt(st, level, R);
-      const fixed = Math.max(1, fixedPerMonth(st.company.tier, R, ensureOps(st).cuts));
+      const fixed = Math.max(1, fixedPerMonth(st, R, ensureOps(st).cuts));
       const A = R.budget.approve;
       const mT = Math.max(-1, Math.min(1, (left / fixed - A.monthsMid) / A.monthsSpan));
       const tT = Math.max(-1, Math.min(1, (st.company.trust - A.trustMid) / A.trustSpan));

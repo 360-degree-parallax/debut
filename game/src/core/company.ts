@@ -1,3 +1,4 @@
+import {dailyCosts} from './fixed-cost';
 // 회사 운영(con-05-manager-company §15-4 · con-05-opening §4). 화면 · 브라우저 API를 쓰지 않는다.
 // 월말에 한 번: 데뷔 뒤 수입(음원 · 행사 · 굿즈) − 활동비 · 대출 상환 → 회사 월 손익 → 연속 플러스 · 잔고 마이너스 달 →
 // 승급 제안 · 구조조정 · 투자 제안. 체급은 한 번 오르면 안 내려간다(§15-4) — 내려가는 대신 구조조정.
@@ -82,8 +83,8 @@ export function monthlyIncome(g: Group, tier: string, C: CompanyRules, share = 1
 }
 
 /** 체급 한 달 고정비(구조조정 배율 반영). notebook.fixedCostPerDay × monthDays. */
-export function fixedPerMonth(tier: string, R: Rules, cuts: Record<string, number> = {}): number {
-  const day = Object.entries(R.notebook.fixedCostPerDay[tier] ?? {}).reduce((a, [cat, v]) => a + v * (cuts[cat] ?? 1), 0);
+export function fixedPerMonth(company: Pick<GameState,'company'|'opening'>|string, R: Rules, cuts: Record<string, number> = {}): number {
+  const day = Object.entries(dailyCosts(company,R)).reduce((a, [cat, v]) => a + v * (cuts[cat] ?? 1), 0);
   return day * R.idol.monthDays;
 }
 
@@ -109,7 +110,7 @@ export function tierUpCheck(
   }
   const recent = ops.history.slice(-rule.opinionMonths);
   if (recent.length < rule.opinionMonths || recent.some((h) => h.opinion < rule.opinionMin)) missing.push('바깥 평판');
-  if (rule.fixedMonths > 0 && st.company.balance < fixedPerMonth(st.company.tier, R, ops.cuts) * rule.fixedMonths) missing.push(`고정비 ${rule.fixedMonths}달치 잔고`);
+  if (rule.fixedMonths > 0 && st.company.balance < fixedPerMonth(st, R, ops.cuts) * rule.fixedMonths) missing.push(`고정비 ${rule.fixedMonths}달치 잔고`);
   for (const g of rule.goals) if (!goalsDone.has(g)) missing.push(g);
   return { to, ok: missing.length === 0, missing };
 }

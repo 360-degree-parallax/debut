@@ -7,7 +7,7 @@ import type {Rules} from './config';
 import {bundle,dayJobs,jobName,timetable,replaceJob,type Half} from './week-grid';
 import {project} from './plan-tools';
 import {editCost} from './week-plan';
-import {blockOfferTask,programsFor} from './hand';
+import {blockOfferTask,programsFor,lessonOver,SUPPORT_TEXT} from './hand';
 import {taskDef,approachOpen} from './tasks';
 import {isCare} from './care';
 import {weeklyPrograms,offerList,fanOffers,issue,firstJoint,dilemma,route,jobCost,type StudioState,type Job} from './studio';
@@ -95,6 +95,10 @@ export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],j:Job|nu
   }
   if(seen.has(j.card))return fail(R.weekBlocks.text.offerUsed);
   seen.add(j.card);
+ }
+ if(j?.task==='lesson_ext'){
+  const remaining=Array.from({length:5-s.day%7},(_,i)=>dayJobs(next,s.day%7+i)).flat();
+  if(lessonOver(s,R,remaining))return fail(SUPPORT_TEXT.ui.lessonLimit);
  }
  const c=editCost(s,w,next,R);
  if(c.error)return fail(c.error);

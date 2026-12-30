@@ -68,9 +68,9 @@ describe('값 · 글', () => {
     expect(S.mock).toMatchObject({ popGoal: 1, skillGoal: 0 });
     expect(S.mock.daysBefore).toBe(10);
   });
-  it('⑥ 인기 목표 18(DEC-421: 16 → 18) · 압박 세기는 그대로', () => {
+  it('⑥ 인기 목표 18(DEC-421: 16 → 18) · 적자 압박 시 레슨비 2배', () => {
     expect(O.debutStage.popularity).toBe(18);
-    expect(R.pressure).toMatchObject({ boredomDays: 5, boredomDrop: 1, boredomEvery: 5, debtDaysWarn: 2, debtDaysLimitTraining: 10, trainFeeMult: 6 });
+    expect(R.pressure).toMatchObject({ boredomDays: 5, boredomDrop: 1, boredomEvery: 5, debtDaysWarn: 2, debtDaysLimitTraining: 10, trainFeeMult: 2 });
   });
   it('글: 첫 14일 구역(promo)은 검수 끝, 빈칸 없음, 숨김 낱말 · 숫자 · 퍼센트 없음', () => {
     expect((signpostJson as { _todo?: string })._todo).toBeUndefined();
@@ -311,7 +311,7 @@ describe('④ 큰 예산 저금 막대 · 회의 잠금', () => {
   it('목표 = 크게 제작비 + 고정비 1달(신생 약 1400만 · 돈만)', () => {
     const st = budgetGame();
     const t = savingTarget(st, R);
-    expect(t).toBe(productionCostAt(st, 'big', R) + Math.round(fixedPerMonth(st.company.tier, R, st.ops?.cuts ?? {}) * S.saving.fixedMonths));
+    expect(t).toBe(productionCostAt(st, 'big', R) + Math.round(fixedPerMonth(st, R, st.ops?.cuts ?? {}) * S.saving.fixedMonths));
     expect(t).toBeGreaterThan(productionCostAt(st, 'big', R));
   });
   it('회의 예산 단계: 잔고가 모자라면 크게가 잠기고 이유 한 줄 · 넉넉하면 풀림 · 옛 저장은 안 잠김', () => {

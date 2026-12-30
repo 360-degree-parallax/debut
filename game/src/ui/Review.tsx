@@ -73,7 +73,7 @@ export function WeeklyReview({ s }: { s: GameState }) {
       {plan && plan.total > 0 && <Meter label="원안 이행" value={plan.done} max={plan.total}/>}
       <details open><summary>멤버별 성장 상세</summary><GrowthSheet s={s} w={w} final/></details>
       {!s.reports?.some(r=>r.day===s.day)&&<><div class="rv-head"><span>회사 잔고</span><Money v={s.company.balance}/></div>
-      <div class="rv-head"><span>월 고정비</span><Money v={fixedPerMonth(s.company.tier,R,s.ops?.cuts)}/></div></>}
+      <div class="rv-head"><span>월 고정비</span><Money v={fixedPerMonth(s,R,s.ops?.cuts)}/></div></>}
       <WeeklyTakes s={s} from={w.week*7}/>
       {w.week===0 && <Still src={storyPath('w1-36')} wide/>}
     </div>}

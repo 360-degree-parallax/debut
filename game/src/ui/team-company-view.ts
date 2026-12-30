@@ -40,7 +40,7 @@ export function conditions(s: GameState): { to: string | null; rows: Condition[]
   }
   if (rule.opinionMonths > 0) rows.push(yesNo(T.opinion, !up.missing.includes('바깥 평판')));
   if (rule.fixedMonths > 0) {
-    const need = fixedPerMonth(s.company.tier, R, ops.cuts) * rule.fixedMonths;
+    const need = fixedPerMonth(s, R, ops.cuts) * rule.fixedMonths;
     rows.push({ name: T.cash, done: !up.missing.includes(`고정비 ${rule.fixedMonths}달치 잔고`), fill: need > 0 ? Math.max(0, Math.min(1, s.company.balance / need)) : 1, have: man(s.company.balance), need: man(need) });
   }
   return { to: up.to, rows };

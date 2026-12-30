@@ -1,6 +1,10 @@
+import {fixedPerMonth} from '../src/core/company';
+import {cashFlow} from '../src/core/cash-flow';
 import {expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
-import {ensureHand,fitsSpan} from '../src/core/hand';
+import {assignBlock} from '../src/core/week-blocks';
+import {sendReply} from '../src/core/post';
+import {drawCards,ensureHand,fitsSpan,SUPPORT_TEXT} from '../src/core/hand';
 import {draft,launch} from '../src/core/studio';
 import {saveEdit,finishPersonalDay} from '../src/core/week-plan';
 import {serialize,deserialize} from '../src/core/save';
@@ -207,4 +211,66 @@ it('당일 아침 확정표를 다시 열 때 상태가 회복된 멤버의 식�
  m.state.stamina=80;
  expect(draft(s,R).jobs[0]?.task).toBe('free_time');
  expect(w.jobs[0]?.task).toBe('slot_meal');
+});
+
+it('인기 80에 도달한 데뷔 팀은 실제 해외 제안을 회신하고 실행한다',()=>{
+ const s=setup();s.company.debutDay=0;s.group.popularity=80;
+ const draw=()=>{
+   for(let i=0;i<100;i++){
+     s.hand!.cards=[];
+     const offer=drawCards(s,5,R,{allowUrgent:false}).find(c=>c.task==='overseas_offer');
+     if(offer)return offer;
+   }
+ };
+ const card=draw()!;
+ expect(card).toBeDefined();
+ s.studio=draft(s,R);s.studio.jobs=[];
+ expect(sendReply(s,R,card.uid,{kind:'accept'}).ok).toBe(true);
+ expect(launch(s,draft(s,R),R)).toBe(true);
+ startRun(s);
+ expect(advance(s,840,R).filter(x=>x.order.task==='overseas_offer')).toHaveLength(1);
+});
+it('주간 숏폼 촬영에서 생긴 원본을 다음 날 편집한다',()=>{
+ const s=setup(),w=draft(s,R);
+ const r=assignBlock(s,w,R,0,'camera');
+ expect(r.error).toBe('');
+ expect(saveEdit(s,w,r.next,R)).toBe('');
+ expect(launch(s,draft(s,R),R)).toBe(true);
+ startRun(s);
+ const shots=advance(s,840,R).filter(x=>x.order.shortform);
+ expect(shots.length).toBeGreaterThan(0);
+ expect(s.schedule?.stock.clip).toBe(1);
+ s.day++;s.minute=R.dayStartMinute;s.phase='morning';s.hand=null;ensureHand(s,R);
+ const edit={task:'slot_edit',approach:'standard',members:[],half:'pm' as const};
+ const today=draft(s,R);
+ today.jobs=[edit];
+ expect(launch(s,today,R)).toBe(true);
+ startRun(s);
+ expect(advance(s,840,R).filter(x=>x.order.task==='slot_edit')).toHaveLength(1);
+ expect(s.schedule?.stock.clip).toBe(0);
+});
+
+it('외부 레슨은 다른 요일의 예약까지 합산하고 한도가 찬 확정표도 진행할 수 있다',()=>{
+ const s=setup(),w=draft(s,R);
+ const j={task:'lesson_ext',members:[s.members[0]!.id],approach:'vocal',half:'am' as const};
+ expect(individualWeek(s,w,R,{}, {0:j,1:j,3:j}).error).toContain(SUPPORT_TEXT.ui.lessonLimit);
+ w.plan={weekdaysOnly:true,original:{},edits:[],excluded:{},completed:[]};
+ w.jobs=[j,{task:'co_report',approach:'plain',members:[],half:'pm'}];
+ s.studio=w;
+ for(let i=0;i<R.support.lesson.perWeek;i++)s.processed.push('d7:lesson_ext.vocal:T01:test'+i);
+ const ready=draft(s,R);
+ expect(ready.jobs.map(x=>x.task)).toEqual(['free_time','co_report']);
+ expect(ready.left?.join(' ')).toContain(SUPPORT_TEXT.ui.lessonLimit);
+ expect(launch(s,ready,R)).toBe(true);
+});
+
+it('고정 4인 신생 회사만 운영비를 낮추고 예상 지출과 승급 기준에 같은 금액을 쓴다',()=>{
+ const s=setup();
+ expect(fixedPerMonth(s,R)).toBe(18000*R.idol.monthDays);
+ expect(cashFlow(s,R).fixed).toBe(18000*7);
+ const old=structuredClone(s);delete old.opening!.flow;
+ expect(fixedPerMonth(old,R)).toBe(25000*R.idol.monthDays);
+ expect(cashFlow(old,R).fixed).toBe(25000*7);
+ s.company.tier=old.company.tier='중소';
+ expect(fixedPerMonth(s,R)).toBe(fixedPerMonth(old,R));
 });

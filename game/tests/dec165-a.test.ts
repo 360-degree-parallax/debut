@@ -57,7 +57,7 @@ describe('DEC-165 A2 숙소 올린 다음 아침 한 줄', () => {
 
 describe('DEC-165 A3 쌓이면 쓸 곳 알림', () => {
   const H = R.signpost.spendHint;
-  const flush = (st: GameState): void => { st.company.balance = fixedPerMonth(st.company.tier, R, ensureOps(st).cuts) * (H.fixedMonths + 1); };
+  const flush = (st: GameState): void => { st.company.balance = fixedPerMonth(st, R, ensureOps(st).cuts) * (H.fixedMonths + 1); };
   it('값: 가안 8달 · 7일 · 28일', () => {
     expect(H).toEqual({ fixedMonths: 8, afterDays: 7, cooldown: 28 });
   });
@@ -89,7 +89,7 @@ describe('DEC-165 A3 쌓이면 쓸 곳 알림', () => {
   });
   it('고정비 N달치 이하면 알리지 않음', () => {
     const st = rich(); comeback(st);
-    st.company.balance = fixedPerMonth(st.company.tier, R, ensureOps(st).cuts) * H.fixedMonths;
+    st.company.balance = fixedPerMonth(st, R, ensureOps(st).cuts) * H.fixedMonths;
     nights(st, H.afterDays + 2);
     expect(hintHead(takeLifeBrief(st))).toBe(false);
   });

@@ -134,7 +134,7 @@ export interface ActivityState {
   startFans: { core: number; light: number };
   startOpinion: number;
   production: number;
-  /** 데뷔 앨범 제작비를 결산 날 낼 차례(settle.debutPayAtSettle, 손질 2). 옛 저장(쇼케이스 날 이미 냄)은 없음 → 두 번 내지 않음. */
+  /** 앨범 제작비를 결산 날 낼 차례. 옛 저장(쇼케이스 날 이미 냄)은 없음 → 두 번 내지 않음. */
   productionDue?: boolean;
   shifts: number;
   lastEnd: number | null;
@@ -487,7 +487,7 @@ export function resolveOrder(st: GameState, order: TaskOrder, minute: number, rn
     const S = A(R).settle; // 데뷔 앨범은 debutProduction 배율(연습생 기간 동안 대표가 미리 낸 몫을 뺀 나머지, 가안)
     const bm = levelRule(planFor(st, a.comeback)?.budget?.level, R).costMult; // DEC-129 ② 제작 예산(기본 1 = 예전 그대로)
     const cost = Math.round((S.productionByTier[st.company.tier] ?? 0) * (a.records.length === 0 ? S.debutProduction ?? 1 : 1) * bm);
-    if (cost && S.debutPayAtSettle && a.records.length === 0) a.productionDue = true; // 데뷔 앨범은 첫 결산 날 앨범 수입과 함께 냄(settleCycle)
+    if (cost && (a.records.length === 0 ? S.debutPayAtSettle : S.comebackPayAtSettle && (!st.opening || st.opening.flow==='fixed4'))) a.productionDue = true;
     else if (cost) ev.deltas.push({ kind: 'company', key: 'balance', by: -cost, cat: '앨범 제작' });
     a.production = cost;
   }
@@ -652,7 +652,7 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
   const coreSum = st.members.reduce((s, m) => s + (a.core[m.id] ?? 0), 0);
   const albumSales = Math.round(coreSum * S.albumPerCore * (0.5 + a.album / 100) + a.fansigns * fans.core * S.fansignAlbum);
   const revenue = albumSales * S.albumPrice;
-  const pay: Delta[] = a.productionDue && a.production ? [{ kind: 'company', key: 'balance', by: -a.production, cat: '앨범 제작' }] : []; // 손질 2(2026-12-12): 데뷔 앨범 제작비는 결산 날
+  const pay: Delta[] = a.productionDue && a.production ? [{ kind: 'company', key: 'balance', by: -a.production, cat: '앨범 제작' }] : []; // 쇼케이스 때 확정된 원가를 매출과 함께 한 번만 반영
   delete a.productionDue;
   apply(st, `act:settle:${a.cycle}`, [...(revenue ? [{ kind: 'company' as const, key: 'balance' as const, by: revenue, cat: '앨범' }] : []), ...pay], R);
   const ranks = a.ranks;

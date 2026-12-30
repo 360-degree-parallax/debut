@@ -15,6 +15,7 @@ import type { GameState } from '../src/core/model';
 import { GOALS, goalMet } from '../src/core/notebook';
 import { clone, deserialize, serialize } from '../src/core/save';
 import { newGame } from '../src/core/setup';
+import {cashFlow} from '../src/core/cash-flow';
 import { playDay, playUntil, quickGame } from './activity-sim';
 
 const RA = R.activity;
@@ -361,4 +362,25 @@ describe('저장 · 자동 진행', () => {
     playUntil(a, 70); playUntil(b, 70);
     expect(serialize(a)).toBe(serialize(b));
   });
+});
+
+it('컴백 제작비는 결산 주에만 예상 잔고에서 빼고 저장 후에도 한 번만 청구한다',()=>{
+ const st=quickGame(21),next=C0+RA.cycle.firstGapDays;
+ playUntil(st,next+1);
+ const cost=st.activity!.production;
+ expect(cost).toBeGreaterThan(0);
+ expect(st.activity!.productionDue).toBe(true);
+ expect(cashFlow(st,R).production).toBe(0);
+ const s=deserialize(serialize(st));
+ playUntil(s,next+R.offseason.calendar.activeDays-1);
+ const before=cashFlow(s,R);
+ expect(before.production).toBe(cost);
+ expect(before.remaining).toBe(s.company.balance-before.fixed-before.booked-cost);
+ const spent=()=>[...(s.reports??[]).map(r=>r.book.out['앨범 제작']??0),s.ledger!.out['앨범 제작']??0].reduce((a,b)=>a+b,0);
+ const paid=spent();
+ expect(paid).toBe(st.activity!.records[0]!.production);
+ playDay(s);
+ expect(spent()-paid).toBe(cost);
+ expect(s.activity!.productionDue).toBeUndefined();
+ expect(cashFlow(s,R).production).toBe(0);
 });
