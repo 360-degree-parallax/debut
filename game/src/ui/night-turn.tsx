@@ -74,7 +74,7 @@ function sunrise(anims: Animation[]) {
   rise('.arc-dday, .arc-top, .arc-menu', 60, '0 -8px');
   rise('.sun-bust', 120, '-56px 0');
   rise('.arc-seq, .sun-bubble, .sun-ask', 260, '0 8px');
-  rise('.sun-faces, .sun-line', 320, '0 8px');
+  rise('.sun-faces', 320, '0 8px');
   rise('.sun-go', 390, '0 8px');
 }
 

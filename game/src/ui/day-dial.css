@@ -37,10 +37,12 @@
 .wrap.app .sun .dd .sun-seq.dd-seq.dd-seq.dd-seq{left:0;top:0;transform-origin:0 0;transition:none;max-width:33.3%;will-change:transform}
 .wrap.app .sun .dd .sun-seq.dd-seq.dd-seq.dd-seq:not(.on){max-width:28.5%}
 .wrap.app .sun .dd .sun-seq.dd-seq.dd-seq.dd-seq span{max-width:none;white-space:normal;overflow:visible}
+/* 앞에 선 사람의 말: 눈금 띠 아래, 칸 글 위 */
+.wrap.app .sun .dd :is(.sun-bubble:not(.ask),.sun-ask){left:29.7%;top:26%;bottom:auto;max-width:36%}
 /* 일정 전 30분 한 줄: 판 밖 왼쪽 윗줄 아래(칸 글 · 경계선과 겹치지 않음) */
-.wrap.app .sun .sun-half{position:absolute;z-index:11;left:max(7.25%,var(--game-left,0px));top:13%;text-align:left}
+.wrap.app .sun .sun-half{position:absolute;z-index:11;left:max(7.25%,var(--game-left,0px));top:13%;text-align:left;color:#fff;text-shadow:0 0 3px #120c24,0 1px 8px #120c24}
 /* 답할 일 · 제안: 판 밖 윗줄 */
-.wrap.app .sun .sun-top .sun-chips{gap:2px}
+.wrap.app .sun .sun-top .sun-chips{gap:2px;max-width:calc(270 * var(--u))}
 .wrap.app .sun .sun-top .sun-chips button{padding:0 8px}
 /* 진행: 끝난 칸에서 얻은 것 */
 .wrap.app .arc .run-got{margin:4px 0 0;font-size:max(14px,calc(17*var(--u)));font-weight:700;text-shadow:0 1px 8px #120c24;white-space:nowrap}

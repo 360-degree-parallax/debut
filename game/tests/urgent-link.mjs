@@ -195,7 +195,7 @@ try {
     await t.p.waitForTimeout(500);
     assert.equal(await g.locator('[data-chip=talk]').count(),0,'답한 뒤 칩 없음');
     assert.match(await g.locator('[data-half-line]').first().innerText(),/^\d\d:\d\d /);
-    await oneLine(t,'.sun-line');
+    await oneLine(t,'.sun-chips');
     await t.shot('3b-home-after');
     await t.close();
   }

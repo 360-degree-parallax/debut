@@ -51,7 +51,7 @@ try {
     const morning = (day) => { const s = calm(night(day)); s.phase = 'morning'; s.minute = R.dayStartMinute; for (let i = 0; i < 40; i++) { const x = tutPick(s, R, 'morning'); if (!x) break; act.tut.done(s, x.id); } return s; };
     const eve = (day) => { const s = calm(night(day)); openDay(s); return s; };
     { const s = morning(31); book(s).numbers.dueT01 = 31; s.homeFront = 'T02'; out.home = serialize(s); }
-    { const s = morning(31); s.homeFront = 'T03'; out.open = serialize(s); }
+    { const s = morning(31); s.homeFront = 'T03'; for (const x of s.members) s.chat.profiles[x.id] = { ...s.chat.profiles[x.id], status: '매니저님, 저 오늘 몸이 좀 안 좋아요. 연습 빠져도 될까요?' }; out.open = serialize(s); }
     { const s = eve(31); book(s).numbers.dueT01 = 31; out.promise = serialize(s); }
     out.free = serialize(eve(31));
     { const s = eve(31); book(s).personal = 31; out.used = serialize(s); }
@@ -132,7 +132,7 @@ try {
         const seen = (s) => [...document.querySelectorAll(s)].filter((e) => { const c = getComputedStyle(e), r = box(e); return c.visibility !== 'hidden' && +c.opacity > .1 && r.width > 0 && r.left < innerWidth - 4; });
         const out = [], text = seen('.dd-seq,.arc-now'), acts = seen('.sun-chips button,.sun-go,.eve-skip,.sun-faces,.dd-name,.arc-orb');
         for (const a of text) { for (const b of acts) if (hit(box(a), box(b))) out.push(a.className + ' × ' + b.className); for (const b of text) if (a !== b && a.compareDocumentPosition(b) & 4 && hit(box(a), box(b))) out.push(a.className + ' × ' + b.className); if (box(a).right > innerWidth + 1) out.push('밖 ' + a.className); }
-        const chips = document.querySelector('.sun-chips'), top = seen('.dd-name.on')[0]; if (chips && top && box(chips).bottom > box(top).bottom) out.push('제안 줄이 판 안에 있음');
+        const head = document.querySelector('.sun-day'); for (const c of seen('.sun-top > *')) if (head && hit(box(head), box(c))) out.push('윗줄 겹침 ' + c.className); const chips = document.querySelector('.sun-chips'), top = seen('.dd-name.on')[0]; if (chips && top && box(chips).bottom > box(top).bottom) out.push('제안 줄이 판 안에 있음');
         return out;
       });
       for (const x of bad) problems.push(tag + ': ' + x);
@@ -153,7 +153,7 @@ try {
     await drag(-.4); await at(p, 2); // 저녁 너머로는 돌지 않음
     await drag(.7); await at(p, 1); await drag(.3); await at(p, 0);
     const after = await saved(p); assert.equal(after.day, before.day); assert.equal(after.minute, before.minute); assert.equal(after.phase, 'morning');
-    p = await open('open'); await at(p, 0); await p.locator('[data-dial-to="1"]').first().click(); await at(p, 1);
+    p = await open('open'); await at(p, 0); await p.locator('.sun-bubble').waitFor(); await shot('home-say', '.arc'); await apart(p, 'home-say'); await p.locator('[data-dial-to="1"]').first().click(); await at(p, 1);
     await p.locator('[data-dial-to="2"]').first().click(); await at(p, 2); await shot('home-open', '.arc'); await apart(p, 'home-open');
     // 진행: 저절로만 돌아감
     for (const k of ['am', 'pm']) { p = await open('run-' + k); await p.locator('.arc-running .dd').waitFor(); assert.equal(await p.locator('[data-dial-to]').count(), 0); await shot('run-' + k, '.arc'); await apart(p, 'run-' + k); }

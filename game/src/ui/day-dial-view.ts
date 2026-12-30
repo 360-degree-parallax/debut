@@ -27,7 +27,7 @@ export function wedge(a: number, b: number): string {
 export const arcPath = (a: number, b: number, r: number): string => { const [x, y] = on(a, r), [x2, y2] = on(b, r); return `M${x.toFixed(2)} ${y.toFixed(2)}A${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`; };
 export const RIM_PATH = (() => { const r = OUT - RIM, [x, y] = on(32, r), [x2, y2] = on(-32, r); return `${arcPath(-32, 32, OUT)}L${x} ${y}A${r} ${r} 0 0 0 ${x2} ${y2}Z`; })();
 /** 이름의 자리(각도). d = 그 칸 − 지금 보는 칸. 다음 칸은 끝에 걸쳐 보이고, 지난 칸도 돌아갈 수 있게 왼쪽에 남는다(얼굴을 덮지 않는 자리) */
-export const nameAt = (d: number): number => d >= 0 ? 1.5 + 21 * d : 1.5 + 15 * d;
+export const nameAt = (d: number): number => d >= 0 ? 1.5 + 21 * d : d > -1 ? 1.5 + 15 * d : 14 + 27.5 * d;
 /** 눈금: 한 칸을 열둘로. 이름 옆은 비움 */
 export function ticks(u: number, names: number[], first: number): { big: string; small: string } {
   const out = { big: '', small: '' };
