@@ -1,3 +1,4 @@
+import {adjustment} from './recovery';
 import { rivalLevel } from './member-level';
 import { note } from './story-mark';
 import {closeYear} from './career-history';
@@ -67,7 +68,7 @@ export function recordTaskPerformance(st: GameState, R: Rules, task: string, gra
 // ── 상태 ──────────────────────────────────────────
 export type ActPhase = 'gap' | 'prep' | 'live';
 export interface SchedItem { task: string; approach: string; members: string[]; time: string; label: string; show?: string }
-export interface DaySched { am?: SchedItem; pm?: SchedItem; rest?: boolean }
+export interface DaySched { am?: SchedItem; pm?: SchedItem; eve?:SchedItem; rest?: boolean }
 export interface ActStage { day: number; pts: number; grade: Grade; show: string | null }
 export type RankWords = Record<'music' | 'album' | 'broadcast' | 'vote', 'strong' | 'mid' | 'weak'>;
 /** 최초 우승 판정 당시 공개된 점수. 이후 활동기에 ranks가 초기화돼도 유지한다. */
@@ -133,7 +134,7 @@ export interface ActivityState {
   startFans: { core: number; light: number };
   startOpinion: number;
   production: number;
-  /** 데뷔 앨범 제작비를 결산 날 낼 차례(settle.debutPayAtSettle, 손질 2). 옛 저장(쇼케이스 날 이미 냄)은 없음 → 두 번 내지 않음. */
+  /** 앨범 제작비를 결산 날 낼 차례. 옛 저장(쇼케이스 날 이미 냄)은 없음 → 두 번 내지 않음. */
   productionDue?: boolean;
   shifts: number;
   lastEnd: number | null;
@@ -385,7 +386,7 @@ export function buildLiveSchedule(st: GameState, a: ActivityState, R: Rules, F: 
     const nVar = rng.int(L.variety[0], L.variety[1]);
     for (let i = 0; i < nVar && st.members.length; i++) {
       const v = pick(rng, ACT_DATA.variety);
-      const slot: SlotId = Number(v.time.slice(0, 2)) < 12 ? 'am' : 'pm'; // 시간에 맞는 칸
+      const slot: SlotId = Number(v.time.slice(0,2))>=18?'eve':Number(v.time.slice(0,2))<12?'am':'pm'; // 시간에 맞는 칸
       const cand = days.filter((d) => !S[d]!.rest && d !== c && !S[d]![slot]);
       if (!cand.length) continue;
       const d = pick(rng, cand);
@@ -409,7 +410,7 @@ export function todaySchedule(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE
   if (a.phase === 'live') {
     buildLiveSchedule(st, a, R, F);
     const s = a.sched[st.day];
-    return s ? { am: s.am, pm: s.pm, rest: s.rest } : {};
+    return s ? { am: s.am, pm: s.pm, eve:s.eve, rest: s.rest } : {};
   }
   return {};
 }
@@ -421,7 +422,7 @@ export function fixedOn(st: GameState, R: Rules, day: number, F: Fixture = TEST_
   if (a.phase === 'prep') return !!prepFixed({ ...st, day }, a, R);
   if (a.phase !== 'live') return false;
   buildLiveSchedule(st, a, R, F);
-  return !!(a.sched[day]?.am || a.sched[day]?.pm);
+  return !!(a.sched[day]?.am || a.sched[day]?.pm || a.sched[day]?.eve);
 }
 
 /** 아침(손패를 받은 뒤, hand.ts ensureHand): 고정 일정으로 칸을 잠그고, 준비 기간이면 준비 카드를 더함. */
@@ -430,7 +431,7 @@ export function activityMorning(st: GameState, R: Rules, first = false): void {
   const a = ensureActivity(st, R);
   if (!a || !st.hand) return;
   const sc = todaySchedule(st, R);
-  for (const slot of ['am', 'pm'] as SlotId[]) {
+  for (const slot of ['am', 'pm','eve'] as SlotId[]) {
     const it = sc[slot];
     if (it) st.hand.slots[slot] = { type: 'fixed', task: it.task, approach: it.approach, members: it.members.filter((id) => st.members.some((m) => m.id === id)), time: it.time, label: it.label };
   }
@@ -452,7 +453,8 @@ export function stageChance(st: GameState, R: Rules, meta: ActMeta = {}): number
   if (meta.prerec) t += S.prerecMod;
   if (meta.showcase) t += S.showcaseMod;
   if (a?.comeback != null) t += levelRule(planFor(st, a.comeback)?.budget?.level, R).stage; // DEC-129 ② 제작 예산: 이번 컴백 무대 성공 가산(기본 0)
-  return Math.round(Math.max(S.min, Math.min(S.max, t)));
+  const fx=adjustment(st,'act_live',[]);
+  return Math.round(Math.max(S.min, Math.min(S.max, t+fx.team+fx.personal)));
 }
 
 /** 업무 하나 판정(day.ts가 부름). 무대 업무는 멤버 판정, 그 밖은 평소 판정 + 활동 기록. */
@@ -470,6 +472,11 @@ export function resolveOrder(st: GameState, order: TaskOrder, minute: number, rn
   const target = stageChance(st, R, meta);
   const r = force ? 0 : rng.int(1, 100);
   const roll: Roll = { target, roll: r, grade: force ?? gradeOf(target, r, R), skill: null };
+  if(roll.grade==='fail'||roll.grade==='botch'){
+    const fx=adjustment(st,order.task,[]);
+    roll.review=['단체 무대 · 성공 기준 '+target+' 이하 · 추첨 '+r,
+      '팀 방침 '+fx.team+'%p · 멤버 준비 평균 '+Number(fx.personal.toFixed(2))+'%p'];
+  }
   const good = roll.grade === 'great' || roll.grade === 'success';
   const id = `d${st.day}:${order.task}.${appr.id}:${order.members.join('+')}:${order.uid}`;
   const base = { id, day: st.day, minute, kind: order.task };
@@ -480,7 +487,7 @@ export function resolveOrder(st: GameState, order: TaskOrder, minute: number, rn
     const S = A(R).settle; // 데뷔 앨범은 debutProduction 배율(연습생 기간 동안 대표가 미리 낸 몫을 뺀 나머지, 가안)
     const bm = levelRule(planFor(st, a.comeback)?.budget?.level, R).costMult; // DEC-129 ② 제작 예산(기본 1 = 예전 그대로)
     const cost = Math.round((S.productionByTier[st.company.tier] ?? 0) * (a.records.length === 0 ? S.debutProduction ?? 1 : 1) * bm);
-    if (cost && S.debutPayAtSettle && a.records.length === 0) a.productionDue = true; // 데뷔 앨범은 첫 결산 날 앨범 수입과 함께 냄(settleCycle)
+    if (cost && (a.records.length === 0 ? S.debutPayAtSettle : S.comebackPayAtSettle && (!st.opening || st.opening.flow==='fixed4'))) a.productionDue = true;
     else if (cost) ev.deltas.push({ kind: 'company', key: 'balance', by: -cost, cat: '앨범 제작' });
     a.production = cost;
   }
@@ -525,7 +532,7 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
   if (meta.fansign) { st.processed.push('fansign:ran:' + st.day); a.fansigns++; for (const m of st.members) { const k = a.marks[m.id]; if (k) k.fansign++; } }
   if (meta.stage) {
     const sched = a.sched[st.day];
-    const it = [sched?.am, sched?.pm].find((x) => x?.task === def.id);
+    const it = [sched?.am, sched?.pm, sched?.eve].find((x) => x?.task === def.id);
     a.stages.push({ day: st.day, pts: A(R).stage.pts[grade], grade, show: it?.show ?? null });
     if (!meta.showcase) { a.shows++; a.stats.shows++; a.year.shows++; }
     const ck = center ? a.marks[center.id] : undefined;
@@ -645,7 +652,7 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
   const coreSum = st.members.reduce((s, m) => s + (a.core[m.id] ?? 0), 0);
   const albumSales = Math.round(coreSum * S.albumPerCore * (0.5 + a.album / 100) + a.fansigns * fans.core * S.fansignAlbum);
   const revenue = albumSales * S.albumPrice;
-  const pay: Delta[] = a.productionDue && a.production ? [{ kind: 'company', key: 'balance', by: -a.production, cat: '앨범 제작' }] : []; // 손질 2(2026-12-12): 데뷔 앨범 제작비는 결산 날
+  const pay: Delta[] = a.productionDue && a.production ? [{ kind: 'company', key: 'balance', by: -a.production, cat: '앨범 제작' }] : []; // 쇼케이스 때 확정된 원가를 매출과 함께 한 번만 반영
   delete a.productionDue;
   apply(st, `act:settle:${a.cycle}`, [...(revenue ? [{ kind: 'company' as const, key: 'balance' as const, by: revenue, cat: '앨범' }] : []), ...pay], R);
   const ranks = a.ranks;
@@ -848,7 +855,7 @@ export function activityView(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE)
   let rest = false;
   if (a.phase !== 'gap') {
     const s = a.phase === 'live' ? a.sched[st.day] : (() => { const f = prepFixed(st, a, R); return f ? { [f.slot]: f.item } as DaySched : undefined; })();
-    for (const slot of ['am', 'pm'] as SlotId[]) { const it = s?.[slot]; if (it) today.push({ slot, time: it.time, label: it.label }); }
+    for (const slot of ['am', 'pm','eve'] as SlotId[]) { const it = s?.[slot]; if (it) today.push({ slot, time: it.time, label: it.label }); }
     rest = !!s?.rest;
   }
   today.sort((x, y) => x.time.localeCompare(y.time));

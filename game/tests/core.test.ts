@@ -283,7 +283,8 @@ describe('판정(DEC-073)', () => {
       const members = (ids as string[]).slice(0, t.arity);
       const p = taskChance(st, { task: t.id, approach: a.id, members }, R);
       expect(p).toBeGreaterThanOrEqual(R.judge.min);
-      expect(p).toBeLessThanOrEqual(R.judge.max);
+      if (t.nocheck) expect(p).toBe(100);
+      else expect(p).toBeLessThanOrEqual(R.judge.max);
       const s2 = clone(st);
       expect(enqueue(s2, t.id, a.id, members, R)).toBeNull();
       startRun(s2);

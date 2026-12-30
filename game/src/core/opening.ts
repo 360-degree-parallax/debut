@@ -1,3 +1,4 @@
+import {dailyCosts} from './fixed-cost';
 import { prepareCandidate, contractBlock } from './member-level';
 import { crowdPoints } from './crowd';
 import { noteMoney } from './ledger';
@@ -786,7 +787,7 @@ export function buildWeekReport(st: GameState, R: Rules): WeekReport | null {
   const states = st.members.map((m) => ({ member: m.id, word: WK.state[band(Math.min(m.state.stamina, m.state.mental, m.state.motivation))] }));
   // 점수(−1~1): 돈 · 사람 · 일(체면 줄 자리)
   const C = R.notebook.ceoScore;
-  const fixedDay = Object.values(R.notebook.fixedCostPerDay[st.company.tier] ?? {}).reduce((a, b) => a + b, 0);
+  const fixedDay = Object.values(dailyCosts(st,R)).reduce((a, b) => a + b, 0);
   const net = st.company.balance - (o.weekStart?.balance ?? st.company.balance);
   const money = Math.max(-1, Math.min(1, Math.round((net + fixedDay * (st.day - from)) / C.moneyUnit)));
   const avg = st.members.reduce((a, m) => a + (m.state.stamina + m.state.mental + m.state.motivation) / 3, 0) / Math.max(1, st.members.length);

@@ -133,11 +133,13 @@ it('POST 이동은 마감 전으로 한정되며 직전 고정된 후보는 거�
  const s=live(5),w=draft(s,R),air=targets(s)[0]!;
  const opt=prepOptions(s,w,R,air,'duo').find(x=>x.cell.day===0&&x.cell.half==='am')!;
  expect(saveEdit(s,w,opt.result.next,R)).toBe('');
- const card=s.hand!.cards.find(c=>c.kind==='chance'&&planOffer(s,R,c.uid).conflict)!;
- const plan=planOffer(s,R,card.uid);
- expect(plan.moves.length).toBeGreaterThan(0);
- expect(plan.moves.every(m=>m.day<air.day)).toBe(true);
- const move=plan.moves[0]!;
+ // 두 칸 촬영은 오전 준비 하나와 공존하므로 시간대 미지정 연습도 추가한다.
+ s.studio!.jobs.push({task:'train_solo',approach:'vocal',members:['T20']});
+ const card=s.hand!.cards.find(c=>c.task==='field_shoot'&&planOffer(s,R,c.uid).conflict)!;
+ const moves=planOffer(s,R,card.uid).moves.filter(m=>s.studio!.jobs[m.jobIndex]?.ending);
+ expect(moves.length).toBeGreaterThan(0);
+ expect(moves.every(m=>m.day<air.day)).toBe(true);
+ const move=moves[0]!;
  s.studio!.pinned=[move.day%7+'-am'];
  expect(sendReply(s,R,card.uid,{kind:'accept',move}).ok).toBe(false);
  expect(s.studio!.jobs[0]?.ending?.kind).toBe('duo');

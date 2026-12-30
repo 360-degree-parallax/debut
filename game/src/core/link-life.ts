@@ -1,3 +1,4 @@
+import {sleeping} from './schedule';
 import {careOptions,isCare,replyCare,sendCare,sweepCare} from './link-care';
 import {doorShare} from './door-story';
 import { dailyPing } from './link-daily';
@@ -109,6 +110,7 @@ export function rememberLifeSources(s: GameState): void {
 }
 
 export function canStartLinkLife(s: GameState, R: Rules, room: string): boolean {
+  if(sleeping(s,room))return false;
   return linkLifeShareRooms(s,R).includes(room) && !waits(s,room) && !!starter(s,room);
 }
 export function startLinkLife(s: GameState, R: Rules, room: string): boolean {

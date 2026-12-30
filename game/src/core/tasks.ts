@@ -1,3 +1,5 @@
+import {schedule,additions,bonus,settle} from './schedule';
+import {FREE,freeDef,freeResult} from './free-time';
 // 업무 18개(data/tasks.json). 업무마다 접근 방식 2~4개, 일부는 기술 단계가 있어야 열림.
 // 판정은 처리 전 스냅샷으로: 성공 가능성 → d100 → 4단계(DEC-073). 결과는 사건(GameEvent) 하나.
 import tasksJson from '../../data/tasks.json';
@@ -9,7 +11,7 @@ export { growthAmount };
 import { shapeDuo } from './duo-practice';
 import type { GameEvent } from './events';
 import { chance, rollCheck, type CheckSpec } from './judge';
-import { meetsNeed, needText, skillLevel } from './manager';
+import { SKILL_NAME, meetsNeed, needText, skillLevel } from './manager';
 import type { GameState, Grade, Roll, SkillId, TaskOrder } from './model';
 import type { Rng } from './rng';
 import { taskFamiliarity, type Familiar } from './raising';
@@ -58,6 +60,7 @@ export interface TaskDef {
 export const TASKS: TaskDef[] = (tasksJson as unknown as { tasks: TaskDef[] }).tasks;
 // DEC-129: 돈으로 사는 업무는 숫자를 rules.json support에서 채움(값은 한 곳). 돈은 접근 방식 always에 붙여 판정 결과와 상관없이 나가게 함.
 for (const t of TASKS) {
+  if(schedule[t.id])t.name=schedule[t.id]!.name;
   if (!t.paid) continue;
   Object.assign(t.success, paidSuccess(t.paid, RULES));
   for (const a of t.approaches) a.always = mergeEffects(a.always, { 'co.balance': -paidKindCost(t.paid, RULES) });
@@ -69,7 +72,8 @@ export const FIXED_TASKS: TaskDef[] = (handJson as unknown as { fixed: TaskDef[]
 export const ACT_TASKS: TaskDef[] = (activityJson as unknown as { tasks: TaskDef[] }).tasks;
 
 export function taskDef(id: string): TaskDef | undefined {
-  return TASKS.find((t) => t.id === id) ?? FIXED_TASKS.find((t) => t.id === id) ?? ACT_TASKS.find((t) => t.id === id);
+  if(id===FREE)return freeDef;
+  return additions.find(t=>t.id===id) ?? TASKS.find((t) => t.id === id) ?? FIXED_TASKS.find((t) => t.id === id) ?? ACT_TASKS.find((t) => t.id === id);
 }
 export function approachOf(t: TaskDef, id: string): Approach | undefined {
   return t.approaches.find((a) => a.id === id);
@@ -90,8 +94,8 @@ export function approachLock(st: GameState, a: Approach, R: Rules): string {
   return !gateOpen(st, R, a.gate) ? RECOG_TEXT.locked : needText(a.need);
 }
 
-export function checkSpec(t: TaskDef, a: Approach, members: string[]): CheckSpec {
-  return { skill: t.skill, apt: t.apt, mod: a.mod, members };
+export function checkSpec(t: TaskDef, a: Approach, members: string[],duo?:TaskOrder['duoSync']): CheckSpec {
+  return { ...(t.id==='train_solo'&&duo&&!duo.video?{partner:duo.with}:{}),task:t.id, ...(t.id==='pr_fan'?{broadcast:a.id}:{}), skill: t.skill, apt: t.apt, mod: a.mod, members };
 }
 
 // 첫날(DAY 1)과 둘째 날(DAY 2, 2026-12-13 Codex 확정 원고)에 안내를 따라간 네 명의 합동만 보장. 일반 카드와 같은 성공 효과·비용을 적용한다(시간 · 체력 · 성장 · 기록은 정상 성공 한 번).
@@ -107,13 +111,16 @@ export function forcedApproach(st: GameState, task: string): string | null {
 }
 
 /** 화면이 보여 줄 성공 가능성(%). 판정과 같은 식. */
-export function taskChance(st: GameState, o: Pick<TaskOrder, 'task' | 'approach' | 'members'>, R: Rules): number {
+export function taskChance(st: GameState, o: Pick<TaskOrder, 'task' | 'approach' | 'members' | 'duoSync'>, R: Rules): number {
   const t = taskDef(o.task), a = t && approachOf(t, o.approach);
-  if (a && firstRehearsal(st, o.task)) return 100;
-  return t && a ? chance(st, checkSpec(t, a, o.members), R) : 0;
+  if(o.task==='slot_out')return 80;
+  if (a && (t?.nocheck||firstRehearsal(st, o.task))) return 100;
+  return t && a ? chance(st, checkSpec(t, {...a,mod:a.mod+bonus(st,o)}, o.members,o.duoSync), R) : 0;
 }
 
 export interface TaskResult {
+  discovery?:import('./discovery').Discovery;
+  meeting?:string;
   order: TaskOrder;
   def: TaskDef;
   approach: Approach;
@@ -140,15 +147,30 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   // 뒤 사건의 난수 순서는 유지하되 이 판정만 성공으로 고정.
   if (!force && guaranteed && !special && !source?.nocheck) rng.int(1, 100);
   // 고정 메뉴는 판정 없이 성공(난수를 쓰지 않음 — 결과 카드에 주사위도 없음)
-  const roll: Roll = def.nocheck || force ? { target: 100, roll: 0, grade: force ?? 'success', skill: null } : rollCheck(st, checkSpec(def, appr, order.members), rng, R);
+  const roll: Roll = def.nocheck || force ? { target: 100, roll: 0, grade: force ?? 'success', skill: null } : rollCheck(st, checkSpec(def, {...appr,mod:appr.mod+bonus(st,order)}, order.members,order.duoSync), rng, R);
+  if(order.task==='slot_out'&&!force){roll.target=80;roll.roll=rng.int(1,100);roll.grade=roll.roll<=80?'success':'fail'}
+  if(roll.review){
+    const safer=def.approaches.filter(a=>approachOpen(st,a,R)).map(a=>({
+      label:a.label, target:chance(st,checkSpec(def,a,order.members,order.duoSync),R)
+    })).sort((a,b)=>b.target-a.target)[0];
+    if(def.id==='pr_fan'){
+      roll.review.push('멤버 소통 수치와 체력은 직접 판정하지 않아요.');
+      if(!def.fail['group.fandom'] && !appr.always?.['group.fandom'])
+        roll.review.push('실패·대실패는 팬덤 대신 여론에 영향을 줘요.');
+    }
+    roll.review.push(safer && safer.target>roll.target ?
+      '같은 조건에서 '+safer.label+' 선택 시 '+safer.target+'%' :
+      '매니저 '+(SKILL_NAME[def.skill]??def.skill)+' 등급을 높이면 판정에 유리해요.');
+  }
   const good = roll.grade === 'great' || roll.grade === 'success';
-  const scale = R.gradeScale[roll.grade] * (appr.scale ?? 1);
+  const scale = order.task.startsWith("slot_")?1:R.gradeScale[roll.grade] * (appr.scale ?? 1);
   const id = `d${st.day}:${order.task}.${order.approach}:${order.members.join('+')}:${order.uid}`;
   const base = { id, day: st.day, minute, kind: order.task };
   const ev = buildEvent(st, base, payEffects(st, R, def.id, good ? def.success : def.fail), { members: order.members, scale, grow: appr.grow, field: def.area !== '실력' }, R);
   if (good) noteClient(st, R, def.id); // DEC-129 ③ 단골 등급(돈 버는 일을 성공으로 마친 횟수, 이번 보수는 올리기 전 등급)
   // 접근 방식의 고정 효과는 결과와 상관없이 그대로
-  const fixed: Effects = mergeEffects(appr.always);
+  const result=settle(st,order,good,def);
+  const fixed: Effects = mergeEffects(appr.always,result.extra);
   if (appr.stubbornGuard) {
     for (const mid of order.members) {
       const m = st.members.find((x) => x.id === mid);
@@ -165,11 +187,16 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   if (!def.nocheck) Object.assign(ev, { roll, actors: order.members }); // 아이돌 성장 유형: 활동 판정 기록
   if (!def.nocheck) ev.deltas.push({ kind: 'xp', skill: def.skill, by: (roll.grade === 'great' ? XP_GREAT : XP_BASE) + (appr.xp ?? 0) });
   shapeDuo(st, R, order, ev, roll.grade); // DEC-210 둘이 연습 · 듀엣 영상
-  let note: string | undefined;
+  let note: string | undefined=result.note;
   if (!force && def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay && rng.next() < R.hand.outingRisk) {
     const ev3 = buildEvent(st, base, def.risk.effects, { members: order.members, scale: 1 }, R);
     ev.deltas.push(...ev3.deltas);
     note = def.risk.note;
+  }
+  if(order.task===FREE){
+    const result=freeResult(st,order.individual??{members:{}},R,growthAmount);
+    ev.deltas.push(...result.deltas);
+    return {order,def,approach:appr,roll,event:ev,note:result.lines.join('\n'),meeting:result.meeting,discovery:result.discovery};
   }
   return { order, def, approach: appr, roll, event: ev, note };
 }
@@ -278,13 +305,13 @@ export function previewEffects(st: GameState, def: TaskDef, appr: Approach, R: R
 }
 
 /** 선택 전 미리 보기. 순수 함수(난수 · 상태 변경 없음). 같은 상태 · 같은 주문이면 chance = resolveTask의 roll.target. */
-export function previewTask(st: GameState, order: Pick<TaskOrder, 'task' | 'approach' | 'members'>, R: Rules): TaskPreview | null {
+export function previewTask(st: GameState, order: Pick<TaskOrder, 'task' | 'approach' | 'members' | 'duoSync'>, R: Rules): TaskPreview | null {
   const source = taskDef(order.task);
   const def = source && firstRehearsal(st, order.task) ? { ...source, nocheck: true } : source;
   const appr = def && approachOf(def, order.approach);
   if (!def || !appr) return null;
   const check = !def.nocheck;
-  const spec = checkSpec(def, appr, order.members);
+  const spec = checkSpec(def, appr, order.members,order.duoSync);
   const level = check && def.skill ? skillLevel(st, def.skill, R) : 0;
   return {
     task: def.id, approach: appr.id, name: def.name, approachLabel: appr.label,
