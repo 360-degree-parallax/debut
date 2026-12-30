@@ -181,6 +181,7 @@ export interface ResultCard {
 }
 
 export interface Incident {
+  taeSearch?: true;
   story?: import('./first-team-stories').Story;
   page8?:import('./free-eight').Thread8;
   uid: string; // 사건 id + 날짜 + 대상
@@ -360,6 +361,7 @@ export interface GameState {
   queue: TaskOrder[];
   running: { order: TaskOrder; startedAt: number; endsAt: number } | null;
   incidents: Incident[];
+  taeFollow?: { choice: 'phone' | 'together' | 'leave'; due: number; seen: boolean };
   idol: Record<string, IdolTrack>; // 멤버 id → 유형 추적
   cooldown: Record<string, number>; // 사건 id:대상 → 다시 열릴 수 있는 날
   results: ResultCard[];
