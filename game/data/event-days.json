@@ -121,6 +121,24 @@
   "e.sixPay4b": {"map":"본편","lane":"데뷔 후","spot":"night"},
   "e.sixPay5": {"map":"본편","lane":"데뷔 후","spot":"night"},
   "e.sixPay5a": {"map":"본편","lane":"데뷔 후","spot":"night"},
-  "e.sixPay5b": {"map":"본편","lane":"데뷔 후","spot":"night"}
+  "e.sixPay5b": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourDance": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourDancea1": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourDancea2": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourDanceb1": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourDanceb2": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourDancec1": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourDancec2": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourMeal": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourMeala1": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourMealb1": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourMealc1": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourMealc2": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourAd": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourAda1": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourAdb1": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourAdb2": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourAdc1": {"map":"본편","lane":"데뷔 후","spot":"night"},
+  "e.cFourAlbum": {"map":"본편","lane":"데뷔 후","spot":"night"}
  }
 }
