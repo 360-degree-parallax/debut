@@ -404,22 +404,22 @@
   "BDAY/T03.eve": {
     "era": "전 기간",
     "career": "무관",
-    "replay": "멤버별 1회"
+    "replay": "일정 기간 후 재발생"
   },
   "BDAY/T03.evening": {
     "era": "전 기간",
     "career": "무관",
-    "replay": "멤버별 1회"
+    "replay": "일정 기간 후 재발생"
   },
   "BDAY/T02.eve": {
     "era": "전 기간",
     "career": "무관",
-    "replay": "멤버별 1회"
+    "replay": "일정 기간 후 재발생"
   },
   "BDAY/T02.evening": {
     "era": "전 기간",
     "career": "무관",
-    "replay": "멤버별 1회"
+    "replay": "일정 기간 후 재발생"
   },
   "OLD/day1-intake": {
     "cause": "자연 발생",
@@ -1844,20 +1844,23 @@
   },
   "STATUS/ma:T01": {
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "멤버별 1회",
+    "arc": "연속"
   },
   "STATUS/ma:T02": {
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "멤버별 1회",
+    "arc": "연속"
   },
   "STATUS/ma:T03": {
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "멤버별 1회",
+    "arc": "연속"
   },
   "STATUS/ma:T20": {
     "cause": "자연 발생",
     "arc": "분기",
-    "replay": "반복 가능"
+    "replay": "멤버별 1회"
   },
   "CHAT/calls/studio_frame": {
     "era": "전 기간",
@@ -1908,31 +1911,31 @@
     "era": "전 기간",
     "career": "무관",
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "JUNK/j_parcel": {
     "era": "전 기간",
     "career": "무관",
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "JUNK/j_fake_reporter": {
     "era": "전 기간",
     "career": "무관",
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "JUNK/j_sasaeng1": {
     "era": "전 기간",
     "career": "무관",
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "JUNK/j_sasaeng2": {
     "era": "전 기간",
     "career": "무관",
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "JUNK/j_trainee_group": {
     "era": "전 기간",
@@ -1945,25 +1948,25 @@
     "era": "전 기간",
     "career": "무관",
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "JUNK/j_insure": {
     "era": "전 기간",
     "career": "무관",
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "JUNK/j_typo": {
     "era": "전 기간",
     "career": "무관",
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "JUNK/j_gym": {
     "era": "전 기간",
     "career": "무관",
     "cause": "자연 발생",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "LINK/vocal-request": {
     "replay": "일회성",
@@ -1972,101 +1975,101 @@
     "arc": "연속"
   },
   "TALK/cough": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/mirror": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/laugh": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/end": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/keys": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/guide": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/count": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/water": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/door": {
     "cause": "행동 연계",
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/ricebox": {
     "cause": "행동 연계",
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/thumb": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/crop": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/harmony": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/back": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/breath": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/sleep": {
     "cause": "행동 연계",
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/order": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/tag": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/star": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/window": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/last": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/file": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/pin": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/timer": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/shoes": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/bag": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/pudding": {
     "cause": "행동 연계",
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/laundry": {
     "cause": "행동 연계",
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/menu": {
     "cause": "행동 연계",
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/quiet": {
     "cause": "행동 연계",
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "WEEK2/g_p1_nickname": {
     "cause": "자연 발생"
@@ -2087,43 +2090,43 @@
     "cause": "자연 발생"
   },
   "TALK/mic": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/angle": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/late": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/again": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/solo-eye": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/mark": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/older": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/old": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/pair": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/pair-cut": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/break": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/copy": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "TALK/alone": {
-    "replay": "반복 가능"
+    "replay": "일회성"
   },
   "CASUAL/g01": {
     "arc": "연속"
@@ -2703,7 +2706,10 @@
     "cause": "행동 연계"
   },
   "LINKLIFE/door-found": {
-    "replay": "반복 가능"
+    "replay": "일회성",
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정"
   },
   "EVE/duo": {
     "era": "전 기간",
@@ -3485,16 +3491,20 @@
     "cause": "행동 연계"
   },
   "SERIES/A2-29": {
-    "cause": "행동 연계"
+    "cause": "행동 연계",
+    "expiry": "한정"
   },
   "SERIES/A2-30": {
-    "cause": "행동 연계"
+    "cause": "행동 연계",
+    "expiry": "한정"
   },
   "SERIES/A2-31": {
-    "cause": "행동 연계"
+    "cause": "행동 연계",
+    "expiry": "한정"
   },
   "SERIES/A2-32": {
-    "cause": "행동 연계"
+    "cause": "행동 연계",
+    "expiry": "한정"
   },
   "SERIES/F2-01": {
     "cause": "행동 연계"
@@ -3808,13 +3818,16 @@
     "replay": "반복 가능"
   },
   "INC/live_mistake_vocal": {
-    "career": "무관"
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
   },
   "INC/live_mistake_dance": {
-    "career": "무관"
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
   },
   "INC/live_mistake_rap": {
-    "career": "무관"
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
   },
   "INC/shoot_two_left": {
     "era": "전 기간",
@@ -5299,79 +5312,79 @@
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/links": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/credit": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/duet": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/photo": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/phone": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/file": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/door": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/breath": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/timer": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/chairs": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/first": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "HISTORY/chorus": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "상시",
-    "replay": "일회성"
+    "replay": "반복 가능"
   },
   "RECALL/T01/reply": {
     "era": "데뷔 후",
