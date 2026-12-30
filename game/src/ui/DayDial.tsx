@@ -90,7 +90,7 @@ export function DialNames({ names, at, min, max, go, refs, span = 1 }: { names: 
 
 export interface DialSlot {
   /** 0 오전 · 1 오후 · 2 저녁 · 3 내일 */ j: number; key: string; label: string; sky: Sky; /** css url() */ art: string; night?: boolean;
-  time?: string; name: string; sub?: ComponentChildren; /** 지금 보는 칸의 글을 눌렀을 때 */ onClick?: () => void; attrs?: Record<string, string>; /** 글을 부르는 쪽이 그림(진행 중) */ bare?: boolean;
+  time?: string; name: string; sub?: ComponentChildren; /** 칸의 글을 눌렀을 때. 없으면 그 칸으로 돌림 */ onClick?: () => void; attrs?: Record<string, string>; /** 글을 부르는 쪽이 그림(진행 중) */ bare?: boolean;
 }
 /** 하늘 · 칸 그림 · 눈금 띠 · 해 · 칸 글까지 한 판. 좌표 720×406 */
 export function DialStage({ slots, now, min = now, max, fixed, extra = 0, busts, men, piece, children }: {
@@ -165,7 +165,7 @@ export function DialStage({ slots, now, min = now, max, fixed, extra = 0, busts,
     <DialNames names={slots} at={at} min={fixed ? now : min} max={fixed ? now : max} go={go} refs={names} />
     {slots.map((s) => {
       const body = s.bare ? null : <>{s.time && <time>{s.time}</time>}<b class={s.name.length > 6 ? 'long' : ''}>{s.name}</b>{s.sub && <span>{s.sub}</span>}</>;
-      const turn = !fixed && s.j !== at && s.j <= max && s.j >= min, press = turn ? () => go(s.j) : s.j === at ? s.onClick : undefined, cls = `sun-seq dd-seq ${s.key}${s.j === at ? ' on' : ''}`;
+      const turn = !fixed && s.j !== at && s.j <= max && s.j >= min, press = fixed ? undefined : s.onClick ?? (turn ? () => go(s.j) : undefined), cls = `sun-seq dd-seq ${s.key}${s.j === at ? ' on' : ''}`;
       return press ? <button key={'t' + s.key} type="button" class={cls} {...s.attrs} onClick={press}>{body}</button> : <div key={'t' + s.key} class={cls} {...s.attrs}>{body}</div>;
     })}
     {children?.(at, go)}

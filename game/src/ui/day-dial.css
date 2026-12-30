@@ -55,3 +55,5 @@
 .wrap.app .arc.df-running .arc-news{top:52px;left:auto;max-width:43%}
 /* 아침 카드: 이름의 누르는 자리는 띠 위쪽으로. 바로 아래 카드와 겹치지 않음 */
 .wrap.app .arc.md .dd-name{box-sizing:border-box;height:44px;place-items:end center;padding-bottom:0;translate:-50% -83%}
+/* 좁은 폰: 답할 제안이 있으면 주차 글자를 접어 윗줄이 겹치지 않게 함(주차는 주간표에 있음) */
+@media(max-width:719px){.wrap.app .sun:has(.sun-chips) .sun-day small{display:none}}

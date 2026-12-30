@@ -29,7 +29,7 @@ export function useHomeChips(s: GameState, goRoom: (room: string) => void, run?:
   const deadline = due ? '오늘까지 답할 제안 '+due+'건' : '';
   const posts: HomeChip[] = first ? [{ key: 'post', kind: 'post', dueToday: !!due,
     open: () => openPost!(first.uid),
-    short: deadline || TEXT.urgent.chipPostMany.replace('{n}', String(offers.length)),
+    short: due ? TEXT.urgent.chipDueShort.replace('{n}', String(due)) : TEXT.urgent.chipPostMany.replace('{n}', String(offers.length)),
     label: deadline || (offers.length === 1 ? TEXT.urgent.chipPost.replace('{제목}', cardTitle(first)) : TEXT.urgent.chipPostMany.replace('{n}', String(offers.length))) }] : [];
   const cards: HomeChip[] = !run ? [] : urgentCardsHere(s, R).slice(0, 2).map((c) => {
     const label = TEXT.urgent.listenChip.replace('{제목}', cardTitle(c));

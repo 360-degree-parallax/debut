@@ -155,6 +155,12 @@ try {
     const after = await saved(p); assert.equal(after.day, before.day); assert.equal(after.minute, before.minute); assert.equal(after.phase, 'morning');
     p = await open('open'); await at(p, 0); await p.locator('.sun-bubble').waitFor(); await shot('home-say', '.arc'); await apart(p, 'home-say'); await p.locator('[data-dial-to="1"]').first().click(); await at(p, 1);
     await p.locator('[data-dial-to="2"]').first().click(); await at(p, 2); await shot('home-open', '.arc'); await apart(p, 'home-open');
+    // 답할 제안이 가장 길 때도 윗줄이 겹치지 않음. 오후 칸의 「주간표에서 고르기」는 누르면 바로 주간표
+    p = await open('open'); await at(p, 0);
+    await p.evaluate(() => { const top = document.querySelector('.sun-top'), c = document.querySelector('.sun-chips') ?? Object.assign(document.createElement('div'), { className: 'sun-chips' }); c.innerHTML = '<button type="button" data-chip="post"><span>오늘 제안 2건</span></button><button type="button" class="more" data-chip-more><span>+2</span></button>'; top.prepend(c); });
+    await shot('home-due', '.arc'); await apart(p, 'home-due');
+    assert.ok(await p.locator('.sun-chips [data-chip=post]').evaluate((e) => e.scrollWidth <= e.clientWidth + 1), '제안 줄이 잘리지 않음');
+    await p.locator('.dd-seq.pm').click(); await p.locator('[data-home-detail]').waitFor();
     // 진행: 저절로만 돌아감
     for (const k of ['am', 'pm']) { p = await open('run-' + k); await p.locator('.arc-running .dd').waitFor(); assert.equal(await p.locator('[data-dial-to]').count(), 0); // 급한 톡이 온 때의 줄 자리(모양만 넣어 봄)
       await p.evaluate(() => { const e = document.querySelector('.arc-news') ?? document.querySelector('.arc-canvas').appendChild(Object.assign(document.createElement('div'), { className: 'arc-news' })); e.innerHTML = '<button type="button" class="arc-note k-talk" data-chip="talk">답할 일 · 승재에게 온 톡</button><button type="button" class="arc-note k-post" data-chip="post">제안 2건</button>'; });
