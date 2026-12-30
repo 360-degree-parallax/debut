@@ -4,6 +4,7 @@ import {useMemo} from 'preact/hooks';
 import {R} from '../game';
 import type {GameState} from '../core/model';
 import {careRoom,currentSigns,type MemberSigns,type Sign} from '../core/exit-watch';
+import {DIAL} from './day-dial-view';
 import W from '../../data/exit-watch-ui.json';
 import {Back,given,say,stander} from './week-lights';
 import {portraitUrl} from './Face';
@@ -44,7 +45,7 @@ export function ExitWatch({s,id,pick,care,close}:{s:GameState;id:string;pick:(id
   useBack('today',close,3);
   const all=currentSigns(s),me=all.find(x=>x.id===id),이름=given(s,id);
   const room=useMemo(()=>careRoom(s,R,id),[s.day,id,JSON.stringify([s.studio?.jobs,s.studio?.afternoons])]);
-  const 칸=room?W.half[room.half]:'';
+  const 칸=room?room.half==='eve'?DIAL.slot.eve:W.half[room.half]:'';
   return <section class="arc xw" data-exit-watch={id} aria-label={say(W.title,{이름})}>
     <Portrait key={id} id={id}/>
     <header class="xw-head"><button type="button" class="xw-back" aria-label={W.back} onClick={close}><Back/></button><h2>{say(W.title,{이름})}</h2></header>

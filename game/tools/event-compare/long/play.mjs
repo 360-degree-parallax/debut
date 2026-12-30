@@ -177,6 +177,8 @@ function pulse(M, s, d, log) {
 function evening(M, s, d, log) {
   const { act, R } = M.G;
   if (s.phase !== 'night' || !once(d, `eve:${s.day}`) || d.style === 'lazy' || !s.members.length) return false;
+  // 저절로 생기는 저녁 만남
+  if (M.DROP?.startDrop(s, R)) { const v = M.DROP.dropScene(s); if (v.choices?.length) M.DROP.answerDrop(s, R, pick(d, v.choices).id); M.DROP.endDrop(s); count(d, 'drop'); log(`drop ${v.id} ${v.place}`); }
   const m = pick(d, s.members);
   if (s.day > 7 && chance(d, 0.3) && M.CHAT.linkOpen(s, R)) {
     const kind = pick(d, ['hi', 'praise', 'worry', 'work']);
@@ -342,14 +344,18 @@ function advance(M, s, d, log) {
     if (s.phase === 'night' && s.weekendRoom?.now?.week !== Math.floor(s.day / 7) && !M.ROOM.busyWeekend(s, R)) { act.endDay(s); return 'end'; }
     act.weekendRoom.open(s);
     const now = s.weekendRoom?.now;
-    // 네 칸 주말: 절반은 고를 수 있는 멤버와 간다(고를 수 없으면 그대로 혼자)
-    if (now?.four && !now.four.choice && chance(d, 0.5)) act.weekendRoom.choose?.(s, pick(d, now.four.rows.map((r) => r.id)));
+    // 네 칸 주말: 토 · 일에 매니저가 갈 곳을 고르고, 일요일에 넷의 결과를 본다
+    if (now?.four && s.day % 7 === 6 && M.ROOM.sundayTrip) {
+      if (!now.four.done) M.ROOM.sundayTrip(s, R, pick(d, ['free', ...M.WKD.places.map((x) => x.id)]), '', 'comm', { members: {} });
+      if (now.four.scene) act.weekendRoom.met(s);
+    }
     if (now?.drill && !now.practice && chance(d, 0.5)) act.weekendRoom.drill(s);
     else act.weekendRoom.go(s);
     const v = M.ROOM.roomView(s);
     if (v?.now.stage === 'scene') act.weekendRoom.answer(s, v.answers.length ? v.answers.indexOf(pick(d, v.answers)) : -1);
     act.weekendRoom.night(s);
     act.weekendRoom.settle(s);
+    if (now?.four && s.day % 7 === 5) M.ROOM.requestSunday?.(s, R);
     const from = s.day, r = act.weekendRoom.leave(s);
     log(`room ${from} ${v?.now.pick ?? ''} ${r}`);
     if (s.day !== from || r === 'choice' || r === 'sunday') return 'room';

@@ -45,8 +45,10 @@ import {FridayBye} from './FridayBye';
 import {readAfter,afterTitle} from '../core/after-broadcast';
 import {nightExtra} from '../core/night-rhythm';
 import {eveLink,eveView} from '../core/evening';
-import {eveningOpen} from '../core/life/evening-slot';
-import {EveHome} from './EveHome';
+import {answerDrop,dropMember,dropScene,endDrop,startDrop} from '../core/life/drop-in';
+import {MeetScene} from './MeetScene';
+import {eveArt} from './day-dial-view';
+import {weekendUi} from '../core/life/weekend-own';
 import {openEvening,tonight} from '../core/studio-events';
 import {requestPulsePost,requestShell,useShellRequest} from './shell-nav';
 import {gateDay} from './PurchaseGate';
@@ -92,7 +94,9 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
   const flow=s.dayFlow?.day===s.day?s.dayFlow:undefined;
   const reason=needsChoice(s,R),blocked=!!reason;
   const stop=openIncidents(s).find(i=>i.blocking)??dayStop(s);
-  const evening=!blocked&&!guide&&!byeActive(s)&&!asking&&!dueReviews(s).length&&!storyWait(s)&&eveningOpen(s,R); // DEC-464 저녁 칸이 먼저. 꼭 답할 일이 있는 밤은 그 일부터
+  // 저녁에 저절로 생기는 만남. 꼭 답할 일 · 이야기 · 검수가 있는 밤은 그 일부터
+  const meet=dropScene(s),free=!meet&&!blocked&&!guide&&!byeActive(s)&&!asking&&!dueReviews(s).length&&!storyWait(s)&&!nightExtra(s,R,false,false).story&&!!dropMember(s,R),evening=!!meet||free;
+  useLayoutEffect(()=>{if(free&&!talk&&!answer)run(x=>{startDrop(x,R)})},[s.day,free,!talk&&!answer]);
   // 오늘 업무 결과는 이 화면에서 본 것으로 둠
   useLayoutEffect(()=>{if(s.results.some(c=>c.work&&!c.work.viewed&&c.day<=s.day))run(x=>{for(const c of x.results)if(c.work&&c.day<=x.day)c.work.viewed=true})},[s.day]);
   useEffect(()=>{setTalk('');setToast(undefined);setWeek(false);setExtra('');setReview('');setAnswer('');setBoard(false)},[s.day]);
@@ -144,7 +148,8 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
     gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;finishBye(x);rememberShoot(x);if(dailyWeek(x))act.week.next(x,from,d=>tryStartDay(d),{morning:true});else act.endDay(x)});
   }
   if(byeActive(s)&&!blocked)return <FridayBye s={s} run={run} go={leave}/>;
-  if(evening&&!talk&&!answer)return <EveHome s={s} run={run} goRoom={openRoom}/>;
+  if(meet&&!talk&&!answer)return <MeetScene s={s} id={meet.id} kind="evening" title={meet.place+' | '+s.members.find(m=>m.id===meet.id)!.name} place={meet.place} lines={meet.lines} bg={eveArt(meet.place)}
+    choices={meet.choices} pick={id=>run(x=>{answerDrop(x,R,id)})} picked={meet.picked} rel={meet.rel.map(k=>weekendUi[k])} done={()=>run(endDrop)}/>;
   const arc=!friday&&companyDay(s); // DEC-228: 회사 일정이 있던 날의 밤. 구성은 다른 날과 같음(DEC-272)
   const rank=arc?rankToday(s):null;
   const fill=(t:string,n:number)=>t.replace('{n}',String(n));

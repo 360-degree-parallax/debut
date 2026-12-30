@@ -51,7 +51,6 @@
 .wrap.app .arc .run-got{margin:4px 0 0;font-size:max(14px,calc(17*var(--u)));font-weight:700;text-shadow:0 1px 8px #120c24;white-space:nowrap}
 .run-got span{color:#cdbfe8}.run-got em{font-style:normal;color:var(--fl-mint)}
 /* 저녁: 시작 단추 위의 조용한 단추 */
-.wrap.app .sun .eve-skip:not(.main){position:absolute;z-index:11;right:max(7.2%,var(--game-right,0px));bottom:26.5%;min-width:88px;height:44px;margin:0;padding:0 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-size:max(14px,calc(17*var(--u)));font-weight:700;text-shadow:0 1px 8px #120c24}
 .wrap.app .sun .sun-chips button.more{min-width:44px}
 .wrap.app .sun .dd .sun-bust-hit{left:3%;width:25.5%}
 /* 진행 중 급한 톡 · 제안: 판의 오른쪽 어깨 위. 「오전」 「오후」 글자를 덮지 않음 */

@@ -1,3 +1,5 @@
+import {WeekendFree} from './WeekendFree';
+import {canExplore,canSwitchPlace,requestSunday,stayIn} from '../core/weekend-room';
 // 주말 = 일어난 일만(DEC-273). 토요일에 일이 바로 열리고 VN 대화 창에서 줄 → 답 하나 → 반응 → 오른 값 → 「월요일로」.
 // 방 화면 · 「나가 보기」 · 일요일 밤 방은 없음. 무엇이 오는지 · 성장 · 글 · 두 번째 만남은 core/weekend-room 그대로.
 // 첫 주말과 정기권이 오는 주는 일요일을 한 번 거치고(원고가 거기서 열림), 답할 정기권이 있으면 LINK 알림과 함께 한 화면.
@@ -5,7 +7,7 @@ import {useLayoutEffect,useRef} from 'preact/hooks';
 import {act,R} from '../game';
 import type {GameState} from '../core/model';
 import {roomView,storyWeekend,canSettle,roomScene,drillReason} from '../core/weekend-room';
-import {fourOf,fourOpen} from '../core/life/weekend-own';
+import {fourOf,fourView,weekendUi as W} from '../core/life/weekend-own';
 import {firstWeekend} from '../core/first-week08';
 import {lunchThread,saturdayMorning} from '../core/day6';
 import {sundayEvening,ticketThread} from '../core/day7';
@@ -14,8 +16,10 @@ import {cssUrl,MemberFace} from './Face';
 import {gateDay} from './PurchaseGate';
 import {tryStartDay} from './edition-store';
 import {play} from './sfx';
+import {render} from '../text/josa';
 import {VnStage} from './VnStage';
 import {WeekendFour} from './WeekendFour';
+import {MeetScene} from './MeetScene';
 import type {VnLine} from './vn-logic';
 import './weekend-room.css';
 
@@ -42,14 +46,17 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   const sent=v&&sundayEvening(s)?ticketThread(s):undefined,ticket=sent&&!sent.chosen.length?sent:undefined;
   // 원고가 있는 주말의 일요일: 일은 토요일에 끝남
   const sunday=!!now&&story&&sundayDay&&now.stage==='night';
-  const leave=()=>{
+  const four=v?fourOf(s):undefined;
+  // 토 · 일은 매니저의 자유 시간: 어디에 갈지 고른다
+  const choosing=!!now&&(!!now.pick||!!four)&&now.stage==='news'&&canSwitchPlace(s,R);
+  const leave=(explore=false,skip=false)=>{
     // 첫 토요일 원고가 남았으면 날을 넘기지 않고 장면부터
     if(firstWeekend(s)){run(x=>{x.weekendRoom!.now!.stage='night';act.weekendRoom.settle(x)});if(roomScene(s,R))return}
-    gateDay(s,run,x=>{act.weekendRoom.leave(x,d=>tryStartDay(d))});
+    gateDay(s,run,x=>{if(skip&&x.weekendRoom?.now)x.weekendRoom.now.explore=false;if(explore&&choosing)stayIn(x,R);if(explore&&!requestSunday(x,R))return;act.weekendRoom.leave(x,d=>tryStartDay(d))});
   };
   useLayoutEffect(()=>{if(!v)run(x=>{act.weekendRoom.open(x)})},[s.day,!v]);
   // 토요일 일은 바로 열림. 보충 연습과 고를 것이 있는 주만 먼저 고름
-  useLayoutEffect(()=>{if(a&&now!.stage==='news'&&!now!.drill&&!now!.practice&&!fourOpen(s))run(x=>{act.weekendRoom.go(x)})},[s.day,!a,now?.stage,fourOpen(s)]);
+  useLayoutEffect(()=>{if(!choosing&&a&&now!.stage==='news'&&!now!.drill&&!now!.practice)run(x=>{act.weekendRoom.go(x)})},[s.day,!a,now?.stage]);
   // 토 · 일에 고정 일정이 있는 주말: 화면 없이 그 일로
   useLayoutEffect(()=>{if(now?.busy)run(x=>{act.weekendRoom.closeBusy(x);act.endDay(x)})},[s.day,now?.busy]);
   // 승인 원고의 칸 채우기(장면을 보고 돌아올 때마다), 일요일에 남은 것이 없으면 월요일로 한 번
@@ -57,19 +64,24 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   useLayoutEffect(()=>{
     if(!v)return;
     if(canSettle(s,R)){run(x=>{act.weekendRoom.settle(x)});return}
-    if(sunday&&!ticket&&!roomScene(s,R)&&tried.current!==s.day){tried.current=s.day;leave()}
+    if(sunday&&!now?.explore&&!ticket&&!roomScene(s,R)&&tried.current!==s.day){tried.current=s.day;leave()}
   });
   if(!v||!now||now.busy)return null;
-  // 네 사람이 따로 보내는 주말: 고르기 → (혼자면 아래 주말 사건) → 넷의 결과
-  const four=fourOf(s);
-  if(four&&(fourOpen(s)||four.done&&now.stage==='night'))return <WeekendFour s={s} run={run} onMonday={leave}/>;
+  // 일요일 저녁: 마주친 멤버가 있으면 그 장면 → 네 사람의 주말
+  if(four?.done&&sundayDay){
+    const met=four.scene&&fourView(s).find(x=>x.joined);
+    if(met)return <MeetScene s={s} id={met.id} kind="sunday" title={W.day+' | '+met.place} place={met.place} picture={'art/day/'+met.art+'.webp'}
+      lines={[...(met.tag==='promise'?[]:[render(W.met,{대상:met.place,이름:met.name})??'']),met.out]} rel={(four.rel??[]).map(k=>W[k])} done={()=>run(x=>{act.weekendRoom.met(x)})}/>;
+    return <WeekendFour s={s} onMonday={()=>leave()}/>;
+  }
 
+  if(choosing||sundayDay&&now.explore&&!ticket&&!roomScene(s,R))
+    return <WeekendFree key={s.day} s={s} run={run} leave={skip=>leave(false,skip)} stay={()=>leave(true)}/>;
   const done=!!now.gain,drill=!sunday&&!!now.drill&&now.stage==='news'&&!!a,practice=!sunday&&now.practice;
   // 토요일 일이 열리기 전 한 번은 빈 화면(효과에서 바로 엶)
   if(a&&now.stage==='news'&&!drill&&!practice)return null;
   const toSunday=story&&!sundayDay;
-  const go=four?<button class="wkr-go" onClick={()=>{play('tap');run(x=>{act.weekendRoom.night(x)})}}>일요일 밤</button>
-    :<button class="wkr-go" onClick={()=>{play('tap');leave()}}>{toSunday?'일요일로':'월요일로'}</button>;
+  const go=four&&canExplore(s,R)?<button class="wkr-go" onClick={()=>{play('tap');leave(true)}}>{W.next1}</button>:<>{canExplore(s,R)&&<button class="wkr-go" onClick={()=>leave(true)}>일요일 자유 일정</button>}<button class="wkr-go" onClick={()=>{play('tap');leave()}}>{toSunday?'일요일로':'월요일로'}</button></>;
   const person=a?.tab===2;
   const bg=practice?'scene/portrait/practice-small.webp':sunday||!a?'weekend/room.webp':person?'weekend/meeting-'+a.image+'.webp':a.tab===1?'activity-cards/'+STUDY_ART[a.id]+'.webp':null;
   // 사람이 그려진 그림(사람을 만남 · 배우기 카드)은 통째로, 나머지 장소는 화면을 채움(DEC-348)
@@ -121,7 +133,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   }
   const kind=sunday?'sunday':practice?'practice':drill?'choose':'event';
   const title=(sunday?'일요일':'토요일')+(practice?' | 보충 연습':a&&!sunday?' | '+a.name:'');
-  return <VnStage key={s.day+kind} state={s} label={title} chapter={title} class={'wk-vn'+(person&&!sunday&&!practice?' wk-person':'')}
+  return <VnStage key={s.day+kind+now.pick} state={s} label={title} chapter={title} class={'wk-vn'+(person&&!sunday&&!practice?' wk-person':'')}
     bg={picture?null:bg} picture={picture} scenery={scenery} banner={banner} cast={[]} lines={lines} choices={choices}
     // 이미 다녀온 일을 다시 열면 마지막 줄부터
     initialStep={done?lines.length-1:0} initialSeen={done?lines.length-1:0}

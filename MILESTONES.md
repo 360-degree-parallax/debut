@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-30 · Claude · `claude/free-weekend-6` · 병합될 때 적용. M1~M5 평일 저녁과 주말 흐름이 바뀐다(저녁 일정 · 저절로 생기는 만남 · 토일 자유 행동 · 일요일 저녁 네 칸, [DEC-467](06-decisions/decision-log.md)). 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 만남이 너무 잦거나 드물지 않은지, 일요일 저녁까지 흐름이 이어지는지.
+
 2026-12-30 · Codex · [이벤트맵 원고 검토](08-spec/systems/content-108/debut-content-review.md) · [#521](https://github.com/360-degree-parallax/debut/pull/521) · 미평가 1,705편의 원문 대조 등급과 사유를 반영했다. [선택지 지표 기획](08-spec/systems/content-108/choice-consequences.md)을 추가했다. 기존 798편의 평가는 유지했다. 현행 선택지 3,966개에 원본 효과와 추가 지표를 연결하고 이벤트맵에서 답별 효과를 편집하도록 했다. 다음 검수는 C 73편의 조건과 후속 결과다.
 
 2026-12-30 · Codex · `codex/weekend-content-brief` · [주말 자유 일정과 자율 사건 지시서](08-spec/systems/weekend-autonomy.md) · [#517](https://github.com/360-degree-parallax/debut/pull/517) · [108주 발주서](08-spec/systems/content-108/README.md)와 기존 원고 791건의 연결·개작 작업표 추가. 이벤트 목록과 발주 CSV에 제작 분류 6종 추가. 원고·조건 기반 자동 분류와 GitHub 보정 저장 연결. [분류 검토표](08-spec/systems/content-108/classification-review.csv) 1,737건 중 1,162건 변경. 게임 원고·진행 규칙 유지. M1~5 판정과 산출물 합계 유지. 다음 검수는 25주 이후 새 접점과 주말 사건의 실제 노출.
@@ -10,6 +12,17 @@
 
 2026-12-30 · Codex · `codex/exchange-108` · M1~M5 일반 교류 속도와 대표 보고 반영. 108주 자동 플레이는 사람 검수가 아니므로 체크·판정 유지. 다음 검수는 장기 플레이에서의 체감.
 
+2026-12-30 · Codex · codex/three-slots · #525 오전·오후 팬 일정과 선택 저녁 편성 점검. [카드 이미지 지시서](game/docs/assets/schedule-card-brief.md)에 신규 제작 12종과 재사용 후보 14종 정리. 제작 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #525 검토 진행 중. [고정 4인 경제 조정 108주 5시드](game/SCHEDULE.md)에서 데뷔 후 마이너스 잔고 평균 81.4일 → 28일. 해외 제안·숏폼 편집 경로 점검. 기존 제작 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #525 검토 진행 중. [미선택 26종과 108주 7시드](game/SCHEDULE.md) 검수, 대표 면담·재료 획득 및 예약 중단 수정. 기존 제작 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #525 · 108주 두 판과 가로 화면 6종 검수 진행 중. 원가 복원, 예약 중단 방지 및 [58종 선택률](game/SCHEDULE.md) 기록. 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #511 후속 작업 진행 중. [세 칸 편성과 58개 행동](game/SCHEDULE.md), 이벤트맵 운영 수치와 100시드 비교 추가. 기존 제작 수량과 마일스톤 판정 유지. 다음 검수는 주말 탐방 충돌, 가로 기기별 편성 및 108주 경제 추이.
+
+2026-12-30 · Codex · [#511](https://github.com/360-degree-parallax/debut/pull/511) · 방송·무대·연습·갈등 반응과 팀 방침을 연결 중. M1~5 판정 및 합계 유지. 다음 검수는 첫 주 이후 LINK 답변, 둘이 연습 대실패 뒤 면담 및 주간표 가로 화면 확인. 평일 개별 편성·빈칸 자동 결정 추가. 다음 검수는 장기 저장에서 멤버 교체 후 개인별 편성 유지 여부. 주말 장소 선택·일요일 동행·자율 사건 기억 추가. 다음 검수는 필수 일정이 겹치는 장기 저장의 일요일 복귀. 주말은 주간표 무대와 HOME 체력 고리를 공유하며 장소와 멤버 일정을 한 화면에서 편성.
 
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 2주차 월요일의 둘째 목표 이야기가 멈추던 것과 장면 · 전화 중에 시계가 가던 것을 고침 · 영향 M1~M2 하루 진행 · 다음 검수 실제 폰에서 목표를 둘 고른 DAY 8과 관계 장면이 뜨는 날. 체크와 구간 판정은 유지.
 

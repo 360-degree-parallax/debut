@@ -122,10 +122,10 @@ try {
   assert.equal((await saved()).pendingScene.stage,'response');
   await p.locator('.vn-skip:visible').click();
   await p.locator('.we-go').click();
-  // DEC-465: 네 칸에서 혼자 쉬면 그 일이 열림. 고르기 전에 새로고침해도 네 칸
-  await p.locator('.wf4').waitFor();
+  // DEC-467: 토요일에 갈 곳을 고르면 그 일이 열림. 고르기 전에 새로고침해도 같은 화면
+  await p.locator('.trip-board').waitFor();
   await reload();
-  await p.locator('.wf4 [data-join="solo"]').click();
+  await p.locator('[data-free-go]').click();
   await p.locator('.wk-vn').waitFor();
   assert.equal((await saved()).pendingScene,undefined);
 

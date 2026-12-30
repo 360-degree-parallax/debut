@@ -133,11 +133,16 @@ it('POST 이동은 마감 전으로 한정되며 직전 고정된 후보는 거�
  const s=live(5),w=draft(s,R),air=targets(s)[0]!;
  const opt=prepOptions(s,w,R,air,'duo').find(x=>x.cell.day===0&&x.cell.half==='am')!;
  expect(saveEdit(s,w,opt.result.next,R)).toBe('');
- const card=s.hand!.cards.find(c=>c.kind==='chance'&&planOffer(s,R,c.uid).conflict)!;
+ // 저녁 일정이 있어도 오후가 비어 있으면 겹치지 않는다. 두 칸이 이어져야 하는 단체 촬영은 하나를 옮겨야 한다
+ const full=draft(s,R),snack={task:'slot_snack',approach:'standard',members:[],half:'eve' as const};
+ expect(saveEdit(s,full,{...full,jobs:[...full.jobs,snack]},R)).toBe('');
+ expect(s.hand!.cards.filter(c=>c.task==='ext_meeting').map(c=>planOffer(s,R,c.uid)).map(p=>[p.state,p.conflict])).toEqual([['ok',false]]);
+ const card=s.hand!.cards.find(c=>c.kind==='chance'&&planOffer(s,R,c.uid).moves.some(m=>m.jobIndex===0))!;
  const plan=planOffer(s,R,card.uid);
  expect(plan.moves.length).toBeGreaterThan(0);
- expect(plan.moves.every(m=>m.day<air.day)).toBe(true);
- const move=plan.moves[0]!;
+ const mine=plan.moves.filter(m=>m.jobIndex===0); // 방송 준비(마감이 있는 일)를 옮기는 후보
+ expect(mine.length).toBeGreaterThan(0);expect(mine.every(m=>m.day<air.day)).toBe(true);
+ const move=mine[0]!;
  s.studio!.pinned=[move.day%7+'-am'];
  expect(sendReply(s,R,card.uid,{kind:'accept',move}).ok).toBe(false);
  expect(s.studio!.jobs[0]?.ending?.kind).toBe('duo');

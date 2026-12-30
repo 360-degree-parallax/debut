@@ -24,7 +24,7 @@ describe('수첩 장 데이터(DEC-153 N1)', () => {
   });
   it('일정 줄: 손패가 없으면 미정', () => {
     const rows = scheduleRows(undefined);
-    expect(rows.map((r) => r.name)).toEqual([BOOK_UI.schedule.none, BOOK_UI.schedule.none]);
+    expect(rows.map((r) => r.name)).toEqual([BOOK_UI.schedule.none, BOOK_UI.schedule.none, BOOK_UI.schedule.none]); // 오전 · 오후 · 저녁
   });
   it('관계 값은 정수로', () => {
     expect(relInt(12.3)).toBe(12);

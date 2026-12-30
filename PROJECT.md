@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-30 · Claude · `claude/free-weekend-6` · 병합될 때 적용. [#525](https://github.com/360-degree-parallax/debut/pull/525)(#511 포함)의 저녁 일정을 HOME 원판에 합치고, 멤버와의 만남은 일정을 잡지 않아도 비주얼노벨로 생기게 했다. 토 · 일은 매니저 자유 행동, 네 칸 화면은 일요일 저녁에만 나온다([DEC-467](06-decisions/decision-log.md)). 새 원고는 만남 이음말 1줄(초안), 이벤트맵에서 만남 간격 · 횟수를 고친다. 제작 합계 유지.
+
 - 2026-12-30 · Codex · [이벤트맵 원고 검토](08-spec/systems/content-108/debut-content-review.md) · [#521](https://github.com/360-degree-parallax/debut/pull/521) · 미평가 1,705편의 원문 대조 등급과 사유를 반영했다. [선택지 지표 기획](08-spec/systems/content-108/choice-consequences.md)을 추가했다. 기존 798편의 평가는 유지했다. 현행 선택지 3,966개에 원본 효과와 추가 지표를 연결하고 이벤트맵에서 답별 효과를 편집하도록 했다. 다음 검수는 C 73편의 조건과 후속 결과다.
 
 - 2026-12-30 · Codex · `codex/weekend-content-brief` · [주말 자유 일정과 자율 사건 지시서](08-spec/systems/weekend-autonomy.md) · [#517](https://github.com/360-degree-parallax/debut/pull/517) · [108주 발주서](08-spec/systems/content-108/README.md)와 기존 원고 791건의 연결·개작 작업표 추가. 이벤트 목록과 발주 CSV에 제작 분류 6종 추가. 원고·조건 기반 자동 분류와 GitHub 보정 저장 연결. [분류 검토표](08-spec/systems/content-108/classification-review.csv) 1,737건 중 1,162건 변경. 게임 원고·진행 규칙 유지. M1~5 판정과 산출물 합계 유지. 다음 검수는 25주 이후 새 접점과 주말 사건의 실제 노출.
@@ -9,6 +11,18 @@
 - 2026-12-30 · Codex · #519 · `codex/link-four-1230` 병합 시 LINK 개인방에 동일한 관계 단계와 호감도·신뢰도·경계심·교류도 표시. 대화 정리 시 누적 기록 보존(저장 39판). TEAM과 이벤트 원문 유지. 제작 합계 변동 없음. 다음 검수는 장기 교류도 균형.
 
 - 2026-12-30 · Codex · `codex/exchange-108` 병합 시 교류도를 행동별 누계로 전환. 40판 저장 변환, 108주 검증은 game/tests/exchange-108.mjs. LINK 화면과 제작 합계 유지.
+
+2026-12-30 · Codex · codex/three-slots · #525 오전·오후 팬 일정과 선택 저녁 편성 점검. [카드 이미지 지시서](game/docs/assets/schedule-card-brief.md)에 신규 제작 12종과 재사용 후보 14종 정리. 제작 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #525 검토 진행 중. [고정 4인 경제 조정 108주 5시드](game/SCHEDULE.md)에서 데뷔 후 마이너스 잔고 평균 81.4일 → 28일. 해외 제안·숏폼 편집 경로 점검. 기존 제작 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #525 검토 진행 중. [미선택 26종과 108주 7시드](game/SCHEDULE.md) 검수, 대표 면담·재료 획득 및 예약 중단 수정. 기존 제작 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #525 · 108주 두 판과 가로 화면 6종 검수 진행 중. 원가 복원, 예약 중단 방지 및 [58종 선택률](game/SCHEDULE.md) 기록. 수량과 마일스톤 판정 유지.
+
+2026-12-30 · Codex · codex/three-slots · #511 후속 작업 진행 중. [세 칸 편성과 58개 행동](game/SCHEDULE.md), 이벤트맵 운영 수치와 100시드 비교 추가. 기존 제작 수량과 마일스톤 판정 유지. 다음 검수는 주말 탐방 충돌, 가로 기기별 편성 및 108주 경제 추이.
+
+- 2026-12-30 · Codex · [#511](https://github.com/360-degree-parallax/debut/pull/511) · 진행 중. 업무 판정 근거와 [방송·무대·연습·갈등 후속 처리](game/src/core/recovery.ts)를 연결. 기존 원고 재사용. 이벤트맵 LINK › 일 결과 뒤 톡 및 데이터베이스 › 운영 › 사건 후속 대응에서 편집. 산출물 집계 변화 없음. [개별 편성](game/src/core/free-time.ts)과 매니저·멤버의 자율 시간은 운영 › 개별 편성과 자율 시간에서 편집. [주말 탐방](game/src/core/weekend-room.ts)과 자율 사건을 연결. 이벤트맵 데이터베이스 › 운영 › 주말 탐방과 자율 사건에서 조정. 주말은 주간표 무대와 HOME 체력 고리를 공유하며 장소와 멤버 일정을 한 화면에서 편성.
 
 - 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. 시험 플레이 제보 2건 수정: 2주차에 목표를 둘 고르면 둘째 이야기가 중간부터 뜨고 끝나지 않던 것, 이야기 장면 · 전화 뒤에서 게임 시계가 가던 것. 화면 시험 `story-stuck`을 더함. 원고 · 이벤트 자료 · 저장 형식 · 합계 유지. 이벤트맵에서 조정할 새 데이터 없음.
 

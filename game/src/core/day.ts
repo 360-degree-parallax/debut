@@ -1,4 +1,7 @@
 import { earnTask, settleChat } from './exchange';
+import {countEvening} from './life/drop-in';
+import {rememberDiscovery} from './discovery';
+import {afterBroadcast} from './broadcast';
 import { settleLevels } from './member-level';
 import {lifeNight as operationsNight} from './life/index'
 import {afterPair,nextPractice,pitches,offDay,fiftieth} from './first-team-stories';
@@ -182,7 +185,10 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   attachDuo(st,res.order.uid,res.event,R);
   recoveryGrowth(st, res, R);
   if (applyEvent(st, res.event, R).applied) earnTask(st,order);
-  const felt = recoveryStep(st, res); // 실패의 부담 · 회복(#511)
+  rememberDiscovery(st,res.discovery);
+  const response=[...afterBroadcast(st,res,R),...recoveryStep(st,res)];
+  if(response.length&&res.def.nocheck)res.note=[res.note,...response].filter(Boolean).join('\n');
+  else if(response.length)(res.roll.review??=[]).push(...response);
   duoDone(st, R, res.order); // DEC-210 호흡
   recordPractice(st, res.order, res.event.id, R); // 멤버가 고른 연습(T1): 끝낸 연습만
   recordPair(st, res.order.members[0]); // 둘이 정한 연습(T2)
@@ -193,8 +199,9 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   offDay(st,order);
   if(R.worldMemo.share.includes(res.def.id)&&res.order.members.length<3)for(const id of res.order.members)share(st,id); // 함께한 날(#437)
   const extra=nextPractice(st,order)??follow8(st,order);
-  const mended=[...felt,...mendRift(st,R,res.def.id,res.order.members),...absenceTask(st,res.def.id,res.order.members)];
+  const mended=[...mendRift(st,R,res.def.id,res.order.members),...absenceTask(st,res.def.id,res.order.members)];
   if(extra||mended.length)res.note=[res.note,extra,...mended].filter(Boolean).join('\n');
+  countEvening(st,R,order.task,order.members); // 저녁에 같이 보낸 시간은 그날의 만남 한 번
   hooks.onTask?.(st, res, before, work);
   return res;
 }
@@ -290,7 +297,7 @@ export function nightRecovery(st: GameState, R: Rules, F: Pick<Fixture,'dailyRec
   // 회복: 체력은 하루 단위로 크게, 멘탈 · 의욕은 기준값 쪽으로 천천히(§8-1 속도 차이). 100에 붙지 않게
   // PR #237: 공백기도 하루 모드로 돌므로 밤 회복은 늘 같음
   for (const m of st.members) {
-    m.state.stamina = clamp(m.state.stamina + F.dailyRecovery.stamina);
+    m.state.stamina = clamp(m.state.stamina + Math.max(0,F.dailyRecovery.stamina-(st.schedule?.day===st.day?st.schedule.fatigue[m.id]??0:0)));
     m.state.mental = clamp(m.state.mental + F.dailyRecovery.mental);
     for (const k of ['mental', 'motivation'] as const) {
       const d = R.stateDrift[k];

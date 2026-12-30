@@ -274,7 +274,7 @@ describe('판정(DEC-073)', () => {
     expect(enqueue(st, 'sched_coord', 'backup', [ids[0]!], R)).toBeNull();
   });
   it('업무 32개(튜토리얼 합동 연습 · 보충 연습 · 데뷔곡 리허설 · DEC-129 외부 레슨 · 짧은 휴가 · 회식 · DEC-178 공개 연습 · PR #238 작업실 포함) · 접근 방식마다 확률이 계산되고 효과 키가 모두 처리된다', () => {
-    expect(TASKS).toHaveLength(32);
+    expect(TASKS.filter((t) => !t.id.startsWith('slot_'))).toHaveLength(32); // 저녁까지 넓힌 새 행동(#525)은 따로
     const st = fresh();
     st.group.popularity = 100; // DEC-129 ③ 인지도 문이 걸린 방식도 열려 있게
     st.manager.xp = Object.fromEntries(Object.keys(st.manager.xp).map((k) => [k, 20]));
@@ -283,7 +283,7 @@ describe('판정(DEC-073)', () => {
       const members = (ids as string[]).slice(0, t.arity);
       const p = taskChance(st, { task: t.id, approach: a.id, members }, R);
       expect(p).toBeGreaterThanOrEqual(R.judge.min);
-      expect(p).toBeLessThanOrEqual(R.judge.max);
+      if (t.nocheck) expect(p).toBe(100); else expect(p).toBeLessThanOrEqual(R.judge.max);
       const s2 = clone(st);
       expect(enqueue(s2, t.id, a.id, members, R)).toBeNull();
       startRun(s2);

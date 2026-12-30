@@ -208,3 +208,6 @@ import './day-pick.css';
 import './day-dial.css';
 // 네 칸 주말(DEC-465)
 import './weekend-four.css';
+
+import './individual-week.css';
+import './weekend-free.css';

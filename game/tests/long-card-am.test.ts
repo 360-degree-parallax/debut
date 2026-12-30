@@ -1,5 +1,7 @@
 import {it,expect} from 'vitest';
-import {act,newStoryGame,R} from '../src/game';
+import {act,newStoryGame,R as fullDay} from '../src/game';
+// 잔여 시간이 두 칸일 때의 DEC-171 재배치·교체 규칙.
+const R={...fullDay,workdayMinutes:fullDay.hand.slotMinutes.am+fullDay.hand.slotMinutes.pm};
 import {ensureHand} from '../src/core/hand';
 import {draft,launch,issue,fitDay,type Job} from '../src/core/studio';
 import {timetable} from '../src/core/week-grid';
@@ -56,4 +58,13 @@ it('들어가는 짧은 오후 카드는 순서를 바꾸지 않는다',()=>{
  expect(issue(s,w,R)).toBe('');
  expect(fitDay(s,w,R)).toBe(w);
  expect(timetable(w.jobs,R)[1]!.start).toBe(R.hand.slotMinutes.am);
+});
+
+it('세 칸이 남으면 오전 연습을 유지하고 오후부터 저녁까지 촬영한다',()=>{
+ const s=setup(),w=draft(s,fullDay);
+ w.jobs=[practice,shoot('pm')];
+ expect(issue(s,w,fullDay)).toBe('');
+ expect(fitDay(s,w,fullDay).jobs.map(j=>j.task)).toEqual(['practice_group','field_shoot']);
+ expect(launch(s,w,fullDay)).toBe(true);
+ expect(s.queue.map(j=>j.task)).toEqual(['practice_group','field_shoot']);
 });

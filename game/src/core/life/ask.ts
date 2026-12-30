@@ -55,11 +55,6 @@ export function sweepAsk(s:State,R:Rules){
   t.status='ignored';t.turn=-1;t.read=true
  }
 }
-/** 이미 물었던 약속을 그 멤버 방에 다시 연다(저녁 칸에서 고른 때만). */
-export function askAgain(s:State,id:string,R:Rules):boolean{
- delete book(s).numbers['askDue'+id]
- return sendAsk(s,R,['due'],id)
-}
 export function sendAsk(s:State,R:Rules,kinds:readonly AskKind[],only?:string):boolean{
  if(s.phase!=='night'||s.opening?.flow!=='fixed4')return false
  const b=book(s),W=R.worldAsk.when

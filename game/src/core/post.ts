@@ -17,7 +17,7 @@ import { ensurePost, noteCard } from './post-state';
 import { markAsk } from './shoot-partner';
 import { hasChoiceFx, note } from './story-mark';
 import { signed, signedRange, type Settle } from './settle-fmt';
-import { available, dilemma, draft, issue, participants, proposals, route, studioDay, type Job, type StudioState } from './studio';
+import { available, dilemma, draft, issue, fitIn, participants, proposals, route, studioDay, type Job, type StudioState } from './studio';
 import { taskDef, taskMinutes } from './tasks';
 import { addTodo, finishTodo } from './todo';
 import { render } from '../text/josa';
@@ -369,12 +369,12 @@ export function planOffer(s: GameState, R: Rules, uid: string): Plan {
   if (!available(s, R)) return { ...NONE, state: 'blocked', job, skip };
   const w = draft(s, R);
   if (w.jobs.some((j) => j.card === uid)) return { ...NONE, state: 'booked', job, w, skip };
-  const err = issue(s, { ...w, jobs: [...w.jobs, job] }, R);
+  const err = issue(s, { ...w, jobs: fitIn(s, w, w.jobs, job, R) }, R);
   if (!err) return { ...NONE, state: 'ok', job, w, skip };
   // 겹침: 카드가 아닌 기존 일정 하나를 다른 날로 옮기면 풀리는지 본다(튜토리얼 · 승재 녹화처럼 고정된 날은 옮기지 않음)
   const locked = dilemma(s, w, R);
   const days = moveDays(s, w, R);
-  const fix = locked || !days.length ? [] : w.jobs.map((j, i) => ({ j, i })).filter(({ j, i }) => !j.card && !issue(s, { ...w, jobs: [...w.jobs.filter((_, n) => n !== i), job] }, R));
+  const fix = locked || !days.length ? [] : w.jobs.map((j, i) => ({ j, i })).filter(({ j, i }) => !j.card && !issue(s, { ...w, jobs: fitIn(s, w, w.jobs.filter((_, n) => n !== i), job, R) }, R));
   const moves: MoveOpt[] = fix.flatMap(({ j, i }) => days
     .filter(day=>!j.ending||(!prepBlock({...s,day},j)&&!w.pinned?.includes((day-w.week*7)+'-am')))
     .map(day=>({jobIndex:i,day,jobName:j.ending?prepName[j.ending.kind]:taskName(j.task)})));
@@ -398,7 +398,7 @@ export function applyPlan(s: GameState, R: Rules, uid: string, move?: Adjustment
   if (plan.state === 'blocked') return { error: PT.detail.blocked };
   const { w, job } = plan;
   if (!w || !job) return { error: PT.detail.gone };
-  let next: StudioState = { ...w, jobs: [...w.jobs, job] };
+  let next: StudioState = { ...w, jobs: fitIn(s, w, w.jobs, job, R) };
   let moved: Applied['moved'] = null;
   if (plan.conflict) {
     const opt = move ? plan.moves.find((m) => m.jobIndex === move.jobIndex && m.day === move.day && !!m.split===!!move.split) : undefined;
@@ -409,7 +409,7 @@ export function applyPlan(s: GameState, R: Rules, uid: string, move?: Adjustment
       if(!partial)return {error:PT.adjust.none};
       next=partial;
     }else{
-    next = { ...w, jobs: [...w.jobs.filter((_, n) => n !== opt.jobIndex), job], calendar: { ...w.calendar, [opt.day - w.week * 7]: mv.ending?{...mv,half:"am"}:mv } };
+    next = { ...w, jobs: fitIn(s, w, w.jobs.filter((_, n) => n !== opt.jobIndex), job, R), calendar: { ...w.calendar, [opt.day - w.week * 7]: mv.ending?{...mv,half:"am"}:mv } };
     moved = { name: opt.jobName, day: opt.day };
     }
   }

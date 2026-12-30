@@ -1,0 +1,17 @@
+/* 주간표의 무대, 이름표, 장소 탭과 하단 확정 영역을 그대로 사용한다. */
+.wrap.app .trip-board{position:fixed;inset:0;z-index:49;background:var(--fl-night);padding-inline:var(--game-left,0px) var(--game-right,0px)}
+.trip-board .trip-plan{display:flex;align-items:center;gap:12px}
+.trip-board .trip-detail{display:grid;gap:6px;min-width:0;flex:1}
+.trip-board .trip-detail p,.trip-board .trip-log{font-size:clamp(13px,3.6cqh,16px);line-height:1.4;color:var(--wkd-sub)}
+.trip-board .trip-detail p{overflow:auto;max-height:2.8em}
+.trip-board .trip-detail b{color:var(--fl-mint)}
+.trip-board .trip-log{overflow:auto}
+.trip-board .trip-log p+p{margin-top:5px}
+.trip-board .trip-detail select{flex:2;min-width:0;background:var(--fl-night);border:1px solid var(--wkp-edge);font:inherit;color:inherit;padding:0 8px;min-height:36px}
+.wrap.app .trip-board .wkd .wl-chips button{padding:0 3px}
+@container wkd (max-width:700px){
+  .trip-board .trip-plan{gap:5px}
+  .wrap.app .trip-board .wkd>.wkd-head{gap:4px;padding:0 4px}
+  .wrap.app .trip-board .wkd .wkd-tabs button{padding:0 6px}
+}
+.wrap.app .trip-board[data-weekend] .wkd>.wkd-head{padding-left:16px}

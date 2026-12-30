@@ -1,3 +1,5 @@
+import {fitsSpan} from '../core/hand';
+import {allowed,blocked} from '../core/schedule';
 // HOME에서 일정 고르기(DEC-425): 오늘 들어온 카드와 직접 잡는 일을 한 줄로. 사람 · 방식을 바꿔도 저장은 넣을 때만 바뀐다. 화면 · DOM 없음.
 import { HAND_DATA, SUPPORT_TEXT, SLOTS, cardTitle, defaultApproach, leaveConflict, previewOrder, programsFor, type ProgramView } from '../core/hand';
 import type { Rules } from '../core/config';
@@ -53,7 +55,7 @@ export function planRows(s: GameState, R: Rules, slot: SlotId, edit: Record<stri
     const pick = fixed ? 0 : rest ? (way === 'one' ? 1 : 0) : arity === 1 || arity === 2 ? arity : 0;
     const legal = e.who?.length === pick && e.who.every((id) => s.members.some((m) => m.id === id) && !leaveConflict(s, R, slot, job, [id]));
     const members = fixed ?? (pick ? (legal ? e.who! : suggest(s, R, slot, job, pick)) : []);
-    const off = why ? T.off[why] : pick && members.length < pick ? SUPPORT_TEXT.ui.onLeave : undefined;
+    const off = !allowed(job,slot)?'다른 시간에 배치해 주세요.':!fitsSpan(s,slot,job,R)?'연속으로 빈 시간이 필요해요.':(job.startsWith('slot_')&&blocked(s,{task:job,members,approach:way},SLOTS.filter(x=>x!==slot).flatMap(x=>{const p=h.slots[x];return p?.type==='program'?[{task:p.task,approach:p.approach??'',members:p.members}]:[]}))) || (why ? T.off[why] : pick && members.length < pick ? SUPPORT_TEXT.ui.onLeave : undefined);
     return { uid, title, task: job, way, members, pick, cost, ways: open.length > 1 ? open : [], off,
       faces: members.length ? members : team(s, job) ? s.members.map((m) => m.id) : [],
       pv: off ? null : previewOrder(s, { task: job, approach: way, members }, R, slot) };
@@ -61,7 +63,8 @@ export function planRows(s: GameState, R: Rules, slot: SlotId, edit: Record<stri
   const cards = h.cards.filter((c: HandCard) => c.kind !== 'urgent' && !used.has(c.uid)) // 급한 일은 칸에 넣지 않고 들어주기(DEC-235)
     .map((c) => make(c.uid, taskDef(c.task) ? cardTitle(c) : c.task, c.task, c.approach, c.members, 0, 0));
   const progs = programsFor(s, R, slot).map((d) => make('prog:' + d.id, d.name, d.task, d.approach, null, d.arity, d.cost, d.why));
-  return [...cards, ...progs.filter((x) => !x.off), ...progs.filter((x) => x.off)];
+  const rows=[...cards,...progs];
+  return [...rows.filter(x=>!x.off),...rows.filter(x=>x.off)];
 }
 
 /** 고른 줄을 칸에 넣는다(엔진의 넣기 · 방식 고르기를 그대로 부름). */

@@ -22,7 +22,7 @@ function prune(job:Job,here:Set<string>):Job|null{
 }
 
 /** w(편집본)의 오늘(from 요일)부터 남은 칸을 정리하고 비운 일의 이름을 돌려줌. */
-export function pruneLeft(s:GameState,w:{calendar:Record<number,Job>;afternoons?:Record<number,Job>;jobs:Job[]},from:number,current:boolean):Job[]{
+export function pruneLeft(s:GameState,w:{calendar:Record<number,Job>;afternoons?:Record<number,Job>;evenings?:Record<number,Job>;jobs:Job[]},from:number,current:boolean):Job[]{
   const here=new Set(s.members.map(m=>m.id)),cleared:Job[]=[];
   const fix=(job:Job)=>{
     if(bundle(job).every(x=>x.members.every(id=>here.has(id))&&(!x.duoSync||here.has(x.duoSync.with))))return job;
@@ -30,7 +30,7 @@ export function pruneLeft(s:GameState,w:{calendar:Record<number,Job>;afternoons?
     if(!next)cleared.push(job);
     return next;
   };
-  for(const map of [w.calendar,w.afternoons??{}])for(let d=from;d<7;d++){
+  for(const map of [w.calendar,w.afternoons??{},w.evenings??{}])for(let d=from;d<7;d++){
     const job=map[d];
     if(!job)continue;
     const next=fix(job);

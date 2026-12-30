@@ -1,10 +1,15 @@
 import { earn } from './exchange';
+import {freeResult,validPlan,type FreePlan} from './free-time';
+import {growthAmount} from './effects';
+import {preference,recent,rememberDiscovery} from './discovery';
+import {places} from './weekend';
+import tripRules from '../../config/weekend-free.json';
 // 주말 = 매니저의 방(DEC-203). 토요일에 소식 하나가 찾아오고, 다녀오면 방에 물건이 남음.
 // 무엇이 올지는 여기서 정해 저장(다시 열어도 같음). 화면 · 브라우저 API를 쓰지 않는다.
 // 첫 주말(DAY 6 · 7)도 이 방. 승인 원고의 오전 · 오후 칸은 settleRoom이 차례로 채워 연다.
 import type {GameState} from './model';
 import type {Rules} from './config';
-import {applyEvent} from './events';
+import {applyEvent,type Delta} from './events';
 import {weekday} from './calendar';
 import {firstWeekend} from './first-week08';
 import {completeOrder,type Hooks} from './day';
@@ -24,11 +29,13 @@ import {tutPick} from './tutscene';
 import {note} from './story-mark';
 import {brief} from './life';
 import {needsChoice} from './week-auto';
-import {canFour,chooseFour,fourOpen,planFour,settleFour,wishLine,type FourState,type Wish} from './life/weekend-own';
+import {canFour,planFour,settleFour,wishLine,type FourState,type Wish} from './life/weekend-own';
 import {meeting,storeLabel,weekendInfo,idle,weekendOptions,weekendStage,scriptedLines,wording,STORIES,type Activity,type WeekendLine} from './weekend';
 
 export interface RoomItem{id:string;week:number;title:string;line:string}
 export interface RoomNow{
+  explore?:boolean;
+  trip?:{place:string;guest?:string;lines:string[]};
   week:number;
   /** 이번 주에 온 것(활동 id). '' = 소식 없음 */
   pick:string;
@@ -46,10 +53,8 @@ export interface RoomNow{
   drill?:true;
   /** 보충 연습을 고른 결과(공개 눈금 값). 있으면 그 주말은 소식 대신 연습 */
   practice?:DrillGain[];
-  /** 네 사람이 저마다 보내는 주말(life/weekend-own.ts). 고르기 전 · 뒤 모두 여기 */
+  /** 네 사람이 저마다 보내는 주말(life/weekend-own.ts). 토요일에 정하고 일요일 밤에 반영 */
   four?:FourState;
-  /** 이번 소식을 뽑기 전의 차례. 멤버와 가면 여기로 되돌려 소식을 다음 주로 미룬다 */
-  from?:number;
 }
 
 export interface DrillGain{member:string;skill:string;from:number;to:number}
@@ -118,7 +123,6 @@ export function openRoom(s:GameState,R:Rules):RoomNow{
   // 첫 주 금요일 약속은 승인 원고대로 오후 두 시 칸(5-pm)
   const first=firstWeekend(s),sat=week*7+5,drill=!first&&s.day===sat&&canDrill(s,R),later=first?meeting(s,sat,'pm'):undefined,person=meeting(s,sat,'am')??later;
   // 첫 주말 가게는 원고가 붙지 않아 목록 맨 뒤 것을 쓰고 차례를 넘기지 않음(다음 주부터 그대로)
-  const from=room.turn;
   let pick=person?.id??(first?[...R.weekendRoom.rotation].reverse().find(id=>id.startsWith('out-'))??'':'');
   if(!person&&!first){
     const list=R.weekendRoom.rotation;
@@ -134,8 +138,8 @@ export function openRoom(s:GameState,R:Rules):RoomNow{
   // 첫 주말을 반쯤 지낸 옛 저장: 일요일이거나 토요일 몫을 마쳤으면 소식 없이 방만. 오후 약속이 남았으면 그 소식
   const w=weekendInfo(s),done=first&&(sundayNow(s)||!!w.pm||!!w.am&&!(later&&w.am!==later.name));
   room.now={week,pick,stage:done?'night':'news',story:pick?weekendStage(s,pick):undefined,...(drill?{drill}:{})};
-  // 승인 원고가 있는 주말과 보충 연습을 고르는 토요일은 그 흐름 그대로 둔다
-  if(!first&&!drill&&s.day===sat&&!storyWeekend(s)&&canFour(s))Object.assign(room.now,{four:planFour(s,R),from});
+  // 승인 원고가 있는 주말은 그 흐름 그대로 둔다
+  if(!first&&s.day===sat&&!storyWeekend(s)&&canFour(s))room.now.four=planFour(s,R);
   return room.now;
 }
 
@@ -203,10 +207,9 @@ export function roomView(s:GameState):RoomView|undefined{
 
 /** 토요일 「나가 보기」. 장면 글이 더 없는 만남은 바로 방으로 */
 export function goOut(s:GameState,R:Rules){
-  if(fourOpen(s))chooseFour(s,R,'solo');
   const v=roomView(s);
   if(!v?.a||v.now.stage!=='news'||v.now.practice)return false;
-  if(v.direct){if(!answerRoom(s,R,-1,true))return false;v.now.stage='night';settleFour(s,R)}
+  if(v.direct){if(!answerRoom(s,R,-1,true))return false;v.now.stage='night'}
   else v.now.stage='scene';
   return true;
 }
@@ -251,7 +254,7 @@ export function answerRoom(s:GameState,R:Rules,answer:number,direct=false){
 export function toNight(s:GameState,R:Rules){
   const now=s.weekendRoom?.now;
   if(!now||now.week!==weekOf(s)||now.stage!=='scene'||!now.gain&&!now.practice)return false;
-  now.stage='night';settleFour(s,R);return true;
+  now.stage='night';return true;
 }
 
 /**
@@ -262,7 +265,8 @@ export function toNight(s:GameState,R:Rules){
 export function leaveRoom(s:GameState,R:Rules,endDay:(s:GameState)=>boolean,finishPersonal:(s:GameState)=>boolean):'monday'|'sunday'|'choice'|'stuck'{
   const week=weekOf(s);
   const now=s.weekendRoom?.now;
-  if(now?.week===week){now.stage='night';settleFour(s,R)}
+  if(now?.week===week&&now.explore&&sundayNow(s)&&!now.trip)return 'choice';
+  if(now?.week===week)now.stage='night';
   const story=storyWeekend(s);
   for(let guard=0;guard<4&&weekOf(s)===week&&roomDay(s,R);guard++){
     const first=firstWeekend(s);
@@ -284,9 +288,9 @@ export function leaveRoom(s:GameState,R:Rules,endDay:(s:GameState)=>boolean,fini
     }
     const before=s.day;
     // 다음 주로 이어지는 말은 월요일 아침 소식에 한 줄로 남는다
-    if(weekday(s.day,s.calendar!)===6&&now?.four)brief(s,wishLine(s));
+    if(weekday(s.day,s.calendar!)===6&&now?.four){settleFour(s,R);brief(s,wishLine(s))}
     if(!endDay(s)||s.day===before)return 'stuck';
-    if(story&&weekOf(s)===week){settleRoom(s,R);return 'sunday'}
+    if((story||now?.explore)&&weekOf(s)===week){settleRoom(s,R);return 'sunday'}
   }
   return weekOf(s)>week?'monday':'stuck';
 }
@@ -295,4 +299,85 @@ export function closeBusy(s:GameState,R:Rules){
   const now=openRoom(s,R);
   if(!now.busy)return false;
   now.closed=true;return true;
+}
+
+/** 이미 잡힌 약속과 첫 주 원고는 유지한다. */
+export function canExplore(s:GameState,R:Rules){
+  const now=s.weekendRoom?.now;
+  if(!now||now.week!==weekOf(s)||firstWeekend(s)||now.busy||!roomDay(s,R)||sundayNow(s))return false;
+  const sun=s.day+1;
+  return !s.studio?.personal?.[sun%7+'-am']&&!s.studio?.personal?.[sun%7+'-pm']&&
+    !!(now.practice||now.gain||!now.pick);
+}
+export function requestSunday(s:GameState,R:Rules){
+  if(!canExplore(s,R))return false;
+  s.weekendRoom!.now!.explore=true;
+  return true;
+}
+export function canSwitchPlace(s:GameState,R:Rules){
+  const now=s.weekendRoom?.now;
+  return !!now&&now.week===weekOf(s)&&roomDay(s,R)&&!firstWeekend(s)&&!sundayNow(s)&&
+    !now.busy&&!now.practice&&!now.gain&&!now.drill&&!now.explore&&
+    !s.studio?.personal?.['5-am']&&!s.studio?.personal?.['5-pm']&&
+    (!now.pick||activityOf(s,now.pick)?.tab===0||!!now.four&&activityOf(s,now.pick)?.tab===1);
+}
+export function switchPlace(s:GameState,R:Rules,id:string){
+  if(!canSwitchPlace(s,R)||!places.some(x=>x.id===id))return false;
+  const now=s.weekendRoom!.now!;
+  now.pick=id;now.story=weekendStage(s,id);now.stage='news';
+  return true;
+}
+/** 토요일을 집에서 보낸다. 일요일은 그대로 자유 시간 */
+export function stayIn(s:GameState,R:Rules){
+  if(!canSwitchPlace(s,R))return false;
+  const now=s.weekendRoom!.now!;
+  now.pick='';delete now.story;return true;
+}
+export function travelInterest(s:GameState,m:GameState['members'][number]){
+  return recent(m,s.day)??preference(m,s.day);
+}
+export type TripChoice='rest'|'comm'|'stage';
+export function sundayTrip(s:GameState,R:Rules,id:string,guest:string,choice:TripChoice,plan:FreePlan){
+  const room=s.weekendRoom,now=room?.now;
+  const place=places.find(x=>x.id===id),m=s.members.find(x=>x.id===guest);
+  if(!room||!now?.explore||now.trip||now.week!==weekOf(s)||!sundayNow(s)||!roomDay(s,R)
+    ||s.phase!=='morning'||s.running||s.queue.length||roomScene(s,R)||needsChoice(s,R)
+    ||s.studio?.personal?.['6-am']||s.studio?.personal?.['6-pm']
+    ||(!place&&id!=='free')||(guest&&(!m||!place||plan.members[guest]))
+    ||!['rest','comm','stage'].includes(choice)||!validPlan(plan)||plan.meeting||plan.manager)return false;
+  const title=place?.name??idle.name;
+  // 네 칸 주말은 넷의 하루와 만남을 settleFour가 정한다. 여기서는 매니저 몫만
+  if(now.four&&(guest||Object.keys(plan.members).length))return false;
+  const {deltas,lines,discovery}=now.four?{deltas:[] as Delta[],lines:[] as string[],discovery:undefined}:freeResult(s,plan,R,growthAmount,{guest});
+  const visits=room.visits[id]??0;
+  if(place){
+    const by=tripRules.xp*(visits?tripRules.repeat:1);
+    deltas.push({kind:'xp',skill:place.skill!,by});
+    lines.unshift(title+' · '+(visits?'재방문':'첫 방문')+' · 매니저 경험 +'+by);
+  }
+  if(m){
+    const p=travelInterest(s,m),match=places[p.place]?.id===id;
+    const stat=choice==='rest'?'stamina':choice==='comm'?'mental':'motivation';
+    const by=choice==='rest'?tripRules.energy:choice==='comm'?tripRules.mental:tripRules.drive;
+    deltas.push({kind:'state',member:m.id,stat,by},{kind:'mgr',member:m.id,axis:'rapport',by:tripRules.rapport});
+    if(match)deltas.push({kind:'state',member:m.id,stat:'mental',by:tripRules.bonus});
+    lines.unshift(m.name+' · '+p.reason+' · '+({rest:'함께 쉬기',comm:'이야기 듣기',stage:'연습 계획 세우기'}[choice])
+      +(match?' · 희망 장소 방문':''));
+  }
+  const applied=applyEvent(s,{id:'weekend:'+s.day+':am',kind:'weekend',day:s.day,minute:s.minute,
+    deltas,contacts:[],memories:[],log:lines.join(' · ')},R);
+  if(!applied.applied)return false;
+  rememberDiscovery(s,discovery);
+  if(place)room.visits[id]=visits+1;
+  if(m){
+    m.weekendWish={action:choice,until:s.day+tripRules.lasting};
+    delete m.discovery;
+  }
+  now.trip={place:id,guest,lines};
+  if(now.four)settleFour(s,R);
+  const studio=draft(s,R);
+  (studio.personal??={})['6-am']=title;
+  s.studio=studio;
+  if(s.firstWeek08)s.firstWeek08.weekend={day:s.day,am:title,pm:title,result:title};
+  return true;
 }

@@ -24,6 +24,8 @@ export interface WorldPlaceRules{
  effects:Record<string,Gain>
  /** 같은 장면을 다시 보기까지 · 다음 날 연락을 접는 날 수 */
  again:number;wait:number
+ /** 저절로 생기는 저녁 만남(drop-in.ts) */
+ drop:import('./drop-in').DropRules
  /** 그 자리의 이야기를 이어 갈 때 · 요즘 일을 물어볼 때(방문 효율을 곱한다) */
  ask:Gain;talk:Gain
 }
@@ -64,6 +66,8 @@ export function openScene(s:State,b:Book,id:string,place:string,rate:number,R:Ru
  Object.assign(b.numbers,{placeDay:s.day,placeRate:rate,placeTalk:0})
  return true
 }
+/** 그 멤버와 오늘 본 장면 */
+export const sceneNow=(s:State,b:Book,id:string)=>now(s,b,id)
 function now(s:State,b:Book,id:string){
  if(!b.text.placeNow||b.numbers.placeDay!==s.day)return
  const [who,place,key,about]=b.text.placeNow.split('|') as [string,string,string,Topic]
