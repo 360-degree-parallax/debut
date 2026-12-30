@@ -90,8 +90,8 @@ export function bustArt(busts: string[], bg: string): Art {
 const ART_STAGE = (T.cards as unknown as { stage: Record<string, string> }).stage;
 
 /** 그 일의 장소 그림(사람 없음). */
-export const placeArt = (task: string | undefined, approach?: string | null, minute = 840): Art => {
-  const bg = task ? activityBg(task, approach, minute) ?? locationArt(bgOf(task, approach), minute) : light('BG07',minute);
+export const placeArt = (task: string | undefined, approach?: string | null, minute = 840, slot?: SlotId): Art => {
+  const bg = task ? activityBg(task, approach, minute, slot) ?? locationArt(bgOf(task, approach), minute) : light('BG07',minute,slot);
   return bg === PRACTICE_BG ? roomArt() : { img: cssUrl(bg), pos: '50% 40%', size: 'cover', card: { pos: '50% 0', size: 'cover' } };
 };
 /** DEC-272: 장소 위에 그 일정의 멤버(새 그림)를 세움. 활동 그림은 네 명 무대(음악방송)와 새 그림이 없는 멤버만. */

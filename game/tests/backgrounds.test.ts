@@ -1,10 +1,9 @@
 import { expect, test } from 'vitest';
-import { readdirSync } from 'node:fs';
 import db from '../data/backgrounds.json';
 import { activityBg, light, locationArt, routed, storyBackground } from '../src/ui/backgrounds';
 
 test('every route and variant resolves to a shipped background', () => {
-  const files = readdirSync('public/backgrounds').sort();
+  const files = Object.keys(import.meta.glob('../public/backgrounds/*.webp')).map(path=>path.split('/').pop()!).sort();
   expect(files).toEqual(Object.keys(db.cuts).map(k=>k+'.webp').sort());
   for (const key of Object.keys(db.routes)) for (const m of [0,480,720,1020,1080,1200])
     expect(files).toContain(routed(key,m)?.split('/')[1]);
@@ -16,6 +15,10 @@ test('slot, clock, dorm and fixed art', () => {
   expect(activityBg('sched_rest', null, 1199)).toContain('BG10-02');
   expect(activityBg('sched_rest', null, 1200)).toContain('BG10-03');
   expect(locationArt('scene/portrait/practice-room.webp',480)).toContain('BG07-01');
+  for (const [name,code] of [['ilshin-stairs','BG02'],['practice-small','BG08'],['dorm-rooftop','BG11']] as const) {
+    expect(locationArt('scene/portrait/'+name+'.webp',480)).toContain(code+'-01');
+    expect(locationArt('scene/portrait/'+name+'.webp',1140)).toContain(code+'-02');
+  }
   expect(locationArt('art/other.webp')).toBe('art/other.webp');
 });
 test('day one inserts end at their scene boundaries', () => {

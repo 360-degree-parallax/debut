@@ -32,9 +32,9 @@ export function activityBg(task: string, approach: string | null | undefined, mi
 
 const old: Record<string,string> = {
   'practice-room':'BG07', 'ilshin-office':'BG03', 'ilshin-office-night':'BG03-03',
-  'ceo-office':'BG05-01', 'ilshin-stairs':'BG02-01', 'ilshin-stairs-dusk':'BG02-02',
-  'practice-small':'BG08-01', 'practice-small-night':'BG08-02', 'recording-booth':'BG09-01',
-  'dorm-rooftop':'BG11-01', backstage:'BG37-01','monthly-stage':'BG12-02',
+  'ceo-office':'BG05-01', 'ilshin-stairs':'BG02', 'ilshin-stairs-dusk':'BG02-02',
+  'practice-small':'BG08', 'practice-small-night':'BG08-02', 'recording-booth':'BG09-01',
+  'dorm-rooftop':'BG11', backstage:'BG37-01','monthly-stage':'BG12-02',
   'dorm-am':'BG10-01','dorm-pm':'BG10-02','dorm-night':'BG10-03','dorm-lounge':'BG10',
 };
 export function locationArt(path: string, minute = 840) {
