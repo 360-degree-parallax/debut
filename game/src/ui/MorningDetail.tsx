@@ -53,7 +53,7 @@ const T=UI.morning,FRI=HOME.friday;
 const ROOM={eve:'scene/portrait/practice-small.webp',am:'scene/portrait/practice-room.webp',pm:'scene/portrait/practice-small.webp',sing:'scene/portrait/recording-booth.webp'} as const;
 const roomOf=(h:HalfCards|undefined,c?:PhotoCard):string=>{
   const d=h?.detail,j=d?.job;
-  if(!h||!j||h.place!=='practice'||h.kind==='none'||d.kind==='content')return placeArt(j?.task,j?.approach).img;
+  if(!h||!j||h.place!=='practice'||h.kind==='none'||d.kind==='content')return placeArt(j?.task,j?.approach,840,h?.half).img;
   return cssUrl(d.kind==='duo'&&(c?.focus==='vocal'||c?.focus==='rap')?ROOM.sing:ROOM[h.half]);
 };
 const busts=(ids:readonly string[])=>(bustsOf([...ids])??[]).map(b=>standing(b,'home')).filter((x):x is Standing=>!!x);
@@ -70,7 +70,7 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
   const [watch,setWatch]=useState(''),[care,setCare]=useState(false);
   const look=(id:string)=>{setError('');setWatch(id);run(x=>seeSign(x,id))};
   const once=useRef(0),{ref,box}=useBox<HTMLElement>(),names=useRef<(HTMLElement|null)[]>([]);
-  // 시계 판(DEC-468): 한 번 돌리면 오후 · 저녁. 보기만 하고, 하루는 「하루 시작」으로만 간다
+  // 시계 판(DEC-486): 한 번 돌리면 오후 · 저녁. 보기만 하고, 하루는 「하루 시작」으로만 간다
   const lay=useRef<{L:Layout;whole:boolean;at:number}|null>(null);
   const {ref:hold,el:turn,at,go}=useDial<HTMLElement>({now:0,max:1,paint:u=>{const v=lay.current;if(v&&turn.current)paintTurn(turn.current,names.current,v.L,v.whole,v.at,u)}});
   const both=useCallback((el:HTMLElement|null)=>{ref(el);hold(el)},[ref,hold]);

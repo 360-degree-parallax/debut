@@ -1,4 +1,4 @@
-// 시계 판(DEC-468)의 순수 계산. 좌표는 확정 시안(720×406)의 것이고 화면에서는 % 로 옮긴다. DOM · 규칙 없음.
+// 시계 판(DEC-486)의 순수 계산. 좌표는 확정 시안(720×406)의 것이고 화면에서는 % 로 옮긴다. DOM · 규칙 없음.
 import TEXT from '../../data/home-dial.json';
 import type { Rules } from '../core/config';
 import type { GameState } from '../core/model';
@@ -6,6 +6,7 @@ import { eveningPlan, type EveningPlan } from '../core/life/evening-slot';
 import { dayJobs, jobName, timetable } from '../core/week-grid';
 import { draft } from '../core/studio';
 import { render } from '../text/josa';
+import { locationArt } from './backgrounds';
 import { clockOf } from './day-arc-view';
 
 export const DIAL = TEXT;
@@ -76,4 +77,4 @@ export function nextText(s: GameState, R: Rules): NextText {
   return { label: `${KO[d + 1]} ${TEXT.slot[half]}`, time: say(TEXT.tomorrow, { 시각: at }), name: first ? jobName(first.job) : TEXT.none, task: first?.job.task, approach: first?.job.approach };
 }
 /** 저녁 장소의 바탕. 그림이 따로 없는 곳은 밤하늘 */
-export const eveArt = (place?: string): string => 'scene/portrait/' + (place === '연습실' ? 'practice-small-night' : place === '편의점' || place === '카페' ? 'sky-night' : 'dorm-rooftop') + '.webp';
+export const eveArt = (place?: string): string => locationArt('scene/portrait/' + (place === '연습실' ? 'practice-small-night' : place === '편의점' || place === '카페' ? 'sky-night' : 'dorm-rooftop') + '.webp', 1200);
