@@ -63,7 +63,7 @@ describe('보충 캐스팅은 닫혀 있다', () => {
     s.members.pop(); ensureLife(s).refill = true;
     s.life!.left.push({ member: 'T20', name: '안준희', day: 110 });
     s.opening!.offers = [{ member: structuredClone(s.members[0]!), route: 'street', day: 118 } as never];
-    const old = JSON.parse(serialize(s)); old.version = 38;
+    const old = JSON.parse(serialize(s)); old.version = 39;
     const back = deserialize(JSON.stringify(old));
     expect(ids(back)).toEqual(FIXED_TEAM.slice(0, 3));
     expect([back.company.balance, back.life!.left.length, back.life!.refill, back.opening!.offers.length, teamSize(back, R)]).toEqual([money, 1, false, 0, 3]);
