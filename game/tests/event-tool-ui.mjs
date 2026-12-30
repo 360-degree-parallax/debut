@@ -182,6 +182,7 @@ try {
   assert.ok(free);
   if (locked) { await p.evaluate((x) => TOOL.openItem('이벤트', x), locked); assert.equal(await p.locator('.seat').count(), 0); assert.ok(await p.locator('.none.lock').count()); }
   await p.evaluate((x) => TOOL.openItem('이벤트', x), free);
+  const initialFx = await p.evaluate(id => TOOL.DB.marks[id + '#main']?.fx ?? {}, free);
   const line = p.locator('.say p[contenteditable]').first(), was = await line.textContent();
   await line.click(); await p.keyboard.press('End'); await p.keyboard.type(' 정말로.'); await p.keyboard.press('Enter'); await p.keyboard.type('새로 넣은 줄.'); await p.keyboard.press('Tab');
   await p.locator('.arm').first().getByText('＋ 지표', { exact: true }).click(); await by('넣기').click();
@@ -189,7 +190,12 @@ try {
   m = await mine();
   const edit = m.lines[free.slice(4)][0];
   assert.ok(edit.at.endsWith(was)); assert.equal(edit.add.length, 2); assert.ok(edit.add[0].endsWith(was + ' 정말로.')); assert.ok(edit.add[1].endsWith('새로 넣은 줄.'));
-  assert.equal(Object.values(m.marks[free + '#main'].fx)[0][0].stat, 'rapport');
+  const finalFx = m.marks[free + '#main'].fx;
+  const changed = Object.keys(finalFx).filter(k => finalFx[k].length !== (initialFx[k]?.length ?? 0));
+  assert.equal(changed.length, 1);
+  const answer = changed[0], added = finalFx[answer].at(-1);
+  assert.equal(added.stat, 'rapport');
+  assert.deepEqual(finalFx, { ...initialFx, [answer]: [...(initialFx[answer] ?? []), added] });
   await p.locator('.arm').first().getByText('＋ 이어지는 이벤트').click();
   await write('그 뒤의 이야기.');
   m = await mine();

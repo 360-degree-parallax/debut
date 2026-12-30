@@ -15,7 +15,8 @@
 
 2026-12-30 · Claude · `claude/shared-memory-2` · [#520](https://github.com/360-degree-parallax/debut/pull/520) · 약속 · 비밀 · 개인 목표 · 영향 M1~M5의 밤 LINK · 관계 단계 · 다음 검수는 약속을 지킨 판과 어긴 판의 뒤 연락, 대표에게 비밀을 말한 뒤 멤버의 연락을 실제 폰에서 확인. 자동 검사와 자동 플레이만 했으므로 체크와 판정은 그대로 둔다.
 
-2026-12-30 · Claude · `claude/team-recovery-1` · [#518](https://github.com/360-degree-parallax/debut/pull/518) · 고정 네 명의 위기와 회복(DEC-463) · 영향 M1~M5의 평일 아침 · 밤 상담 · 연습 불참 · 다음 검수는 상담을 풀지 못한 뒤 면담으로 푸는 흐름을 실제 폰에서 확인. 자동 검사와 자동 플레이만 했으므로 체크와 판정은 유지.
+2026-12-30 · Claude · `claude/team-recovery-1` · [#518](https://github.com/360-degree-parallax/debut/pull/518) · 고정 네 명의 위기와 회복(DEC-466) · 영향 M1~M5의 평일 아침 · 밤 상담 · 연습 불참 · 다음 검수는 상담을 풀지 못한 뒤 면담으로 푸는 흐름을 실제 폰에서 확인. 자동 검사와 자동 플레이만 했으므로 체크와 판정은 유지.
+2026-12-30 · Claude · `claude/team-recovery-1` · [#518](https://github.com/360-degree-parallax/debut/pull/518) · 고정 네 명의 위기와 회복(DEC-466) · 영향 M1~M5의 평일 아침 · 밤 상담 · 연습 불참 · 다음 검수는 상담을 풀지 못한 뒤 면담으로 푸는 흐름을 실제 폰에서 확인. 자동 검사와 자동 플레이만 했으므로 체크와 판정은 유지.
 
 2026-12-29 · Codex · [codex/routes-24](04-scenario/routes-24.md) · 24인 관계·멀티엔딩 검토안. 다음 단계는 84편 도달성 분류와 5인 검증. 기존 판정 유지.
 
@@ -60,6 +61,8 @@
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 밤의 「숙소」 창을 LINK에 합침([DEC-455](06-decisions/decision-log.md)) · 영향 M1~M2 평일 밤 · 다음 검수 실제 폰에서 합동 연습을 한 밤. 체크와 구간 판정은 유지.
 
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 「지나온 길」 첫 주 사진 벽의 잘림과 중복 그림 수정 · 영향 M1 첫 주 TEAM 화면 · 다음 검수 실제 폰에서 첫 주 화면. 체크와 구간 판정은 유지.
+
+2026-12-30 · Claude · `card-art-32` · PULSE 사진첩 7장 · 활동 카드 12장을 바꾸고 월~금 카드 1장 · 연습 그림 2장을 더함([DEC-463](06-decisions/decision-log.md)) · 영향 PULSE 사진 글 · 활동 카드 · 월~금 카드 · 연습 결과 · 다음 검수 568×320에서 둘이 나오는 카드의 얼굴이 잘리지 않는지. 체크와 구간 판정은 유지.
 
 2026-12-30 · Claude · `card-art-31` · PULSE 사진첩 15장 · 활동 카드 3장을 바꾸고 태건 연습 그림 1장을 더함([DEC-462](06-decisions/decision-log.md)) · 영향 PULSE 사진 글 · 활동 카드 · 연습 결과 · 다음 검수 568×320에서 정사각 사진과 활동 카드의 얼굴이 잘리지 않는지. 체크와 구간 판정은 유지.
 
