@@ -1,3 +1,4 @@
+import { earn } from './exchange';
 import conceptsJson from '../../data/concepts.json';
 import { note } from './story-mark';
 import { takeAlbumDraft, validAim } from './album-aim';
@@ -209,6 +210,8 @@ export function decideConcept(st: GameState, how: 'push' | 'members' | 'ceo', ca
   mt.how = how;
   mt.pushed = target;
   mt.chosen = chosen;
+  earn(st,'ceo','work');
+  earn(st,'producer','work');
   mt.lines.push(`대표: ${fillT(said, { 콘셉트: approvedAlbum(mt)?.visual??nameOfConcept(chosen) })}`);
   if (how === 'members') mt.lines.push(chosen === target ? M.membersHappy : M.membersTried);
   delete mt.extraWanted;

@@ -1,3 +1,4 @@
+import { earn } from './exchange';
 // 주말 = 매니저의 방(DEC-203). 토요일에 소식 하나가 찾아오고, 다녀오면 방에 물건이 남음.
 // 무엇이 올지는 여기서 정해 저장(다시 열어도 같음). 화면 · 브라우저 API를 쓰지 않는다.
 // 첫 주말(DAY 6 · 7)도 이 방. 승인 원고의 오전 · 오후 칸은 settleRoom이 차례로 채워 연다.
@@ -222,6 +223,7 @@ export function answerRoom(s:GameState,R:Rules,answer:number,direct=false){
   }
   if(!study||!personalDay(s))
     applyEvent(s,{id,kind:'weekend',day:s.day,minute:s.minute,deltas:[{kind:'xp',skill:a.skill!,by}],contacts:[],memories:[],log:a.name},R);
+  if(a.tab===2) earn(s,a.id,'outing');
   v.now.answer=answer;v.now.gain={skill:a.skill!,by};
   room.visits[a.id]=(room.visits[a.id]??0)+1;
   // 첫 답 · 재회는 주말 보관함(#351)과 같은 기록을 씀

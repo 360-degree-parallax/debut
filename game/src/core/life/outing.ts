@@ -1,3 +1,4 @@
+import { earn } from '../exchange';
 import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
 const places=['편의점','연습실','카페','옥상']
 export function location(s:State,id:string){
@@ -17,6 +18,7 @@ export const feature:Feature={title:'자유 시간',night(s,b,R){
  {id:'alone',personal:true,label:'혼자 쉬기',run(){note(s,b,'오늘은 업무 연락을 내려놓고 쉬었다.');b.numbers.tired=Math.max(0,val(b,'tired')-2)}},
  {id:'visit',personal:true,label:place+' 들르기',run(){
  note(s,b,place+'에서 '+m.name+'와 '+(place==='연습실'?'안무 영상을 돌려 봤다.':place==='숙소'?'따뜻한 차를 마셨다.':'내일 먹고 싶은 메뉴를 골랐다.'))
+ earn(s,m.id,s.day%7>=5?'outing':'escort')
  change(s,R,'visit',[{kind:'mgr',member:m.id,axis:'chemi',by:1}])
  }}]}
 }}
