@@ -8,7 +8,7 @@ const own = data('weekend-own'), W = R.worldWeekend, E = W.effects;
 const STAT = { stamina: '체력', mental: '멘탈', motivation: '의욕', chemi: '호감도', rapport: '신뢰도', guard: '경계심' };
 const fx = (m, g) => Object.entries(g).map(([k, n]) => vn(`${NAME[m]} ${STAT[k]} ${num(n)}`, m, k, n));
 const base = (order, who) => ({ area: '본편', kind: '장면', lane: '주말과 퇴근길과 생일', sub: '네 사람의 주말', order, day: [12, null], who, src: 'game/data/weekend-own.json' });
-const free = '2주부터 일요일 밤 · 일정이 없는 주말';
+const free = '2주부터 일요일 저녁 · 일정이 없는 주말';
 const beat = (m, id, cond, x, gain, w) => ({ id, cond: T(cond), lines: [['', txt(`${x.time} ${x.place}`)], ['', txt(x.why)]],
   ask: [{ id: 'alone', label: '마주치지 않은 주말', lines: [['', txt(x.out)]], fx: fx(m, gain) }, { id: 'join', label: `매니저와 마주침(약속한 주말 · ${W.when.every}주에 한 번)`, lines: [['', txt(w)]], fx: [...fx(m, gain), ...fx(m, W.join)] }] });
 IDS.forEach((m, i) => {

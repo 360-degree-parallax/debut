@@ -20,7 +20,8 @@ assert.ok(putSource(changed.text,field.file,[{...row,v:0}]).bad.length);
 const restored=putSource(changed.text,field.file,[{...row,v:was,was:row.v}]);
 assert.equal(restored.text,original);
 for(const [text,expected] of [[original,was],[changed.text,row.v],[restored.text,was]]){
-  const src=read('src/core/recovery.ts').replace("import rules from '../../config/recovery.json';",'const rules='+text+';');
+  const src=read('src/core/recovery.ts').replace("import rules from '../../config/recovery.json';",'const rules='+text+';')
+  .replace("import text from '../../data/team-care.json';",'const text='+read('data/team-care.json')+';').replace("'../text/josa'",JSON.stringify('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(read('src/text/josa.ts'))).toString('base64')));
   const runtime=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(src)).toString('base64'));
   assert.equal(runtime.policyFor('train_joint','mediate'),expected);
 }
