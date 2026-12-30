@@ -16,6 +16,7 @@ function team() {
   s.company.debutDay = 10;
   s.day = 60;
   s.phase = 'night';
+  s.mode = 'active';
   s.firstWeek08 = {free:true} as NonNullable<typeof s.firstWeek08>;
   return s;
 }
@@ -48,6 +49,9 @@ it('47일과 인지도, 대면 팬사인회 일수, 선택한 후속만 연다',
   s.group.popularity = 54;
   expect(candidates(s)).toEqual([]);
   s.day++;
+  s.mode = 'offseason';
+  expect(dueScenes(s)).not.toContain('e.sixPhoto');
+  s.mode = 'active';
   expect(dueScenes(s)).toEqual(['e.sixPhoto']);
   eventStart(s,R,'e.sixPhoto');
   expect(eventView(s,R,'e.sixPhoto')?.choice?.options).toHaveLength(3);

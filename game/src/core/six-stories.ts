@@ -59,7 +59,7 @@ export function candidates(s: GameState): string[] {
   offer('Guidec',d?.guideCycle !== undefined && !!a && a.cycle > d.guideCycle);
   offer('Songa',!!d?.song?.result);
   offer('Songb',d?.song?.sold === false && !!a && a.cycle > d.song.cycle);
-  offer('Photo',s.day - debut >= 47);
+  offer('Photo',s.mode === 'active' && s.day - debut >= 47);
   offer('Practice',s.group.popularity >= 55 && s.day - debut >= 21);
   offer('Guide',a?.phase === 'prep');
   offer('Song',a?.phase === 'prep' && seen['e.sixGuide'] !== s.day &&
