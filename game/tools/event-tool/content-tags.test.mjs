@@ -30,3 +30,43 @@ test('기한·이월·재발생과 후속',()=>{
   assert.ok(tags.arc.includes('회수'));
   assert.deepEqual(classify({id:'e.y',when:'이월'}).expiry,['이월']);
 });
+
+test('원고와 편집 화면에서 같은 컴백 회상으로 판정',()=>{
+  const line='지난번 컴백 회의 때 말했잖아요.';
+  const raw=classify({id:'LINK/paper',beats:[{lines:[['',line]]}]});
+  assert.deepEqual(raw,classify({id:'LINK/paper',pages:[{list:[{c:'say',text:line}]}]}));
+  assert.deepEqual(raw.era,['데뷔 후']);
+  assert.ok(raw.arc.includes('회수'));
+});
+
+import {apply} from '../event-apply.mjs';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+test('공유 보정 저장 · 잘못된 변경 거절 · 자동 복원',t=>{
+  const root=mkdtempSync(join(tmpdir(),'event-tags-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const tool=join(root,'game/tools/event-tool'), data=join(root,'game/data');
+  mkdirSync(tool,{recursive:true});
+  mkdirSync(data,{recursive:true});
+  const file=join(tool,'content-overrides.json'), input=join(root,'input.json');
+  writeFileSync(file,'{}');
+  writeFileSync(join(data,'event-db.json'),'{"events":{},"stats":{},"maps":{},"marks":{},"start":{},"lines":{}}');
+  writeFileSync(join(data,'event-days.json'),'{"scenes":{}}');
+  const send=tags=>{
+    writeFileSync(input,JSON.stringify({tags}));
+    return apply(root,[input],{event:[]}).failed;
+  };
+  assert.deepEqual(send({event:{era:'전 기간'}}),[]);
+  assert.equal(send({event:{era:'없음'}}).length,1);
+  assert.equal(send({other:{era:'전 기간'}}).length,1);
+  assert.deepEqual(JSON.parse(readFileSync(file)),{event:{era:'전 기간'}});
+  assert.deepEqual(send({event:null}),[]);
+  assert.deepEqual(JSON.parse(readFileSync(file)),{});
+});
+
+test('공개 활동의 여러 후보보다 확정된 첫 주 기한을 우선한다',()=>{
+  const v={id:'FOLLOW/public_fail',cond:{t:'팬 소통 방송 · 쇼케이스 결과가 실패'},beats:[{lines:[['','오늘은 쉬자.']]}]};
+  assert.deepEqual(classify({...v,day:[0,6]}).era,['데뷔 전']);
+  assert.deepEqual(classify(v).era,['전 기간']);
+});

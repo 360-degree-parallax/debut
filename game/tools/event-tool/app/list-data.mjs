@@ -4,7 +4,7 @@ import { kindOf } from './dash-count.mjs';
 import { canAddCondition } from './list-can.mjs';
 import { plain } from './dom.mjs';
 import { DATA, MEMBERS, NAME, SPOTS, WEEK, deep, optsOf } from './data.mjs';
-import { ui } from './state.mjs';
+import { ui, DB, mine, edit } from './state.mjs';
 import { REV } from './model.mjs';
 import { STAT, atoms, readable, rows, setText, textOf } from './text.mjs';
 import { entries } from './entries.mjs';
@@ -159,22 +159,15 @@ export function sortRows(list, sort) {
   return by ? [...list].sort((a, b) => dir * by(a, b)) : list;
 }
 
-// 제작자별 보정은 이 브라우저에서만 적용한다. 실행 조건과 저장한 보기에는 섞지 않는다.
-const tagKey='debut.content-tags.v1';
-function readTags(){
-  try { return new Map(JSON.parse(localStorage.getItem(tagKey)??'[]')); }
-  catch { return new Map(); }
-}
-const edits=readTags();
 export function overrideOf(id,key){
-  const value=edits.get(id)?.[key];
+  const value=DB.tags[id]?.[key];
   return AXES.find(a=>a.key===key)?.values.includes(value)?value:'';
 }
-export const tagsOf=(r,key)=>edits.has(r.id)&&overrideOf(r.id,key)?[overrideOf(r.id,key)]:r.tags[key];
+export const tagsOf=(r,key)=>overrideOf(r.id,key)?[overrideOf(r.id,key)]:r.tags[key];
 export function setTag(id,key,value){
-  const next=new Map(edits),row={...next.get(id)};
-  if(value)row[key]=value;else delete row[key];
-  if(Object.keys(row).length)next.set(id,row);else next.delete(id);
-  localStorage.setItem(tagKey,JSON.stringify([...next]));
-  if(next.has(id))edits.set(id,row);else edits.delete(id);
+  edit(()=>{
+    const row={...DB.tags[id]};
+    if(value)row[key]=value;else delete row[key];
+    mine.tags[id]=Object.keys(row).length?row:null;
+  },true);
 }

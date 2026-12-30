@@ -32,6 +32,7 @@ function patchRow(seat) {
 function changes() {
   const out = [], word = (box, id) => (mine[box][id] === null ? '지움' : BASE[box][id] === undefined ? '만듦' : '고침'), drop = (box, id) => () => edit(() => { delete mine[box][id]; });
   const title = (id) => EV.get(id)?.title ?? BASE.events[id]?.title ?? id;
+  for (const id in mine.tags) out.push({ kind:'분류', name:title(id), note:mine.tags[id] ? Object.values(mine.tags[id]).join(' · ') : '자동으로 복원', id, back:drop('tags',id) });
   for (const id in mine.stats) out.push({ kind: '지표', name: mine.stats[id]?.name ?? BASE.stats[id]?.name, note: word('stats', id), open: () => openItem('지표', id), back: BASE.stats[id] ? drop('stats', id) : () => dropStat(id) });
   for (const id in mine.patch) out.push({ kind: '수치', ...patchRow(id), back: drop('patch', id) });
   for (const id in mine.maps) out.push({ kind: '맵', name: mine.maps[id]?.name ?? BASE.maps[id]?.name, note: word('maps', id), open: () => DB.maps[id] && toMap(id), back: BASE.maps[id] ? drop('maps', id) : () => dropMap(id) });

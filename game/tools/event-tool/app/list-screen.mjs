@@ -115,7 +115,7 @@ function contentFields(l,set) {
   });
   return [h('div.wide.tag-heading',{},'콘텐츠 분류 · 자동 추정 · 괄호는 전체 건수',h('button.btn.soft',{onclick:()=>togglePop('more')},'닫기')),...fields,
     selected&&h('details.tag-editor',{},h('summary',{},'분류 보정 · '+selected.v.title),
-      h('p',{},'이 브라우저에만 저장됩니다. 자동을 선택하면 보정을 해제합니다.'),
+      h('p',{},'내 변경에서 GitHub에 저장하면 반영 후 공유됩니다. 자동을 선택하면 보정을 해제합니다.'),
       ...AXES.map(({key,label,values})=>field(label,pick('보정 '+label,overrideOf(selected.id,key),
         [['','자동 · '+selected.tags[key].join(' / ')],...values.map(v=>[v,v])],value=>{
           try{setTag(selected.id,key,value);changed();}
