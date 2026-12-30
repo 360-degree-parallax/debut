@@ -2,9 +2,9 @@ dialog.ind-week{margin:auto;background:#131a30;color:#f5f6ff;border:1px solid #5
 dialog.ind-week[open]{display:flex;flex-direction:column;gap:10px}
 .ind-week::backdrop{background:#050716c9}
 .wrap.app dialog.ind-week header,.wrap.app dialog.ind-week footer{display:flex;align-items:center;gap:12px;padding:0;margin:0;height:auto;min-height:0;border:none;background:none}
-.wrap.app dialog.ind-week main{display:grid;grid-template-columns:35% 1fr;min-height:0;flex:1;gap:16px}
+.wrap.app dialog.ind-week main{display:grid;grid-template-columns:43% 1fr;min-height:0;flex:1;gap:16px}
 .wrap.app dialog.ind-week nav,.wrap.app dialog.ind-week section{overflow:auto;min-height:0;margin:0;padding:0;border:0;background:none}
-.wrap.app dialog.ind-week nav{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(40px,1fr));grid-template-columns:1fr 1fr;gap:6px}
+.wrap.app dialog.ind-week nav{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(40px,1fr));grid-template-columns:repeat(3,minmax(0,1fr));overflow:auto;gap:6px}
 .wrap.app dialog.ind-week :is(button,select){font:inherit;color:inherit;background:#263353;padding:6px 9px;border:1px solid #455682;border-radius:7px;cursor:pointer}
 .wrap.app dialog.ind-week button:hover,.wrap.app dialog.ind-week button[aria-pressed=true],.wrap.app dialog.ind-week footer button{background:#aeefe1;color:#122338}
 .wrap.app dialog.ind-week :is(header,footer) button{margin-left:auto;flex:none}
@@ -23,3 +23,6 @@ dialog.ind-week[open]{display:flex;flex-direction:column;gap:10px}
   .wrap.app dialog.ind-week label{padding:3px 0}
   .wrap.app dialog.ind-week :is(button,select){padding:4px 7px}
 }
+
+.wrap.app dialog.ind-week section{overflow:auto;min-width:0}
+.wrap.app dialog.ind-week nav button{min-width:0;overflow:hidden;text-overflow:ellipsis}

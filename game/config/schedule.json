@@ -1,0 +1,633 @@
+{
+  "sched_coord": {
+    "name": "일정 조율",
+    "slots": "123",
+    "best": "1"
+  },
+  "sched_rest": {
+    "name": "휴식 일정 확보",
+    "slots": "12",
+    "best": "1"
+  },
+  "care_clinic": {
+    "name": "병원 진료 지원",
+    "slots": "12",
+    "best": "1"
+  },
+  "care_talk": {
+    "name": "개인 면담",
+    "slots": "123",
+    "best": "3"
+  },
+  "prod_session": {
+    "name": "작업실 녹음",
+    "slots": "123",
+    "best": "2"
+  },
+  "lesson_ext": {
+    "name": "외부 레슨",
+    "slots": "12",
+    "best": "1"
+  },
+  "care_leave": {
+    "name": "하루 휴가",
+    "slots": "123",
+    "best": "1"
+  },
+  "care_dinner": {
+    "name": "팀 회식",
+    "slots": "23",
+    "best": "3"
+  },
+  "train_solo": {
+    "name": "개인 집중 연습",
+    "slots": "123",
+    "best": "1"
+  },
+  "train_joint": {
+    "name": "파트너 연습",
+    "slots": "123",
+    "best": "2"
+  },
+  "train_team4": {
+    "name": "4인 합동 연습",
+    "slots": "123",
+    "best": "2"
+  },
+  "train_open": {
+    "name": "팬 공개 연습",
+    "slots": "23",
+    "best": "2"
+  },
+  "train_drill": {
+    "name": "보충 연습",
+    "slots": "123",
+    "best": "1"
+  },
+  "song_rehearsal": {
+    "name": "무대 리허설",
+    "slots": "123",
+    "best": "2"
+  },
+  "train_variety": {
+    "name": "방송·무대 훈련",
+    "slots": "123",
+    "best": "1"
+  },
+  "rel_meal": {
+    "name": "두 멤버 식사",
+    "slots": "23",
+    "best": "3"
+  },
+  "rel_mediate": {
+    "name": "갈등 중재",
+    "slots": "123",
+    "best": "2"
+  },
+  "field_escort": {
+    "name": "개인 일정 동행",
+    "slots": "123",
+    "best": "2"
+  },
+  "field_shoot": {
+    "name": "단체 촬영",
+    "slots": "12/23",
+    "best": "1"
+  },
+  "ext_meeting": {
+    "name": "섭외 미팅",
+    "slots": "12",
+    "best": "2"
+  },
+  "ext_fee": {
+    "name": "출연료 협상",
+    "slots": "12",
+    "best": "2"
+  },
+  "pr_monitor": {
+    "name": "여론 모니터링",
+    "slots": "123",
+    "best": "1"
+  },
+  "pr_statement": {
+    "name": "공식 대응 결정",
+    "slots": "123",
+    "best": "1"
+  },
+  "pr_fan": {
+    "name": "팬 소통 방송",
+    "slots": "123",
+    "best": "3"
+  },
+  "co_report": {
+    "name": "회사 보고서 작성",
+    "slots": "123",
+    "best": "2"
+  },
+  "co_ceo": {
+    "name": "대표 면담",
+    "slots": "12",
+    "best": "2"
+  },
+  "ad_small": {
+    "name": "제품 광고 촬영",
+    "slots": "12",
+    "best": "2"
+  },
+  "fan_meeting": {
+    "name": "팬미팅",
+    "slots": "23",
+    "best": "2"
+  },
+  "variety_solo": {
+    "name": "단독 예능 녹화",
+    "slots": "123",
+    "best": "2"
+  },
+  "ad_big": {
+    "name": "전속 광고 협상",
+    "slots": "12",
+    "best": "2"
+  },
+  "concert_door": {
+    "name": "단독 공연",
+    "slots": "23",
+    "best": "2"
+  },
+  "overseas_offer": {
+    "name": "해외 일정",
+    "slots": "12/23",
+    "best": "1"
+  },
+  "slot_warm": {
+    "name": "아침 목 풀기",
+    "slots": "1",
+    "best": "1",
+    "variant": false,
+    "arity": 1,
+    "limit": 2,
+    "skill": "-",
+    "success": {},
+    "fail": {},
+    "always": {
+      "m.stamina": -3
+    },
+    "hint": "체력 −3 · 오늘 첫 보컬 연습 성공률 +6%p"
+  },
+  "slot_check": {
+    "name": "컨디션 체크",
+    "slots": "1",
+    "best": "1",
+    "variant": false,
+    "arity": 0,
+    "limit": 2,
+    "skill": "-",
+    "success": {},
+    "fail": {},
+    "always": {},
+    "hint": "매니저 한 칸 · 가장 피곤한 멤버의 오늘 피로 경고와 희망 휴식 시간 공개"
+  },
+  "slot_fit": {
+    "name": "의상 피팅",
+    "slots": "12",
+    "best": "1",
+    "variant": false,
+    "arity": 0,
+    "limit": 0,
+    "skill": "-",
+    "success": {},
+    "fail": {},
+    "always": {
+      "all.stamina": -2,
+      "co.balance": -50000
+    },
+    "hint": "5만원, 체력 −2 · 다음 단체·광고 촬영 성공률 +7%p"
+  },
+  "slot_route": {
+    "name": "동선 답사",
+    "slots": "1",
+    "best": "1",
+    "variant": false,
+    "arity": 0,
+    "limit": 2,
+    "skill": "-",
+    "success": {},
+    "fail": {},
+    "always": {
+      "co.balance": -20000
+    },
+    "hint": "교통비 2만원 · 오늘 첫 외부 일정의 멤버 체력 소모 3 감소"
+  },
+  "slot_photo": {
+    "name": "출근길 사진 공개",
+    "slots": "1",
+    "best": "1",
+    "variant": false,
+    "arity": 1,
+    "limit": 1,
+    "skill": "press",
+    "success": {
+      "group.popularity": 0.4,
+      "group.fandom": 0.2
+    },
+    "fail": {
+      "group.opinion": -0.5
+    },
+    "always": {
+      "m.stamina": -2
+    },
+    "hint": "체력 −2 · 인기 +0.4, 팬덤 +0.2 / 실패 여론 −0.5"
+  },
+  "slot_meal": {
+    "name": "아침 식사 챙기기",
+    "slots": "12",
+    "best": "1",
+    "variant": false,
+    "arity": 1,
+    "limit": 2,
+    "skill": "-",
+    "success": {
+      "m.stamina": 5,
+      "m.motivation": 2
+    },
+    "fail": {},
+    "always": {
+      "co.balance": -10000
+    },
+    "hint": "1만원 · 체력 +5, 의욕 +2"
+  },
+  "slot_sound": {
+    "name": "파트별 녹음 점검",
+    "slots": "1",
+    "best": "1",
+    "variant": true,
+    "arity": 1,
+    "limit": 1,
+    "skill": "-",
+    "success": {},
+    "fail": {},
+    "always": {
+      "m.stamina": -3
+    },
+    "hint": "체력 −3 · 다음 작업실 녹음 실패 시 체력 소모 5 감소, 의욕 하락 방지"
+  },
+  "slot_hello": {
+    "name": "아침 팬 인사",
+    "slots": "1",
+    "best": "1",
+    "variant": true,
+    "arity": 1,
+    "limit": 2,
+    "skill": "-",
+    "success": {
+      "group.fandom": 0.25,
+      "m.motivation": 1
+    },
+    "fail": {},
+    "always": {
+      "m.stamina": -1
+    },
+    "hint": "체력 −1 · 팬덤 +0.25, 의욕 +1"
+  },
+  "slot_radio": {
+    "name": "라디오 게스트",
+    "slots": "2",
+    "best": "2",
+    "variant": false,
+    "arity": 2,
+    "limit": 1,
+    "skill": "press",
+    "success": {
+      "m.grow@comm": 0.4,
+      "group.popularity": 0.7,
+      "group.fandom": 0.4,
+      "co.balance": 120000
+    },
+    "fail": {
+      "m.mental": -2,
+      "group.opinion": -0.5,
+      "co.balance": 40000
+    },
+    "always": {
+      "m.stamina": -6
+    },
+    "hint": "체력 −6 · 소통 성장 +0.4, 인기 +0.7, 팬덤 +0.4, 수입 12만원 / 실패 멘탈 −2, 여론 −0.5, 수입 4만원"
+  },
+  "slot_dance": {
+    "name": "댄스 챌린지 교환",
+    "slots": "2",
+    "best": "2",
+    "variant": false,
+    "arity": 2,
+    "limit": 1,
+    "skill": "coord",
+    "success": {
+      "group.popularity": 1
+    },
+    "fail": {
+      "group.popularity": 0.2,
+      "m.motivation": -2
+    },
+    "always": {
+      "m.stamina": -7
+    },
+    "hint": "체력 −7 · 인기 +1, 타 팀 연락 기회 1건 / 실패 인기 +0.2, 의욕 −2"
+  },
+  "slot_listen": {
+    "name": "신곡 사전 청음회",
+    "slots": "2",
+    "best": "2",
+    "variant": false,
+    "arity": 0,
+    "limit": 1,
+    "skill": "press",
+    "success": {
+      "group.fandom": 0.6
+    },
+    "fail": {
+      "group.opinion": -0.5
+    },
+    "always": {
+      "all.stamina": -4,
+      "co.balance": -80000
+    },
+    "hint": "8만원, 체력 −4 · 곡 반응 단서 1개, 팬덤 +0.6 / 실패 여론 −0.5, 수정 단서 1개"
+  },
+  "slot_local": {
+    "name": "지역 행사 무대",
+    "slots": "2",
+    "best": "2",
+    "variant": false,
+    "arity": 0,
+    "limit": 1,
+    "skill": "route",
+    "success": {
+      "co.balance": 350000,
+      "all.grow@stage": 0.3,
+      "group.popularity": 0.6
+    },
+    "fail": {
+      "co.balance": 100000,
+      "all.mental": -3
+    },
+    "always": {
+      "all.stamina": -12
+    },
+    "hint": "체력 −12 · 수입 35만원, 무대 성장 +0.3, 인기 +0.6 / 실패 수입 10만원, 멘탈 −3"
+  },
+  "slot_audition": {
+    "name": "오디션 영상 제출",
+    "slots": "12",
+    "best": "2",
+    "variant": false,
+    "arity": 1,
+    "limit": 1,
+    "skill": "coach",
+    "success": {},
+    "fail": {
+      "m.grow@allure": 0.2,
+      "m.motivation": -2
+    },
+    "always": {
+      "m.stamina": -5,
+      "co.balance": -30000
+    },
+    "hint": "체력 −5, 3만원 · 다음 주 개인 일정 제안 1건 / 실패 매력 성장 +0.2, 의욕 −2"
+  },
+  "slot_sign": {
+    "name": "팬사인회",
+    "slots": "2",
+    "best": "2",
+    "variant": false,
+    "arity": 0,
+    "limit": 1,
+    "skill": "route",
+    "success": {
+      "group.fandom": 1.3,
+      "all.grow@comm": 0.3,
+      "co.balance": 180000
+    },
+    "fail": {
+      "group.fandom": 0.3,
+      "all.mental": -2,
+      "co.balance": 50000
+    },
+    "always": {
+      "all.stamina": -9,
+      "co.balance": -50000
+    },
+    "hint": "체력 −9, 대관 5만원 · 팬덤 +1.3, 소통 성장 +0.3, 매출 18만원 / 실패 팬덤 +0.3, 멘탈 −2, 매출 5만원"
+  },
+  "slot_edit": {
+    "name": "자체 콘텐츠 편집",
+    "slots": "23",
+    "best": "2",
+    "variant": false,
+    "arity": 0,
+    "limit": 1,
+    "skill": "press",
+    "success": {
+      "group.fandom": 0.5,
+      "group.opinion": 0.4
+    },
+    "fail": {
+      "group.opinion": -0.4
+    },
+    "always": {},
+    "hint": "미공개 촬영분 1개 소비 · 팬덤 +0.5, 여론 +0.4 / 실패 여론 −0.4"
+  },
+  "slot_review": {
+    "name": "계약서 검토",
+    "slots": "2",
+    "best": "2",
+    "variant": true,
+    "arity": 0,
+    "limit": 1,
+    "skill": "-",
+    "success": {},
+    "fail": {},
+    "always": {
+      "co.balance": -30000
+    },
+    "hint": "검토비 3만원 · 다음 출연료 협상 실패 수입 10만→20만원"
+  },
+  "slot_snack": {
+    "name": "숙소 야식",
+    "slots": "3",
+    "best": "3",
+    "variant": false,
+    "arity": 0,
+    "limit": 1,
+    "skill": "-",
+    "success": {
+      "all.motivation": 2,
+      "all.mental": 1
+    },
+    "fail": {},
+    "always": {
+      "co.balance": -10000
+    },
+    "hint": "1만원 · 전원 의욕 +2, 멘탈 +1"
+  },
+  "slot_walk": {
+    "name": "둘만의 산책",
+    "slots": "3",
+    "best": "3",
+    "variant": true,
+    "arity": 1,
+    "limit": 1,
+    "skill": "-",
+    "success": {
+      "m.mental": 4,
+      "m.rapport": 1
+    },
+    "fail": {},
+    "always": {},
+    "hint": "해당 멤버와 매니저 한 칸 · 멘탈 +4, 신뢰 +1"
+  },
+  "slot_live": {
+    "name": "심야 라이브",
+    "slots": "3",
+    "best": "3",
+    "variant": true,
+    "arity": 1,
+    "limit": 1,
+    "skill": "press",
+    "success": {
+      "group.fandom": 1.5,
+      "m.grow@comm": 0.5
+    },
+    "fail": {
+      "group.opinion": -1.5,
+      "m.mental": -5
+    },
+    "always": {
+      "m.stamina": -9
+    },
+    "hint": "체력 −9, 다음 날 회복 −3 · 팬덤 +1.5, 소통 성장 +0.5 / 실패 여론 −1.5, 멘탈 −5"
+  },
+  "slot_extra": {
+    "name": "연장 연습",
+    "slots": "3",
+    "best": "3",
+    "variant": true,
+    "arity": 1,
+    "limit": 2,
+    "skill": "coach",
+    "success": {
+      "m.grow": 0.8
+    },
+    "fail": {
+      "m.grow": 0.3,
+      "m.motivation": -2
+    },
+    "always": {
+      "m.stamina": -10
+    },
+    "hint": "체력 −10, 다음 날 회복 −4 · 선택 능력 성장 +0.8 / 실패 성장 +0.3, 의욕 −2"
+  },
+  "slot_demo": {
+    "name": "데모 작곡",
+    "slots": "3",
+    "best": "3",
+    "variant": false,
+    "arity": 1,
+    "limit": 2,
+    "skill": "coach",
+    "success": {
+      "m.motivation": 2
+    },
+    "fail": {
+      "m.motivation": -1
+    },
+    "always": {
+      "m.stamina": -6
+    },
+    "hint": "체력 −6 · 데모 조각 +1, 의욕 +2 / 실패 의욕 −1"
+  },
+  "slot_film": {
+    "name": "숙소 영화 감상",
+    "slots": "3",
+    "best": "3",
+    "variant": false,
+    "arity": 0,
+    "limit": 1,
+    "skill": "-",
+    "success": {
+      "all.mental": 3
+    },
+    "fail": {},
+    "always": {
+      "co.balance": -5000
+    },
+    "hint": "5천원 · 전원 멘탈 +3"
+  },
+  "slot_talk": {
+    "name": "고민 들어주기",
+    "slots": "3",
+    "best": "3",
+    "variant": true,
+    "arity": 1,
+    "limit": 0,
+    "skill": "-",
+    "success": {
+      "m.mental": 6,
+      "m.guard": -1
+    },
+    "fail": {},
+    "always": {},
+    "hint": "매니저 동석 · 멘탈 +6, 경계 −1, 고민 단서 공개"
+  },
+  "slot_letter": {
+    "name": "팬레터 읽기",
+    "slots": "3",
+    "best": "3",
+    "variant": false,
+    "arity": 1,
+    "limit": 1,
+    "skill": "-",
+    "success": {
+      "m.motivation": 4,
+      "m.mental": 2
+    },
+    "fail": {},
+    "always": {},
+    "hint": "편지 1묶음 소비 · 의욕 +4, 멘탈 +2"
+  },
+  "slot_out": {
+    "name": "멤버끼리 외출",
+    "slots": "3",
+    "best": "3",
+    "variant": true,
+    "arity": 2,
+    "limit": 1,
+    "skill": "fixed",
+    "success": {
+      "m.mental": 4,
+      "pair.combi": 0.6
+    },
+    "fail": {
+      "m.mental": 1,
+      "group.opinion": -0.3
+    },
+    "always": {
+      "m.stamina": -2
+    },
+    "hint": "각 체력 −2 · 각 멘탈 +4, 두 사람 호흡 +0.6 / 실패 각 멘탈 +1, 여론 −0.3"
+  },
+  "slot_sleep": {
+    "name": "일찍 잠들기",
+    "slots": "3",
+    "best": "3",
+    "variant": true,
+    "arity": 1,
+    "limit": 2,
+    "skill": "-",
+    "success": {
+      "m.stamina": 16
+    },
+    "fail": {},
+    "always": {},
+    "hint": "그날 밤 해당 멤버 선택 대화 보류 · 체력 +16"
+  }
+}

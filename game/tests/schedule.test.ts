@@ -1,0 +1,128 @@
+import {expect,it} from 'vitest';
+import {act,newStoryGame,R} from '../src/game';
+import {ensureHand,fitsSpan} from '../src/core/hand';
+import {draft,launch} from '../src/core/studio';
+import {saveEdit,finishPersonalDay} from '../src/core/week-plan';
+import {serialize,deserialize} from '../src/core/save';
+import {board} from '../src/core/week-ac';
+import {individualWeek} from '../src/core/individual-week';
+import {advance,startRun,nightRecovery} from '../src/core/day';
+import {TEST_FIXTURE as F} from '../src/core/config';
+import {Rng} from '../src/core/rng';
+import {resolveTask,taskDef} from '../src/core/tasks';
+import {applyEvent} from '../src/core/events';
+import {allowed,blocked,bonus,schedule,periods,sleeping} from '../src/core/schedule';
+function setup(seed=3){
+  const s=newStoryGame(seed);
+  act.nameCompany(s,'일신기획');
+  act.prologue(s,'한결','f','nerve');
+  act.t4.done(s,true);act.t4.nameGroup(s,'테스트');act.t4.done(s,false);
+  s.day=7;s.hand=null;s.minute=R.dayStartMinute;s.phase='morning';ensureHand(s,R);
+  s.calendar??={comebacks:[],day0Weekday:0} as never;
+  s.firstWeek08??={personal:[]} as never;
+  return s;
+}
+it('58종의 이름, 추천 시각, 정상 및 실패 효과를 실제 엔진으로 처리',()=>{
+ const s=setup();expect(Object.keys(schedule)).toHaveLength(58);
+ for(const [id,c] of Object.entries(schedule)){
+   const def=taskDef(id)!;
+   expect(def.name,id).toBe(c.name);
+   expect(allowed(id,periods[Number(c.best)-1]!),id).toBe(true);
+   for(const grade of ['success','fail'] as const){
+    if(grade==='fail'&&def.nocheck)continue;
+    const st=structuredClone(s);
+    const o={uid:'test',task:id,approach:def.approaches[0]!.id,members:st.members.slice(0,def.arity).map(m=>m.id)};
+    const r=resolveTask(st,o,600,new Rng(42),R,grade);
+    expect(applyEvent(st,r.event,R).applied,id).toBe(true);
+    expect(applyEvent(st,r.event,R).applied,id).toBe(false);
+    expect(JSON.stringify(st.members)).not.toContain('NaN');
+   }
+ }
+});
+it('현재와 다음 날의 저녁 예약을 저장하고 분리해서 실행한다',()=>{
+ const s=setup(),w=draft(s,R);
+ const film={task:'slot_film',members:[],approach:'standard'};
+ expect(individualWeek(s,w,R,{}, {10:film,11:film}).error).toContain('주 1회');
+ const p=individualWeek(s,w,R,{}, {10:film,11:{...film,task:'slot_snack'}});
+ expect(p.error).toBe('');expect(board(s,p.next,R)[11]?.job?.task).toBe('slot_snack');
+ expect(saveEdit(s,w,p.next,R)).toBe('');
+ const a=deserialize(serialize(s));
+ expect(launch(a,draft(a,R),R)).toBe(true);expect(a.queue.map(j=>j.slot)).toEqual(periods);
+ const start=a.company.balance;
+ startRun(a);const result=advance(a,840,R);
+ expect(result.filter(r=>r.order.task==='slot_film')).toHaveLength(1);
+ expect(a.company.balance).toBe(start-5000);
+ expect(blocked(a,film)).toContain('횟수');
+ expect(allowed('slot_film','am')).toBe(false);
+});
+it('준비는 한 번만 적용하고 심야 회복 감소는 대상에게만 적용한다',()=>{
+ const s=setup(),m=s.members[0]!,rng=new Rng(4);
+ const o={uid:'a',members:[m.id],task:'slot_warm',approach:'standard'};
+ resolveTask(s,o,600,rng,R);
+ const vocal={...o,task:'train_solo',approach:'vocal'};
+ expect(bonus(s,vocal)).toBe(6);resolveTask(s,vocal,840,rng,R);expect(bonus(s,vocal)).toBe(0);
+ resolveTask(s,{...o,task:'slot_live'},1100,rng,R);
+ const other=s.members[1]!;m.state.stamina=other.state.stamina=40;
+ nightRecovery(s,R,F);expect(other.state.stamina-m.state.stamina).toBe(3);
+});
+it('주말 세 칸을 순서대로 한 번만 결산한다',()=>{
+  const s=setup();s.day=12;s.mode='active';s.hand=null;
+  const a=s.members[0]!.id;s.members[0]!.state.stamina=30;
+  const w=draft(s,R);w.weekendJobs=Object.fromEntries(['slot_hello','slot_meal','slot_film'].map((task,i)=>['5-'+periods[i],{task,approach:'standard',members:i===2?[]:[a]}]));
+  s.studio=w;
+  expect(finishPersonalDay(s,R,12)).toBe(true);
+  expect(s.schedule?.history.map(x=>x.task)).toEqual(['slot_hello','slot_meal','slot_film']);
+  expect(finishPersonalDay(s,R,12)).toBe(false);
+});
+it('장시간 일정 뒤에는 고정 일정과 중복 배치할 수 없다',()=>{
+ const s=setup();
+ s.hand!.slots={am:null,pm:{type:'practice'},eve:null};
+ expect(fitsSpan(s,'am','field_shoot',R)).toBe(false);
+ expect(fitsSpan(s,'am','care_leave',R)).toBe(false);
+ expect(fitsSpan(s,'eve','slot_live',R)).toBe(true);
+});
+it('조기 취침은 선택한 멤버의 그날 밤만 적용된다',()=>{
+ const s=setup(),id=s.members[0]!.id;
+ resolveTask(s,{task:'slot_sleep',approach:'standard',members:[id],uid:'sleep'},1100,new Rng(2),R);
+ s.phase='night';
+ expect(sleeping(s,id)).toBe(true);expect(sleeping(s,s.members[1]!.id)).toBe(false);
+ s.day++;expect(sleeping(s,id)).toBe(false);
+});
+it('100개 시드로 4주간 같은 낮 일정을 유지하고 저녁 효과를 비교한다',()=>{
+ const stats:number[][]=[[],[],[],[]],original:number[]=[],free:number[]=[];
+ for(let seed=1;seed<=100;seed++){
+   const initial=setup(seed);
+   const play=(eve:number)=>{
+    const s=structuredClone(initial),rng=new Rng(seed),extra=new Rng(seed+100);
+    const base=s.company.balance,fans=s.group.fandom;
+    const skill=()=>s.members.reduce((v,m)=>v+m.skills.vocal,0);
+    const start=skill();let tired=0;
+    for(let d=0;d<28;d++){
+      s.day=7+d;
+      const run=(task:string,k:number)=>{
+        const def=taskDef(task)!;
+        const order={uid:'b'+d+'-'+k,task,approach:def.approaches[0]!.id,members:def.arity?[s.members[d%s.members.length]!.id]:[]};
+        const r=resolveTask(s,order,540+k*240,k===2?extra:rng,R);
+        applyEvent(s,r.event,R);
+      };
+      if(d%7<5){
+        run('train_solo',0);run(d%2?'pr_fan':'ext_fee',1);
+        if(eve===1)run(['slot_film','slot_walk','slot_snack','slot_walk','slot_walk'][d%7]!,2);
+        if(eve===2)run(['slot_film','slot_demo','slot_snack','slot_walk','slot_demo'][d%7]!,2);
+        if(eve===3&&d%7===0)run('slot_walk',2);
+      }
+      tired+=s.members.filter(m=>m.state.stamina<28).length;
+      nightRecovery(s,R,F);
+    }
+    return [s.company.balance-base,skill()-start,s.group.fandom-fans,tired/(28*s.members.length)];
+   };
+   const a=play(0),b=play(1);
+   for(const [i,out] of [[2,original],[3,free]] as const)out.push(100*(play(i)[0]!-a[0]!)/Math.max(1,Math.abs(a[0]!)));
+   a.forEach((v,i)=>stats[i]!.push(i===3?(b[i]!-v)*100:100*(b[i]!-v)/Math.max(1,Math.abs(v))));
+ }
+ const medians=stats.map(x=>x.sort((a,b)=>a-b)[49]!);
+ console.log('original rotation / free cash %',original.sort((a,b)=>a-b)[49],free.sort((a,b)=>a-b)[49]);
+ console.log('100 seeds · 28 days · net cash %, vocal %, fandom %, fatigue pp',medians);
+ expect(medians.every(Number.isFinite)).toBe(true);
+ expect(Math.abs(medians[0]!)).toBeLessThanOrEqual(15);expect(medians[1]!).toBeLessThanOrEqual(15);expect(medians[2]!).toBeLessThanOrEqual(15);expect(medians[3]!).toBeLessThanOrEqual(5);
+},120000);

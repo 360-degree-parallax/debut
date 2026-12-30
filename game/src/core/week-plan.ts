@@ -7,7 +7,9 @@ import type { GameState } from './model';
 import { RULES, type Rules } from './config';
 import type { TaskResult } from './tasks';
 import { applyEvent, type Delta } from './events';
-import { XP_BASE } from './tasks';
+import {blocked,allowed} from './schedule';
+import {Rng} from './rng';
+import { resolveTask, taskDef, XP_BASE } from './tasks';
 import { firstWeekend } from './first-week08';
 import { skillLevel, SKILL_NAME } from './manager';
 import { bundle, sideUid, dayJobs, timetable, type Half } from './week-grid';
@@ -69,7 +71,7 @@ export function personalChoices(s:GameState,day:number,half:Half){
   const i=(weekday(day,s.calendar!)===5?0:2)+(half==='pm'?1:0);
   return [...choices[i]!,'휴식',...studies.map(x=>x.label)];
 }
-const halves: Half[] = ['am','pm'];
+const halves: Half[] = ['am','pm','eve'];
 const key = (day:number,h:Half) => day+'-'+h;
 const signature = (j:Job) => JSON.stringify([j.task,j.approach,[...j.members].sort(),j.card,j.alongside,j.watch,j.ending,j.individual]);
 const same = (a:Job[],b:Job[]) => a.map(signature).join('|')===b.map(signature).join('|');
@@ -78,6 +80,7 @@ function slots(w:StudioState,R:Rules) {
   for(let d=w.day-w.week*7;d<7;d++){
     for(const row of timetable(dayJobs(w,d),R)) (result[key(d,row.half)]??=[]).push(row.job);
   }
+  for(const [k,j] of Object.entries(w.weekendJobs??{}))result[k]=[j];
   for(const [slot,approach] of Object.entries(w.personal??{})){
     if(Number(slot[0])>=w.day%7)result[slot]=[{task:'personal',approach,members:[]}];
   }
@@ -96,7 +99,7 @@ export function confirmWeek(s:GameState,w:StudioState,R:Rules,opts:{daily?:boole
   if(!Object.keys(original).length)return false;
   const weekdaysOnly=true;
   next.plan={weekdaysOnly,original,edits:[],excluded:{},completed:[],...(opts.daily?{daily:true}:{})};
-  const count=10;
+  const count=10+Object.keys(original).filter(k=>k.endsWith('-eve')&&Number(k[0])<5).length;
   if(Object.keys(original).filter(k=>Number(k[0])<5).length===count)
     award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 '+count+'칸 사전 편성 · 동선 경험 획득');
   next.expectedGrowth=weekRanges(s,next,R);
@@ -258,14 +261,25 @@ export function finishPersonalDay(s:GameState,R:Rules,day:number){
     if(plan && plan.original[slot]?.[0]?.approach===choice&&!plan.edits.some(e=>e.slot===slot)&&!plan.completed.includes(slot))plan.completed.push(slot);
   }
   s.studio=w;
-  for(const h of halves)completeStudy(s,R,h);
+  for(const h of halves)if(h!=='eve')completeStudy(s,R,h);
+  // 주말 탐방과 별도로 예약한 활동은 고정 약속과 겹치지 않을 때 한 번씩 처리한다.
+  if(!firstWeekend(s))for(const half of halves){
+    const k=key(day%7,half),j=w.weekendJobs?.[k],uid='weekend-card:'+day+':'+half;
+    if(!j||w.personal?.[k]||s.processed.includes(uid)||!allowed(j.task,half)||blocked(s,j)||!taskDef(j.task)||
+       j.members.some(id=>!s.members.some(m=>m.id===id))||s.company.balance<jobCost(s,j,R))continue;
+    const rng=new Rng(s.rng);
+    const result=resolveTask(s,{...j,uid,slot:half},R.dayStartMinute+240*halves.indexOf(half),rng,R);s.rng=rng.state;
+    result.event.id=uid;
+    applyEvent(s,result.event,R);
+    (w.personal??={})[k]=result.def.name;
+  }
   s.phase='night';
   return true;
 }
 export function planScore(p:WeekPlan) {
   const weekdays=p.weekdaysOnly??Object.values(p.original).some(batch=>batch.some(j=>j.task==='personal'));
   const counted=(k:string)=>!weekdays||Number(k[0])<5;
-  const total=(weekdays?10:14)-Object.keys(p.excluded).filter(counted).length;
+  const total=(weekdays?10:14)+Object.keys(p.original).filter(k=>counted(k)&&k.endsWith('-eve')).length-Object.keys(p.excluded).filter(counted).length;
   const done=new Set([...p.completed,...(p.kept??[])].filter(k=>counted(k)&&!p.excluded[k])).size;
   return {total,done,ratio:total?done/total:0};
 }
@@ -273,8 +287,8 @@ export function settlePlan(s:GameState,R:Rules){
   const w=s.studio,p=w?.plan;
   if(!w||!p||p.closed||w.week!==Math.floor(s.day/7)||s.phase!=='night')return;
   const cfg=R.weekPlan;
-  if(w.started===s.day&&p.gains?.length&&halves.every(h=>p.completed.includes(key(s.day%7,h)))){
-    award(s,R,'practice:'+s.day,p.gains.map(d=>({...d,by:d.by*cfg.growth})),'오전·오후 원안 이행 · 연습 추가 성장');
+  if(w.started===s.day&&p.gains?.length&&halves.every(h=>h==="eve"&&!p.original[key(s.day%7,h)]||p.completed.includes(key(s.day%7,h)))){
+    award(s,R,'practice:'+s.day,p.gains.map(d=>({...d,by:d.by*cfg.growth})),'하루 원안 이행 · 연습 추가 성장');
     p.gains=[];
   }
   if(s.day%7!==6)return;

@@ -16,7 +16,7 @@ import {saveEdit} from './week-plan';
 import {pairKey} from './model';
 
 const U=DATA.ui;
-export interface FanMove{day:number;half?:'am'|'pm';next:StudioState;rows:{who:string;what:string}[];before:string;cost:number}
+export interface FanMove{day:number;half?:'am'|'pm'|'eve';next:StudioState;rows:{who:string;what:string}[];before:string;cost:number}
 export interface FanOffer{sig:string;week:number;pair:string;kind:'repeat'|'experiment';text:string;srcs:string[];front:FanMove|null;swap:FanMove|null;frontLabel:string}
 
 /** 밀어도 되는 칸: 비어 있거나 보통의 개인 연습만 있는 칸. 휴식 · 섭외 · 회사 · 방송 준비 · 둘이 연습은 그대로 */

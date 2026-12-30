@@ -1,3 +1,4 @@
+import {sleeping} from '../core/schedule';
 import {roomCasualOptions} from './link-reply';
 import {answerCasual} from '../core/link-casual';
 import {allows8} from '../core/free-eight';
@@ -495,7 +496,8 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
   const tc = s.chat?.call;
   const dayGo = !!goDay && s.phase === 'night' && !!tc && tc.status === 'done' && isTutCall(tc.script) && tc.member === room && !requiredWaiting && incs.length === 0 && !typing;
   // 「먼저 연락하기」 하나: 먼저 보내기(하루 횟수)와 일상 대화 시작(횟수 없음)을 눌러 연 시트에서 고름
-  const canSend = !!first && opts.length === 0 && incs.length === 0 && !talk;
+  const asleep=sleeping(s,room);
+  const canSend = !asleep && !!first && opts.length === 0 && incs.length === 0 && !talk;
   const canLife = !typing && !talk && canStartLinkLife(s, R, room);
   const sendable = isMember(s, room) && !closed && chatOpen(s, R);
   const sheetOn = firstOpen && (canSend || canLife);
@@ -543,7 +545,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
         <span class="lkx-tools">
           {album ? <button type="button" class="lkx-pill" onClick={closeAlbum}>대화로</button> : <>
             {photos > 0 && openAlbum && <button type="button" class="lkx-pill" data-lk-photos onClick={() => openAlbum()}><PixelIcon name="photo"/>사진 {photos}</button>}
-            {(sendable || canStartLinkLife(s, R, room)) && <button type="button" class="lkx-pill" data-lk-first disabled={!canSend && !canLife} onClick={() => setFirstOpen(true)}>먼저 연락하기{sendable && <> <b>{firstLeft(s, R)}번</b></>}</button>}
+            {(sendable || canStartLinkLife(s, R, room)) && <button type="button" class="lkx-pill" data-lk-first disabled={!canSend && !canLife} onClick={() => setFirstOpen(true)}>{asleep?'일찍 잠들었어요':'먼저 연락하기'}{!asleep && sendable && <> <b>{firstLeft(s, R)}번</b></>}</button>}
             {room === 'junk' && <button type="button" class="lkx-pill" data-lk-act="delete" onClick={() => { run((x) => act.chat.dismissJunk(x)); back(); }}>지우기</button>}
           </>}
         </span>

@@ -164,7 +164,7 @@ function Day({ s, info }: { s: GameState; info?: boolean }) {
 }
 
 interface Cell { time?: string; name: string; sub?: ComponentChildren; job?: Job }
-function Seq({ cell, side, onClick }: { cell: Cell; side: 'am' | 'pm'; onClick?: () => void }) {
+function Seq({ cell, side, onClick }: { cell: Cell; side: 'am' | 'pm' | 'eve'; onClick?: () => void }) {
   const body = <>{cell.time && <time>{cell.time}</time>}<b class={cell.name.length > 6 ? 'long' : ''}>{cell.name}</b>{cell.sub && <span>{cell.sub}</span>}</>;
   return onClick
     ? <button type="button" class={`sun-seq ${side}`} data-home-weekly={side === 'am' ? '' : undefined} data-slot={side} onClick={onClick}>{body}</button>
@@ -220,6 +220,7 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
       </svg>}
       <Seq side="am" cell={a} onClick={weekly} />
       <Seq side="pm" cell={p} onClick={weekly} />
+      {slots.some(x=>x.slot==='eve')&&<Seq side="eve" cell={cell(slots.find(x=>x.slot==='eve'),'eve')} onClick={weekly}/>}
       {line && <div class="sun-line">
         {half && <p class="sun-half" data-half-line role="status">{half}</p>}
         {items.length > 0 && <div class="sun-chips">

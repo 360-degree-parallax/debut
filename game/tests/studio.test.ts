@@ -43,7 +43,8 @@ it('잔액 하한·휴가·시간·중복을 확정 전에 검사한다',()=>{
  const lesson={task:'lesson_ext',approach:'vocal',members:['T20']};
  w.jobs=[lesson,lesson];expect(issue(s,w,R)).toContain('비용');
  w.jobs=[{task:'care_leave',approach:'short',members:['T01']},practice];expect(issue(s,w,R)).toContain('휴가');
- w.jobs=[practice,practice,talk];expect(issue(s,w,R)).toContain('오늘 안');
+ w.jobs=[practice,practice,talk];expect(issue(s,w,R)).toBe('');
+ w.jobs=[practice,practice,practice,talk];expect(issue(s,w,R)).toContain('오늘 안');
  w.jobs=[talk,talk,talk];expect(launch(s,w,R)).toBe(false);expect(s.queue).toHaveLength(0);
  for(const p of programsFor(s,R).filter(p=>p.cost))expect(p.cost).toBe(taskCost(p.task,R));
 });

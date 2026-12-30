@@ -1,3 +1,4 @@
+import {schedule} from './schedule';
 import {duoSig} from './duo-practice';
 import {offerCards} from './post';
 import {prepName,sameAir,type Air,type Prep} from './ending';
@@ -11,9 +12,10 @@ import {taskDef,approachOpen} from './tasks';
 import {isCare} from './care';
 import {weeklyPrograms,offerList,fanOffers,issue,firstJoint,dilemma,route,jobCost,type StudioState,type Job} from './studio';
 
-export const periods=Array.from({length:10},(_,key)=>{
- const day=key%5,half:Half=key<5?'am':'pm';
- return {key,day,half,label:'월화수목금'[day]+(key<5?' 오전':' 오후')};
+const usageKey=(task:string,who:string[])=>['slot_walk','slot_sleep'].includes(task)?task+who[0]:task;
+export const periods=Array.from({length:15},(_,key)=>{
+ const day=key%5,half:Half=key<5?'am':key<10?'pm':'eve';
+ return {key,day,half,label:'월화수목금'[day]+(key<5?' 오전':key<10?' 오후':' 저녁')};
 });
 export function board(s:GameState,w:StudioState,R:Rules){
  return periods.map(p=>{
@@ -22,16 +24,16 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
   const fixed=past||!!job?.company||!!job?.card&&s.post?.cases[job.card]?.status==='booked'||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
     !!w.pinned?.includes(day+'-'+half)||rows.length>1||
-    !!job&&(job.card?!blockOfferTask(R,job.task)&&!isCare(job.task):!job.ending&&!['free_time','practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out','care_leave','rel_mediate'].includes(job.task)||
+    !!job&&(job.card?!blockOfferTask(R,job.task)&&!isCare(job.task):!job.ending&&!job.task.startsWith('slot_')&&!['free_time','practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out','care_leave','rel_mediate'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
   return {...p,job,index:rows[0]?.index??-1,fixed,past};
  });
 }
 export const categories=['연습','콘텐츠','케어','매니저'] as const;
 export function category(j:Job){
- if(/^(train|lesson|practice|song)/.test(j.task))return 0;
- if(/^(care|rest|rel|sched_rest)/.test(j.task))return 2;
- return /^(field|fan|concert|variety|pr_fan|ad_small|overseas)/.test(j.task)?1:3;
+ if(/^(slot_warm|slot_sound|slot_extra|slot_demo|train|lesson|practice|song)/.test(j.task))return 0;
+ if(/^(slot_(meal|check|snack|walk|film|sleep|talk|out|letter)|care|rest|rel|sched_rest)/.test(j.task))return 2;
+ return /^(slot_(photo|hello|dance|listen|radio|sign|local|live|edit|audition)|field|fan|concert|variety|pr_fan|ad_small|overseas)/.test(j.task)?1:3;
 }
 export function scheduleName(j:Job){
  if(j.company)return j.company.label;
@@ -50,7 +52,9 @@ export function scheduleOptions(s:GameState,day:number,R:Rules):Job[]{
   if(p.task!=='train_solo')return [{task:p.task,approach:p.approach,members:[]} as Job];
   return taskDef(p.task)!.approaches.filter(a=>approachOpen(t,a,R)).map(a=>({task:p.task,approach:a.id,members:[]} as Job));
  });
- return [...standard,...weeklyPrograms(t,R).map(p=>({...p,members:[]})),
+ const offer=s.schedule?.stock.offer;
+ const audition:Job[]=offer&&t.day>offer-7&&t.day<=offer?s.members.filter(m=>s.schedule?.stock['audition'+m.id]===offer).map(m=>({task:'field_escort',approach:taskDef('field_escort')!.approaches[0]!.id,members:[m.id]})):[];
+ return [...standard,...audition,...weeklyPrograms(t,R).map(p=>({...p,members:[]})),
   ...(t.day===s.day?offerList(s,R).filter(o=>!offerCards(s).some(c=>c.uid===o.job.card)).map(o=>o.job):[]),...fanOffers(t,R).filter(o=>!o.block).map(o=>o.job)];
 }
 export function describe(s:GameState,j?:Job){
@@ -88,6 +92,11 @@ export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],j:Job|nu
  }
  const c=editCost(s,w,next,R);
  if(c.error)return fail(c.error);
+ const uses=new Map<string,number>();
+ for(const x of s.schedule?.history??[]){
+   if(Math.floor(x.day/7)!==w.week)continue;
+   const k=usageKey(x.task,x.who);uses.set(k,(uses.get(k)??0)+1);
+ }
  let cash=s.company.balance-c.fee;
  for(let day=s.day%7;day<5;day++){
   const t=project(s,day,R),jobs=dayJobs(next,day);
@@ -95,7 +104,12 @@ export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],j:Job|nu
    const problem=issue(t,{...next,day:t.day,jobs},R);
    if(problem)return fail('월화수목금'[day]+'요일 · '+problem);
   }
-  for(const j of jobs)cash-=jobCost(t,j,R);
+  for(const j of jobs){
+    const k=usageKey(j.task,j.members),limit=schedule[j.task]?.limit;
+    uses.set(k,(uses.get(k)??0)+1);
+    if(limit&&uses.get(k)!>limit)return fail(schedule[j.task]!.name+' · 주 '+limit+'회까지 가능해요.');
+    cash-=jobCost(t,j,R);
+  }
  }
  if(cash<s.company.balance&&cash<R.support.minBalance)return fail('남은 일정 비용이 부족해요.');
  return {next,edits,skipped,error:'',cost:c.text};

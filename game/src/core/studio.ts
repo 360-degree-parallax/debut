@@ -1,3 +1,4 @@
+import {additions,allowed,blocked,span} from './schedule';
 import {FREE,validPlan,freeChoices} from './free-time';
 import missions from '../../data/weekly-missions.json';
 import { note } from './story-mark';
@@ -60,10 +61,10 @@ export type StudioState = {
   /** 확정한 뒤 회사 일정이 들어와 빠진 일이 있음(company-slots.ts) */
   lost?:true;
   /** 오늘 아침의 추천 활동(today-swap.ts). 바꾼 뒤에도 되돌릴 수 있게 */
-  rec?: {day:number;acts:Partial<Record<'am'|'pm',string>>};
+  rec?: {day:number;acts:Partial<Record<'am'|'pm'|'eve',string>>};
   /** 평일 자동 진행 기록(마지막 한 번). 결과 창을 닫으면 seen */
   runLog?: import('./week-auto').RunLog;
-  afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
+  weekendJobs?:Record<string,Job>; evenings?:Record<number,Job>; afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
   selectedReply?:boolean|'special'; replyEnd?:number; actual?:Record<number,Job[]>;
   expectedGrowth?:Record<string,{low:number;high:number}>;
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
@@ -81,12 +82,12 @@ export const weekNo = (s:GameState) => Math.floor(s.day/7);
 export const studioDay = (s:GameState) => s.day % 7;
 export const available = (s:GameState,R:Rules) => s.opening?.flow==='fixed4' && handActive(s,R) &&
   s.day>=R.studio.firstDay && s.phase==='morning' && !s.queue.length && !!s.hand && s.hand.day===s.day &&
-  (!s.hand.slots.am && !s.hand.slots.pm || weekRuns(s) && [s.hand.slots.am,s.hand.slots.pm].every(x=>!x||x.type==='fixed')) && !s.running;
+  (!s.hand.slots.am && !s.hand.slots.pm && !s.hand.slots.eve || weekRuns(s) && [s.hand.slots.am,s.hand.slots.pm,s.hand.slots.eve].every(x=>!x||x.type==='fixed')) && !s.running;
 const group = (s:GameState) => s.members.map(m=>m.id);
-const all = [FREE,'field_shoot','practice_group','rest_dorm','rest_out','care_dinner','fan_meeting','variety_solo','concert_door','overseas_offer',FAN_TASK];
+const all = [FREE,'slot_fit','slot_check','slot_listen','slot_local','slot_sign','slot_snack','slot_film','field_shoot','practice_group','rest_dorm','rest_out','care_dinner','fan_meeting','variety_solo','concert_door','overseas_offer',FAN_TASK];
 export const participants = (s:GameState,j:Job) => all.includes(j.task)?group(s):j.members;
 export const elapsed = (jobs:Job[]) => jobs.reduce((n,j)=>n+taskMinutes(j),0);
-export const capacity = (s:GameState,R:Rules) => Math.max(0,Math.min(R.workdayMinutes,R.hand.slotMinutes.am+R.hand.slotMinutes.pm)-(s.minute-R.dayStartMinute));
+export const capacity = (s:GameState,R:Rules) => Math.max(0,Math.min(R.workdayMinutes,R.hand.slotMinutes.am+R.hand.slotMinutes.pm+R.hand.slotMinutes.eve)-(s.minute-R.dayStartMinute));
 import { prepCost } from './shoot-partner';
 export function jobCost(s:GameState,j:Job,R:Rules){
   const t=taskDef(j.task);
@@ -224,6 +225,8 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
     if(!booked||w.jobs[0]!==booked)w.jobs=[];
     w.jobs.push({...pm,half:'pm'});
   }
+  const eve=w.evenings?.[d];
+  if(eve&&!dilemma(s,w,R)&&!(d===3&&route(w)===0))w.jobs.push({...eve,half:'eve'});
   if(firstJoint(s,R))w.jobs=[];
   if(s.firstWeek08 && s.day<7){delete w.calendar[5];delete w.calendar[6];delete w.afternoons?.[5];delete w.afternoons?.[6];if(firstWeekend(s))w.jobs=[]}
   return fitDay(s,syncCompany(s,w,R),R);
@@ -327,7 +330,9 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   const taken=new Set<string>(),leave=jobs.filter(j=>j.task==='care_leave');
   let cash=s.company.balance;
   const free=programsFor(s,R).map(p=>p.task);
-  if((w.week>0||s.firstWeek08?.free)&&studioDay(s)<5&&!dilemma(s,w,R))free.push(FREE);
+  if((w.week>0||s.firstWeek08?.free)&&studioDay(s)<5&&!dilemma(s,w,R))free.push(FREE,...additions.map(x=>x.id));
+  const offer=s.schedule?.stock.offer;
+  if(offer&&s.day>offer-7&&s.day<=offer&&jobs.some(j=>j.task==='field_escort'&&s.schedule?.stock['audition'+j.members[0]]===offer))free.push('field_escort');
   // A+C: same duration, one explicit assignment per member and at most one manager.
   const basics=weeklyPrograms(s,R);
   // 데뷔 후에도 같은 주간표를 쓴다. 활동기와 공백기의 손패에는 개인 연습이 없다.
@@ -394,6 +399,17 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
       if(leave.some(l=>participants(s,j).includes(l.members[0]!)))return '휴가와 다른 일정이 겹쳐요. 참여 멤버를 바꿔 주세요.';
       continue;
     }
+    if(!j.ending&&(w.week>0||s.firstWeek08?.free)&&jobs.some(x=>x.half==='eve'||x.task.startsWith('slot_'))){
+      const row=times[i]!;
+      if(!allowed(j.task,row.half))return '이 시간에 배치할 수 없어요.';
+      if(j.half&&j.half!==row.half)return '앞 일정과 시간이 겹쳐요.';
+      const reason=blocked(s,j,jobs.slice(0,i));if(reason)return reason;
+      if(span(j.task)>1&&times[i+1]&&times[i+1]!.start<row.start+span(j.task)*240)return '연속된 빈칸이 필요해요.';
+      for(const m of s.members){
+        if(jobs.filter(x=>{const t=taskDef(x.task),a=t?.approaches.find(y=>y.id===x.approach);
+          return (!x.members.length||x.members.includes(m.id))&&(x.task==='slot_live'||(t?.success['m.stamina']??t?.success['all.stamina']??a?.always?.['m.stamina']??a?.always?.['all.stamina']??0)<=-10)}).length>2)return m.name+' · 고강도 활동은 하루 두 번까지예요.';
+      }
+    }
     const problem=prepBlock(s,j);
     if(problem)return problem;
     const t=taskDef(j.task),a=t&&approachOf(t,j.approach);
@@ -408,7 +424,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
     if(dilemma(s,w,R)&&c!==1&&i>0&&participants(s,j).includes('T01'))return '승재는 녹화 중이에요.';
     if(dilemma(s,w,R)&&c===1&&j.task==='field_escort'&&j.members.includes('T01'))return '오늘 승재의 녹화는 거절했어요.';
     if(leave.some(l=>l!==j&&participants(s,j).includes(l.members[0]!)))return '휴가와 다른 일정이 겹쳐요. 참여 멤버를 바꿔 주세요.';
-    if(jobs.filter(x=>x.task===j.task).length>R.studio.repeatLimit)return '오늘은 같은 업무를 더 추가할 수 없어요.';
+    if(j.task!==FREE&&jobs.filter(x=>x.task===j.task).length>R.studio.repeatLimit)return '오늘은 같은 업무를 더 추가할 수 없어요.';
     if(j.task===FAN_TASK&&jobs.filter(x=>x.task===FAN_TASK).length>1)return '팬 행사는 하루에 하나만 열 수 있어요.';
     const cost=jobCost(s,j,R);
     cash-=cost;
@@ -475,7 +491,7 @@ export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
   }
   if(accept){
     const start=endOfDay(s,R)-R.dayStartMinute,j=c.job;
-    const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
+    const slot:'am'|'pm'|'eve'=start<R.hand.slotMinutes.am?'am':start<R.hand.slotMinutes.am+R.hand.slotMinutes.pm?'pm':'eve';
     const used=[s.running.order,...s.queue].some(q=>q.slot===slot);
     const uid='extra-'+s.day;
     s.queue.push({...j,uid,...(used?{}:{slot})});
@@ -512,8 +528,8 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
     if(j.duoSync)order.duoSync=duoOrder(s,j);
     if(j.share)order.share=j.share;
     if(order.alongside)order.alongside=order.alongside.map(x=>x.duoSync?{...x,duoSync:duoOrder(s,x)}:x);
-    if(j.half==='pm')starts[order.uid]=(pm?R.dayStartMinute:s.minute)+start;
-    const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
+    if(j.half==='pm'||j.half==='eve')starts[order.uid]=(pm?R.dayStartMinute:s.minute)+start;
+    const slot:'am'|'pm'|'eve'=start<R.hand.slotMinutes.am?'am':start<R.hand.slotMinutes.am+R.hand.slotMinutes.pm?'pm':'eve';
     if(!used.has(slot)){order.slot=slot;used.add(slot)}
     if(j.card)order.card=j.card;
     if(j.ending)order.ending={...j.ending};

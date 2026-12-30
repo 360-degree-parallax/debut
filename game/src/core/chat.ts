@@ -1,3 +1,4 @@
+import {sleeping} from './schedule';
 import {policyFor,policyName} from './recovery';
 import {pulseCasual} from './link-casual';
 import { dailyChoices, dailyKey, dailyText, dailyReplies, settleDaily, beginDaily, finishDaily } from './link-daily';
@@ -1105,6 +1106,7 @@ export function firstText(st: GameState, to: string, kind: string, source = cont
 
 /** 매니저가 먼저 보냄. kind = hi(안부) · praise(칭찬) · yesterday(어제 일) · plan(일정 알림) · call(전화 걸기). */
 export function sendFirst(st: GameState, to: string, kind: string, R: Rules): ChatThread | null {
+  if(sleeping(st,to))return null;
   if (!chatOpen(st, R)) return null;
   const ch = ensureChat(st);
   if (ch.day !== st.day) withRng(st, (rng) => newDay(st, ch, rng, R));

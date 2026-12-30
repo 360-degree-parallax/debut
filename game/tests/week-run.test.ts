@@ -70,8 +70,9 @@ for(const yes of [true,false])it('A2 08:30 정지, 저장과 이중 탭, 종료 
   expect(s.phase).toBe('night');
   expect(s.minute).toBe(yes?1080:840);
 });
-it('일반 편성은 계속 8시간, 휴가 충돌은 저장 전 차단',()=>{
+it('일반 편성은 최대 12시간, 휴가 충돌은 저장 전 차단',()=>{
   const s=setup(),w=draft(s,R);
-  expect(issue(s,{...w,jobs:[routine(),solo('T02'),routine()]},R)).toContain('오늘 안에');
+  expect(issue(s,{...w,jobs:[routine(),solo('T02'),routine()]},R)).toBe('');
+  expect(issue(s,{...w,jobs:[routine(),solo('T02'),routine(),routine()]},R)).toContain('오늘 안에');
   expect(issue(s,{...w,jobs:[routine(),{task:'care_leave',approach:'short',members:['T02']} ]},R)).toContain('휴가');
 });

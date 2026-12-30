@@ -114,3 +114,9 @@ html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--g
   .wrap.app .sun .arc-go.sun-go.is-long{max-width:25%;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.wrap.app .sun *{animation:none!important;transition:none!important}}
+
+.wrap.app .sun.sun-home:has(.sun-seq.eve) .sun-seq{top:46%;max-width:20%;overflow:hidden}
+.wrap.app .sun.sun-home:has(.sun-seq.eve) .sun-seq.am{left:29%}
+.wrap.app .sun.sun-home:has(.sun-seq.eve) .sun-seq.pm{left:51%}
+.wrap.app .sun.sun-home .sun-seq.eve{left:73%}
+.wrap.app .sun.sun-home:has(.sun-seq.eve) .sun-seq b{font-size:clamp(13px,1.8vw,27px);white-space:normal;word-break:keep-all}

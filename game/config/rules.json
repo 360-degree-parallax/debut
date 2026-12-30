@@ -931,7 +931,8 @@
     "slotMinutes": {
       "value": {
         "am": 240,
-        "pm": 240
+        "pm": 240,
+        "eve": 240
       },
       "status": "가안",
       "source": "08-spec/systems/con-05-task-cards.md §5 — 카드 한 장 = 그 칸 시간(오전 4시간 · 오후 4시간)"

@@ -4,7 +4,7 @@ import type {Rules} from './config';
 import type {Job,StudioState} from './studio';
 import {taskDef,taskMinutes} from './tasks';
 
-export type Half='am'|'pm';
+export type Half='am'|'pm'|'eve';
 export const sideUid=(uid:string,index:number)=>uid+"-"+index;
 export function bundle(j:Job):Job[]{
   return [j,...(j.alongside??[]).map(x=>({...x,watch:j.watch,concurrent:true}))];
@@ -12,9 +12,9 @@ export function bundle(j:Job):Job[]{
 export function timetable(jobs:Job[],R:Rules){
   let end=0;
   return jobs.map((job,index)=>{
-    const start=job.half==='pm'?Math.max(end,R.hand.slotMinutes.am):end;
+    const start=Math.max(end,job.half==='eve'?R.hand.slotMinutes.am+R.hand.slotMinutes.pm:job.half==='pm'?R.hand.slotMinutes.am:0);
     end=start+taskMinutes(job);
-    const half:Half=start<R.hand.slotMinutes.am?'am':'pm';
+    const half:Half=start<R.hand.slotMinutes.am?'am':start<R.hand.slotMinutes.am+R.hand.slotMinutes.pm?'pm':'eve';
     return {job,index,start,end,half};
   });
 }
@@ -32,18 +32,18 @@ export function morningFirst(jobs:Job[],R:Rules,limit:number):Job[]|null{
 }
 export function dayJobs(w:StudioState,d:number){
   if(w.day===w.week*7+d)return w.jobs;
-  const am=w.calendar[d],pm=w.afternoons?.[d];
-  return [...(am?[am]:[]),...(pm?[{...pm,half:'pm' as const}]:[])];
+  const am=w.calendar[d],pm=w.afternoons?.[d],eve=w.evenings?.[d];
+  return [...(am?[am]:[]),...(pm?[{...pm,half:'pm' as const}]:[]),...(eve?[{...eve,half:'eve' as const}]:[])];
 }
 export function replaceJob(w:StudioState,d:number,half:Half,index:number,job:Job|null,R:Rules){
   const next=structuredClone(w);
   if(w.day===w.week*7+d){
-    const pos=index>=0?index:half==='pm'?w.jobs.length:0;
+    const pos=index>=0?index:half==='eve'?w.jobs.length:half==='pm'?w.jobs.filter(j=>j.half!=='eve').length:0;
     // 오전 업무를 줄이거나 삭제해도 오후에 넣은 업무는 오후에 남긴다.
     next.jobs=timetable(w.jobs,R).map(row=>({...row.job,half:row.half}));
     next.jobs.splice(pos,index>=0?1:0,...(job?[{...job,half}]:[]));
   }else{
-    const target=half==='am'?next.calendar:(next.afternoons??={});
+    const target=half==='am'?next.calendar:half==='eve'?(next.evenings??={}):(next.afternoons??={});
     if(job)target[d]={...job,half};else delete target[d];
   }
   return next;

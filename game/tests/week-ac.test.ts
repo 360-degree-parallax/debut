@@ -29,7 +29,7 @@ it('일괄 변경은 고정과 주말을 보존하고 취소 전에는 원본 �
  expect(a.edits).toHaveLength(2);
  expect(a.skipped).toHaveLength(1);
  expect(w.afternoons?.[4]).toBeUndefined();
- expect(board(s,a.next,R)).toHaveLength(10);
+ expect(board(s,a.next,R)).toHaveLength(15);
  expect(saveEdit(s,w,a.next,R)).toBe('');
  expect(confirmWeek(s,s.studio!,R)).toBe(true);
  expect(deserialize(serialize(s)).studio?.afternoons?.[4]?.watch).toBe(true);

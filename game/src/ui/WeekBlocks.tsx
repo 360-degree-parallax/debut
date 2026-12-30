@@ -175,7 +175,7 @@ export function WeekBlocks(p:WeekBlocksProps){
       {alert?<p class="wkd-note wb-error" role="alert">{alert}</p>:w.left?.length?<p class="wkd-note" role="status">{w.left.join(' ')}</p>:null}
       <span class="wkd-space"/>
       {!locked&&!readOnly&&!p.sealed&&(w.week>0||s.firstWeek08?.free)&&<>
-        <button class="wb-event" onClick={()=>openIndividual(true)}>개별 편성</button>
+        <button class="wb-event" onClick={()=>openIndividual(true)}>세 칸 · 개별 편성</button>
       </>}
       {incidents.length>0&&<>
         <button class="wb-event" onClick={e=>(e.currentTarget.nextElementSibling as HTMLDialogElement).showModal()}>⚡ 돌발 {incidents.length}</button>

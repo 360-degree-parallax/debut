@@ -14,7 +14,7 @@ import {timetable,type Half} from './week-grid';
 import morning from '../../data/morning.json';
 
 export type CompanyTag={time:string;label:string};
-const HALVES:Half[]=['am','pm'];
+const HALVES:Half[]=['am','pm','eve'];
 type Slots=Partial<Record<Half,Job>>;
 
 /** plan-tools.ts project가 앞날 복사본에 붙이는 표시(저장되지 않음) */
@@ -50,7 +50,7 @@ export function companySlots(s:GameState,d:number,R:Rules):Slots{
   return out;
 }
 const sameCompany=(a?:Job,b?:Job)=>!a&&!b||!!a&&!!b&&a.task===b.task&&a.approach===b.approach&&a.members.join()===b.members.join()&&a.company?.label===b.company?.label&&a.company?.time===b.company?.time;
-export const companyIn=(jobs:Job[],half:Half)=>jobs.find(j=>j.company&&(j.half==='pm'?'pm':'am')===half);
+export const companyIn=(jobs:Job[],half:Half)=>jobs.find(j=>j.company&&(j.half??'am')===half);
 /** 이 하루 일정이 회사 일정을 그대로 담고 있는가 */
 export const companyKept=(jobs:Job[],slots:Slots)=>HALVES.every(h=>sameCompany(companyIn(jobs,h),slots[h]))&&jobs.filter(j=>j.company).length===HALVES.filter(h=>slots[h]).length;
 
@@ -67,7 +67,7 @@ export function fitCompany(s:GameState,jobs:Job[],slots:Slots,R:Rules,fill:boole
   for(const h of HALVES){
     if(slots[h]){out.push(slots[h]!);continue}
     const mine=own.filter(r=>r.half===h).map(r=>({...r.job,half:h}));
-    const spare=!mine.length&&fill&&jobs.length&&!own.some(r=>r.half==='am'&&r.end>am)?solo(s,R):undefined;
+    const spare=h!=='eve'&&!mine.length&&fill&&jobs.length&&!own.some(r=>r.half==='am'&&r.end>am)?solo(s,R):undefined;
     out.push(...mine,...(spare?[{...spare,half:h}]:[]));
   }
   return out;
@@ -80,15 +80,15 @@ export function syncCompany(s:GameState,w:StudioState,R:Rules):StudioState{
   if(!weekRuns(s))return w;
   for(let d=s.day%7;d<5;d++){
     const slots=companySlots(s,d,R),today=w.day===w.week*7+d;
-    const pm=w.afternoons?.[d];
-    const jobs=today?w.jobs:[...(w.calendar[d]?[w.calendar[d]!]:[]),...(pm?[{...pm,half:'pm' as const}]:[])];
+    const pm=w.afternoons?.[d],eve=w.evenings?.[d];
+    const jobs=today?w.jobs:[...(w.calendar[d]?[w.calendar[d]!]:[]),...(pm?[{...pm,half:'pm' as const}]:[]),...(eve?[{...eve,half:'eve' as const}]:[])];
     if(companyKept(jobs,slots))continue;
     const next=fitCompany(s,jobs,slots,R,!!w.plan);
     // 확정한 뒤 들어온 일정이면 목표를 다시 살펴볼 표시를 남긴다(evening.ts heal)
     if(w.plan?.daily&&Object.keys(slots).length)w.lost=true;
     if(today)w.jobs=next;
     else for(const h of HALVES){
-      const x=next.find(j=>(j.half==='pm'?'pm':'am')===h),map=h==='am'?w.calendar:(w.afternoons??={});
+      const x=next.find(j=>(j.half??'am')===h),map=h==='am'?w.calendar:h==='eve'?(w.evenings??={}):(w.afternoons??={});
       if(x)map[d]=x;else delete map[d];
     }
     if(w.plan)for(const h of HALVES){

@@ -288,7 +288,7 @@ export function nightRecovery(st: GameState, R: Rules, F: Pick<Fixture,'dailyRec
   // 회복: 체력은 하루 단위로 크게, 멘탈 · 의욕은 기준값 쪽으로 천천히(§8-1 속도 차이). 100에 붙지 않게
   // PR #237: 공백기도 하루 모드로 돌므로 밤 회복은 늘 같음
   for (const m of st.members) {
-    m.state.stamina = clamp(m.state.stamina + F.dailyRecovery.stamina);
+    m.state.stamina = clamp(m.state.stamina + Math.max(0,F.dailyRecovery.stamina-(st.schedule?.day===st.day?st.schedule.fatigue[m.id]??0:0)));
     m.state.mental = clamp(m.state.mental + F.dailyRecovery.mental);
     for (const k of ['mental', 'motivation'] as const) {
       const d = R.stateDrift[k];

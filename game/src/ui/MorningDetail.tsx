@@ -45,7 +45,7 @@ type Run=(f:(x:GameState)=>void)=>void;
 type Set=(f:(x:GameState)=>string)=>void;
 const T=UI.morning,FRI=HOME.friday;
 /** 연습 칸의 방: 오전은 연습실, 오후는 작은 연습실. 둘이 부르는 짝은 녹음실 */
-const ROOM={am:'scene/portrait/practice-room.webp',pm:'scene/portrait/practice-small.webp',sing:'scene/portrait/recording-booth.webp'} as const;
+const ROOM={eve:'scene/portrait/practice-small.webp',am:'scene/portrait/practice-room.webp',pm:'scene/portrait/practice-small.webp',sing:'scene/portrait/recording-booth.webp'} as const;
 const roomOf=(h:HalfCards|undefined,c?:PhotoCard):string=>{
   const d=h?.detail,j=d?.job;
   if(!h||!j||h.place!=='practice'||h.kind==='none'||d.kind==='content')return placeArt(j?.task,j?.approach).img;
@@ -101,7 +101,7 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
       <Strip s={s}/>
       <div class="md-top"><ReadyBadge s={s}/>{chips.map(c=><button key={c.key} type="button" class="md-chip" data-chip={c.kind} onClick={c.open}><span>{c.short}</span></button>)}<MenuButton s={s}/></div>
       {(error||line)&&<p class="md-line" role={error?'alert':undefined} data-promise={!error&&promise?'':undefined} data-note={!error&&!promise&&!invite&&note?'':undefined} data-promise-miss={away&&!error?'':undefined}>{error||line}</p>}
-      {shown.map(h=><HalfView key={h.half} s={s} h={h} at={whole?L.day:L[h.half]} L={L} time={clock(h.half)} pick={picks[h.half]} vow={vow} change={!!promise?.change}
+      {shown.map(h=><HalfView key={h.half} s={s} h={h} at={whole?L.day:L[h.half==='eve'?'pm':h.half]} L={L} time={clock(h.half)} pick={picks[h.half]} vow={vow} change={!!promise?.change}
         choose={id=>set(x=>setPick(x,R,h.half,id))} set={set} swap={()=>setSwap(h.half)}/>)}
       <Stamina s={s} L={L} key={'stamina'+L.w+':'+s.day}/>
       {invite?<button type="button" class="md-go is-invite" data-morning-invite onClick={()=>requestLinkRoom(INVITE_ROOM)}>{FRI.go}</button>
@@ -150,15 +150,15 @@ function HalfView({s,h,at,L,time,pick,vow,change,choose,set,swap}:{s:GameState;h
   const bubble=me&&(vowed&&change?undefined:now?.say?.text),left=!!me&&cards.length>1&&on===cards.length-1&&!ways;
   const note=L.bubble(at,boxes,on,left);
   return <div class={'md-half is-'+h.half} data-half={h.half} data-kind={h.detail.kind}>
-    <div role={h.kind==='pick'?'radiogroup':undefined} aria-label={`${T.half[h.half]} ${h.name}`}>
+    <div role={h.kind==='pick'?'radiogroup':undefined} aria-label={`${({ ...T.half,eve:'저녁' })[h.half]} ${h.name}`}>
       {cards.map((c,i)=><Card key={c.id} s={s} c={c} b={boxes[i]!} L={L} on={i===on} kind={rest?'rest':h.kind} art={roomOf(h,c)} vowed={!!vow&&c.id===vow.join('|')} choose={()=>{if(i!==on)choose(c.id)}}/>)}
     </div>
     {bubble&&<p class={'md-bub '+(left?'er':'el')} data-say={now!.say!.who} style={note}>{bubble}</p>}
     {vowed&&change&&<button type="button" class="md-bub md-change" data-promise-change style={note} onClick={()=>set(x=>setPair(x,R,now!.who as [string,string],'vocal'))}>{SEEN.promise.change}</button>}
     {ways&&<div class="md-way" role="radiogroup" aria-label={P.label} style={L.extra(at,boxes)}>{(['own','check'] as const).map(k=>
       <button key={k} type="button" role="radio" aria-checked={own!.how===k} data-pair-way={k} aria-label={k==='own'?P.own:P.check+' · '+own!.memo} onClick={()=>{if(own!.how!==k)set(x=>setPairWay(x,R,k))}}>{k==='own'?P.own:own!.how==='check'?own!.memo:P.check}</button>)}</div>}
-    {fixed||!h.name?<p class="md-act" style={{left:at.x+'px'}}><time>{T.half[h.half]} {time}</time><b>{h.name||T.none}</b></p>
-      :<button type="button" class="md-act" data-swap-open={h.half} aria-haspopup="dialog" aria-label={`${T.half[h.half]} ${h.name} ${THEME_TEXT.swap}`} style={{left:at.x+'px'}} onClick={swap}><time>{T.half[h.half]} {time}</time><b>{h.name}<i aria-hidden="true"/></b></button>}
+    {fixed||!h.name?<p class="md-act" style={{left:at.x+'px'}}><time>{({ ...T.half,eve:'저녁' })[h.half]} {time}</time><b>{h.name||T.none}</b></p>
+      :<button type="button" class="md-act" data-swap-open={h.half} aria-haspopup="dialog" aria-label={`${({ ...T.half,eve:'저녁' })[h.half]} ${h.name} ${THEME_TEXT.swap}`} style={{left:at.x+'px'}} onClick={swap}><time>{({ ...T.half,eve:'저녁' })[h.half]} {time}</time><b>{h.name}<i aria-hidden="true"/></b></button>}
   </div>;
 }
 
@@ -215,8 +215,8 @@ function Chips({label,now,pick}:{label:string;now?:Focus;pick:(f:Focus)=>void}){
 function FocusSheet({s,d,half,set,close}:{s:GameState;d?:HalfDetail;half:Half;set:Set;close:()=>void}){
   if(!d)return null;
   const rows=d.kind==='duo'?dayCards(s,draft(s,R),R).find(h=>h.half===half)?.cards.map(c=>({ids:c.who,focus:c.focus}))??[]:(d.kind==='lesson'?s.members.filter(m=>m.id===d.lead):s.members).map(m=>({ids:[m.id],focus:d.foci[m.id]}));
-  return <Sheet class="sun-sheet md-sheet" label={`${T.half[half]} ${T.focus}`} onDismiss={close}>
-    <header><b>{T.half[half]} {T.focus}</b>{d.kind==='solo'&&<button type="button" onClick={()=>set(x=>setSolo(x,R,half,null))}>{T.reset}</button>}<button type="button" data-close onClick={close}>{T.close}</button></header>
+  return <Sheet class="sun-sheet md-sheet" label={`${({ ...T.half,eve:'저녁' })[half]} ${T.focus}`} onDismiss={close}>
+    <header><b>{({ ...T.half,eve:'저녁' })[half]} {T.focus}</b>{d.kind==='solo'&&<button type="button" onClick={()=>set(x=>setSolo(x,R,half,null))}>{T.reset}</button>}<button type="button" data-close onClick={close}>{T.close}</button></header>
     <div class="md-four">{rows.map(r=><section key={r.ids.join()} data-focus-of={r.ids.join('|')} aria-label={r.ids.map(id=>given(s,id)).join(' · ')}>
       <p>{r.ids.map(id=><Face key={id} id={id}/>)}<b>{r.ids.map(id=>given(s,id)).join(' · ')}</b></p>
       <Chips label={`${r.ids.map(id=>given(s,id)).join(' · ')} ${T.focus}`} now={r.focus} pick={f=>set(x=>d.kind==='duo'?setPair(x,R,r.ids as [string,string],f):d.kind==='lesson'?setLesson(x,R,half,f):setSolo(x,R,half,d.lead??null,{...d.foci,[r.ids[0]!]:f}))}/>

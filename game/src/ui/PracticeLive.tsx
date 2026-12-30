@@ -128,7 +128,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   const rows: { key: string; at: number; body: ComponentChildren; cls: string }[] = [];
   parts.forEach((p, i) => {
     const own = list.filter((b) => b.part === i), start = own[0]!.at, done = own.find((b) => b.done)!.at;
-    rows.push({ key: i + 'head', at: start, cls: 'head', body: <p><time>{TEXT.half[p.half]}</time>{p.title}</p> });
+    rows.push({ key: i + 'head', at: start, cls: 'head', body: <p><time>{p.half==='eve'?'저녁':TEXT.half[p.half]}</time>{p.title}</p> });
     let when=start+300;
     p.notes.forEach((n,k)=>{
       rows.push({key:i+'note'+k,at:when,cls:n.id?'say':'tell',body:<>

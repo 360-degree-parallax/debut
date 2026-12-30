@@ -1,3 +1,4 @@
+import {schedule,allowed,additions} from '../core/schedule';
 import {EndingPlan} from './EndingPlan';
 import {targets} from '../core/ending';
 import {category,categories as cats,describe,scheduleOptions} from '../core/week-ac';
@@ -35,8 +36,8 @@ import {backdropOf,durationText,effectLines,settleView} from '../core/offer-card
 import {FaceCrop} from './DayParts';
 import {Thumb,LossBox,artOf} from './StudioWeek';
 
-const halves=['am','pm'] as const;
-const labels={am:'오전',pm:'오후'};
+const halves=['am','pm','eve'] as const;
+const labels={am:'오전',pm:'오후',eve:'저녁'};
 type Pick={day:number;half:Half;index:number};
 export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit,onPick,run}:{onPick?:(id:string)=>void;run:(f:(x:GameState)=>void)=>void;initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
   const today=studioDay(s);
@@ -105,7 +106,7 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
   const abs=w.week*7+day;
   // 미래 날짜는 검증용 상태에만 적용하고 오늘의 제안은 옮기지 않는다.
   const target=future?{...s,day:abs,minute:R.dayStartMinute,hand:s.hand?{...s.hand,day:abs,cards:[]}:null}:s;
-  const options=scheduleOptions(s,day,R).filter(j=>!j.card||!s.firstWeek08||s.firstWeek08.free||s.day!==1||j.task!=='train_team4');
+  const options=[...scheduleOptions(s,day,R),...((w.week>0||s.firstWeek08?.free)?additions.map((x):Job=>({task:x.id,approach:x.approaches[0]!.id,members:[]})):[])].filter(j=>allowed(j.task,half)).filter(j=>!j.card||!s.firstWeek08||s.firstWeek08.free||s.day!==1||j.task!=='train_team4');
   if(!future&&(pm||s.day===2&&s.firstWeek08?.day3==='plan'&&half==='pm')&&!options.some(j=>j.task==='co_report'))options.push({task:'co_report',approach:'plain',members:[]});
   const guiding=guided&&!future;
   const groupOf=(j:Job)=>j.task==='lesson_ext'?2:j.task==='train_solo'||taskDef(j.task)?.arity===1?0:1;
@@ -126,7 +127,7 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
    {cat===0&&<div class="wg-tabs">{groups.map((c,i)=><button disabled={!counts[i]} aria-pressed={group===i} onClick={()=>{sub(i);select(null)}}>{c} {counts[i]!+(i===0&&solo?taskDef('train_solo')!.approaches.filter(a=>!approachOpen(target,a,R)).length:0)}</button>)}</div>}
   </div>;
   const joint=guiding&&job?{...guide,approach:job.approach}:null;
-  const candidate=joint?(old?{...w,jobs:w.jobs.map((j,i)=>i===index?{...j,approach:joint.approach}:j)}:placeJoint(s,w,joint,half)):replaceJob(w,day,half,index,job,R);
+  const candidate=joint?(old?{...w,jobs:w.jobs.map((j,i)=>i===index?{...j,approach:joint.approach}:j)}:placeJoint(s,w,joint,half==='am'?'am':'pm')):replaceJob(w,day,half,index,job,R);
   const jobs=dayJobs(candidate,day);
   const preview={...candidate,day:target.day,jobs};
   const cost=editCost(s,w,candidate,R);
@@ -177,7 +178,7 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
        <div class="wk-fallback-cards">{cards}{!list.length&&<p>현재 배치할 수 있는 일정이 없어요.</p>}</div>}
       {focused&&other.length>0&&<details class="wk-more-cards"><summary>다른 카드 {other.length}개</summary>{cards}</details>}
       {job&&def&&!focused&&<div class="wk-selected-context">
-       <small>{title(job)} · {durationText(taskMinutes(job))}</small>
+       <small>{schedule[job.task]?.hint}</small><small>{title(job)} · {durationText(taskMinutes(job))}</small>
        {!future&&fixedAM&&<small>트레이너가 순서를 짚는다</small>}
        {(future||!fixedAM)&&!basicOnly&&def.approaches.length>1&&job.task!=='train_solo'&&<div class="wg-tabs wk-approach">{def.approaches.map(a=><button disabled={!approachOpen(target,a,R)} aria-pressed={job.approach===a.id} onClick={()=>select({...job,approach:a.id})}>{a.label}</button>)}</div>}
        <small>{settleView(s,job,R).line.text}</small>

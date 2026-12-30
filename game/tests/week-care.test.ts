@@ -165,7 +165,7 @@ describe('하루 · 오전 · 오후 · 비우기',()=>{
     w.calendar[2]=solo(s.members[0]!.id);
     w.afternoons={...(w.afternoons??{}),2:{task:'co_report',approach:'plain',members:[]}};
     expect(blockView(s,w,R,2).mixed).toBe(true);
-    expect(halfViews(s,w,R,2)[1]!.name).toBe('보고서 작성');
+    expect(halfViews(s,w,R,2)[1]!.name).toBe('회사 보고서 작성');
   });
   it('집중 레슨은 받을 멤버를 고른다. 고르지 않으면 전과 같은 순서',()=>{
     const s=setup();

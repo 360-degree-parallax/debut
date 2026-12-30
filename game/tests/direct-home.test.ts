@@ -41,7 +41,7 @@ describe('첫날부터 본편',()=>{
   expect([pulseLock(s),postLock(s)]).toEqual([null,null]);
   expect(featureOpen(s,'link',R)).toBe(true);
   const cells=board(s,draft(s,R),R);
-  expect(cells.filter(c=>!c.fixed)).toHaveLength(10);
+  expect(cells.filter(c=>!c.fixed)).toHaveLength(15);
   const saved=serialize(s);
   expect(serialize(enterMain(deserialize(saved)))).toBe(saved);
  });

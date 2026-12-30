@@ -300,7 +300,7 @@ export interface NotebookRules {
 
 /** 하루 업무 카드(DEC-078). 엔진은 hand.ts. */
 export interface HandRules {
-  slotMinutes: { am: number; pm: number };
+  slotMinutes: { am: number; pm: number; eve:number };
   draw: { perDay: number; firstDay: number; max: number };
   expireDays: { grow: number; chance: number };
   urgentMargin: Record<string, number>;

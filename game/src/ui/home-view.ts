@@ -50,7 +50,7 @@ export function resView(s: GameState, R: Rules): ResView {
 // ── 오늘의 일정 두 칸 ────────────────────────────────────
 export interface SchedSlot {
   entries?:{title:string;time:string;who:string}[];
-  slot: 'am' | 'pm'; name: string; time: string; title: string | null; focus: string | null; ids: string[]; who: string; locked: boolean;
+  slot: 'am' | 'pm' | 'eve'; name: string; time: string; title: string | null; focus: string | null; ids: string[]; who: string; locked: boolean;
   /** 칸의 첫 일정(HOME이 그림과 「오르는 것」을 고를 때) */
   job?: Job;
 }
@@ -59,23 +59,24 @@ const whoOf = (s: GameState, ids: string[]): string => {
   if (ids.length > 1 && ids.length >= s.members.length && s.members.every((m) => ids.includes(m.id))) return HT.sched.all;
   return ids.length === 1 ? nameOf(s, ids[0]!) : fill(HT.sched.n, { n: String(ids.length) });
 };
-const focusOf = (s: GameState, R: Rules, job: { task: string; approach: string; members: string[] }, slot?: 'am' | 'pm'): string | null => {
+const focusOf = (s: GameState, R: Rules, job: { task: string; approach: string; members: string[] }, slot?: 'am' | 'pm' | 'eve'): string | null => {
   const g = previewOrder(s, job, R, slot)?.grows[0];
   return g ? `${SKILL_LABEL[g]} ↑` : null;
 };
-const emptySlot = (slot: 'am' | 'pm', time: string): SchedSlot => ({ slot, name: SLOT_NAME[slot], time, title: null, focus: null, ids: [], who: '', locked: false });
+const emptySlot = (slot: 'am' | 'pm' | 'eve', time: string): SchedSlot => ({ slot, name: SLOT_NAME[slot], time, title: null, focus: null, ids: [], who: '', locked: false });
 /** 오전 칸 시작 분 · 오후 칸 시작 분(하루 시작 + 칸 길이). */
-const slotStarts = (R: Rules) => ({ am: R.dayStartMinute, pm: R.dayStartMinute + R.hand.slotMinutes.am });
+const slotStarts = (R: Rules) => ({ eve:R.dayStartMinute+R.hand.slotMinutes.am+R.hand.slotMinutes.pm, am: R.dayStartMinute, pm: R.dayStartMinute + R.hand.slotMinutes.am });
 
 /** 주간표(Studio) 일정 → 오전 · 오후 칸. 시작이 오전 칸 길이 안이면 오전, 아니면 오후(Studio.launch와 같은 규칙). 칸마다 첫 일정만. */
 export function slotsFromJobs(s: GameState, R: Rules, jobs: Job[], minutesOf: (j: Job) => number): SchedSlot[] {
   const st = slotStarts(R);
-  const out: SchedSlot[] = [emptySlot('am', hhmm(st.am)), emptySlot('pm', hhmm(st.pm))];
+  const out: SchedSlot[] = [emptySlot('am', hhmm(st.am)), emptySlot('pm', hhmm(st.pm)),emptySlot('eve',hhmm(st.eve))];
   let elapsed = 0;
   for (const j of jobs) {
+    if(j.half==='eve')elapsed=Math.max(elapsed,R.hand.slotMinutes.am+R.hand.slotMinutes.pm);
     if(j.half==='pm')elapsed=Math.max(elapsed,R.hand.slotMinutes.am);
-    const slot: 'am' | 'pm' = elapsed < R.hand.slotMinutes.am ? 'am' : 'pm';
-    const cell = out[slot === 'am' ? 0 : 1]!;
+    const slot: 'am' | 'pm' | 'eve' = elapsed < R.hand.slotMinutes.am ? 'am' : elapsed<R.hand.slotMinutes.am+R.hand.slotMinutes.pm?'pm':'eve';
+    const cell = out[slot === 'am' ? 0 : slot==='pm'?1:2]!;
     const ids = participants(s, j);
     const duration=minutesOf(j);
     (cell.entries??=[]).push({title:jobName(j),time:hhmm(s.minute+elapsed)+' – '+hhmm(s.minute+elapsed+duration),who:whoOf(s,ids)||'매니저'});
@@ -87,7 +88,7 @@ export function slotsFromJobs(s: GameState, R: Rules, jobs: Job[], minutesOf: (j
   return out;
 }
 /** 고정 일정(활동기 음방 · 쇼케이스 · 팬싸 등)의 시각: 일정 글 「09:00 쇼케이스 리허설」의 앞 시각. 없으면 null. */
-const fixedTime = (s: GameState, slot: 'am' | 'pm'): string | null => {
+const fixedTime = (s: GameState, slot: 'am' | 'pm' | 'eve'): string | null => {
   const p = s.hand?.slots[slot];
   return p?.type === 'fixed' ? /^(\d{2}:\d{2})/.exec(p.time)?.[1] ?? null : null;
 };
@@ -95,7 +96,7 @@ const fixedTime = (s: GameState, slot: 'am' | 'pm'): string | null => {
 export function slotsFromPlans(s: GameState, R: Rules, plans: SlotPlan[], titleOf: (p: SlotPlan) => string, idsOf: (p: SlotPlan) => string[]): SchedSlot[] {
   const st = slotStarts(R);
   return plans.map((p) => {
-    const time = (p.kind === 'fixed' ? fixedTime(s, p.slot) : null) ?? hhmm(p.slot === 'am' ? st.am : st.pm);
+    const time = (p.kind === 'fixed' ? fixedTime(s, p.slot) : null) ?? hhmm(st[p.slot]);
     if (p.kind === 'empty' || !p.order) return emptySlot(p.slot, time);
     const ids = idsOf(p);
     return { slot: p.slot, name: SLOT_NAME[p.slot], time, title: titleOf(p), focus: focusOf(s, R, p.order, p.slot), ids, who: whoOf(s, ids), locked: p.locked };

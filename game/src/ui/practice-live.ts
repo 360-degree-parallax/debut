@@ -22,7 +22,7 @@ export interface LiveGain { id: string; label: string; from: number; by: number 
 /** meter: 호흡만. 이 부분이 끝났을 때의 칸(to)과 가득 찼을 때의 칸 */
 export interface LiveRel { who: string[]; label: string; by: number; meter?: { to: number; max: number } }
 export interface LivePart {
-  half: 'am' | 'pm' | 'day'; start: number; end: number; title: string; task: string; approach?: string;
+  half: 'am' | 'pm' | 'eve' | 'day'; start: number; end: number; title: string; task: string; approach?: string;
   people: string[]; before: Shot[]; after: Shot[];
   /** 끝난 결과의 이름(대성공 · 성공 · 실패 · 대실패). 판정이 없는 일정은 「완료」 */
   result: { id: string; good: boolean; text: string }[];
@@ -142,7 +142,7 @@ export function liveLines(s:GameState, people:string[], room:string[], method:st
 /** 온종일 같은 사람과 같은 그림이면(둘이 연습) 한 칸으로 이어 보여 준다. 결과는 끝난 뒤의 것, 오른 값은 하루치 */
 function joinDay(parts: LivePart[]): LivePart[] {
   const [a, b] = parts, key = (p: LivePart) => p.title + p.before.map((x) => x.who + (x.src ?? '')).join();
-  if (!a || !b || key(a) !== key(b)) return parts;
+  if (parts.length!==2||b?.half==='eve'||!a || !b || key(a) !== key(b)) return parts;
   return [{ ...b, half: 'day', start: a.start, notes: a.notes, rel: b.rel ?? a.rel, gains: b.gains.map((g) => { const was = a.gains.find((x) => x.id === g.id && x.label === g.label); return was ? { ...g, from: was.from, by: was.by + g.by } : g; }) }];
 }
 /** 오늘 끝난 일정에서 라이브로 보여 줄 칸(오전 · 오후). seen = 이미 보여 준 결과. 숙소 휴식에는 별도 판정을 붙이지 않는다 */
@@ -152,8 +152,8 @@ export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), h
   const noon = RULES.dayStartMinute + RULES.hand.slotMinutes.am, out: LivePart[] = [];
   const rows = w.receipts.filter((r) => r.day === s.day && !r.urgentHalf && !seen.has(r.id))
     .flatMap((r) => { const c = s.results.find((x) => x.id === r.id); return c ? [{ r, c, start: c.minute - r.minutes }] : []; });
-  for (const half of ['am', 'pm'] as const) {
-    const mine = rows.filter((x) => (x.start < noon ? 'am' : 'pm') === half);
+  for (const half of ['am', 'pm','eve'] as const) {
+    const mine = rows.filter((x) => (x.c.slot??(x.start < noon ? 'am' : x.start<noon+RULES.hand.slotMinutes.pm?'pm':'eve')) === half);
     if (!mine.length) continue;
     const [first, ...rest] = mine, job = { ...first!.r, alongside: rest.map((x) => x.r) } as unknown as Job;
     const visit: Visit | undefined = visitsOn(s, s.day).find((v) => (v.half === half || v.half === 'day') && v.place !== 'office' && mine.some((x) => x.r.task === v.task));

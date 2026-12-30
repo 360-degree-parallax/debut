@@ -182,7 +182,7 @@ export interface HomeScreenProps {
   onSlot?: (slot: SchedSlot) => void;
   /** 주간 일정 전체 화면(주간표) 안쪽 */
   cancelEdit?:()=>void;
-  editRequest?:{half:'am'|'pm';index:number}|null;
+  editRequest?:{half:'am'|'pm'|'eve';index:number}|null;
   openWeek?:boolean;
   weekly?: (half?:SchedSlot['slot']) => ComponentChildren;
   onNote: (month?:boolean) => void;
@@ -210,7 +210,7 @@ export function HomeScreen(p: HomeScreenProps) {
   const weekFirst=!!p.weekly&&!!p.openWeek;
 
   const [view, setView] = useState<HomeView>(()=>weekFirst?{t:'weekly'}:null);
-  const [sheet, setSheet] = useState<null | 'put' | 'am' | 'pm'>(null);
+  const [sheet, setSheet] = useState<null | 'put' | 'am' | 'pm' | 'eve'>(null);
   const [err, setErr] = useState('');
   // 처음 들어올 때만 연다. 직접 HOME으로 돌아간 뒤에는 편성 변경으로 다시 열지 않는다.
   useLayoutEffect(() => {

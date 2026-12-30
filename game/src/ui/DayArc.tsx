@@ -208,12 +208,12 @@ export function ArcHome(p: ArcHomeProps) {
   const started = useRef(false);
 
   const slot = (id: SlotId) => plans.find((x) => x.slot === id)!;
-  const empties = SLOTS.filter((id) => slot(id).kind === 'empty');
+  const empties = SLOTS.filter((id) => slot(id).kind === 'empty'&&!slot(id).locked);
   const choosing: SlotId | null = picked && empties.includes(picked) ? picked : empties[0] ?? null;
   const v = useDayPick(s, choosing); // DEC-425 카드와 직접 잡는 일을 HOME에서 바로
   const freeSlots = SLOTS.filter((id) => !slot(id).locked);
-  const mirrored = choosing === 'pm';
-  const split = freeSlots.length === 0 ? 650 : choosing ? (choosing === 'pm' ? W - 690 : 690) : !freeSlots.includes('am') ? W - 572 : 572;
+  const mirrored = choosing === 'pm'||choosing==='eve';
+  const split = freeSlots.length === 0 ? 650 : choosing ? (mirrored ? W - 690 : 690) : !freeSlots.includes('am') ? W - 572 : 572;
 
   const go = () => { if (started.current) return; started.current = true; if (choosing && v.on) run((x) => { putPlan(x, choosing, v.on!); }); p.onStart(); setTimeout(() => { started.current = false; }, 500); };
   const press = () => { const q = askSlots(s, ways); if (q.length) setAsking(q); else go(); };
@@ -284,10 +284,10 @@ export function ArcHome(p: ArcHomeProps) {
   const hour = (id: SlotId) => hourOf(slotTime(s, R, id));
   const amHour = hour('am'), now = Math.max(4.8, Math.min(8, amHour - .1));
   const orbX = tx(now), full = empties.length === 0;
-  const end = tx(Math.min(21, hour('pm') + 4));
+  const end = tx(Math.min(21, hour('eve') + 4));
   const showSlot = SLOTS.find((id) => showOf(s, id));
   const startLabel = showSlot ? (amHour < 8 && slot('am').locked ? T.dawn : T.go) : T.start;
-  const sides = [{ id: 'am' as SlotId, a: 0, b: split, x: 30 }, { id: 'pm' as SlotId, a: split, b: W, x: split + 40 }];
+  const sides = [{ id: (choosing==='eve'?'pm':'am') as SlotId, a: 0, b: split, x: 30 }, { id: (choosing==='eve'?'eve':'pm') as SlotId, a: split, b: W, x: split + 40 }];
 
   const panelArt = (id: SlotId): { src: Art; shade: 'bot' | 'room' } => {
     const x = slot(id);
@@ -318,7 +318,7 @@ export function ArcHome(p: ArcHomeProps) {
     const x = asking0 ? qx : stands.get(id)?.at.textX ?? x0;
     const narrow = b - (x === x0 ? a : x) < 430;
     if (pl.kind === 'empty') {
-      if (choosing === id) return null;
+      if (choosing === id||pl.locked) return null;
       return <div class="arc-side" key={id}>
         <button type="button" class={'arc-empty tile empty' + (asking0 ? ' small' : '')} data-slot={id} style={at(asking0 ? qx : x, 210)} onClick={() => setPicked(id)}><time>{time}</time><b>{fill(T.pick, { 칸: SLOT_NAME[id] })}</b></button>
       </div>;
@@ -367,6 +367,7 @@ export function ArcHome(p: ArcHomeProps) {
       <Menu />
       {p.tutorial && <div class="arc-tut">{p.tutorial}</div>}
       {sides.map(side)}
+      {!choosing&&<button type="button" class="arc-note" style={{position:'absolute',left:px(36),top:py(365),zIndex:12}} disabled={slot('eve').locked} onClick={()=>again('eve')}>저녁 · {slot('eve').order?taskDef(slot('eve').order!.task)?.name:'자율'} ×</button>}
       {asking0 && <DayPick s={s} slot={choosing!} v={v} left={mirrored ? W - 634 : 30} time={slotTime(s, R, choosing!)} reroll={() => { v.reset(); run((x) => { act.hand.reroll(x); }); }} />}
       {asking0 && moreEmpty ? <button type="button" class="arc-go dp-go" style={{ top: py(354) }} data-arc-put disabled={!v.on} onClick={put}>{fill(HAND_DATA.home.putIn, { 칸: SLOT_NAME[choosing!] })}</button>
         : <button type="button" class={'arc-go' + (asking0 ? ' dp-go' : '')} style={asking0 ? { top: py(354) } : mirrored ? at(25, 350) : { top: py(350), right: px(25) }} data-arc-start onClick={press}>{startLabel}</button>}
@@ -444,7 +445,7 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
   const progress = v?.progress ?? 0;
   const hour = runHour(s, R, slot, progress), x = tx(hour);
   const split = slot === 'am' ? 820 : W - 820;
-  const end = tx(Math.min(22, hourOf(slotTime(s, R, 'pm')) + 4));
+  const end = tx(Math.min(22, hourOf(slotTime(s, R, 'eve')) + 4));
   const pending = !!pendingCheckIn(s);
   const blocking = openIncidents(s).find((i) => i.blocking) ?? dayStop(s);
   const message = blocking && s.inbox.find((m) => m.incident === blocking.uid);
@@ -466,7 +467,7 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
   const doneText = s.results.filter((c) => c.day === s.day && (c.slot ? c.slot === slot : c.work) && c.text).at(-1)?.text;
   const line = studio?.line ?? (doneText ? doneText.trim().split(/(?<=[.!?])\s/)[0]! : RUN.now);
   const activeX = slot === 'am' ? 30 : split + 40;
-  const run2 = (['am', 'pm'] as SlotId[]).map((id) => {
+  const run2 = (['am', slot==='eve'?'eve':'pm'] as SlotId[]).map((id) => {
     const f = s.hand?.slots[id];
     // 지금 일정만 사람이 서고, 다른 칸은 장소 그림
     const src = id === slot ? taskArt(s, r.order.task, r.order.approach, r.order.members, f?.type === 'fixed') : f?.type === 'fixed' ? placeArt(f.task, f.approach) : roomArt();

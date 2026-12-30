@@ -284,6 +284,7 @@ export interface BookState {
 }
 
 export interface GameState {
+  schedule?: import('./schedule').Ledger;
   teamPolicy?: import('./recovery').Policy;
   broadcastPrepUntil?: number;
   formerLevels?: Record<string,{skills:Member['skills'];progress:import('./member-level').Progress}>;
@@ -522,7 +523,7 @@ export interface CompanyOps {
 export type ManagerGender = 'f' | 'm';
 
 /** 하루 업무 카드(DEC-078, con-05-task-cards). 엔진은 hand.ts. 저장 4판에 선택 칸으로 붙음(옛 4판도 그대로 읽힘). */
-export type SlotId = 'am' | 'pm';
+export type SlotId = 'am' | 'pm' | 'eve';
 export type CardKind = 'urgent' | 'grow' | 'chance';
 /** 카드 종류 6(DEC-101). 분류 라벨일 뿐 새 능력치 아님. 저장하지 않고 업무 id로 찾음(hand.ts catOf). */
 export type CardCat = 'training' | 'producing' | 'schedule' | 'care' | 'connect' | 'management';
@@ -569,7 +570,7 @@ export interface HandState {
   /** DEC-196 이미 제안을 받은 인기 눈금(rules weekBlocks.milestones의 at). 못 넣고 지나가도 다시 주지 않음 */
   milestones?: number[];
   rerolls: number; // 오늘 쓴 다시 뽑기
-  slots: Record<SlotId, SlotPick | null>;
+  slots: Record<'am'|'pm', SlotPick | null> & {eve?: SlotPick|null};
   played: Partial<Record<SlotId, HandCard>>; // 오늘 칸에 걸어 손패에서 뺀 카드(사건이 칸을 쓰면 되돌림)
 }
 

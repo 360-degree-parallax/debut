@@ -1,3 +1,4 @@
+import {schedule,additions,bonus,settle} from './schedule';
 import {FREE,freeDef,freeResult} from './free-time';
 // 업무 18개(data/tasks.json). 업무마다 접근 방식 2~4개, 일부는 기술 단계가 있어야 열림.
 // 판정은 처리 전 스냅샷으로: 성공 가능성 → d100 → 4단계(DEC-073). 결과는 사건(GameEvent) 하나.
@@ -59,6 +60,7 @@ export interface TaskDef {
 export const TASKS: TaskDef[] = (tasksJson as unknown as { tasks: TaskDef[] }).tasks;
 // DEC-129: 돈으로 사는 업무는 숫자를 rules.json support에서 채움(값은 한 곳). 돈은 접근 방식 always에 붙여 판정 결과와 상관없이 나가게 함.
 for (const t of TASKS) {
+  if(schedule[t.id])t.name=schedule[t.id]!.name;
   if (!t.paid) continue;
   Object.assign(t.success, paidSuccess(t.paid, RULES));
   for (const a of t.approaches) a.always = mergeEffects(a.always, { 'co.balance': -paidKindCost(t.paid, RULES) });
@@ -71,7 +73,7 @@ export const ACT_TASKS: TaskDef[] = (activityJson as unknown as { tasks: TaskDef
 
 export function taskDef(id: string): TaskDef | undefined {
   if(id===FREE)return freeDef;
-  return TASKS.find((t) => t.id === id) ?? FIXED_TASKS.find((t) => t.id === id) ?? ACT_TASKS.find((t) => t.id === id);
+  return additions.find(t=>t.id===id) ?? TASKS.find((t) => t.id === id) ?? FIXED_TASKS.find((t) => t.id === id) ?? ACT_TASKS.find((t) => t.id === id);
 }
 export function approachOf(t: TaskDef, id: string): Approach | undefined {
   return t.approaches.find((a) => a.id === id);
@@ -111,8 +113,9 @@ export function forcedApproach(st: GameState, task: string): string | null {
 /** 화면이 보여 줄 성공 가능성(%). 판정과 같은 식. */
 export function taskChance(st: GameState, o: Pick<TaskOrder, 'task' | 'approach' | 'members' | 'duoSync'>, R: Rules): number {
   const t = taskDef(o.task), a = t && approachOf(t, o.approach);
-  if (a && firstRehearsal(st, o.task)) return 100;
-  return t && a ? chance(st, checkSpec(t, a, o.members,o.duoSync), R) : 0;
+  if(o.task==='slot_out')return 80;
+  if (a && (t?.nocheck||firstRehearsal(st, o.task))) return 100;
+  return t && a ? chance(st, checkSpec(t, {...a,mod:a.mod+bonus(st,o)}, o.members,o.duoSync), R) : 0;
 }
 
 export interface TaskResult {
@@ -144,7 +147,8 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   // 뒤 사건의 난수 순서는 유지하되 이 판정만 성공으로 고정.
   if (!force && guaranteed && !special && !source?.nocheck) rng.int(1, 100);
   // 고정 메뉴는 판정 없이 성공(난수를 쓰지 않음 — 결과 카드에 주사위도 없음)
-  const roll: Roll = def.nocheck || force ? { target: 100, roll: 0, grade: force ?? 'success', skill: null } : rollCheck(st, checkSpec(def, appr, order.members,order.duoSync), rng, R);
+  const roll: Roll = def.nocheck || force ? { target: 100, roll: 0, grade: force ?? 'success', skill: null } : rollCheck(st, checkSpec(def, {...appr,mod:appr.mod+bonus(st,order)}, order.members,order.duoSync), rng, R);
+  if(order.task==='slot_out'&&!force){roll.target=80;roll.roll=rng.int(1,100);roll.grade=roll.roll<=80?'success':'fail'}
   if(roll.review){
     const safer=def.approaches.filter(a=>approachOpen(st,a,R)).map(a=>({
       label:a.label, target:chance(st,checkSpec(def,a,order.members,order.duoSync),R)
@@ -159,13 +163,14 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
       '매니저 '+(SKILL_NAME[def.skill]??def.skill)+' 등급을 높이면 판정에 유리해요.');
   }
   const good = roll.grade === 'great' || roll.grade === 'success';
-  const scale = R.gradeScale[roll.grade] * (appr.scale ?? 1);
+  const scale = order.task.startsWith("slot_")?1:R.gradeScale[roll.grade] * (appr.scale ?? 1);
   const id = `d${st.day}:${order.task}.${order.approach}:${order.members.join('+')}:${order.uid}`;
   const base = { id, day: st.day, minute, kind: order.task };
   const ev = buildEvent(st, base, payEffects(st, R, def.id, good ? def.success : def.fail), { members: order.members, scale, grow: appr.grow, field: def.area !== '실력' }, R);
   if (good) noteClient(st, R, def.id); // DEC-129 ③ 단골 등급(돈 버는 일을 성공으로 마친 횟수, 이번 보수는 올리기 전 등급)
   // 접근 방식의 고정 효과는 결과와 상관없이 그대로
-  const fixed: Effects = mergeEffects(appr.always);
+  const result=settle(st,order,good,def);
+  const fixed: Effects = mergeEffects(appr.always,result.extra);
   if (appr.stubbornGuard) {
     for (const mid of order.members) {
       const m = st.members.find((x) => x.id === mid);
@@ -182,7 +187,7 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   if (!def.nocheck) Object.assign(ev, { roll, actors: order.members }); // 아이돌 성장 유형: 활동 판정 기록
   if (!def.nocheck) ev.deltas.push({ kind: 'xp', skill: def.skill, by: (roll.grade === 'great' ? XP_GREAT : XP_BASE) + (appr.xp ?? 0) });
   shapeDuo(st, R, order, ev, roll.grade); // DEC-210 둘이 연습 · 듀엣 영상
-  let note: string | undefined;
+  let note: string | undefined=result.note;
   if (!force && def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay && rng.next() < R.hand.outingRisk) {
     const ev3 = buildEvent(st, base, def.risk.effects, { members: order.members, scale: 1 }, R);
     ev.deltas.push(...ev3.deltas);
