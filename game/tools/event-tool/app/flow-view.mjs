@@ -1,6 +1,6 @@
 // 「이어짐」 화면: 위에 지금 이벤트, 그 아래 답마다 세로 길, 가로줄은 때. 자리 셈은 flow-layout.mjs.
 //   좌우 · 위아래로 밀어도 때 이름(왼쪽)과 답 머리(위)는 남는다.
-import { $, h, icon, svg, toast } from './dom.mjs';
+import { $, h, icon, svg } from './dom.mjs';
 import { MEMBERS, NAME, SPOTS, WEEK, deep, optsOf } from './data.mjs';
 import { draft, editEvent, mine, ui } from './state.mjs';
 import { EV } from './model.mjs';
@@ -9,12 +9,11 @@ import { entry, passes } from './entries.mjs';
 import { placeBadge } from './badge.mjs';
 import { face, fxChips, textBox } from './form.mjs';
 import { josa, toMinute, toTime, chName } from './time.mjs';
-import { editable, setValue } from './edit.mjs';
 import { fxTexts } from './map.mjs';
 import { openEvent } from './select.mjs';
 import { bar, openPane } from './panel.mjs';
 import { paint } from './frame.mjs';
-import { goTo } from './event-page.mjs';
+import { answerFx, goTo } from './event-page.mjs';
 import { play, playPick, playReal } from './changes.mjs';
 import { tone } from './db-count.mjs';
 import { SIZE, layout } from './flow-layout.mjs';
@@ -279,17 +278,7 @@ function answerPane(ctx, key, guarded) {
         h('h3', {}, '이어지는 대사'), lines(col.o),
         h('h3', {}, '고르면'), goTo(e, o, change)];
     } else {
-      const fx = fxTexts(col.o).filter(real);
-      // 고칠 수 있는지는 edit.mjs에 묻는다
-      const at = (i) => [id, col.beat, col.ans, i], all = [...(col.o.fx ?? []), ...(col.o.more ?? [])], why = new Set();
-      const values = fxTexts(col.o).map((text, i) => {
-        if (!real(text) || !all[i]) return null;
-        const can = editable(...at(i));
-        if (can.mode !== 'edit') { if (can.why) why.add(can.why); return chip(text); }
-        const input = h('input', { type: 'number', value: can.value, 'aria-label': `${text} 바꾸는 양`, onchange: () => { const no = setValue(...at(i), +input.value); if (no) { toast(no); input.value = can.value; } } });
-        return h('label.fl-val', {}, h('span', {}, text), input);
-      }).filter(Boolean);
-      edit = [h('h2', {}, `“${col.label}”`), h('h3', {}, '바뀌는 수치'), h('div.fxs', {}, values.length ? values : chips(fx)), [...why].map((t) => h('p.none', {}, t)),
+      edit = [h('h2', {}, '“' + col.label + '”'), h('h3', {}, '바뀌는 수치'), answerFx(v, { id: col.beat }, col.o),
         h('h3', {}, '이어지는 대사'), lines(col.o), h('p.none', {}, '원래 있던 이벤트의 조건은 여기서 보기만 해요.')];
     }
     const target = list.find((f) => f.cols.length === 1) ?? list[0], pickIt = col.ans === undefined ? null : { ev: id, beat: col.beat, ans: col.ans };

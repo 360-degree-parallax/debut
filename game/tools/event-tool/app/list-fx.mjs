@@ -31,7 +31,7 @@ const effect = (stat, who, n) => ({ stat, who, op: n < 0 ? '-' : '+', a: Math.ab
 const chipText = (stat, n) => `${STAT.get(stat).name} ${n < 0 ? '−' : '+'}${Math.abs(n)}`;
 
 /** add(f) = 이 답에 넣는다. others = [{ n: '②', label, add(f) }] */
-export function quickFx({ who: start, add, others = [] }) {
+export function quickFx({ who: start, add, others = [], batch, actor }) {
   const slot = h('div.slot.qfx'), s = { who: start, stat: 'rapport', n: 1, also: new Set() };
   const open = () => {
     const stats = statsOf(s.who);
@@ -39,10 +39,10 @@ export function quickFx({ who: start, add, others = [] }) {
     const bad = fxLimit(s.stat, s.n);
     const tile = (id, label) => h('button.who' + (s.who === id ? '.on' : ''), { type: 'button', 'aria-pressed': String(s.who === id), 'aria-label': label, onclick: () => { s.who = id; open(); } }, DATA.faces[id] ? h('img', { src: DATA.faces[id], alt: '' }) : h('span.av', {}, label[0]), h('small', {}, label));
     const num = h('input', { type: 'number', 'aria-label': '바꿀 값', step: 0.5, value: s.n, onchange: () => { s.n = Number(num.value) || 0; open(); } });
-    const put = (value) => { const f = effect(s.stat, s.who, value); for (const i of s.also) others[i].add({ ...f }); add(f); };
+    const put = (value) => { const f = effect(s.stat, s.who, value); if (batch) return batch(f, [...s.also].map((i) => others[i])); for (const i of s.also) others[i].add({ ...f }); add(f); };
     const toggle = (label, on, onclick, p = {}) => h('button' + (on ? '.on' : ''), { type: 'button', 'aria-pressed': String(on), onclick, ...p }, label);
     slot.replaceChildren(h('div.picker', { role: 'group', 'aria-label': '수치 넣기' },
-      h('div.faces', { role: 'group', 'aria-label': '누구' }, inFor() && tile('me', '이 멤버'), MEMBERS.map((m) => tile(m.id, m.name)), tile('manager', '나'), tile('team', '그룹')),
+      h('div.faces', { role: 'group', 'aria-label': '누구' }, inFor() && tile('me', '이 멤버'), actor && tile('actor', '참여 멤버'), MEMBERS.map((m) => tile(m.id, m.name)), tile('manager', '나'), tile('team', '그룹')),
       h('div.stats6', { role: 'group', 'aria-label': '지표' }, stats.slice(0, 6).map((x) => toggle(x.name, s.stat === x.id, () => { s.stat = x.id; open(); })),
         stats.length > 6 && h('select', { 'aria-label': '다른 지표', onchange() { if (this.value) { s.stat = this.value; open(); } } }, [['', '다른 지표'], ...stats.slice(6).map((x) => [x.id, x.name])].map(([k, t]) => h('option', { value: k, selected: k === s.stat }, t)))),
       h('div.stepper', {}, h('button.ib', { type: 'button', 'aria-label': '값 줄이기', onclick: () => { s.n -= 1; open(); } }, '−'), num, h('button.ib', { type: 'button', 'aria-label': '값 늘리기', onclick: () => { s.n += 1; open(); } }, '+'), bad && h('span.bad', {}, bad[0])),

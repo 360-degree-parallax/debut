@@ -34,9 +34,7 @@ const faints = () => [...EV.values()].filter((v) => v.own && ['period', 'cond'].
 // ── 셈: 바탕 + 내 변경
 const EV = new Map(), byAns = new Map(), bySeen = new Map(), statUse = new Map(), oldUse = new Map();
 const put = (m, k, v) => { const l = m.get(k); if (!l) m.set(k, [v]); else if (!l.includes(v)) l.push(v); };
-/** 게임이 적는 대목. 본편과 돌발은 쪽이 나뉘어 있어도 하나다 */
-const beatOf = (id, beat) => (/^(TUT|INC)\//.test(id) ? 'main' : beat);
-const markKey = (id, beat = 'main') => `${id}#${beatOf(id, beat)}`;
+import { beatOf, markKey, answerEffects } from './answer-fx.mjs';
 const gatePage = (v) => v.pages.find((p) => p.id === 'main') ?? v.pages[0];
 /** 「이 답을 고름」 조건. 같은 답이 여러 대목에 있을 때만 대목을 적는다. CONTACT는 넘기기 단추도 답으로 적혀 늘 적는다 */
 const picked = (v, o) => ({ ev: v.id, ...(v.id.startsWith('CONTACT/') || uniq(optsOf(v).filter((x) => x.id === o.id).map((x) => beatOf(v.id, x.beat))).length > 1 ? { beat: o.beat } : {}), ans: o.id });
@@ -58,7 +56,7 @@ function dress(v, touched, patched) {
   };
   const opt = (o, m, beat) => {
     const st = typeof o.at === 'string' ? lineState(lines, o).first : undefined, label = st ? st.slice(2).replace(/\s*(\{[^{}]*\}\s*)+$/, '') : shown(o, o.label) ?? swap(o.at, o.label);
-    return { ...o, ...(label === undefined ? {} : { label, was: o.label }), ...(patched.has(v.id) && o.fx ? { fx: o.fx.map((f, i) => (typeof f === 'string' ? fxNow(`${v.id}|${beat}|${o.id}|${i}`, f) : f)) } : {}), more: m?.fx?.[o.id], list: o.list.flatMap(say) };
+    return { ...o, ...(label === undefined ? {} : { label, was: o.label }), ...(patched.has(v.id) && o.fx ? { fx: o.fx.map((f, i) => (typeof f === 'string' ? fxNow(`${v.id}|${beat}|${o.id}|${i}`, f) : f)) } : {}), ...answerEffects(v.id, beat, o.id, m, gate), list: o.list.flatMap(say) };
   };
   const pages = v.pages.map((p, i) => ({ ...p, end: p === gatePage(v) ? gate?.fx?.[''] : undefined, list: p.list.flatMap((c) => (c.c === 'say' ? say(c) : [{ ...c, opts: c.opts.map((o) => opt(o, marks[i], p.id)) }])) }));
   const at = gate?.at;

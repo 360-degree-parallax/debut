@@ -7,7 +7,7 @@ import { activeBrand, brandOffer } from '../core/project-brand';
 import { assigned, castingEncounter, interveneCasting, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
 import { useState } from 'preact/hooks';
 import { SCENES } from '../core/activity-scenes';
-import { projectAvailability, offersFor, quote, bookedMember, bookProject } from '../core/personal-settlement';
+import { projectAvailability, offersFor, quote, bookedMember, bookProject, skipConflict } from '../core/personal-settlement';
 import type { GameState, MonthReport } from '../core/model';
 import { cashSummary } from '../core/review';
 import { weeklyProgress } from '../core/studio';
@@ -95,6 +95,11 @@ type ProjectProps={s:GameState;rep:MonthReport;run:Run};
 export function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<typeof offersFor>[number];extra:boolean}) {
   const [pick,setPick] = useState('');
   const [exclusive,setExclusive] = useState(false);
+  const [movedFrom,setMovedFrom] = useState<number>();
+  const skip = () => {
+    run(x=>skipConflict(x,rep.month,pick,day,extra));
+    setPick(''); setExclusive(false); setMovedFrom(undefined);
+  };
   const [preferred,setDay] = useState(dates[0]!);
   const booked=bookedMember(s,rep.month,extra);
   const taken=bookedMember(s,rep.month,!extra)?bookedDate(s,rep.month,!extra):undefined;
@@ -161,13 +166,13 @@ export function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnTy
       </details>}
     </> : <>
       <b>참여일 선택</b><p class="hint">확정하면 주간 일정표에 추가돼요. 확정 후에는 참여 멤버와 날짜를 바꿀 수 없어요.</p>
-      <div class="rv-dates">{dates.map(d=><button key={d} disabled={taken===d||past(d)} aria-pressed={d===day} onClick={()=>setDay(d)}>{dateLabel(d)}{(taken===d||past(d)) && ' · 마감'}</button>)}</div>
+      <div class="rv-dates">{dates.map(d=><button key={d} disabled={taken===d||past(d)} aria-pressed={d===day} onClick={()=>{setMovedFrom(undefined); setDay(d)}}>{dateLabel(d)}{(taken===d||past(d)) && ' · 마감'}</button>)}</div>
       <b>누구에게 맡길까요?</b>
       <div class="rv-project">{s.members.map(m=>{
         const lock=advert?activeBrand(s,rep.month+1,m.id):undefined;
         const option=advert?brandOffer(s,rep.month,m.id):undefined;
         if(lock) return <button key={m.id} disabled>{m.name}<small>{lock.end}개월 차까지 의류 전속</small></button>;
-        return <button key={m.id} aria-pressed={pick===m.id} onClick={()=>{setPick(m.id);if(pick!==m.id)setExclusive(false)}}>
+        return <button key={m.id} aria-pressed={pick===m.id} onClick={()=>{setPick(m.id);if(pick!==m.id){setExclusive(false);setMovedFrom(undefined)}}}>
         {option && <small>{option.months}개월 {option.renewal?'재계약':'전속'} 가능</small>}
         {m.name}<small>{m.id===asked?.id?'제작진 희망':m.id===applicant?.id?'직접 지원':'매니저 추천'}</small>
         <small>{option?'단건':'계약'} <Money v={quote(s,rep.month,offer,m.id)}/></small><small>기존 배정 {assigned(s,rep.month,m.id)+(bookedMember(s,rep.month,!extra)===m.id?1:0)}회</small><small>이월 <Money v={Math.max(0,-(s.settle?.[m.id]?.pnl??0))}/></small>
@@ -177,14 +182,14 @@ export function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnTy
       {available?.hard ? <div class="rd-conflict" role="group" aria-label="섭외 일정 충돌">
         <b>{member?.name} · {dateLabel(day)}</b>
         <p role="status">{reason}과 겹쳐요. {alternative ? '다른 참여일을 선택해 주세요.' : '제작진이 제시한 날짜가 모두 찼어요.'}</p>
-        {alternative && <button type="button" onClick={()=>setDay(alternative)}>{dateLabel(alternative)}로 변경</button>}
-        <button type="button" onClick={()=>{setPick('');setExclusive(false)}}>이 배정 취소</button>
+        {alternative && <button type="button" onClick={()=>{setMovedFrom(day);setDay(alternative)}}>{dateLabel(alternative)}로 변경</button>}
+        <button type="button" onClick={skip}>이 배정 취소</button>
       </div> : <>
       {available?.practice && <div class="rd-conflict">
         <p>{member?.name}의 자유 연습이 잡혀 있어요. 다른 멤버의 연습은 그대로 진행돼요.</p>
-        <button type="button" onClick={()=>{setPick('');setExclusive(false)}}>기존 연습 유지</button>
+        <button type="button" onClick={skip}>기존 연습 유지</button>
       </div>}
-      <button class="primary wide" disabled={!member} onClick={()=>run(x=>bookProject(x,rep.month,pick,day,extra,exclusive))}>
+      <button class="primary wide" disabled={!member} onClick={()=>run(x=>bookProject(x,rep.month,pick,day,extra,exclusive,movedFrom))}>
         {member ? member.name+(available?.practice?' 연습 대신 참여 확정':exclusive?' 전속 계약 확정':' 참여 확정') : '참여할 멤버 한 명 선택'}</button></>}
       <p class="hint">{SCENES.casting.skip}</p>
     </>}

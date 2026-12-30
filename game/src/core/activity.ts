@@ -894,6 +894,24 @@ export function pendingActivity(st: GameState): { kind: 'show'; show: ShowDay } 
   if (aw.length) return { kind: 'award', list: aw };
   return null;
 }
+/** 한 시상식에서 상을 여럿 받을 수 있다. 같은 해 같은 상의 답은 재접속해도 한 번만. */
+export function awardAnswer(st: GameState, a: AwardResult, prize: string | null): number | undefined {
+  const key = awardReplyKey(a, prize);
+  return [0, 1].find(i => st.processed.includes(key + i));
+}
+const awardReplyKey = (a: AwardResult, prize: string | null) => `award:answer:${a.year}:${a.award}:${prize ?? 'none'}:`;
+export function replyAward(st: GameState, R: Rules, row: AwardResult, prize: string | null, answer: number): boolean {
+  const a = st.activity?.awards.find(x => x.award === row.award && x.year === row.year && x.day === row.day);
+  if (!a || a.seen || (answer !== 0 && answer !== 1) || awardAnswer(st, a, prize) !== undefined) return false;
+  const prizes = a.prizes ?? (a.prize ? [a.prize] : []);
+  if (prize ? !prizes.includes(prize) : prizes.length || a.nominee === false) return false;
+  const id = ACT_DATA.awards.find(x => x.name === a.award)?.id;
+  const beat = prize === null ? 'none' : ['rookie', 'popular', 'main'][LIFE_TEXT.awards.kinds.indexOf(prize)];
+  if (!id || !beat) return false;
+  st.processed.push(awardReplyKey(a, prize) + answer);
+  note(st, R, 'PRIZE/' + id, String(answer), beat);
+  return true;
+}
 export function markSeen(st: GameState, kind: 'rank' | 'settle' | 'award'): void {
   const a = st.activity;
   if (!a) return;

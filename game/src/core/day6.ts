@@ -1,4 +1,6 @@
 import {weekly,lunchDay} from './weekly-prologue';
+import { RULES } from './config';
+import { note } from './story-mark';
 import lunch from '../../data/day6.json';
 import type { GameState } from './model';
 import { firstWeekend } from './first-week08';
@@ -33,6 +35,7 @@ export function voteLunch(s: GameState, id: string) {
   const menu = lunch.options.find(o=>o.id===id);
   if (!t || !menu || !saturdayMorning(s) || t.chosen.length) return false;
   t.chosen.push(menu.id);
+  note(s, RULES, 'FIRST/day6', menu.id);
   t.read = true;
   t.lines.push(...menu.lines.map(l=>({...l,at:t.at,meta:'lunch-reply'})));
   return true;

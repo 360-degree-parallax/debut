@@ -1,6 +1,6 @@
 import conceptsJson from '../../data/concepts.json';
 import { note } from './story-mark';
-import { validAim } from './album-aim';
+import { takeAlbumDraft, validAim } from './album-aim';
 import { startProduction } from './album-producing';
 import { startTeaserPlan } from './teaser-plan';
 import { bSideCandidates } from './member-work';
@@ -294,6 +294,7 @@ export function pickTitle(st: GameState, title: TitleId, R: Rules): string | nul
   st.briefing.push(`다음 앨범 콘셉트는 「${display}」, 타이틀곡은 ${td.name}. 프로듀서: ${producer}`);
   st.log.push({ day: st.day, minute: st.minute, eventId: `team:concept:${mt.comeback}`, text: `콘셉트 「${display}」 · 타이틀 ${td.name}` });
   note(st, R, 'SHOW/meeting', title, 'title'); note(st, R, 'SHOW/meeting');
+  if (takeAlbumDraft(st, 'aim', mt.comeback) && (!mt.aim || aim)) note(st, R, 'ALBUM/tracks', aim?.kind ?? 'self', 'aim');
   mt.step = 'done';
   signpostAfterConcept(st, R); // DEC-131: 첫 콘셉트 회의가 끝나면 대표가 「다음엔 크게」
   return null;
