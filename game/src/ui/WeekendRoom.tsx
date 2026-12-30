@@ -1,3 +1,4 @@
+import { light, routed } from './backgrounds';
 import {WeekendFree} from './WeekendFree';
 import {canExplore,canSwitchPlace,requestSunday} from '../core/weekend-room';
 // 주말 = 일어난 일만(DEC-273). 토요일에 일이 바로 열리고 VN 대화 창에서 줄 → 답 하나 → 반응 → 오른 값 → 「월요일로」.
@@ -76,6 +77,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   const go=four?<button class="wkr-go" onClick={()=>{play('tap');run(x=>{act.weekendRoom.night(x)})}}>일요일 밤</button>
     :<>{canExplore(s,R)&&<button class="wkr-go" onClick={()=>leave(true)}>일요일 자유 일정</button>}<button class="wkr-go" onClick={()=>{play('tap');leave()}}>{toSunday?'일요일로':'월요일로'}</button></>;
   const person=a?.tab===2;
+  const location = sunday || !a ? light('BG20',s.minute) : practice ? light('BG08',s.minute) : routed('WEEKEND/'+a.id,s.minute);
   const bg=practice?'scene/portrait/practice-small.webp':sunday||!a?'weekend/room.webp':person?'weekend/meeting-'+a.image+'.webp':a.tab===1?'activity-cards/'+STUDY_ART[a.id]+'.webp':null;
   // 사람이 그려진 그림(사람을 만남 · 배우기 카드)은 통째로, 나머지 장소는 화면을 채움(DEC-348)
   const picture=!practice&&!sunday&&!!a&&a.tab>0?bg:null;
@@ -127,7 +129,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   const kind=sunday?'sunday':practice?'practice':drill?'choose':'event';
   const title=(sunday?'일요일':'토요일')+(practice?' | 보충 연습':a&&!sunday?' | '+a.name:'');
   return <VnStage key={s.day+kind+now.pick} state={s} label={title} chapter={title} class={'wk-vn'+(person&&!sunday&&!practice?' wk-person':'')}
-    bg={picture?null:bg} picture={picture} scenery={scenery} banner={banner} cast={[]} lines={lines} choices={choices}
+    bg={location ?? (picture?null:bg)} picture={picture} scenery={location?undefined:scenery} banner={banner} cast={[]} lines={lines} choices={choices}
     // 이미 다녀온 일을 다시 열면 마지막 줄부터
     initialStep={done?lines.length-1:0} initialSeen={done?lines.length-1:0}
     attrs={{'data-weekend':kind,'data-pick':now.pick}}/>;

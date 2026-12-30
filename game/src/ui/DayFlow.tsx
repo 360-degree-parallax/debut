@@ -1,3 +1,5 @@
+import { routed, light } from './backgrounds';
+import { cssUrl } from './Face';
 import {dayStop} from '../core/incidents'
 import {LifeBook} from './LifeBook'
 import './life-book.css'
@@ -92,7 +94,7 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
   const flow=s.dayFlow?.day===s.day?s.dayFlow:undefined;
   const reason=needsChoice(s,R),blocked=!!reason;
   const stop=openIncidents(s).find(i=>i.blocking)??dayStop(s);
-  const evening=!blocked&&!guide&&!byeActive(s)&&!asking&&!dueReviews(s).length&&!storyWait(s)&&eveningOpen(s,R); // DEC-468 저녁 칸이 먼저. 꼭 답할 일이 있는 밤은 그 일부터
+  const evening=!blocked&&!guide&&!byeActive(s)&&!asking&&!dueReviews(s).length&&!storyWait(s)&&eveningOpen(s,R); // DEC-486 저녁 칸이 먼저. 꼭 답할 일이 있는 밤은 그 일부터
   // 오늘 업무 결과는 이 화면에서 본 것으로 둠
   useLayoutEffect(()=>{if(s.results.some(c=>c.work&&!c.work.viewed&&c.day<=s.day))run(x=>{for(const c of x.results)if(c.work&&c.day<=x.day)c.work.viewed=true})},[s.day]);
   useEffect(()=>{setTalk('');setToast(undefined);setWeek(false);setExtra('');setReview('');setAnswer('');setBoard(false)},[s.day]);
@@ -219,7 +221,7 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
       <div class="df-extra-body"><section class="se-card">{mailItem?.(answering)}</section></div>
       <button class="df-later" onClick={()=>setAnswer('')}>닫기</button>
     </aside>}
-    {((extra==='story'&&story)||(extra==='after'&&after)||(extra==='moment'&&moment))&&<aside class="df-talk" aria-label="퇴근 전 한 장면">
+    {((extra==='story'&&story)||(extra==='after'&&after)||(extra==='moment'&&moment))&&<aside class="df-talk" style={extra==='after' && after ? {backgroundImage: 'linear-gradient(#150d2880,#150d28dc),'+cssUrl(routed('AFTER/'+after.kind,s.minute) ?? light('BG03',s.minute)),backgroundSize:'cover',backgroundPosition:'center'} : undefined} aria-label="퇴근 전 한 장면" >
       <div class="df-extra-body">{extra==='story'?<StudioEvent s={s} run={run}/>:extra==='after'?after&&<AfterMoment after={after} run={run}/>:moment&&<section class="se-card"><strong>{moment.title}</strong>{(moment.text??'').split('\n').map(t=><p key={t}>{t}</p>)}</section>}</div>
       <button class="df-later" onClick={()=>setExtra('')}>닫기</button>
     </aside>}

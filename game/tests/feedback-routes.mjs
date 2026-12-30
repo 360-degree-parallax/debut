@@ -199,7 +199,7 @@ try {
     await p.locator('.df-go').click();
     await compare('home');
     await start('weekend');
-    // DEC-465: 네 칸에서 혼자 쉬면 DEC-273의 그 일이 VN 창으로 열림
+    // DEC-487: 네 칸에서 혼자 쉬면 DEC-273의 그 일이 VN 창으로 열림
     await p.locator('.wf4').waitFor();
     await check('weekend-activity');
     await p.locator('.wf4 [data-join="solo"]').click();

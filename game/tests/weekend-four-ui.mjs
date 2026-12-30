@@ -1,4 +1,4 @@
-// 네 칸 주말(DEC-465): 누구와 갈지 고르기 → 일요일 밤 결과 → 월요일. 가로 여섯 크기에서 겹침 · 누르는 크기 · 글 크기를 본다.
+// 네 칸 주말(DEC-487): 누구와 갈지 고르기 → 일요일 밤 결과 → 월요일. 가로 여섯 크기에서 겹침 · 누르는 크기 · 글 크기를 본다.
 // 실행(game/에서): node tests/weekend-four-ui.mjs   (LAYOUT_SHOTS=폴더 = 화면 남김 · SIZE=720x406 = 그 크기만 · SAVES=폴더 = 직접 해 볼 저장)
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';

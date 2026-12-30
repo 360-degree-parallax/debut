@@ -1,4 +1,4 @@
-// 네 사람이 따로 보내는 주말(DEC-465). 토요일에 보이는 까닭 · 혼자 보낸 결과 · 매니저가 같이 간 결과 · 다음 주로 이어지는 말. 원고는 weekend-own
+// 네 사람이 따로 보내는 주말(DEC-487). 토요일에 보이는 까닭 · 혼자 보낸 결과 · 매니저가 같이 간 결과 · 다음 주로 이어지는 말. 원고는 weekend-own
 import { vn } from './val.mjs';
 import { data } from './load.mjs';
 import { NAME, IDS, given, T, num } from './names.mjs';

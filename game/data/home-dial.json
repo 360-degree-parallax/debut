@@ -1,5 +1,5 @@
 {
-  "_about": "HOME 시계 판(DEC-468, 오전 · 오후 · 저녁 세 칸)의 글과 움직임 값. 화면 ui/DayDial.tsx · EveHome.tsx, 저녁 칸 계산 core/life/evening-slot.ts. 멤버의 말은 여기 두지 않음.",
+  "_about": "HOME 시계 판(DEC-486, 오전 · 오후 · 저녁 세 칸)의 글과 움직임 값. 화면 ui/DayDial.tsx · EveHome.tsx, 저녁 칸 계산 core/life/evening-slot.ts. 멤버의 말은 여기 두지 않음.",
   "_todo": "codex — 아래 글은 모두 초안",
   "slot": { "am": "오전", "pm": "오후", "eve": "저녁", "day": "하루", "weekend": "주말" },
   "time": "21:00",

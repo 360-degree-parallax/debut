@@ -1,3 +1,4 @@
+import { background } from '../backgrounds';
 // DEC-219 ⑤ 쇼케이스(시안 ZB4x) · ⑥ 첫 기사 사진(시안 ZC4x). 실제로 바뀐 값만 보여 줌.
 import { crowdPoints } from '../../core/crowd';
 import { useState } from 'preact/hooks';
@@ -27,7 +28,7 @@ export function Showcase({ s, t, run, label, ok }: { s: GameState; t: ShowDay; r
   const bubble = (x: string, i: number) => <p key={i} class="rd-say" style={{ animationDelay: `${0.2 + i * 0.35}s` }}>{x}</p>;
   // 그림은 가운데, 글 · 말풍선은 양옆, 노래 줄은 그림 아래(얼굴을 가리지 않게)
   return (
-    <Stage room label={label} kind={'road-show g-' + t.grade} attrs={{ 'data-showcase': t.grade }} bg={`linear-gradient(#1d1140b8, #120c24e6), ${art(picture)} center / cover`}>
+    <Stage room label={label} kind={'road-show g-' + t.grade} attrs={{ 'data-showcase': t.grade }} bg={`linear-gradient(#1d1140b8, #120c24e6), ${art(background('BG40-02'))} center / cover`}>
       <div class="rd-stagepic"><img src={portraitUrl(picture)} alt="" /></div>
       <Sticks ratio={CROWD[t.grade]} />
       <div class="rd-wing l">

@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 // 게임 폴더의 코드를 한 파일로 묶는다. 고치기 전 · 뒤에 모두 있는 모듈만 넣는다.
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -19,7 +20,7 @@ export async function bundle(game, out) {
   const dir = resolve(game);
   out = resolve(out);
   mkdirSync(dirname(out), { recursive: true });
-  const { rolldown } = await import(createRequire(new URL('../../../package.json', import.meta.url)).resolve('rolldown'));
+  const { rolldown } = await import(pathToFileURL(createRequire(new URL('../../../package.json', import.meta.url)).resolve('rolldown')).href);
   const entry = out + '.entry.ts';
   writeFileSync(entry, Object.entries(MODULES).map(([n, f]) => `export * as ${n} from ${JSON.stringify(`${dir}/src/${f}.ts`)};`).join('\n') + '\n');
   const b = await rolldown({ input: entry, platform: 'node', logLevel: 'silent', treeshake: false,
