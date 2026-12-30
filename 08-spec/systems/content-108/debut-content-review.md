@@ -2,6 +2,18 @@
 
 [이벤트맵](https://360-degree-parallax.github.io/debut/play/events.html#v=list) · [분류 기준과 기존 측정](https://github.com/360-degree-parallax/debut/blob/ac57d5b/08-spec/systems/content-108/README.md) · [기존 원고 작업표](events.csv)
 
+## 개별 검토 진행 상황
+
+미평가 1,705편 중 240편을 검토했고 1465편이 남았다. 업무 133편과 PULSE 107편을 읽고 각 판정의 근거를 [이벤트맵 평가 기록](../../../game/tools/event-tool/quality.json)에 남겼다. 이 표본의 등급 비율을 전체에 적용하지 않는다.
+
+| S | A | B | C | D |
+|---:|---:|---:|---:|---:|
+| 117 | 85 | 36 | 1 | 1 |
+
+기존 798편 중 CARE 4편, CHAT 4편, FIRST-TALK 5편은 평가 당시와 현재 원고의 식별값이 다르다. 기존 등급과 메모는 보존했다.
+
+## 평가 전 분석
+
 > ac57d5b 기준 평가 전 분석을 보존한다. 아래 미평가 수와 등급은 이 시점의 기록이다.
 
 ## 결론
