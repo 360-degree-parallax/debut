@@ -14,6 +14,7 @@ import type { GameState } from '../core/model';
 import { shelfInOrder, type AlbumEntry, type AlbumEntryTrack } from '../core/album-shelf';
 import { AIM_TEXT, recentLooks, shortName } from '../core/album-aim';
 import { SPOTS_TEXT } from '../core/album-spots';
+import { TAKE_TEXT, takeRows } from '../core/album-take';
 import {
   albumDays, albumKey, albumShares, borderNeeds, daysToNextRelease, markBorn, markRise, nextAlbumDay, pickDays, shopMoment, tierOf,
   type Moment, type ShopDay, type Tier,
@@ -125,7 +126,7 @@ export function AlbumDetail({ s, a, go }: { s: GameState; a: AlbumEntry; /** 근
         {l.albums.map((e) => <button type="button" class="rk-chip" key={albumKey(e)} data-look-album={albumKey(e)} aria-current={albumKey(e) === albumKey(a)} onClick={() => go!(albumKey(e))}>{e.name} · DAY {e.day + 1}</button>)}
       </div>)}
     </div>}
-    {a.tracks?.length ? a.tracks.map((t, i) => <div class="rk-track" key={t.id}><b>{trackLabel(a,t.id,i,debutTitle(s,a.day))}</b><TrackSpots s={s} a={a} id={t.id} /><Shares s={s} track={t} /></div>)
+    {a.tracks?.length ? a.tracks.map((t, i) => <div class="rk-track" key={t.id}><b>{trackLabel(a,t.id,i,debutTitle(s,a.day))}</b><TrackSpots s={s} a={a} id={t.id} />{t.kind === 'title' && takeRows(a.takes, a.shown).map((x) => <p class="rk-spots" key={x.kind} data-rk-take={x.kind}><span>{x.label}　{x.text}</span>{x.used && <span>{TAKE_TEXT.ui.used}</span>}</p>)}<Shares s={s} track={t} /></div>)
       : <p>{a.members?.map((id) => who(s, id)).join(' · ')}</p>}
   </div>;
 }

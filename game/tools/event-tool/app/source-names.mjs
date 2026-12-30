@@ -94,6 +94,7 @@ weekend-own 네 사람이 따로 보내는 주말
 world-rival 다른 회사 네 팀의 소식
 world-work 되풀이되는 업무와 맡긴 일
 world-pair 멤버 사이와 맞는 연습
+album-take 녹음 · 안무에서 채택한 버전
 link-care LINK 챙기는 말
 link-casual LINK 일상 톡
 link-casual-end LINK 일상 톡 마무리

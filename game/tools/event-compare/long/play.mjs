@@ -181,6 +181,9 @@ function pulse(M, s, d, log) {
 function evening(M, s, d, log) {
   const { act, R } = M.G;
   if (s.phase !== 'night' || !once(d, `eve:${s.day}`) || d.style === 'lazy' || !s.members.length) return false;
+  // 녹음 · 안무에서 채택한 버전. 난수 차례를 바꾸지 않게 날짜로 고른다
+  const take = M.TAKE?.takeView(s, R);
+  if (take && !take.picked) { const c = take.choices[s.day % take.choices.length]; M.TAKE.pickTake(s, R, c.id); M.TAKE.endTake(s); count(d, 'take'); log(`take ${take.kind} ${take.key} ${c.id}`); }
   // 저절로 생기는 저녁 만남
   if (M.DROP?.startDrop(s, R)) { const v = M.DROP.dropScene(s); if (v.choices?.length) M.DROP.answerDrop(s, R, pick(d, v.choices).id); M.DROP.endDrop(s); count(d, 'drop'); log(`drop ${v.id} ${v.place}`); }
   const m = pick(d, s.members);

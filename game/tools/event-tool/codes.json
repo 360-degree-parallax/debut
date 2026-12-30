@@ -2857,5 +2857,11 @@
  "e.ph5": 2856,
  "e.ph6o": 2857,
  "e.ph6f": 2858,
- "e.ph4s": 2859
+ "e.ph4s": 2859,
+ "RECORD/rec-T20-T02": 2860,
+ "RECORD/rec-T02-T20": 2861,
+ "RECORD/rec-pair": 2862,
+ "RECORD/rec-solo": 2863,
+ "RECORD/dance-T01-T03": 2864,
+ "RECORD/dance-any": 2865
 }
