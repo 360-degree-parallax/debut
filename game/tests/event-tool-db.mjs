@@ -41,7 +41,7 @@ try {
     const panel = p.locator('.dbpanel'), starts = p.getByRole('group', { name: '멤버마다 처음 값' }), title = () => p.locator('.sname h2').textContent();
     assert.equal(await title(), '신뢰도');
     assert.match(await p.locator('.items button[data-id="rapport"]').textContent(), /조건 [\d,]+ · 변경 [\d,]+/);
-    assert.match(await p.locator('.sum').textContent(), /값 변경 [\d,]+곳 \(이벤트 \d+\).*발생 조건 \d+개 \(이벤트 \d+\)/);
+    assert.match(await p.locator('.sum').textContent(), /값 변경 [\d,]+곳 \(이벤트 [\d,]+\).*발생 조건 [\d,]+개 \(이벤트 [\d,]+\)/);
 
     // 멤버 처음 값: 고치기 → 내 변경에 남고 → 되돌리면 빠진다
     const was = await starts.getByLabel('표승재 처음 값', { exact: true }).inputValue();

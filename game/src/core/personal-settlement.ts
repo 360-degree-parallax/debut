@@ -130,6 +130,14 @@ export function bookProject(st:GameState, month:number, member:string, day=dates
   if(moved) note(st,RULES,'SOLO/conflict','move','hard');
   if(slot.practice) note(st,RULES,'SOLO/conflict','swap','free');
   if(exclusive) signBrand(st,month,member);
+  if(job.id==='advert' && member==='T20' && !st.four?.ad && st.opening?.flow==='fixed4'){
+    const adult=(st.members.find(m=>m.id===member)?.age ?? 0)>=19;
+    if(adult && !exclusive && st.members.some(m=>m.id==='T01') && slot.day>=st.day+2 &&
+        !st.processed.some(x=>/^personal:release:\d+:advert:T20:/.test(x))){
+      (st.four??={}).ad={month,extra,shoot:slot.day,status:'pending',fee:quote(st,month,job,member),
+        partnerFee:activeBrand(st,month,'T01') || scheduleConflict(st,'T01',[slot.day]).some(c=>isHard(c.kind)) ? 0 : quote(st,month,job,'T01')};
+    }
+  }
   note(st,RULES,`JOB/${job.id}/cast`,member,'assign'); note(st,RULES,`JOB/${job.id}/cast`);
   if(job.id==='advert')note(st,RULES,`JOB/${job.id}/cast`,exclusive?'exclusive':'single','contract');
   return true;
@@ -140,13 +148,23 @@ export function projectsFor(st:GameState, month:number) {
     const extra=index===1;
     const member=bookedMember(st,month-1,extra);
     if(!member || !st.members.some(m=>m.id===member)) return [];
-    return [{...offer,member,extra,date:bookedDate(st,month-1,extra),fee:quote(st,month-1,offer,member)}];
+    const project={...offer,member,extra,date:bookedDate(st,month-1,extra),fee:quote(st,month-1,offer,member)};
+    const ad=st.four?.ad;
+    if(!ad || offer.id!=='advert' || ad.month!==month-1 || extra!==ad.extra || member!=='T20') return [project];
+    if(ad.status==='lost'||ad.status==='declined') return [];
+    if(ad.status==='solo') return ad.signed==null && st.day>=ad.shoot ? [] : [{...project,fee:Math.round(ad.fee/2)}];
+    if(ad.status==='duo') return [project,{...project,member:'T01',fee:ad.partnerFee,cost:0}];
+    return [project];
   });
 }
 
 export function postProject(st:GameState, month:number, R:Rules) {
   for(const job of projectsFor(st,month)){
-    applyEvent(st, {id:'personal:pay:'+month+(job.extra?':extra':''),day:st.day,minute:st.minute,kind:'personal_project',
+    const ad=st.four?.ad;
+    const revised=job.id==='advert' && ad?.month===month-1 && ad.extra===job.extra && ad.status!=='pending';
+    if(revised && !st.processed.includes('personal:work:'+ad.shoot)) continue;
+    const partner=revised && job.member==='T01';
+    applyEvent(st, {id:'personal:pay:'+month+(job.extra?':extra':'')+(partner?':T01':''),day:st.day,minute:st.minute,kind:'personal_project',
       deltas:[{kind:'company',key:'balance',cat:'개인 활동 · '+job.title,by:job.fee},
         ...(job.cost ? [{kind:'company' as const,key:'balance' as const,cat:'개인 경비 · '+job.expense,by:-job.cost}] : [])],
       contacts:[],memories:[]},R);
@@ -218,6 +236,10 @@ export function completeAssignment(st:GameState) {
   const score=(m.skills[skill]+appeal(st,job.id,m.id))/2+fieldScore(st,st.day);
   const hit=score>=market.performanceAt;
   queueRelease(st,job.id,m.id,score);
+  if(st.four?.ad?.status==='duo' && st.four.ad.shoot===st.day && job.id==='advert'){
+    const partner=st.members.find(row=>row.id==='T01');
+    if(partner) queueRelease(st,job.id,partner.id,(partner.skills[skill]+appeal(st,job.id,partner.id))/2);
+  }
   const month=Math.floor(st.day/rules.idol.monthDays.value)+1;
   if(hit) st.processed.push(`personal:hit:${month}:${job.id}:${m.id}:${score}`);
   st.inbox.push({id,day:st.day,minute:st.minute,channel:'dm',from:job.member,to:'manager',text:job.brief.result+(hit?' 끝나고 다음 일정도 물어보셨어요.':''),read:false});

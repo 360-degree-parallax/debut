@@ -8,7 +8,7 @@ export default mergeConfig(viteConfig, defineConfig({
     include: ['tests/**/*.test.ts'],
     setupFiles: ['tests/setup-bond.ts'],
     // 파일마다 모듈을 새로 읽지 않음(약 6초 절약). 3번 연속 같은 개수로 통과 확인.
-    // 시험이 공유 모듈 상태(RULES 등)를 바꾸면 파일 순서에 따라 실패할 수 있으니, 그럴 땐 그 시험이 끝에서 원래대로 되돌릴 것.
+    // 이벤트 자료(event-db · event-days)는 setup-bond.ts가 파일마다 처음대로 되돌린다. RULES 등 다른 공유 상태를 바꾸는 시험은 끝에서 원래대로 되돌릴 것.
     isolate: false,
   },
 }));
