@@ -153,7 +153,7 @@ try {
       },mode);
       await p.reload({timeout:30000});
       await p.addStyleTag({content:'.devdock{display:none!important}'});
-      await p.locator('.mtabs:visible, .wf4').first().waitFor();
+      await p.locator('.mtabs:visible, .wf4, .trip-board .wb-cta').first().waitFor();
     }
     async function compare(origin) {
       await check(origin+'-review');
@@ -203,6 +203,8 @@ try {
     await p.locator('.wf4').waitFor();
     await check('weekend-activity');
     await p.locator('.wf4 [data-join="solo"]').click();
+    await p.locator('.trip-board .wb-cta, .wk-vn').first().waitFor(); // 혼자 쉬는 날 갈 곳을 고르는 주도 있음
+    if (await p.locator('.trip-board .wb-cta').isVisible()) await p.locator('.trip-board .wb-cta').click();
     await p.locator('.wk-vn').waitFor();
     await check('weekend-activity');
     while(await p.locator('.wk-vn .vn-next:visible').count()&&!(await p.locator('.wkr-answer:visible, .wkr-go:visible').count()))await p.locator('.wk-vn .vn-next').click({force:true});

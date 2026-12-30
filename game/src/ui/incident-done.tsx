@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks';
 import type { Change, GameState, Incident, ResultCard } from '../core/model';
 import type { LineFx } from '../core/chat-model';
-import { incidentDef } from '../core/incidents';
+import { incidentFor } from '../core/incidents';
 import { displayChange } from '../core/points';
 import { given } from '../core/talk';
 import { R } from '../game';
@@ -21,7 +21,7 @@ export const justAnswered = Object.assign((uid: string) => { fresh.add(uid); }, 
 export const cardOf = (s: GameState, inc: Incident): ResultCard | undefined =>
   inc.card ? s.results.find((c) => c.id === inc.card) : undefined;
 export const replyOf = (s: GameState, inc: Incident) => s.inbox.find((m) => m.id === inc.uid + '#reply');
-export const answerLabel = (inc: Incident) => incidentDef(inc.id)?.options.find((o) => o.id === inc.chosen)?.label ?? '';
+export const answerLabel = (inc: Incident) => incidentFor(inc)?.options.find((o) => o.id === inc.chosen)?.label ?? '';
 
 /** 변화 한 칸: 「보컬 +1,044」 · 「체력 −6」 · 「−300만원」. 잔고는 낱말 없이 돈 표기만 */
 function chip(x: Change, label: string): string {

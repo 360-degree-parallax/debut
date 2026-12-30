@@ -468,7 +468,7 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
   // 앞 칸 결과를 지금 일정의 설명처럼 붙이지 않음(DEC-418: 팬사인회에 음악방송 글이 붙었음)
   const doneText = s.results.filter((c) => c.day === s.day && (c.slot ? c.slot === slot : c.work) && c.text).at(-1)?.text;
   const line = studio?.line ?? (doneText ? doneText.trim().split(/(?<=[.!?])\s/)[0]! : RUN.now);
-  // 시계 판(DEC-464): 지금 칸이 늘 왼쪽에 크게 서고, 칸이 끝나면 판이 저절로 돌아간다
+  // 시계 판(DEC-468): 지금 칸이 늘 왼쪽에 크게 서고, 칸이 끝나면 판이 저절로 돌아간다
   const activeX = 30, cut = 704, j = slot === 'am' ? 0 : slot === 'pm' ? 1 : 2, eve = eveText(s, R);
   const artOf = (id: SlotId): Art => { const f = s.hand?.slots[id]; return id === slot ? taskArt(s, r.order.task, r.order.approach, r.order.members, f?.type === 'fixed') : f?.type === 'fixed' ? placeArt(f.task, f.approach) : roomArt(); };
   const src = artOf(slot), n = src.people?.length ?? 0; // 글 · 얼굴 줄은 왼쪽이라 사람은 오른쪽에 섬

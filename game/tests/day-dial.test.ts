@@ -1,4 +1,4 @@
-// 시계 판(DEC-464): 자리 계산과 저녁 칸
+// 시계 판(DEC-468): 자리 계산과 저녁 칸
 import { expect, it } from 'vitest';
 import { act, newStoryGame, R } from '../src/game';
 import { deserialize, serialize } from '../src/core/save';
