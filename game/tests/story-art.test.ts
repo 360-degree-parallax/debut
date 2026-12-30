@@ -10,7 +10,7 @@ import second from '../data/day2-practice.json';
 import final from '../data/first-team-final.json';
 import week02 from '../data/week02-additions.json';
 import rival8 from '../data/rival-week8.json';
-const files=import.meta.glob('../public/art/story/*.webp');
+const files=import.meta.glob(['../public/art/story/*.webp','../public/backgrounds/*.webp']);
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
 it('신규 원화 102장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{

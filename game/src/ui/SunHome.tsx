@@ -1,3 +1,5 @@
+import { hourOf } from './day-arc-view';
+import { activityBg, light } from './backgrounds';
 // 데뷔 전 HOME(DEC-247 「해가 지나가는 하루 + 앞에 선 한 사람」, 확정 시안 HC1 · HC2).
 // 아침 화면. 하루가 끝난 밤은 night-moon.tsx(DEC-378, 차오르는 달). 하늘 · 길 · 비스듬한 칸은 회사 일정 HOME(DayArc)의 것.
 // 보여 주고 있는 동작을 부를 뿐이다(규칙 · 값 · 난수는 그대로). 숨김 값은 받지도 내지도 않는다.
@@ -42,11 +44,12 @@ const DAY = ['월', '화', '수', '목', '금', '토', '일'];
 
 const flat = (src: string, pos = '50% 60%'): Art => ({ img: cssUrl(src), pos, size: 'cover', card: { pos, size: 'cover' } });
 /** 칸 그림: 장소 + 그 일을 하는 멤버(새 그림). place = 장소만. 앞에 선 사람이 그 일에 있으면(같은 사람이 크게 두 번) 장소만. */
-function slotArt(s: GameState, job: Job | undefined, front: string, place = false): Art {
-  if (!job) return roomArt();
+function slotArt(s: GameState, job: Job | undefined, front: string, time?: string, place = false): Art {
+  const minute = time && /^\d{1,2}:\d{2}/.test(time) ? Math.round(hourOf(time)*60) : place ? 480 : 720;
+  if (!job) return roomArt(light('BG07',minute));
   const ids = job.members.length ? job.members : participants(s, job);
   const busts = place || ids.includes(front) ? null : bustsOf(ids);
-  return busts ? bustArt(busts, bgOf(job.task, job.approach)) : placeArt(job.task, job.approach);
+  return busts ? bustArt(busts, activityBg(job.task,job.approach,minute) ?? bgOf(job.task, job.approach)) : placeArt(job.task, job.approach,minute);
 }
 /** 앞에 설 멤버: 이 화면에서 누른 얼굴이 먼저, 아니면 저장된 고름 · 자동. */
 export function useFront(s: GameState, jobIds: string[]) {
@@ -192,7 +195,7 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
   const a = cell(am, 'am'), p = cell(pm, 'pm');
   const half = halfAt(s, am?.time);
   // 「이번 주 순위」 · 개인 일정은 알림 한 줄에 함께(왼쪽 위는 두 줄까지만)
-  const right = slotArt(s, p.job, front);
+  const right = slotArt(s, p.job, front, p.time);
   const v = activityView(s, R, F);
   const mine = v ? personalRows(s, currentDays(s)) : [];
   const board = more === 'rank' ? weekBoard(s, R) : null;
@@ -205,7 +208,7 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
       <Back sky={skyOf(hour)} stars={skyOf(hour) === 'night'} moon={skyOf(hour) === 'night'} orb={sun} ray white={sun} mint={[sun, 900]} node={{ x: CUT, on: true }} cuts={[CUT]}
         men={right.people && <Men a={CUT} b={W} slant={96} list={right.people} at={stand(right.people.length, CUT, W, 200, false, false)} />}>
         {/* 왼쪽은 상반신 바로 뒤라 장소 그림만 */}
-        <Panel a={0} b={CUT} slant={96} src={slotArt(s, a.job, front, true)} shade="bot" />
+        <Panel a={0} b={CUT} slant={96} src={slotArt(s, a.job, front, a.time, true)} shade="bot" />
         <Panel a={CUT} b={W} slant={96} src={right} shade="bot" />
       </Back>
       <button type="button" class="sun-hit" style={hit(0, CUT)} tabIndex={-1} aria-hidden="true" onClick={weekly} />
