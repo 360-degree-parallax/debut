@@ -1,0 +1,41 @@
+{
+  "_about": "평일 아침에 멤버의 이탈 신호를 미리 알리는 줄과 「요즘 {이름}」 화면의 글 · 그림. 있었던 일만 적고 속마음 · 떠날 가능성은 적지 않는다",
+  "line": {
+    "chat": "{이름:이/가} 「{문}」만 보냈어요",
+    "chatPlain": "{이름:이/가} 짧은 답만 보냈어요",
+    "practice": "{이름:이/가} 개인 연습에 빠졌어요",
+    "practiceToday": "{이름:이/가} 오늘 개인 연습에 빠졌어요",
+    "buzz": "{이름} 표정 이야기가 돌아요",
+    "two": "{이름A} · {이름B:이/가} 평소와 달라요",
+    "many": "{이름} 외 {n}명이 평소와 달라요"
+  },
+  "title": "요즘 {이름}",
+  "back": "아침으로 돌아가기",
+  "people": "멤버",
+  "from": { "chat": "LINK", "practice": "트레이너", "buzz": "BUZZ" },
+  "fact": {
+    "chat": "「{문}」만 보냈어요",
+    "chatPlain": "짧은 답만 보냈어요",
+    "practice": "개인 연습에 나오지 않았어요",
+    "buzz": "「요즘 {이름} 표정」 이야기가 돌아요"
+  },
+  "note": { "chat": "「{문}」라고 물은 날이에요.", "practice": "「요즘 자주 빠진다」고 적어 보냈어요." },
+  "when": { "lastNight": "어젯밤", "night": "{날}요일 밤", "today": "오늘 아침", "morning": "{날}요일 아침", "ago": "{n}일 전" },
+  "plan": {
+    "swap": "오늘 {칸:은/는} {일정:이에요/예요}.",
+    "swapNote": "챙기면 이 일정이 바뀌어요.",
+    "empty": "오늘 {칸:은/는} 비어 있어요.",
+    "none": "오늘은 정해진 일정이라 바꿀 수 없어요.",
+    "noneNote": "다른 날 아침에 챙길 수 있어요."
+  },
+  "half": { "am": "오전", "pm": "오후" },
+  "care": "{칸}에 챙기기",
+  "careNote": "면담 · 병원 · 식사 · 휴가",
+  "keep": "그대로 진행",
+  "art": {
+    "T01": { "src": "art/practice/T01-charm03-bad.webp", "x": 50 },
+    "T02": { "src": "art/practice/T02-team-bad.webp", "x": 50 },
+    "T03": { "src": "art/practice/T03-rap-bad.webp", "x": 50 },
+    "T20": { "src": "art/practice/T20-dance04-bad.webp", "x": 50 }
+  }
+}
