@@ -1,6 +1,8 @@
 // 본 이벤트 · 고른 답의 기록, 조건, 게임 id → 툴 id
 import { afterAll, beforeEach, expect, it } from 'vitest';
-import { R } from '../src/game';
+import { act, newTestGame, R } from '../src/game';
+// @ts-ignore 이벤트 툴과 함께 쓰는 규칙
+import { check as checkDb } from '../tools/event-tool/check-db.mjs';
 import type { ChatThread } from '../src/core/chat-model';
 import type { GameState, Incident } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
@@ -42,6 +44,36 @@ it('툴에서 답에 더한 지표를 고를 때마다 준다. 답이 없으면 
   expect(read(s, 'team', 'v.a')).toBe(6);
   note(s, R, 'INC/sick');
   expect(read(s, 'team', 'v.a')).toBe(16);
+});
+
+it('라이브 업무의 선택 효과는 출연자에게만 한 번 적용한다', () => {
+  const base = newTestGame(21);
+  for (const m of base.members) m.state.motivation = 50;
+  const id = base.members[0]!.id;
+  const run = () => {
+    const s = structuredClone(base);
+    expect(act.enqueue(s, 'pr_fan', 'live', [id])).toBeNull();
+    act.start(s); act.finishAll(s);
+    return s.members.map(m => m.state.motivation);
+  };
+  const before = run();
+  DB.marks['TASK/pr_fan#main'] = { fx: { live: [{ who: 'actor', stat: 'motivation', op: '+', a: 1 }] } };
+  expect(run()).toEqual(before.map((v, i) => i === 0 ? v + 1 : v));
+  const s = game();
+  for (const m of s.members) m.state.motivation = 50;
+  expect(note(s, R, 'TASK/pr_fan', 'live')).toEqual([]);
+  expect(note(s, R, 'TASK/pr_fan', 'live', 'main', false, ['T03', 'T03', 'T01', 'T99'])
+    .map(x => x.who).sort()).toEqual(['T01', 'T03']);
+});
+
+it('일정 참여 멤버는 업무의 멤버 지표에만 허용하고 겹치는 지급을 막는다', () => {
+  const fx = { who: 'actor', stat: 'motivation', op: '+', a: 1 };
+  const errors = (key: string, ...rows: typeof fx[]) => checkDb({ marks: { [key]: { fx: { live: rows } } } }, {});
+  expect(errors('TASK/pr_fan#main', fx)).toEqual([]);
+  expect(errors('TASK/pr_fan#main', { ...fx, stat: 'fandom' })).not.toEqual([]);
+  expect(errors('INC/sick#main', fx)).not.toEqual([]);
+  for (const who of ['T01', 'actor', 'all'])
+    expect(errors('TASK/pr_fan#main', fx, { ...fx, who })).not.toEqual([]);
 });
 
 it('기록 칸이 없던 저장도 본편에서 읽은 장면과 고른 답을 안다', () => {

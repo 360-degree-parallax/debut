@@ -1,3 +1,4 @@
+import {note} from '../src/core/story-mark';
 import {it,expect} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand,programsFor,taskCost} from '../src/core/hand';
@@ -81,7 +82,10 @@ it('현행 두 칸과 같은 그룹 연습 두 번이면 경험·피로·잔액�
  const a=setup(),b=deserialize(serialize(a)),w=draft(b,R);w.jobs=[practice,practice];
  expect(act.hand.start(a)).toBe(true);
  for(let n=0;n<20&&a.phase==='running';n++){for(const i of a.incidents)i.status='done';if(a.chat)a.chat.call=null;act.finishAll(a)}
+ // 손패는 같은 훈련을 해도 주간표의 라이브 연습 선택 효과가 없다. 비교군에 그 효과만 한 번 더한다.
+ note(a,R,'ACT/live','put');note(a,R,'ACT/live');
  play(b,w);
+ expect(b.story?.seen['ACT/live#main=put']).toBe(b.day);
  expect(b.members.map(m=>[m.skills,m.state])).toEqual(a.members.map(m=>[m.skills,m.state]));
  expect(b.company.balance).toBe(a.company.balance);expect(b.manager).toEqual(a.manager);
 });

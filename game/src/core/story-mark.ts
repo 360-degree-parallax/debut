@@ -15,6 +15,12 @@ function keyOf(ev: string, beat?: string): string {
   const m = LOOSE.exec(ev);
   return m ? `${m[1]}#${beat && beat !== 'main' ? beat : m[2]}` : beat ? `${ev}#${beat}` : ev;
 }
+// 원고가 커져도 일상 톡 조회 때마다 전체 설정을 다시 훑지 않는다.
+const looseKeys = new Map<string, string>();
+for (const k of Object.keys(DB.marks)) {
+  const [id, part] = k.split('#');
+  if (LOOSE.test(id!)) looseKeys.set(keyOf(id!, part), k);
+}
 /** 툴에서 있던 이벤트에 더한 조건과 지표 */
 function markOf(ev: string, beat: string) {
   const exact = DB.marks[`${ev}#${beat}`];
@@ -23,6 +29,8 @@ function markOf(ev: string, beat: string) {
   if (!group) return undefined;
   // 같은 종류만 대목을 풀어 비교한다. 원래 순서와 종류#대목 형식도 유지한다.
   const target = keyOf(ev, beat), prefix = group[1] + '/', plain = group[1] + '#';
+  const cached = looseKeys.get(target);
+  if (cached && DB.marks[cached]) return DB.marks[cached];
   for (const k of Object.keys(DB.marks)) {
     if (!k.startsWith(prefix) && !k.startsWith(plain)) continue;
     const [name, part] = k.split('#');
@@ -30,11 +38,37 @@ function markOf(ev: string, beat: string) {
   }
 }
 
+/** 개별 원고에서 효과를 정하면 공통 질문은 기록만 한다. */
+export function hasChoiceFx(ev: string, ans: string, beat = 'main'): boolean {
+  return !!markOf(ev, beat)?.fx?.[ans]?.length;
+}
+
 /** 본 것 · 고른 답을 적고, 툴에서 그 답에 더한 지표를 준다. ans가 없으면 fx['']. 되풀이되는 이벤트는 부를 때마다 준다 */
-export function note(s: GameState, R: Rules, ev: string, ans?: string, beat = 'main'): FxGauge[] {
+export function note(s: GameState, R: Rules, ev: string, ans?: string, beat = 'main', recordOnly = false, actors?: string[]): FxGauge[] {
   const { seen } = storyOf(s);
   for (const k of [keyOf(ev), keyOf(ev, beat)]) for (const x of ans === undefined ? [k] : [k, `${k}=${ans}`]) seen[x] = s.day;
-  return applySets(s, R, markOf(ev, beat)?.fx?.[ans ?? ''] ?? [], '');
+  const variant = ev.startsWith('INC/') && beat !== 'main';
+  if (variant) {
+    seen[ev + '#main'] = s.day;
+    if (ans !== undefined) seen[ev + '#main=' + ans] = s.day;
+  }
+  if (recordOnly) return [];
+  const key = ans ?? '';
+  const local = markOf(ev, beat)?.fx?.[key];
+  const effects = (variant && !local?.length ? markOf(ev, 'main')?.fx?.[key] : local) ?? [];
+  // 참여하지 않은 팀원과 이미 떠난 멤버는 제외한다. 한 주문에 같은 이름이 두 번 있어도 한 번만 적용한다.
+  const sets = effects.some(x => x.who === 'actor') ? effects.flatMap(x => {
+    if (x.who !== 'actor') return [x];
+    if (!ev.startsWith('TASK/') || !actors) return [];
+    return s.members.filter(m => actors.includes(m.id)).map(m => ({ ...x, who: m.id }));
+  }) : effects;
+  const changed = applySets(s, R, sets, '');
+  // 관계·상태가 모두 상한/하한에 걸릴 때만 대체한다. 자금·플래그 등 게이지가 없는 효과는 제외.
+  if (ans && !changed.length && sets.length && sets.every(x =>
+    ['chemi', 'guard', 'rapport', 'stamina', 'mental', 'motivation'].includes(x.stat)
+    && typeof x.a === 'number' && x.a !== 0 && read(s, x.who, x.stat) !== undefined))
+    return applySets(s, R, [{ who: 'manager', stat: 'observe', op: '+', a: 1 }], '');
+  return changed;
 }
 
 export function has(s: GameState, { ev, beat, ans }: { ev: string; beat?: string; ans?: string }): boolean {
@@ -148,12 +182,20 @@ export const bare = (optId: string): string => optId.replace(/^(?:care|ask|memo|
 /** 문 앞 촬영은 고른 답이 어느 장면의 답인지로 나뉜다 */
 const SHOOT: Record<string, string> = { lock: 'lock', again: 'lock', bag: 'first' };
 /** 돌발 → 툴 id. 멤버마다 글이 다른 돌발도 답은 같아 대목은 main 하나다 */
-export function incKey(i: Incident): [ev: string, beat?: string] {
+export function incKey(i: Incident, s?: GameState): [ev: string, beat?: string] {
   const p = i.page8;
   if (i.id.startsWith('set8_')) return ['FIELD/' + i.id.slice(5)];
   if (i.id === 'door_shoot') return ['DOOR/shoot', SHOOT[i.chosen ?? ''] ?? 'play'];
   if (i.id.startsWith('door_')) return ['DOOR/' + i.id.slice(5), i.id === 'door_message' ? 'answer' : 'main'];
   if (p?.take) return [`CLIP/${p.code}`, 'news'];
   if (p?.code === 'care') return ['CARE/' + i.members[0], p.short ? 'short' : p.again ? 'again' : 'first'];
-  return i.id === 'duo_request' && i.story?.door ? ['DOOR/offer', 'answer'] : ['INC/' + i.id];
+  if (i.id === 'duo_request' && i.story?.door) return ['DOOR/offer', 'answer'];
+  const ev = 'INC/' + i.id, pair = i.story?.pair;
+  if (i.id === 'duo_request' && pair) {
+    const again = s?.incidents.some(x => x.uid !== i.uid && x.story?.pair === pair && x.status === 'done');
+    return [ev, pair + (again ? '-again' : '')];
+  }
+  if (i.id === 'opinion_drop' && i.story?.report) return [ev, String(i.story.report.truth)];
+  if (i.story && ['skip_practice', 'settle_q', 'family_call', 'birthday'].includes(i.id)) return [ev, i.members[0]];
+  return [ev];
 }
