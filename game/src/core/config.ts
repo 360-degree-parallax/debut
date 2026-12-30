@@ -88,6 +88,8 @@ export interface Rules {
   worldInvite: import('./life/invite').WorldInviteRules;
   /** 찾아간 곳에서 생기는 일(가안) */
   worldPlace: import('./life/place').WorldPlaceRules;
+  /** 네 사람이 따로 보내는 주말(life/weekend-own.ts) */
+  worldWeekend: import('./life/weekend-own').WorldWeekendRules;
   opening: OpeningRules;
   /** 하루 업무 카드(DEC-078, con-05-task-cards 가안). */
   hand: HandRules;
@@ -446,6 +448,7 @@ export const RULES: Rules = {
   worldAsk: Object.fromEntries(Object.entries(r.worldAsk).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldAsk'],
   worldInvite: Object.fromEntries(Object.entries(r.worldInvite).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldInvite'],
   worldPlace: Object.fromEntries(Object.entries(r.worldPlace).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldPlace'],
+  worldWeekend: Object.fromEntries(Object.entries(r.worldWeekend).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldWeekend'],
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
   feed: Object.fromEntries(Object.entries(r.feed).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FeedRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,

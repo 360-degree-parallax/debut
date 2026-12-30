@@ -68,5 +68,5 @@ export function useScenePause(root:RefObject<HTMLElement|null>,opts:{title?:stri
     {opts.title&&<small>{opts.title}</small>}
     <button onClick={()=>pause(false)}>장면 이어 보기</button>
   </div>;
-  return {paused,dialog,panel,style:paused?box:undefined};
+  return {paused,dialog,panel,style:paused?box:undefined,ask:()=>setAsk(true)};
 }

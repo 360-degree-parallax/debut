@@ -10,6 +10,7 @@ import './talk-rest.mjs';
 import './talk-visit.mjs';
 import './talk-together.mjs';
 import './talk-meet.mjs'; // 값 번호는 부른 차례로 매겨져 글 식별값에 들어간다. 새 파일은 맨 뒤에
+import './talk-weekend.mjs';
 import { smooth } from './names.mjs';
 import { have } from './talk-lib.mjs';
 

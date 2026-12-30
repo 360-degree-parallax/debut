@@ -44,7 +44,11 @@ export function views(s:State,id:string,R:Rules){
  return m?features.map(f=>({title:f.title,...f.view(s,b,m,R)})):[]
 }
 export function chooseLife(s:State,id:string,key:string,R:Rules){
- if(s.opening?.flow!=='fixed4'||s.phase!=='night'||!selected(s,id))return false
+ return s.phase==='night'&&runLife(s,id,key,R)
+}
+/** 밤이 아닌 때도 쓰는 같은 처리(주말에 같이 가기). 하루 한 번 제한과 효과는 여기 하나뿐이다. */
+export function runLife(s:State,id:string,key:string,R:Rules){
+ if(s.opening?.flow!=='fixed4'||!selected(s,id))return false
  const b=book(s)
  const a=views(s,id,R).flatMap(v=>v.actions).find(x=>x.id===key)
  if(!a||a.personal&&b.personal===s.day)return false

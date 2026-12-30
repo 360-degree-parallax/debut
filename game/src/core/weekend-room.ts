@@ -22,7 +22,9 @@ import {deliverTicket} from './day7';
 import {lunchThread} from './day6';
 import {tutPick} from './tutscene';
 import {note} from './story-mark';
+import {brief} from './life';
 import {needsChoice} from './week-auto';
+import {canFour,chooseFour,fourOpen,planFour,settleFour,wishLine,type FourState,type Wish} from './life/weekend-own';
 import {meeting,storeLabel,weekendInfo,idle,weekendOptions,weekendStage,scriptedLines,wording,STORIES,type Activity,type WeekendLine} from './weekend';
 
 export interface RoomItem{id:string;week:number;title:string;line:string}
@@ -44,9 +46,14 @@ export interface RoomNow{
   drill?:true;
   /** 보충 연습을 고른 결과(공개 눈금 값). 있으면 그 주말은 소식 대신 연습 */
   practice?:DrillGain[];
+  /** 네 사람이 저마다 보내는 주말(life/weekend-own.ts). 고르기 전 · 뒤 모두 여기 */
+  four?:FourState;
+  /** 이번 소식을 뽑기 전의 차례. 멤버와 가면 여기로 되돌려 소식을 다음 주로 미룬다 */
+  from?:number;
 }
+
 export interface DrillGain{member:string;skill:string;from:number;to:number}
-export interface WeekendRoomState{turn:number;visits:Record<string,number>;items:RoomItem[];now?:RoomNow}
+export interface WeekendRoomState{turn:number;visits:Record<string,number>;items:RoomItem[];now?:RoomNow;wish?:Wish}
 
 const weekOf=(s:GameState)=>Math.floor(s.day/7);
 const isWeekend=(s:GameState,day:number)=>!!s.calendar&&weekday(day,s.calendar)>=5;
@@ -111,6 +118,7 @@ export function openRoom(s:GameState,R:Rules):RoomNow{
   // 첫 주 금요일 약속은 승인 원고대로 오후 두 시 칸(5-pm)
   const first=firstWeekend(s),sat=week*7+5,drill=!first&&s.day===sat&&canDrill(s,R),later=first?meeting(s,sat,'pm'):undefined,person=meeting(s,sat,'am')??later;
   // 첫 주말 가게는 원고가 붙지 않아 목록 맨 뒤 것을 쓰고 차례를 넘기지 않음(다음 주부터 그대로)
+  const from=room.turn;
   let pick=person?.id??(first?[...R.weekendRoom.rotation].reverse().find(id=>id.startsWith('out-'))??'':'');
   if(!person&&!first){
     const list=R.weekendRoom.rotation;
@@ -125,7 +133,10 @@ export function openRoom(s:GameState,R:Rules):RoomNow{
   }
   // 첫 주말을 반쯤 지낸 옛 저장: 일요일이거나 토요일 몫을 마쳤으면 소식 없이 방만. 오후 약속이 남았으면 그 소식
   const w=weekendInfo(s),done=first&&(sundayNow(s)||!!w.pm||!!w.am&&!(later&&w.am!==later.name));
-  return room.now={week,pick,stage:done?'night':'news',story:pick?weekendStage(s,pick):undefined,...(drill?{drill}:{})};
+  room.now={week,pick,stage:done?'night':'news',story:pick?weekendStage(s,pick):undefined,...(drill?{drill}:{})};
+  // 승인 원고가 있는 주말과 보충 연습을 고르는 토요일은 그 흐름 그대로 둔다
+  if(!first&&!drill&&s.day===sat&&!storyWeekend(s)&&canFour(s))Object.assign(room.now,{four:planFour(s,R),from});
+  return room.now;
 }
 
 /** 특별 훈련 주간이고 보충 연습을 할 네 명이 있음 */
@@ -192,9 +203,10 @@ export function roomView(s:GameState):RoomView|undefined{
 
 /** 토요일 「나가 보기」. 장면 글이 더 없는 만남은 바로 방으로 */
 export function goOut(s:GameState,R:Rules){
+  if(fourOpen(s))chooseFour(s,R,'solo');
   const v=roomView(s);
   if(!v?.a||v.now.stage!=='news'||v.now.practice)return false;
-  if(v.direct){if(!answerRoom(s,R,-1,true))return false;v.now.stage='night'}
+  if(v.direct){if(!answerRoom(s,R,-1,true))return false;v.now.stage='night';settleFour(s,R)}
   else v.now.stage='scene';
   return true;
 }
@@ -236,10 +248,10 @@ export function answerRoom(s:GameState,R:Rules,answer:number,direct=false){
   return true;
 }
 /** 성장 연출을 본 뒤 방(일요일 밤)으로 */
-export function toNight(s:GameState){
+export function toNight(s:GameState,R:Rules){
   const now=s.weekendRoom?.now;
   if(!now||now.week!==weekOf(s)||now.stage!=='scene'||!now.gain&&!now.practice)return false;
-  now.stage='night';return true;
+  now.stage='night';settleFour(s,R);return true;
 }
 
 /**
@@ -250,7 +262,7 @@ export function toNight(s:GameState){
 export function leaveRoom(s:GameState,R:Rules,endDay:(s:GameState)=>boolean,finishPersonal:(s:GameState)=>boolean):'monday'|'sunday'|'choice'|'stuck'{
   const week=weekOf(s);
   const now=s.weekendRoom?.now;
-  if(now?.week===week)now.stage='night';
+  if(now?.week===week){now.stage='night';settleFour(s,R)}
   const story=storyWeekend(s);
   for(let guard=0;guard<4&&weekOf(s)===week&&roomDay(s,R);guard++){
     const first=firstWeekend(s);
@@ -271,6 +283,8 @@ export function leaveRoom(s:GameState,R:Rules,endDay:(s:GameState)=>boolean,fini
       if(s.phase!=='night')return 'stuck';
     }
     const before=s.day;
+    // 다음 주로 이어지는 말은 월요일 아침 소식에 한 줄로 남는다
+    if(weekday(s.day,s.calendar!)===6&&now?.four)brief(s,wishLine(s));
     if(!endDay(s)||s.day===before)return 'stuck';
     if(story&&weekOf(s)===week){settleRoom(s,R);return 'sunday'}
   }

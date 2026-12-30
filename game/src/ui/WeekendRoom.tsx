@@ -5,6 +5,7 @@ import {useLayoutEffect,useRef} from 'preact/hooks';
 import {act,R} from '../game';
 import type {GameState} from '../core/model';
 import {roomView,storyWeekend,canSettle,roomScene,drillReason} from '../core/weekend-room';
+import {fourOf,fourOpen} from '../core/life/weekend-own';
 import {firstWeekend} from '../core/first-week08';
 import {lunchThread,saturdayMorning} from '../core/day6';
 import {sundayEvening,ticketThread} from '../core/day7';
@@ -14,6 +15,7 @@ import {gateDay} from './PurchaseGate';
 import {tryStartDay} from './edition-store';
 import {play} from './sfx';
 import {VnStage} from './VnStage';
+import {WeekendFour} from './WeekendFour';
 import type {VnLine} from './vn-logic';
 import './weekend-room.css';
 
@@ -47,7 +49,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   };
   useLayoutEffect(()=>{if(!v)run(x=>{act.weekendRoom.open(x)})},[s.day,!v]);
   // 토요일 일은 바로 열림. 보충 연습과 고를 것이 있는 주만 먼저 고름
-  useLayoutEffect(()=>{if(a&&now!.stage==='news'&&!now!.drill&&!now!.practice)run(x=>{act.weekendRoom.go(x)})},[s.day,!a,now?.stage]);
+  useLayoutEffect(()=>{if(a&&now!.stage==='news'&&!now!.drill&&!now!.practice&&!fourOpen(s))run(x=>{act.weekendRoom.go(x)})},[s.day,!a,now?.stage,fourOpen(s)]);
   // 토 · 일에 고정 일정이 있는 주말: 화면 없이 그 일로
   useLayoutEffect(()=>{if(now?.busy)run(x=>{act.weekendRoom.closeBusy(x);act.endDay(x)})},[s.day,now?.busy]);
   // 승인 원고의 칸 채우기(장면을 보고 돌아올 때마다), 일요일에 남은 것이 없으면 월요일로 한 번
@@ -58,12 +60,16 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
     if(sunday&&!ticket&&!roomScene(s,R)&&tried.current!==s.day){tried.current=s.day;leave()}
   });
   if(!v||!now||now.busy)return null;
+  // 네 사람이 따로 보내는 주말: 고르기 → (혼자면 아래 주말 사건) → 넷의 결과
+  const four=fourOf(s);
+  if(four&&(fourOpen(s)||four.done&&now.stage==='night'))return <WeekendFour s={s} run={run} onMonday={leave}/>;
 
   const done=!!now.gain,drill=!sunday&&!!now.drill&&now.stage==='news'&&!!a,practice=!sunday&&now.practice;
   // 토요일 일이 열리기 전 한 번은 빈 화면(효과에서 바로 엶)
   if(a&&now.stage==='news'&&!drill&&!practice)return null;
   const toSunday=story&&!sundayDay;
-  const go=<button class="wkr-go" onClick={()=>{play('tap');leave()}}>{toSunday?'일요일로':'월요일로'}</button>;
+  const go=four?<button class="wkr-go" onClick={()=>{play('tap');run(x=>{act.weekendRoom.night(x)})}}>일요일 밤</button>
+    :<button class="wkr-go" onClick={()=>{play('tap');leave()}}>{toSunday?'일요일로':'월요일로'}</button>;
   const person=a?.tab===2;
   const bg=practice?'scene/portrait/practice-small.webp':sunday||!a?'weekend/room.webp':person?'weekend/meeting-'+a.image+'.webp':a.tab===1?'activity-cards/'+STUDY_ART[a.id]+'.webp':null;
   // 사람이 그려진 그림(사람을 만남 · 배우기 카드)은 통째로, 나머지 장소는 화면을 채움(DEC-348)

@@ -2,6 +2,8 @@
 
 2026-12-29 · Codex · `codex/pair-84-approved` · 병합 시 팀원 관계 공통 84편 중 확정 4 → 84, 초안 80 → 0. 지문 191줄, 대사 187줄 × 두 말투. 전용 40편은 그대로 유지. 같은 두 사람에게 같은 공통 장면은 한 번만 기록하며 새로운 보상은 없다. 276쌍 × 네 관계는 조합 검증 범위이며 플레이 발생량이 아니다.
 
+2026-12-30 · Claude · `claude/weekend-four-5` · [#PRNO](https://github.com/360-degree-parallax/debut/pull/PRNO) · 병합될 때 적용. 네 사람이 따로 보내는 주말의 글 초안 `game/data/weekend-own.json`을 더함(혼자 보내는 주말 20 · 둘이 보내는 주말 12 · 연습 4). 이벤트맵에 주말 10개가 새로 보인다. 그림은 있던 `art/day`를 다시 쓴다. 잠긴 원고와 이벤트 자료는 바꾸지 않음.
+
 2026-12-30 · Claude · `claude/meet-weekend-3` · [#522](https://github.com/360-degree-parallax/debut/pull/522) · 병합될 때 적용. 먼저 청하는 만남과 장소 장면의 글 초안 두 파일(`world-invite` · `world-place`)을 더함. 매니저가 찾아갈 때의 첫마디와 단추 글은 새로 쓴 초안. 이벤트맵에 LINK 40개가 새로 보임. 잠긴 원고와 이벤트 자료는 바꾸지 않음. 기존 집계 유지.
 
 2026-12-30 · Claude · `claude/shared-memory-2` · [#520](https://github.com/360-degree-parallax/debut/pull/520) · 병합될 때 적용. 약속 · 비밀 · 개인 목표의 LINK 글 초안 세 파일(`world-ask` · `world-memo` · `world-story`)을 더함. 이벤트맵에 LINK 36개가 새로 보임. 잠긴 원고와 이벤트 자료는 바꾸지 않음. 기존 집계 유지.

@@ -206,3 +206,5 @@ import './alert-wall.css';
 import './day-pick.css';
 // 시계 판(DEC-464) — sun-home · day-arc · morning-detail의 자리를 덮음
 import './day-dial.css';
+// 네 칸 주말(DEC-465)
+import './weekend-four.css';

@@ -792,6 +792,56 @@
       "source": "#438 장소별 직접 방문 효과. 방문 효율을 곱함"
     }
   },
+  "worldWeekend": {
+    "when": {
+      "value": {
+        "stamina": 35,
+        "mental": 35,
+        "crack": 50
+      },
+      "status": "가안",
+      "source": "주말 1안(네 칸). 이 값 미만이면 쉬거나 혼자 걷고, 금이 이 값 이상인 둘은 같이 나가지 않음. 체력 35는 기존 토요일 카페 규칙(#438 이전)과 같음"
+    },
+    "effects": {
+      "value": {
+        "rest": {
+          "stamina": 12
+        },
+        "walk": {
+          "mental": 7
+        },
+        "taste": {
+          "motivation": 2
+        },
+        "practice": {
+          "motivation": 3,
+          "stamina": -6
+        },
+        "met": {
+          "motivation": 3
+        }
+      },
+      "status": "가안",
+      "source": "#511 free-time.json의 휴식 12 · 산책 7 · 연습 체력 6. 멤버가 혼자 보낸 주말"
+    },
+    "pair": {
+      "value": 3,
+      "status": "가안",
+      "source": "기존 토요일 카페의 둘 사이 +3을 그대로 옮김. 두 번 들어가지 않음"
+    },
+    "join": {
+      "value": {
+        "chemi": 2
+      },
+      "status": "가안",
+      "source": "worldPlace 직접 방문과 같은 크기. 최근 7일 방문 효율을 곱함"
+    },
+    "joinSkill": {
+      "value": "mind",
+      "status": "가안",
+      "source": "멤버와 보낸 주말에 오르는 매니저 역량(마음). 양은 weekendRoom.xp.outing과 같음"
+    }
+  },
   "worldAsk": {
     "when": {
       "value": {

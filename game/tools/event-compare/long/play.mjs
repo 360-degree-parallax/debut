@@ -342,6 +342,8 @@ function advance(M, s, d, log) {
     if (s.phase === 'night' && s.weekendRoom?.now?.week !== Math.floor(s.day / 7) && !M.ROOM.busyWeekend(s, R)) { act.endDay(s); return 'end'; }
     act.weekendRoom.open(s);
     const now = s.weekendRoom?.now;
+    // 네 칸 주말: 절반은 고를 수 있는 멤버와 간다(고를 수 없으면 그대로 혼자)
+    if (now?.four && !now.four.choice && chance(d, 0.5)) act.weekendRoom.choose?.(s, pick(d, now.four.rows.map((r) => r.id)));
     if (now?.drill && !now.practice && chance(d, 0.5)) act.weekendRoom.drill(s);
     else act.weekendRoom.go(s);
     const v = M.ROOM.roomView(s);

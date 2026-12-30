@@ -1,0 +1,32 @@
+/* 네 사람이 따로 보내는 주말(주말 1안 「네 칸」). 칸의 너비와 기울기는 WeekendFour.tsx가 정하고 여기는 생김새만. 가로 전용 */
+.wrap.app .wf4{position:absolute;inset:0;z-index:20;overflow:hidden;background:#fff;color:#fff}
+.wf4-stage{position:absolute;inset:0;overflow:hidden}
+.wrap.app .wf4-panel{position:absolute;top:0;bottom:0;margin:0;padding:0;border:0;border-radius:0;background:#1b1235;box-shadow:none;color:#fff;font:inherit;text-align:left;overflow:hidden;transition:left .22s ease-out,width .22s ease-out}
+.wf4-art{position:absolute;top:0;bottom:0;background-size:cover;background-repeat:no-repeat;transition:filter .22s}
+.wf4:not(.done) .wf4-panel:not(.on) .wf4-art{filter:brightness(.66) saturate(.8)}
+.wf4-panel::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0d0820f5 8%,#0d0820b8 34%,#0d082000 64%),linear-gradient(180deg,#0d0820e6,#0d0820b3 15%,#0d082000 34%)}
+.wf4-text{position:absolute;z-index:1;bottom:22px;display:block;padding:0 6px 0 16px;text-shadow:0 1px 5px #0d0819;word-break:keep-all;overflow-wrap:anywhere}
+.wf4-panel:first-of-type .wf4-text{padding-left:max(28px,env(safe-area-inset-left,0px))}
+.wf4:not(.done) .wf4-panel.on .wf4-text{bottom:84px}
+.wf4-text>*{display:block}
+.wf4-text small{font-size:14px;font-weight:700;line-height:1.4;color:var(--fl-mint)}
+.wf4-text b{font-size:19px;font-weight:800;line-height:1.35}
+.wf4-panel.on .wf4-text b{font-size:27px}
+.wf4-text span{font-size:14px;line-height:1.45;color:#efe8ff}
+.wf4-panel.on .wf4-text span{font-size:15px}
+.wf4-text strong{margin-top:4px;font-size:14px;font-weight:700;line-height:1.4;color:var(--fl-mint)}
+.wf4-text .wf4-tag{width:max-content;margin-bottom:6px;padding:3px 8px;border-left:3px solid var(--fl-coral);background:#1b1235;font-size:13px;font-style:normal;font-weight:700;line-height:1.35}
+.wf4-text .wf4-often{color:var(--fl-coral)}
+.wf4-top{position:absolute;z-index:2;top:14px;left:max(28px,env(safe-area-inset-left,0px));right:230px;pointer-events:none;text-shadow:0 1px 6px #0d0819,0 0 2px #0d0819}
+.wrap.app .wf4-top h2{margin:0;font-size:23px;font-weight:800;line-height:1.3;color:#fff}
+.wf4-top p{margin:2px 0 0;font-size:14px;line-height:1.45}
+.wf4-top p span{display:block}
+.wf4-top p b{color:var(--fl-mint);font-weight:700}
+.wf4-acts{position:absolute;z-index:3;left:28px;bottom:20px;display:flex;align-items:center;gap:14px;transition:left .22s ease-out}
+.wrap.app .wf4 :is(.wf4-go,.wf4-solo){min-height:46px;margin:0;padding:0 18px;font-size:16px;white-space:nowrap}
+.wrap.app .wf4 .wf4-solo.px-btn{font-size:15px;padding:0 12px}
+.wrap.app .wf4 .wf4-monday{position:absolute;z-index:3;right:calc(max(28px,env(safe-area-inset-right,0px)) + 54px);top:14px;min-width:112px}
+.wrap.app .wf4 .wf4-menu{position:absolute;z-index:3;right:max(20px,env(safe-area-inset-right,0px));top:14px;display:grid;align-content:center;justify-items:center;gap:5px;width:46px;height:46px;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none}
+.wf4-menu i{width:20px;height:2px;background:#fff;box-shadow:0 1px 4px #0d0819}
+.wf4 :focus-visible{outline:2px solid #fff;outline-offset:-4px}
+@media (prefers-reduced-motion:reduce){.wrap.app .wf4-panel,.wf4-art,.wf4-acts{transition:none}}

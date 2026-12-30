@@ -14,7 +14,8 @@ export const visitDays=(s:State,id:string,R:Rules)=>(s.teamOps?.text['visitDays'
 export const visitRate=(count:number,R:Rules)=>(R.worldPlace.visit.rate[count]??0)/100
 export const feature:Feature={title:'자유 시간',night(s,b,R){
  inviteNight(s,b)
- if(s.day%7!==5)return
+ // 네 칸 주말은 weekend-own.ts가 둘이 보낸 시간까지 이미 반영했다
+ if(s.day%7!==5||s.weekendRoom?.now?.week===week(s)&&s.weekendRoom.now.four)return
  const free=s.members.filter(m=>m.state.stamina>=35&&b.numbers['due'+m.id]!==s.day)
  if(free.length<2)return
  const i=week(s)%free.length,a=free[i]!,c=free[(i+1)%free.length]!
