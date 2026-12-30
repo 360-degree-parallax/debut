@@ -16,7 +16,7 @@ export function canCopy(w:StudioState){
 /** 앞날 손패의 칸: 그날 회사가 잡을 칸만 고정으로(오늘 칸을 앞날로 옮기지 않음) */
 function companyHand(s:GameState,d:number,R:Rules):HandState['slots']{
  const c=companySlots(s,d,R),pick=(j?:Job)=>j?{type:'fixed' as const,task:j.task,approach:j.approach,members:j.members,time:j.company!.time,label:j.company!.label}:null;
- return {am:pick(c.am),pm:pick(c.pm)};
+ return {am:pick(c.am),pm:pick(c.pm),eve:pick(c.eve)};
 }
 export function project(s:GameState,d:number,R:Rules):GameState{
  const day=s.day-s.day%7+d;

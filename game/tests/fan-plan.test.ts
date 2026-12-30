@@ -54,7 +54,7 @@ it('순서 바꿔 보기 = 둘이 연습 하루(도하 × 준희는 안무)',()=
   const s=week();
   const move=offer(s)!.swap!;
   expect(answerOffer(s,R,'swap')).toBe('');
-  const cells=board(s,s.studio!,R).filter(c=>c.day===move.day);
+  const cells=board(s,s.studio!,R).filter(c=>c.day===move.day&&c.half!=='eve');
   for(const c of cells){
     const j=bundle(c.job!).find(x=>x.members[0]==='T20')!;
     expect([j.approach,j.duoSync?.with]).toEqual(['dance','T03']);

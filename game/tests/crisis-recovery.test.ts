@@ -95,13 +95,13 @@ describe('실패의 부담과 회복',()=>{
     expect([f?.target,who(s,'T03').recovery?.stage?.source,who(s,'T03').recovery?.stage?.style]).toEqual(['T03',r.event.id,'quiet']);
     expect(stageChance(s,R)).toBeLessThanOrEqual(base);
     s=again(s);play(s,'rest_dorm','dorm',[],'success');
-    expect(who(s,'T03').recovery!.stage!.ready).toBe(true);expect(adjustment(s,'act_live',[])).toBe(rules.ready/4);
+    expect(who(s,'T03').recovery!.stage!.ready).toBe(true);expect(adjustment(s,'act_live',[]).personal).toBe(rules.ready/4);
     play(s,'act_live','quick',[],'success');expect(who(s,'T03').recovery!.stage).toBeUndefined();
   });
   it('둘 사이 마찰은 다른 사람과 연습해서는 풀리지 않는다',()=>{
     const s=game();play(s,'train_joint','free',['T01','T02'],'fail');
     play(s,'train_joint','free',['T01','T03'],'success');expect(who(s,'T01').recovery!.conflict!.partner).toBe('T02');
-    expect(adjustment(s,'train_joint',['T01','T03'])).toBe(0);
+    expect(adjustment(s,'train_joint',['T01','T03'])).toEqual({team:0,personal:0});
     play(s,'train_joint','free',['T01','T02'],'success');expect(who(s,'T01').recovery!.conflict).toBeUndefined();
   });
   it('연습 실패는 화면 성공 가능성에 그대로 보이고 기간이 지나면 사라진다',()=>{

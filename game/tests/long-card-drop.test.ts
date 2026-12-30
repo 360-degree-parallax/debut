@@ -1,5 +1,7 @@
 import {it,expect} from 'vitest';
-import {act,newStoryGame,R} from '../src/game';
+import {act,newStoryGame,R as fullDay} from '../src/game';
+// 잔여 시간이 두 칸일 때의 DEC-171 재배치·교체 규칙.
+const R={...fullDay,workdayMinutes:fullDay.hand.slotMinutes.am+fullDay.hand.slotMinutes.pm};
 import {ensureHand} from '../src/core/hand';
 import {draft,issue,dropToFit,dropText,type Job} from '../src/core/studio';
 import {saveEdit,confirmWeek,previewCardEdit,WEEK_LOCKED} from '../src/core/week-plan';
@@ -48,7 +50,7 @@ it('연습을 빼도 안 들어가거나 다른 이유로 막히면 null',()=>{
 it('확인 글에 조사를 맞춘다',()=>{
  const t=dropText(shoot(),[practice]);
  expect(t.title).toBe('오늘 연습을 뺄까요?');
- expect(t.body).toBe('그룹 촬영 관리가 길어서 오늘 그룹 연습은 빼야 해요.');
+ expect(t.body).toBe('단체 촬영이 길어서 오늘 그룹 연습은 빼야 해요.');
  expect(t.ok).toBe('빼고 넣기');
  expect(dropText(shoot(),[{...practice,task:'train_team4'}]).body).toContain('네 명 합동 연습은');
 });

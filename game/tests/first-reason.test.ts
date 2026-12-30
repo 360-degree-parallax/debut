@@ -36,7 +36,7 @@ describe('말 걸 이유', () => {
     studio(st, [{ day: st.day - 1, task: 'care_talk', members: [id] }]);
     expect(firstReason(st, id, 'yesterday', R)!.text).toBe('개인 면담을 했어요');
     studio(st, [{ day: st.day, task: 'train_solo', members: [id] }]);
-    expect(firstReason(st, id, 'praise', R)).toEqual({ when: '이번 주', text: '개인 연습을 했어요' });
+    expect(firstReason(st, id, 'praise', R)).toEqual({ when: '이번 주', text: '개인 집중 연습을 했어요' });
     studio(st, [{ day: st.day - 1, task: 'train_solo', approach: 'dance', members: [id] }]);
     expect(firstReason(st, id, 'yesterday', R)!.text).toBe('댄스 연습을 했어요');
   });

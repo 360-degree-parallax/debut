@@ -81,7 +81,7 @@ export function DialNames({ names, at, min, max, go, refs, span = 1 }: { names: 
   return <>{names.map((n, i) => {
     const set = (e: HTMLElement | null) => { refs.current![i] = e; };
     const here = n.j >= at && n.j < at + span, to = n.j < at ? n.j : n.j - span + 1, turn = !here && to >= min && to <= max;
-    const body = <span>{turn && to < at && <i>‹</i>}{n.label}{turn && to > at && <i>›</i>}</span>, cls = 'dd-name' + (here ? ' on' : '');
+    const body = <span>{turn && to < at && <i>‹</i>}<b>{n.label}</b>{turn && to > at && <i>›</i>}</span>, cls = 'dd-name' + (here ? ' on' : '');
     return turn
       ? <button key={n.j} ref={set} type="button" class={cls} data-dial-to={to} aria-label={say(DIAL.turn, { 이름: n.label })} onClick={() => go(to)}>{body}</button>
       : <p key={n.j} ref={set} class={cls} data-dial-at={here ? n.j : undefined}>{body}</p>;

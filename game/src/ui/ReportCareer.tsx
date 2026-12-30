@@ -73,6 +73,6 @@ export function tierNeed(s: GameState): { name: string; fixed: string; now: stri
   const to = nextTier(s.company.tier, R.company), rule = R.company.tierUp.find((x) => x.to === to);
   if (!to || !rule || rule.fixedMonths <= 0) return null;
   const M = RECORD.money;
-  const target = fixedPerMonth(s.company.tier, R, s.ops?.cuts) * rule.fixedMonths;
+  const target = fixedPerMonth(s, R, s.ops?.cuts) * rule.fixedMonths;
   return { name: fill(M.nextTier, { name: to }), fixed: `${M.balanceCond} ${money(target)}`, now: `${M.balance} ${money(s.company.balance)}` };
 }
