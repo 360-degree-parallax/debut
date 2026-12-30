@@ -1,3 +1,4 @@
+import { sharedShow } from './four-stories';
 import { faceVisit } from './six-stories';
 import { rivalLevel } from './member-level';
 import { note } from './story-mark';
@@ -545,6 +546,7 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
   if (meta.stage) {
     const sched = a.sched[st.day];
     const it = [sched?.am, sched?.pm, sched?.eve].find((x) => x?.task === def.id);
+    if (!meta.showcase && it?.show) sharedShow(st,it.show);
     a.stages.push({ day: st.day, pts: A(R).stage.pts[grade], grade, show: it?.show ?? null });
     if (!meta.showcase) { a.shows++; a.stats.shows++; a.year.shows++; }
     const ck = center ? a.marks[center.id] : undefined;
