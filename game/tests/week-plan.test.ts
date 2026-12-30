@@ -1,4 +1,5 @@
-import {it,expect} from 'vitest';
+import * as story from '../src/core/story-mark';
+import {it,expect,vi} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {serialize,deserialize} from '../src/core/save';
 import {ensureHand} from "../src/core/hand";
@@ -24,6 +25,28 @@ function play(s:ReturnType<typeof setup>,w:ReturnType<typeof draft>){
  act.finishAll(s)}
  expect(s.phase).toBe('night');
 }
+
+it('주간표 확정 때 활동·목표 두 개·키우기 제안을 종류마다 한 번만 반영한다',()=>{
+ const s=setup(14),w=draft(s,R);
+ s.hand!.cards=[{uid:'g1',kind:'grow',task:'train_solo',approach:'vocal',members:['T01'],reason:'',need:null,day:s.day,expires:s.day+5,title:'표승재의 보컬 집중 연습'}];
+ w.jobs=[{task:'train_solo',approach:'vocal',members:['T01'],card:'g1'}];
+ w.calendar={1:practice,2:practice,3:{task:'rest_dorm',approach:'dorm',members:[],company:{label:'고정',time:'10:00'}}};
+ w.mission={selected:'group-video',also:'field',slate:{seed:3,week:w.week,ids:['group-video','field']},blocked:[],seen:[],previous:[],groupOnly:false,rehearsal:false};
+ s.studio=w;
+ const spy=vi.spyOn(story,'note');
+ const answers=()=>spy.mock.calls.filter(([, ,id,ans])=>!!ans&&/^(ACT|WEEK|GROW)\//.test(id)).map(([, ,id,ans])=>id+'='+ans).sort();
+ try {
+   expect(confirmWeek(s,{...w,jobs:[practice]},R)).toBe(false);
+   expect(answers()).toEqual([]);
+   expect(confirmWeek(s,w,R)).toBe(true);
+   const expected=['ACT/live=put','GROW/gap=put','WEEK/field=pick','WEEK/group-video=pick'];
+   expect(answers()).toEqual(expected);
+   expect(confirmWeek(s,w,R)).toBe(false);
+   const saved=deserialize(serialize(s));
+   play(saved,draft(saved,R));
+   expect(answers()).toEqual(expected);
+ } finally {spy.mockRestore()}
+});
 
 it('오늘 칸 변경에는 기력 비용이 없고 멤버 의욕만 깎인다. 낡은 편집은 원자적으로 거절하고 복원해도 이행에서 빠진다',()=>{
  const s=setup(),w=draft(s,R);

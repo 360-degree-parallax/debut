@@ -54,4 +54,4 @@ export function patchedEvents() {
   return new Set([...on].flatMap((id) => [...(seats.get(id) ?? [])]));
 }
 /** 고친 자리 하나를 쓰는 답들 [{ id, beat, ans, i }] */
-export const usersOf = (seat) => Object.entries(DATA.src ?? {}).flatMap(([k, list]) => { if (!list.some((s) => s?.id === seat)) return []; const [id, beat, ans, i] = k.split('|'); return [{ id, beat, ans, i: +i }]; });
+export const usersOf = (seat) => Object.entries(DATA.src ?? {}).flatMap(([k, list]) => { if (!list.some((s) => s?.id === seat)) return []; const [id, ...parts] = k.split('|'), i = Number(parts.pop()), ans = parts.pop(); return [{ id, beat: parts.join('|'), ans, i }]; });

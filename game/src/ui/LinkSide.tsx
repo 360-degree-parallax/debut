@@ -1,8 +1,9 @@
 // LINK 「멤버의 방」(DEC-198): 왼쪽 얼굴 · 게이지, 답장에 찍히는 반응, 관계 단계가 오를 때의 장면.
-// 공개 값(호감도 · 신뢰도 · 경계심 · 체력)만 그림. 값은 엔진이 말풍선에 남긴 차이(line.fx)만 읽음.
+// 공개 값(호감도 · 신뢰도 · 경계심 · 교류도)만 그림. 값은 엔진이 말풍선에 남긴 차이(line.fx)만 읽음.
 import { ceoImg } from './ceo-art';
 import { memberImg, asMember } from './member-art';
-import { roomName, stageDef, stageOfMember } from '../core/chat';
+import { linkBond } from '../core/link-bond';
+import { relStageOf, roomName, stageDef, stageOfMember } from '../core/chat';
 import type { LineFx } from '../core/chat-model';
 import { REL_LABEL } from '../core/labels';
 import { goodBit } from '../core/link-fx';
@@ -39,21 +40,21 @@ export const GroupPhoto = ({ ids, small }: { ids: string[]; small?: boolean }) =
 /** LINK의 첫 팀 얼굴 뒤에 까는 장소 그림(DEC-264 · game/docs/assets/member-art-map.md). 앨범에 아직 없는 컷은 쓰지 않음. */
 const PLACES: Record<string, string> = { T01: 'practice-room', T02: 'recording-booth', T03: 'dorm-rooftop', T20: 'backstage' };
 export const placeStyle = (id: string): Record<string, string> => (PLACES[id] ? { '--lk-place': cssUrl(`scene/portrait/${PLACES[id]}.webp`) } : {});
-const LABEL = { c: REL_LABEL.chemi, r: REL_LABEL.rapport, g: REL_LABEL.guard, s: '체력', m: '의욕', n: '멘탈', x: '' } as const;
+const LABEL = { c: REL_LABEL.chemi, r: REL_LABEL.rapport, g: REL_LABEL.guard, e: '교류도', s: '체력', m: '의욕', n: '멘탈', x: '' } as const;
 const bitText = (b: LineFx['bits'][number]) => `${b.label ?? LABEL[b.k]} ${b.d > 0 ? '+' + b.d : b.d}`;
-const GAUGE = ['c', 'r', 'g', 's'] as const;
+const GAUGE = ['c', 'r', 'g', 'e'] as const;
 
 /** 움직임이 끝나기 전(답 쓰는 중)에는 답하기 전 값을 보여 줌. */
 export interface Live { fx: LineFx; waiting: boolean }
 
 export function RoomSide({ s, id, live, openCard, quad, calm }: { s: GameState; id: string; live?: Live; openCard?: () => void; /** 단톡 사건: 왼쪽을 네 멤버 얼굴로(DEC-213) */ quad?: boolean; /** 먼저 연락하기가 열렸을 때: 게이지 대신 상태 메시지 한 줄(DEC-244) */ calm?: string }) {
-  const m = s.members.find((x) => x.id === id), rel = s.rel.mgr[id];
+  const m = s.members.find((x) => x.id === id), rel = linkBond(s, id);
   const name = roomName(s, id);
   const art = m ? faceArt(id) : linkContact(id);
   const bits = live && !live.waiting ? live.fx.bits.filter((b) => b.id === id) : [];
   const back = (k: LineFx['bits'][number]['k']) => (live?.waiting ? live.fx.bits.find((b) => b.id === id && b.k === k)?.d ?? 0 : 0);
-  const value = { c: rel?.chemi, r: rel?.rapport, g: rel?.guard, s: m?.state.stamina };
-  const stage = m ? (live?.waiting && live.fx.up?.id === id ? live.fx.up.from : stageOfMember(s, id, R)) : 0;
+  const value = { c: rel?.chemi, r: rel?.rapport, g: rel?.guard, e: rel?.exchange };
+  const stage = live?.waiting && live.fx.up?.id === id ? live.fx.up.from : m ? stageOfMember(s, id, R) : relStageOf(rel, R);
   const side = bits.filter((b) => b.k === 'm' || b.k === 'n');
   const ceo = id === 'ceo' && !quad; // 대표 방: 멤버 방과 같은 크기의 왼쪽 그림(사무실 + 상반신)
   return (
@@ -66,10 +67,10 @@ export function RoomSide({ s, id, live, openCard, quad, calm }: { s: GameState; 
       <div class="lkx-info">
         <h2>
           {m && openCard ? <button type="button" class="lkx-name" data-lk-open-card={id} onClick={openCard} aria-label={`${name} 프로필 카드`}>{name}</button> : <span class="lkx-name">{name}</span>}
-          {m && <small>{stageDef(stage).name}</small>}
+          {rel && <small>{stageDef(stage).name}</small>}
           {side.map((b) => <em key={b.k} class={goodBit(b) ? 'up' : 'down'} role="status">{LABEL[b.k]} {b.d > 0 ? '▲' : '▼'}</em>)}
         </h2>
-        {calm !== undefined ? calm && <p class="lkx-calm">“{calm}”</p> : m && rel && <ul class="lkx-gauges">
+        {calm !== undefined ? calm && <p class="lkx-calm">“{calm}”</p> : rel && <ul class="lkx-gauges">
           {GAUGE.map((k) => {
             const n = Math.round(value[k]!) - back(k);
             const bit = bits.find((b) => b.k === k);
@@ -108,7 +109,7 @@ export function ReplyMark({ s, room, fx, live, numbers }: { s: GameState; room: 
 export function StageUp({ s, up, bits, close }: { s: GameState; up: NonNullable<LineFx['up']>; bits: LineFx['bits']; close: () => void }) {
   return (
     <button type="button" class="lkx-up" data-lk-up onClick={close} style={{ '--mc': memberColor(up.id)?.bg ?? '#bafffc' } as Record<string, string>}>
-      <img {...bigPhoto(up.id, 'chest', 1)} alt="" />
+      {linkContact(up.id) ? <img src={portraitUrl(linkContact(up.id)!)} alt="" /> : <img {...bigPhoto(up.id, 'chest', 1)} alt="" />}
       <span class="lkx-up-text">
         <strong>{roomName(s, up.id)}</strong>
         <span><s>{stageDef(up.from).name}</s> → <b>{stageDef(up.to).name}</b></span>

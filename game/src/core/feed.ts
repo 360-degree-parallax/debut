@@ -27,7 +27,7 @@ import {pulseLock,firstWeekend,introReady,introCopy,materialLabel} from './first
 // - 같은 사건이 PULSE(글) · BUZZ(해석 제목) · LINK(사적 씨앗 줄)에 다르게 남음: FeedSignal. 채팅 엔진은 feedSignals()를 읽음.
 // - 숨김 값(관계 숫자 · 팬 계정 마음)은 view 함수 밖으로 나가지 않는다.
 import { dueTeasers, markPublished } from './teaser-plan';
-import { lockTeaserScene } from './album-aim';
+import { lockTeaserScene, takeAlbumDraft } from './album-aim';
 import { planFor } from './team';
 import threadData from '../../data/buzz-threads.json';
 import feedJson from '../../data/feed.json';
@@ -42,7 +42,7 @@ import { featureOpen } from './opening';
 import { hashStr } from './rng';
 import { fixedRival } from './rival';
 import { phaseFits } from './story-phase';
-import { note, open, when } from './story-mark';
+import { hasChoiceFx, note, open, when } from './story-mark';
 import { taskDef, type TaskResult } from './tasks';
 import { chooseCut, cutById, cuts } from './pulsePhotos';
 import { render } from '../text/josa';
@@ -619,7 +619,11 @@ export function publishTeasers(st: GameState, R: Rules): number {
     if (!markPublished(st, comeback, step, st.day)) continue;
     const both = combined && step === 'tracklist' && markPublished(st, comeback, 'teaser', st.day);
     // #378 영상 티저가 나가는 순간 담긴 장면을 고정하고 글에 짧게 붙임
-    const scene = step === 'teaser' || both ? lockTeaserScene(st, comeback) : '';
+    const isVideo = step === 'teaser' || both;
+    const picked = isVideo && takeAlbumDraft(st, 'teaser', comeback)
+      ? st.teasers[String(comeback)]?.items.find(x => x.step === 'teaser')?.scene : undefined;
+    const scene = isVideo ? lockTeaserScene(st, comeback) : '';
+    if (picked === null || (picked && scene)) note(st, R, 'ALBUM/teaser', picked?.kind ?? 'none', 'pick');
     const text = [heading, title + ' 공개', scene, step === 'tracklist' ? list : '', '발매 DAY ' + (comeback + 1)].filter(Boolean).join(' · ');
     addPost(st, R, { at: abs(st), kind: 'official', author: 'official', photo: step === 'concept_photo' ? TEASER_PHOTO : null,
       text, likes: likesFor(st, R, 'official', 1), lines: [], signal: null });
@@ -716,7 +720,8 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   markRead(st, uid);
   // 사진 글의 item 0은 원고 번호가 아니다
   for (const [ev, beat] of [['POST/check'], ...(t.cutId ? [] : [['DRAFT/' + t.item, t.personalCopy ? 'lunch-' + m : 'main']])] as [string, string?][]) {
-    if (!auto && !staff) note(st, R, ev, choice, beat);
+    if (!auto && !staff) note(st, R, ev, choice, beat, ev === 'POST/check' && !t.cutId &&
+      hasChoiceFx('DRAFT/' + t.item, choice, t.personalCopy ? 'lunch-' + m : 'main'));
     note(st, R, ev);
   }
   const v = vars(st, m);

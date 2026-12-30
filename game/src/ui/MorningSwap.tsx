@@ -108,11 +108,11 @@ export function SwapPage({s,half,set,all,close,detail:d,focus,way,children}:Prop
   </section>;
 }
 /** 「전체 활동」: 주간 화면의 활동 고르기를 오늘 칸에 그대로 씀 */
-export function SwapAll({s,set,back}:{s:GameState;set:Set;back:()=>void}){
+export function SwapAll({s,set,back,care,done=back}:{s:GameState;set:Set;back:()=>void;/** 이 멤버를 챙기기부터 연다 */care?:string;/** 넣은 뒤 갈 곳 */done?:()=>void}){
   const w=useMemo(()=>openPlan(draft(s,R)),[s.day,JSON.stringify(s.studio?.jobs)]);
   useBack('today',back,3);
   const go=(id:string,duo?:Parameters<typeof swapToday>[3],focus?:Parameters<typeof swapToday>[4],opts?:Parameters<typeof swapToday>[5])=>{
-    let e='';set(x=>e=swapToday(x,R,id,duo,focus,opts));if(!e)back();return e;
+    let e='';set(x=>e=swapToday(x,R,id,duo,focus,opts));if(!e)done();return e;
   };
-  return <div class="home-a df-week"><WeekPick s={s} w={w} b={s.day%7} back={back} assign={go} clear={half=>go('free',undefined,undefined,half?{half}:{})}/></div>;
+  return <div class="home-a df-week"><WeekPick s={s} w={w} b={s.day%7} back={back} {...(care?{start:5,want:'talk',whom:care}:{})} assign={go} clear={half=>go('free',undefined,undefined,half?{half}:{})}/></div>;
 }

@@ -26,7 +26,7 @@ const trained = T('전날이나 오늘 실력 업무를 함');
 const debuted = T('데뷔함');
 const showed = any(T('전날이나 오늘 단독 공연이나 팬미팅을 함', at('SHOW/plan')), T('데뷔 날'));
 const special = {
-  recordShop: [posted('J27'), N(`「${ppTitle('J32')}」 아직 안 올라옴`, at('PP/J32'))],
+  recordShop: [posted('J26'), N(`「${ppTitle('J32')}」 아직 안 올라옴`, at('PP/J32'))],
   J25: [T('주말')], T22: [T('주말')], J15: [T('평일')],
   D35: [T('그 글이 올라온 지 27일 지남')], T40: [T('금요일')],
   J35: [showed], J39: [showed], D25: [showed], T32: [showed], T26: [showed], S20: [showed],

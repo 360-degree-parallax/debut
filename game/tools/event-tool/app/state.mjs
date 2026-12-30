@@ -1,6 +1,7 @@
 // 내 변경(mine)과 바탕에 덮은 값(DB), 고치기 · 되돌리기 · 저장, 화면 상태(ui).
 import { $, clone, isObj, plain, toast } from './dom.mjs';
-import { BASE, BOXES, textAt } from './data.mjs';
+import { validTags } from './content-tags.mjs';
+import { BASE, BOXES, DATA, textAt } from './data.mjs';
 import { index } from './model.mjs';
 import { paint, repaint, syncTop } from './frame.mjs';
 
@@ -9,6 +10,15 @@ const KEY = 'debut.tool.2';
 const shape = (x) => Object.fromEntries([...BOXES, 'texts', 'src'].map((b) => [b, isObj(x?.[b]) ? x[b] : {}]));
 const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 let mine = shape(stored()), DB = {};
+// 이전 브라우저 전용 보정은 저장 성공 후에만 옮긴다.
+try {
+  const legacy='debut.content-tags.v1', rows=JSON.parse(localStorage.getItem(legacy));
+  if(Array.isArray(rows) && rows.every(([id,row])=>validTags(row) && (DATA.events.some(e=>e.id===id)||BASE.events[id]||mine.events[id]))) {
+    for(const [id,row] of rows) if(!Object.hasOwn(mine.tags,id)) mine.tags[id]={...BASE.tags[id],...row};
+    localStorage.setItem(KEY,JSON.stringify(mine));
+    localStorage.removeItem(legacy);
+  }
+} catch { /* 저장 공간 부족 시 원본 유지 */ }
 const past = [], next = [], drafts = new Map();
 /** DB를 다시 만든다. index()가 부른다 */
 function liveDB() {

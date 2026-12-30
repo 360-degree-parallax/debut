@@ -11,6 +11,15 @@
 2026-12-30 · Codex · codex/three-slots · #511 후속 작업 진행 중. [세 칸 편성과 58개 행동](game/SCHEDULE.md), 이벤트맵 운영 수치와 100시드 비교 추가. 기존 제작 수량과 마일스톤 판정 유지. 다음 검수는 주말 탐방 충돌, 가로 기기별 편성 및 108주 경제 추이.
 
 - 2026-12-30 · Codex · [#511](https://github.com/360-degree-parallax/debut/pull/511) · 진행 중. 업무 판정 근거와 [방송·무대·연습·갈등 후속 처리](game/src/core/recovery.ts)를 연결. 기존 원고 재사용. 이벤트맵 LINK › 일 결과 뒤 톡 및 데이터베이스 › 운영 › 사건 후속 대응에서 편집. 산출물 집계 변화 없음. [개별 편성](game/src/core/free-time.ts)과 매니저·멤버의 자율 시간은 운영 › 개별 편성과 자율 시간에서 편집. [주말 탐방](game/src/core/weekend-room.ts)과 자율 사건을 연결. 이벤트맵 데이터베이스 › 운영 › 주말 탐방과 자율 사건에서 조정. 주말은 주간표 무대와 HOME 체력 고리를 공유하며 장소와 멤버 일정을 한 화면에서 편성.
+- 2026-12-30 · Codex · [이벤트맵 원고 검토](08-spec/systems/content-108/debut-content-review.md) · [#521](https://github.com/360-degree-parallax/debut/pull/521) · 미평가 1,705편의 원문 대조 등급과 사유를 반영했다. [선택지 지표 기획](08-spec/systems/content-108/choice-consequences.md)을 추가했다. 기존 798편의 평가는 유지했다. 현행 선택지 3,966개에 원본 효과와 추가 지표를 연결하고 이벤트맵에서 답별 효과를 편집하도록 했다. 다음 검수는 C 73편의 조건과 후속 결과다.
+
+- 2026-12-30 · Codex · `codex/weekend-content-brief` · [주말 자유 일정과 자율 사건 지시서](08-spec/systems/weekend-autonomy.md) · [#517](https://github.com/360-degree-parallax/debut/pull/517) · [108주 발주서](08-spec/systems/content-108/README.md)와 기존 원고 791건의 연결·개작 작업표 추가. 이벤트 목록과 발주 CSV에 제작 분류 6종 추가. 원고·조건 기반 자동 분류와 GitHub 보정 저장 연결. [분류 검토표](08-spec/systems/content-108/classification-review.csv) 1,737건 중 1,162건 변경. 게임 원고·진행 규칙 유지. M1~5 판정과 산출물 합계 유지. 다음 검수는 25주 이후 새 접점과 주말 사건의 실제 노출.
+
+- 2026-12-30 · Claude · `claude/great-hypatia-p0h1jn` · #516 · 병합될 때 적용. 멤버 이탈 신호를 평일 아침 위쪽 한 줄로 미리 알리고 「요즘 ○○」에서 챙기기로 잇는다([DEC-458](06-decisions/decision-log.md) · [시안과 정한 것](07-ideation/exit-early/README.md) · 기획 #457). 규칙 `game/src/core/exit-watch.ts`, 화면 `game/src/ui/ExitWatch.tsx`, 글 `game/data/exit-watch-ui.json`. 이벤트 자료와 이탈 규칙은 바꾸지 않음. 산출물 합계 유지. 남은 일: 실제 폰 확인.
+
+- 2026-12-30 · Codex · #519 · `codex/link-four-1230` 병합 시 LINK 개인방에 동일한 관계 단계와 호감도·신뢰도·경계심·교류도 표시. 대화 정리 시 누적 기록 보존(저장 39판). TEAM과 이벤트 원문 유지. 제작 합계 변동 없음. 다음 검수는 장기 교류도 균형.
+
+- 2026-12-30 · Codex · `codex/exchange-108` 병합 시 교류도를 행동별 누계로 전환. 40판 저장 변환, 108주 검증은 game/tests/exchange-108.mjs. LINK 화면과 제작 합계 유지.
 
 - 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. 시험 플레이 제보 2건 수정: 2주차에 목표를 둘 고르면 둘째 이야기가 중간부터 뜨고 끝나지 않던 것, 이야기 장면 · 전화 뒤에서 게임 시계가 가던 것. 화면 시험 `story-stuck`을 더함. 원고 · 이벤트 자료 · 저장 형식 · 합계 유지. 이벤트맵에서 조정할 새 데이터 없음.
 
@@ -96,6 +105,16 @@
 2026-12-27 · Codex · codex/first-exam-training · 첫 월말과 초반 훈련 조정안 검토 중. [12주 비교](game/docs/first-exam-training.md)에서 첫 평가 통과가 100판 중 4판에서 22판으로 늘었다.
 
 2026-12-27 · Codex · 프롤로그~w1.fall 검수 반영. 새 첫 팀 편성은 week1-day, week2-8-day와 주간 프롤로그를 합친 이벤트맵 vnCalendar 참조.
+
+2026-12-30 · Claude · `card-art-32` · 38차에서 고른 22장(PULSE 사진첩 7 · 활동 카드 12 · 월~금 카드 1 · 연습 2)을 색 검토 뒤 넣음([DEC-463](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 남은 일 고르지 않은 둘 그림 · 사진첩 · 활동 카드 다시 그리기.
+
+2026-12-30 · Claude · `card-art-31` · 37차에서 고른 19장(PULSE 사진첩 15 · 활동 카드 3 · 연습 1)을 색 검토 뒤 넣음([DEC-462](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 장소 배경은 사용자가 따로 만들어 보류. 남은 일 고르지 않은 사진첩 · 활동 카드 다시 그리기.
+
+2026-12-30 · Claude · `card-art-30` · 36차에서 고른 8장(PULSE 사진첩 4 · 활동 카드 4)을 색 검토 뒤 넣음([DEC-461](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 남은 일 고르지 않은 사진첩 · 활동 카드의 장면을 글에 맞춰 다시 그리기.
+
+2026-12-30 · Claude · `card-art-29` · 35차에서 고른 11장(연습 6 · PULSE 사진첩 5)을 색 검토와 톤 보정 뒤 넣음([DEC-460](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 남은 일 옛 그림체로 남은 사진첩 · 활동 카드와 비어 있는 연습 그림 다시 그리기.
+
+2026-12-30 · Claude · `pulse-j27` · 준희의 비니 벗은 글과 사진(J27)을 뺌([DEC-459](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 남은 일 없음. 원고 자료에 남은 J27 글은 게임에 나오지 않음.
 
 2026-12-30 · Claude · `card-art-28` · 34차에서 고른 44장(연습 11 · 두 사람 월~금 카드 10 · PULSE 사진첩 15 · 활동 카드 8)을 색 검토와 톤 보정 뒤 넣음([DEC-457](06-decisions/decision-log.md)), main에 들어가는 날 배포. 제작 완료 수 · 분모 · 합계는 유지. 남은 일 옛 그림체로 남은 사진첩 · 활동 카드와 비어 있는 연습 그림 다시 그리기.
 

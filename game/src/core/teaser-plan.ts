@@ -5,6 +5,7 @@
 import type { Rules } from './config';
 import { TEASER_PHOTO } from './feed';
 import type { GameState } from './model';
+import { albumDraft } from './album-aim';
 import { planFor } from './team';
 
 export type TeaserStep = 'concept_photo' | 'tracklist' | 'teaser' | 'mv';
@@ -209,6 +210,8 @@ export function shiftTeasers(s: GameState, from: number, to: number, R: Rules): 
   if (!next || next === 'noRoom') return next;
   delete s.teasers![String(from)];
   s.teasers![String(to)] = next;
+  const i = s.processed.indexOf(albumDraft('teaser', from));
+  if (i >= 0) s.processed[i] = albumDraft('teaser', to);
   return null;
 }
 
@@ -223,7 +226,11 @@ export function relinkComeback(s: GameState, from: number, to: number, R: Rules)
   if (from === to) return null;
   if (!canRelinkComeback(s, from, to, R)) return 'noRoom';
   for (const p of s.team?.plans ?? []) if (p.comeback === from) p.comeback = to;
-  if (s.team?.meeting && s.team.meeting.comeback === from) s.team.meeting.comeback = to;
+  if (s.team?.meeting && s.team.meeting.comeback === from) {
+    s.team.meeting.comeback = to;
+    const i = s.processed.indexOf(albumDraft('aim', from));
+    if (i >= 0) s.processed[i] = albumDraft('aim', to);
+  }
   const prod = s.producing?.[String(from)];
   if (prod && !s.producing![String(to)]) { delete s.producing![String(from)]; prod.comeback = to; s.producing![String(to)] = prod; }
   return shiftTeasers(s, from, to, R);

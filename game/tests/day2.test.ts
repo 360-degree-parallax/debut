@@ -289,6 +289,8 @@ describe('21:47 승재 LINK · 전화', () => {
     c.cursor=3;
     expect(act.chat.callChoose(st,'cover')).toBe(true);
     expect(act.chat.callChoose(st,'cover')).toBe(false);
+    expect(st.story?.seen['LINK/d2-first#main=redial']).toBe(st.day);
+    expect(st.story?.seen['LINK/d2-first#통화=cover']).toBe(st.day);
     expect(lines(st,c.thread!)).not.toContain('“차는 집 앞으로 보낼게.”');
     expect(act.chat.callChoose(st,'end')).toBe(true);
     expect(lines(st,LINK_THREAD)).toContain('한 명은 진짜 올 것 같아요');

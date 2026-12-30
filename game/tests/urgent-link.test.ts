@@ -8,6 +8,7 @@ import {drawCards, placeCard} from '../src/core/hand';
 import {TEST_FIXTURE as F} from '../src/core/config';
 import {confirmWeek, saveEdit} from '../src/core/week-plan';
 import {dayJobs, replaceJob} from '../src/core/week-grid';
+import {applySets, DB} from '../src/core/stat';
 import {serialize, deserialize} from '../src/core/save';
 import {isUrgentLink, linkAsks, syncUrgentLink, urgentAsks, urgentChipAsks, acceptUrgent, urgentCardsHere, urgentTodayLine} from '../src/core/urgent-link';
 import {endDayItems} from '../src/core/end-day';
@@ -144,20 +145,24 @@ describe('답(DEC-235 들어주기: 일정 칸에 넣지 않고 일정 전 30분
     runUrgent(s, R);
     expect(s.group.opinion).not.toBe(opinion);
   });
-  test('no 뒤 yes: 값 변화 없음 · yes 하나만 남음 · 답할 일 수에서 빠짐', () => {
+  test('no 뒤 yes: 두 답의 효과를 따로 적용하고 나중에 수락하면 한 번만 편성', () => {
     const s = game();
     const c = card(s, 'stamina', ['T01']);
     chatPulse(s, R);
     const t = threads(s)[0]!;
     const before = waitingCount(s);
-    const rel = structuredClone(s.rel);
+    const expected = structuredClone(s);
+    applySets(expected, R, DB.marks['URGENT/stamina:T01#main']?.fx?.no ?? [], '');
     expect(replyChat(s, t.id, 'no', R)).toBe(true);
     expect(threadOptions(s, t).map((o) => o.id)).toEqual(['yes']);
     expect(waitingCount(s)).toBe(before - 1);
     expect(urgentAsks(s)).toHaveLength(0);
-    expect(s.rel).toEqual(rel);
+    expect(s.rel).toEqual(expected.rel);
     expect(booked(s)).toHaveLength(0);
+    applySets(expected, R, DB.marks['URGENT/stamina:T01#late']?.fx?.yes ?? [], '');
     expect(replyChat(s, t.id, 'yes', R)).toBe(true);
+    expect(replyChat(s, t.id, 'yes', R)).toBe(false);
+    expect(s.rel).toEqual(expected.rel);
     expect(booked(s).map((b) => b.card.uid)).toEqual([c.uid]);
   });
   test('하루가 꽉 차 있어도 받음 · 같은 날 여러 건은 각각 30분', () => {

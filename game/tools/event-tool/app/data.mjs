@@ -1,8 +1,8 @@
 // build.mjs가 심어 둔 자료(DATA · BASE)와 거기서 한 번만 만드는 것(있던 이벤트의 꼴 VIEWS, 멤버, 요일 · 시간대).
 import { codeText } from '../codes.mjs';
 const DATA = JSON.parse(document.getElementById('data').textContent);
-const BOXES = ['stats', 'maps', 'events', 'start', 'marks', 'lines', 'days', 'patch'];
-const BASE = Object.fromEntries(BOXES.map((b) => [b, (b === 'days' ? DATA.days : DATA.db?.[b]) ?? {}]));
+const BOXES = ['stats', 'maps', 'events', 'start', 'marks', 'lines', 'days', 'patch', 'tags'];
+const BASE = Object.fromEntries(BOXES.map((b) => [b, (b === 'tags' ? DATA.tags : b === 'days' ? DATA.days : DATA.db?.[b]) ?? {}]));
 // ── 있던 이벤트를 보기 좋은 꼴로. 쪽(대목)마다 명령 목록 하나
 const sceneOf = (id) => (id.startsWith('TUT/') ? id.slice(4) : '');
 function baseView({ beats, ...e }) {

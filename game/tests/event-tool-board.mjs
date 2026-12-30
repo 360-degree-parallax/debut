@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { execFileSync, execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { qualityFixture } from './event-tool-fixture.mjs';
 import assert from 'node:assert/strict';
 
 const require = createRequire(import.meta.url);
@@ -12,10 +13,10 @@ const html = resolve(process.argv[2] ?? '../play/events.html');
 if (!process.argv[2]) execFileSync(process.execPath, ['tools/event-tool/build.mjs'], { stdio: 'inherit' });
 const body = readFileSync(html), errors = [];
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, env: { ...process.env, LC_ALL: 'C.UTF-8' } });
-const open = async (width, height, more = {}) => {
+const open = async (width, height, more = {}, pageBody = body) => {
   const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'], ...more }), p = await c.newPage(); p.setDefaultTimeout(8000);
   p.on('pageerror', (e) => errors.push(`${width} ${e.message}`));
-  await p.route('**/*', (r) => (new URL(r.request().url()).pathname === '/events.html' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body }) : r.fulfill({ status: 204 })));
+  await p.route('**/*', (r) => (new URL(r.request().url()).pathname === '/events.html' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: pageBody }) : r.fulfill({ status: 204 })));
   await p.goto('http://localhost:9/events.html#v=list'); await p.waitForFunction(() => window.TOOL); await p.locator('.bd-card').first().waitFor();
   const col = (g) => p.locator('.bd-col.lv-' + g), count = async (g) => Number((await col(g).locator('.bd-head > b').textContent()).replace(',', ''));
   return { p, col, count, card: (g, i = 0) => col(g).locator('.bd-card').nth(i), by: (name) => p.getByRole('button', { name, exact: true }), sel: () => p.evaluate(() => TOOL.ui.sel), grade: (id) => p.evaluate((i) => JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('debut.tool.quality'))) ?? '{}')[i]?.[0], id) };
@@ -46,7 +47,7 @@ async function rating() {
   await p.keyboard.press('Escape'); assert.equal(await p.locator('.pane').count(), 0);
 }
 async function dropping() {
-  const { p, col, count, card, by, grade } = await open(1363, 800), D = await count('D'), S = await count('S'), id = await card('D').getAttribute('data-id');
+  const { p, col, count, card, by, grade } = await open(1363, 800, {}, qualityFixture(body, ({ quality }) => { delete quality['FOLLOW/practice_fail']; })), D = await count('D'), S = await count('S'), id = await card('D').getAttribute('data-id');
   await card('D').dragTo(col('S')); assert.equal(await grade(id), 'S'); assert.deepEqual([await count('D'), await count('S')], [D - 1, S + 1]);
   await p.locator('.toast button').click(); assert.deepEqual([await count('D'), await count('S')], [D, S]);
   // 등급 없음 칸에는 놓을 수 없다
@@ -56,7 +57,9 @@ async function dropping() {
   await p.locator('.toast button').click(); assert.equal(await count('D'), D);
 }
 async function choosing() {
-  const { p, count, by } = await open(1363, 800), nav = p.getByRole('navigation', { name: '묶음' }), sum = async () => { let n = 0; for (const h of await p.locator('.bd-head > b').allTextContents()) n += Number(h.replace(',', '')); return n; };
+  const { p, count, by } = await open(1363, 800, {}, qualityFixture(body, ({ quality, events }) => {
+    for (const e of events) if (!['LINK', '단톡'].includes(e.kind)) delete quality[e.id];
+  })), nav = p.getByRole('navigation', { name: '묶음' }), sum = async () => { let n = 0; for (const h of await p.locator('.bd-head > b').allTextContents()) n += Number(h.replace(',', '')); return n; };
   const all = await sum(), row = nav.getByRole('button', { name: /^단톡 잡담/ }), size = Number(/(\d+)편 중/.exec(await row.getAttribute('aria-label'))[1]);
   await row.click(); assert.equal(await sum(), size); assert.ok(size < all);
   // 다른 이벤트는 등급이 없어 「등급 없음」 칸이 펴진다

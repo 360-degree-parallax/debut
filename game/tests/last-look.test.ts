@@ -1,4 +1,5 @@
 // 첫 방송을 본 날 「한 번 더 보기」: 언제 나오나 · 한 번만 · 저장 · 수치와 난수는 그대로 · 그림 표.
+import { note } from '../src/core/story-mark';
 import { describe, expect, it } from 'vitest';
 import { act, F, newStoryGame, R } from '../src/game';
 import { ensureHand } from '../src/core/hand';
@@ -125,6 +126,9 @@ describe('한 번 더 보기: 저장과 수치', () => {
     expect(watch(a, 11)).toBe('lookAsk');
     expect(watch(b, 11)).toBe('done');
     for (const from of ['lookAsk', 'lookReplay', 'lookLater'] as const) nextLook(a, from);
+    // 비교군에도 이벤트맵의 두 답만 한 번씩 적용. 그 외 상태는 그대로 같아야 한다.
+    note(b, R, 'END/last-look', 'again', 'main');
+    note(b, R, 'END/last-look', 'home', 'later');
     const bare = (s: GameState) => { const x = JSON.parse(serialize(s)); delete (x.state ?? x).activity.lastLook; return x; };
     expect(bare(a)).toEqual(bare(b));
     expect(a.opening!.t4!.flags).toEqual(flags);

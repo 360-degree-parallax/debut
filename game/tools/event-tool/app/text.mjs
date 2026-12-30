@@ -4,7 +4,7 @@ import { DATA, MEMBERS, crew, NAME, WEEK, optsOf } from './data.mjs';
 import { DB, ui } from './state.mjs';
 import { EV } from './model.mjs';
 
-const ROLE = { '': '', manager: '나', ceo: '대표', me: '이 멤버', all: '모든 멤버', ...NAME };
+const ROLE = { '': '', manager: '나', ceo: '대표', me: '이 멤버', all: '모든 멤버', actor: '일정 참여 멤버', ...NAME };
 /** 고치는 중인 것이 「멤버마다 하나씩」 이벤트인가. 그 안의 멤버 칸은 맨 앞이 「이 멤버」다 */
 const inFor = () => ui.page === '이벤트' && ui.view === 'list' && !!DB.events[ui.item]?.for;
 const isMember = (who) => !!NAME[who] || who === 'me';
@@ -18,14 +18,14 @@ let STAT = new Map();
 /** 조건에서만 읽는 지표(레벨)인가 */
 const onlyCond = (id) => !!STAT.get(id)?.cond;
 const isFlag = (id) => STAT.get(id)?.type === 'flag';
-const whoText = (who) => (isMember(who) || who === 'manager' || who === 'all' ? ROLE[who] + ' ' : '');
+const whoText = (who) => (isMember(who) || who === 'manager' || who === 'actor' || who === 'all' ? ROLE[who] + ' ' : '');
 const statText = (c) => whoText(c.who) + (STAT.get(c.stat)?.name ?? '지운 지표');
 const amount = (stat, n) => (stat === 'balance' && typeof n === 'number' ? comma(n) + '원' : n);
 /** 「표승재가 · 태건이」 */
 const josa = (word, yes, no) => ((word.charCodeAt(word.length - 1) - 0xac00) % 28 ? yes : no);
 const subject = (name) => name + josa(name, '이', '가');
 /** 지표에 맞는 「누구」. 멤버 지표면 고른 멤버, 아니면 그 지표의 자리 */
-const whoFor = (stat, who) => { const w = STAT.get(stat)?.who ?? 'team'; return w === 'member' ? (isMember(who) || who === 'all' ? who : firstWho()) : w; };
+const whoFor = (stat, who) => { const w = STAT.get(stat)?.who ?? 'team'; return w === 'member' ? (isMember(who) || who === 'all' || who === 'actor' ? who : firstWho()) : w; };
 const startOf = (stat, who) => DB.start[who]?.[stat] ?? MEMBERS.find((m) => m.id === who)?.start?.[stat] ?? STAT.get(stat)?.init ?? 0;
 const valText = (a) => (typeof a === 'number' ? String(a) : a.rand ? `랜덤 ${a.rand[0]}~${a.rand[1]}` : statText(a));
 function setText(c) {

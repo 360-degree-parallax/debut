@@ -29,7 +29,7 @@ const tool = (id = 'v.a') => {
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'lock-test-'));
   git('init', '-q', '-b', 'main');
-  for (const f of ['event-lock.mjs', 'event-apply.mjs', 'data-patch.mjs', 'source-edit.mjs', 'event-tool/check-db.mjs', 'event-tool/codes.mjs', 'event-tool/grades.mjs', 'event-tool/app/time.mjs']) { mkdirSync(dirname(join(root, 'game/tools', f)), { recursive: true }); copyFileSync(join(GAME, 'tools', f), join(root, 'game/tools', f)); }
+  for (const f of ['event-lock.mjs', 'event-apply.mjs', 'data-patch.mjs', 'source-edit.mjs', 'event-tool/check-db.mjs', 'event-tool/codes.mjs', 'event-tool/grades.mjs', 'event-tool/app/time.mjs', 'event-tool/app/content-tags.mjs']) { mkdirSync(dirname(join(root, 'game/tools', f)), { recursive: true }); copyFileSync(join(GAME, 'tools', f), join(root, 'game/tools', f)); }
   put(DB, format({ stats: {}, maps: {}, events: {}, start: {}, marks: {}, lines: {} }));
   put(DAYS, format({ scenes: {} }));
   put(TEXT, '{\n "a": "하나",\n "b": "둘",\n "c": "셋",\n "d": "넷",\n "e": "다섯"\n}\n');
@@ -54,6 +54,14 @@ describe('이벤트 잠금', () => {
   it('자동 커밋은 통과', () => {
     tool();
     expect(run().stdout).toContain('툴로만');
+    expect(run().status).toBe(0);
+  });
+  it('지표 변경과 기존 이벤트 분류를 함께 저장해도 자동 커밋을 재현한다', () => {
+    put('game/tools/event-tool/content-overrides.json', '{}\n');
+    put(INBOX, JSON.stringify({ stats: { 'v.b': { name: '연습', who: 'team', type: 'num', init: 0, min: 0, max: 100 } }, tags: { 'CHAT/example': { era: '데뷔 전' } } }));
+    commit('분류와 지표 저장');
+    expect(apply(root, [join(root, INBOX)], { 'CHAT/example': [] }).failed).toEqual([]);
+    commit('이벤트 툴 · 분류와 지표', BOT);
     expect(run().status).toBe(0);
   });
   it('작성자와 제목만 흉내 낸 커밋은 실패', () => {

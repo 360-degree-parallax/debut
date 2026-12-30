@@ -33,6 +33,16 @@ function judge(st: GameState, step: 0 | 1, value: number) {
 }
 
 describe('월말 평가 화면 값', () => {
+  it('사진을 다시 골라도 시작한 순간의 컷만 기록한다', () => {
+    const s = game(); judge(s, 0, 50);
+    s.lights = { lit: [], seen: [], claimed: true };
+    monthEvalStart(s); monthEvalFirst(s, 'T01', R);
+    for (const day of [4, null, 4]) expect(monthEvalPhoto(s, day)).toBe(true);
+    expect(s.story?.seen['EVAL/month1#cut=photo']).toBeUndefined();
+    expect(monthEvalGo(s, R)).toBe(true);
+    expect(s.story?.seen['EVAL/month1#cut=photo']).toBe(s.day);
+    expect(s.story?.seen['EVAL/month1#cut=four']).toBeUndefined();
+  });
   it('첫 평가: from = 첫 주 기준, now = 평가 때 값, 평균은 판정 값 그대로', () => {
     const st = game();
     const base = st.opening!.baseline!.skills;
@@ -114,6 +124,7 @@ describe('진행', () => {
     expect([openEval(st)!.month!.stage, openEval(st)!.month!.first, mot()]).toEqual(['order', 'T20', before]);
     expect(monthEvalGo(st, R)).toBe(true);
     expect(monthEvalGo(st, R)).toBe(false); // 연타
+    expect(st.story?.seen['EVAL/month1#cut=four']).toBe(st.day);
     expect(monthEvalNext(st, 0)).toBe(true);
     expect(monthEvalNext(st, 0)).toBe(false);
     st = deserialize(serialize(st));

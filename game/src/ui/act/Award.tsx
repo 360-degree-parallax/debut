@@ -1,7 +1,7 @@
 // DEC-220 ⑤ 시상식 · DEC-323 새 모양: 붉은 막 앞의 넷, 가운데 봉투를 밀어(누르기도 됨) 연다. 받으면 멤버의 말과 답 두 가지, 못 받으면 불린 팀.
 // 상 이름은 봉투를 연 뒤에만(받은 상만 차례로 나오므로 미리 적으면 결과가 보임). 신인상은 같은 장면을 더 밝고 크게.
 import { useState } from 'preact/hooks';
-import type { AwardResult } from '../../core/activity';
+import { awardAnswer, type AwardResult } from '../../core/activity';
 import { SCENES } from '../../core/activity-scenes';
 import type { GameState } from '../../core/model';
 import { render } from '../../text/josa';
@@ -52,12 +52,12 @@ function Hall({ s, lit }: { s: GameState; lit: boolean }) {
   </>;
 }
 
-export function Awards({ s, list, close }: { s: GameState; list: AwardResult[]; close: () => void }) {
+export function Awards({ s, list, choose, close }: { s: GameState; list: AwardResult[]; choose?: (a: AwardResult, prize: string | null, i: number) => void; close: () => void }) {
   const [rookie] = useState(() => rookieWin(list));
   const entries = awardEntries(list);
   const [i, set] = useState(0);
   const [step, setStep] = useState<'envelope' | 'result'>('envelope');
-  const [reply, setReply] = useState<string>();
+  const [preview, setReply] = useState<string>();
   const [drag, setDrag] = useState<number>();
   const [moved, setMoved] = useState(false);
   const e = entries[i];
@@ -98,6 +98,8 @@ export function Awards({ s, list, close }: { s: GameState; list: AwardResult[]; 
   });
   const rival = [...(s.activity?.ranks ?? [])].reverse().flatMap((r) => r.podium ?? []).find((t) => !t.us)?.name ?? T.other;
   const replies = e.prize ? T.winReply : T.loseReply;
+  const answer = awardAnswer(s, e.a, e.prize);
+  const reply = answer === undefined ? preview : replies[answer];
   const big = !!(rookie && e.prize === rookie.prize && title === rookie.award);
   return <Stage kind={'award act-award act-px ' + (e.prize ? 'win' : 'lose') + (big ? ' rookie' : '')} label={title}>
     <Hall s={s} lit={!!e.prize} />
@@ -109,7 +111,7 @@ export function Awards({ s, list, close }: { s: GameState; list: AwardResult[]; 
       {lines.map((l, k) => <p key={k} style={fs(19)}>{l.who && <b style={{ ...fs(16), '--c': colorOf(l.who.id) }}>{l.who.name}</b>}{l.text}</p>)}
     </div>
     <div class="aw-replies" style={{ left: u(622), bottom: u(20), width: u(338) }}>
-      {!reply ? replies.map((r) => <button key={r} type="button" style={fs(18)} onClick={() => setReply(r)}>{r}</button>)
+      {!reply ? replies.map((r, index) => <button key={r} type="button" style={fs(18)} onClick={() => choose ? choose(e.a, e.prize, index) : setReply(r)}>{r}</button>)
         : <><p class="aw-mine" style={fs(18)}>{reply}</p><button type="button" class="aw-next" style={fs(18)} onClick={next}>{last ? T.close : T.next}</button></>}
     </div>
   </Stage>;

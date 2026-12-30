@@ -1,3 +1,4 @@
+import {note} from '../src/core/story-mark';
 import {roomCasualOptions} from '../src/ui/link-reply';
 import {linkTabBadge} from '../src/ui/link-rooms';
 import {it,expect} from 'vitest';
@@ -50,6 +51,10 @@ it('안 읽거나 답하지 않은 잡담은 선택, 전화 순서와 횟수를 
  expect(answerCasual(x,dm.id,0)).toBe(true);
  expect(answerCasual(x,dm.id,1)).toBe(false);
  expect(x.chat!.firstLeft).toBe(2);
+ expect(x.story?.seen['CASUAL#'+dm.vars.casual+'=0']).toBe(x.day);
+ expect(x.story?.seen['CASUAL#'+dm.vars.casual+'=1']).toBeUndefined();
+ expect(y.story?.seen['CASUAL#'+dm.vars.casual+'=0']).toBeUndefined();
+ note(y,R,'CASUAL/'+dm.vars.casual,'0');
  expect(x.rel).toEqual(y.rel);
  y.day++;expect(answerCasual(y,dm.id,0)).toBe(false);
 });

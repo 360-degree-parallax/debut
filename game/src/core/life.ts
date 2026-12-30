@@ -96,6 +96,8 @@ export interface LifeState {
   seed: number;
   low: Record<string, number>; // 멤버 → 바닥에 머문 날(숨김)
   signals: Record<string, number>; // 멤버 → 이번 위기에 보낸 신호 수
+  signAt?: Record<string, number[]>; // 멤버 → 이번 위기의 신호가 나온 밤(차례대로, 모르면 -1). 저장 선택 칸(exit-watch.ts)
+  signSeen?: Record<string, number>; // 멤버 → 아침 화면에서 열어 본 신호 수. 저장 선택 칸
   weak: Record<string, number>; // 멤버 → 다음 위기가 빨라지는 원인 수(약속 깸 · 돈으로 잡음)
   holds: Record<string, number>; // 멤버 → 돈으로 잡은 횟수
   calm?: Record<string, number>; // 멤버 → 이 날 전까지 바닥 날을 세지 않음(붙잡은 뒤 쉬는 기간, 저장 선택 칸)

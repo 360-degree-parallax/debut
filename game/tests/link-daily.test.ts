@@ -39,6 +39,8 @@ it('resumes a question, spends once, remembers the selected promise and only del
  x.day++;expect(dailyPing(x,x.day*1440+x.minute)).toBe(true);
  const ping=x.chat!.threads.at(-1)!;
  expect(replyChat(x,ping.id,'daily-0',R)).toBe(true);
+ expect(x.story?.seen['DAILY#E0=daily-0']).toBe(s.day);
+ expect(x.story?.seen['DAILY#joke=daily-0']).toBe(x.day);
  expect(dailyPing(x,x.day*1440+x.minute)).toBe(false);
 });
 it('checks participation, member, lock, and the actual branch',()=>{

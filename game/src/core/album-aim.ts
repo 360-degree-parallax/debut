@@ -98,16 +98,29 @@ export function aimOptions(st: GameState, R: Rules): AimOption[] {
   if (prev && !prev.debut && prev.production > productionCostAt(st, 'basic', R)) out.push({ kind: 'cost', label: T.options.cost, who: [] });
   return out;
 }
-/** 목표를 정함(null = 직접 정할게요). 타이틀 확정 전에만. 바꾸는 값은 meeting.aim 하나. */
+// 명시적으로 고른 답만 기록한다. 목표를 열지 않거나 티저를 닫아 기본값이 들어간 경우는 제외.
+export const albumDraft = (step: 'aim' | 'teaser', day: number) => 'album:draft:'+step+':'+day;
+function chose(st: GameState, step: 'aim' | 'teaser', day: number) {
+  const key = albumDraft(step, day);
+  if (!st.processed.includes(key)) st.processed.push(key);
+}
+export function takeAlbumDraft(st: GameState, step: 'aim' | 'teaser', day: number) {
+  const i = st.processed.indexOf(albumDraft(step, day));
+  if (i < 0) return false;
+  st.processed.splice(i, 1);
+  return true;
+}
+/** 목표를 정함(null = 직접 정할게요). 타이틀 확정 전에만. */
 export function setAim(st: GameState, pick: AimPick | null, R: Rules): boolean {
   const mt = st.team?.meeting;
   if (!mt || mt.step === 'done') return false;
-  if (!pick) { delete mt.aim; return true; }
+  if (!pick) { delete mt.aim; chose(st, 'aim', mt.comeback); return true; }
   const opt = aimOptions(st, R).find((o) => o.kind === pick.kind);
   if (!opt || (pick.who ?? []).some((id) => !opt.who.includes(id))) return false;
   const aim: Aim | null = pick.kind === 'cost' ? { kind: 'cost', base: st.activity!.records.at(-1)!.production } : sceneOf(st, pick.kind, pick.who);
   if (!aim) return false;
   mt.aim = aim;
+  chose(st, 'aim', mt.comeback);
   return true;
 }
 /** 아직 유효한 목표(떠난 멤버가 있으면 없음). */
@@ -153,7 +166,7 @@ export function teaserOptions(st: GameState, comeback: number): AimOption[] {
 export function setTeaserScene(st: GameState, comeback: number, pick: AimPick | null): boolean {
   const it = teaserItem(st, comeback);
   if (!it || it.published) return false;
-  if (!pick) { it.scene = null; return true; }
+  if (!pick) { it.scene = null; chose(st, 'teaser', comeback); return true; }
   if (pick.kind === 'cost') return false;
   const sp = pick.kind === 'four' ? null : plannedSpots(st, comeback, 't1');
   const scene = sceneOf(st, pick.kind, pick.who ?? (sp ? (pick.kind === 'first' ? [sp.first] : sp.pre) : undefined));
@@ -161,7 +174,7 @@ export function setTeaserScene(st: GameState, comeback: number, pick: AimPick | 
     const next = scene.kind === 'first' ? { ...sp, first: scene.who[0]! } : { ...sp, pre: [...scene.who] };
     if ((next.first !== sp.first || next.pre.join() !== sp.pre.join()) && setTrackSpots(st, comeback, 't1', next)) return false;
   }
-  if (scene) it.scene = scene;
+  if (scene) { it.scene = scene; chose(st, 'teaser', comeback); }
   return !!scene;
 }
 /** 고르기를 열었다가 그냥 닫아도 확인한 것으로(지금 값을 그대로 적음). */

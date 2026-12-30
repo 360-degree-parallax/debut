@@ -90,14 +90,45 @@ export function projectAvailability(st:GameState, month:number, member:string, d
   return { day, hard, practice };
 }
 
-export function bookProject(st:GameState, month:number, member:string, day=dates[0]!,extra=false,exclusive=false) {
+// 배정 취소와 연습 유지는 다시 고를 수 있다. 제안별로 마지막 답만 만료 때 확정한다.
+const skipKey = (month:number, extra:boolean) => 'personal:skip:'+month+':'+Number(extra)+':';
+function clearSkip(st:GameState, month:number, extra:boolean) {
+  const index=st.processed.findIndex(k=>k.startsWith(skipKey(month,extra)));
+  if(index>=0) return st.processed.splice(index,1)[0];
+}
+export function skipConflict(st:GameState, month:number, member:string, day:number, extra:boolean) {
+  const mail=castingMail(st);
+  if(!mail?.open || month!==mail.rep.month || !mail.offers[Number(extra)] || bookedMember(st,month,extra)
+    || !dates.includes(day) || !st.members.some(m=>m.id===member)) return false;
+  const slot=projectAvailability(st,month,member,day,extra);
+  if(slot.day<=st.day || (!slot.hard && !slot.practice)) return false;
+  clearSkip(st,month,extra);
+  st.processed.push(skipKey(month,extra)+(slot.hard?'cancel':'keep'));
+  return true;
+}
+export function expireConflicts(st:GameState,R:Rules) {
+  const month=st.reports?.at(-1)?.month;
+  if(month===undefined || st.day!==month*R.idol.monthDays+Math.max(...dates)-2) return;
+  for(const extra of [false,true]){
+    const skip=clearSkip(st,month,extra);
+    if(!skip || bookedMember(st,month,extra)) continue;
+    if(skip.endsWith(':cancel')) note(st,R,'SOLO/conflict','cancel','hard');
+    else note(st,R,'SOLO/conflict','keep','free');
+  }
+}
+export function bookProject(st:GameState, month:number, member:string, day=dates[0]!,extra=false,exclusive=false,movedFrom?:number) {
   const mail=castingMail(st);
   const job=offersFor(st,month)[extra?1:0];
   if (!mail?.open || month!==mail.rep.month || !job || !st.members.some(m=>m.id===member)) return false;
   if(month*rules.idol.monthDays.value+day-1<=st.day) return false; // 지난 날(오늘 포함)로는 못 잡음
   if(exclusive && (job.id!=='advert' || !brandOffer(st,month,member))) return false;
-  if(projectAvailability(st,month,member,day,extra).hard) return false;
+  const slot=projectAvailability(st,month,member,day,extra);
+  if(slot.hard) return false;
+  const moved=movedFrom!==undefined && dates.includes(movedFrom) && movedFrom!==day && projectAvailability(st,month,member,movedFrom,extra).hard;
   if(!confirmCasting(st,month,job.id,member,day,RULES,extra)) return false;
+  clearSkip(st,month,extra);
+  if(moved) note(st,RULES,'SOLO/conflict','move','hard');
+  if(slot.practice) note(st,RULES,'SOLO/conflict','swap','free');
   if(exclusive) signBrand(st,month,member);
   note(st,RULES,`JOB/${job.id}/cast`,member,'assign'); note(st,RULES,`JOB/${job.id}/cast`);
   if(job.id==='advert')note(st,RULES,`JOB/${job.id}/cast`,exclusive?'exclusive':'single','contract');

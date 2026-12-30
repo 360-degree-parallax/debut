@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { execFileSync, execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { qualityFixture } from './event-tool-fixture.mjs';
 import assert from 'node:assert/strict';
 
 const require = createRequire(import.meta.url);
@@ -39,7 +40,10 @@ async function wide() {
 }
 async function stale() {
   // 매긴 뒤 글이 달라진 기록
-  const p = await open(1024, 768, (b) => b.toString('utf8').replace('"FOLLOW/practice_fail":["C",["vague","same"],', '"FOLLOW/practice_fail":["C",["slip"],').replace(/("FOLLOW\/practice_fail":\["C",\["slip"\],"[^"]*")\]/, '$1,1]'));
+  const p = await open(1024, 768, (b) => qualityFixture(b, ({ quality }) => {
+    for (const row of Object.values(quality)) row.length = 3;
+    quality['FOLLOW/practice_fail'] = ['C', ['slip'], '재검토 시험', 1];
+  }));
   await p.getByRole('button', { name: /^거르기/ }).first().click(); await p.getByLabel('퀄리티', { exact: true }).and(p.locator('select')).selectOption('stale'); await p.keyboard.press('Escape');
   assert.equal(await p.locator('.lr').count(), 1); await p.locator('.lr').click(); await p.getByRole('region', { name: '퀄리티' }).getByText('글이 바뀜 · 다시 볼 것').waitFor();
 }

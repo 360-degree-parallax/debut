@@ -1,3 +1,4 @@
+import { moreSeat, effectList } from './answer-fx.mjs';
 // 답의 수치를 고칠 수 있는지 묻고 고친다. 화면(목록 · 멤버 …)은 이 파일만 부른다.
 // 게임 자료의 값(답에 적힌 수치 · 톡 점수)은 「파일#칸」 자리를 덮고(event-db.json patch), 툴로 더한 값은 marks를 고친다
 import { BASE, DATA, optsOf } from './data.mjs';
@@ -43,12 +44,12 @@ export function resetValue(key) {
 /** fields의 key 칸을 n(오르면 +)으로. → ''(저장됨) | 막은 까닭 */
 export function setValue(key, n) {
   if (key.startsWith('more|')) {
-    const [, evId, beat, ansId, j] = key.split('|'), o = answer(evId, beat, ansId), x = o?.more?.[j];
+    const [evId, beat, ansId, j] = moreSeat(key), o = answer(evId, beat, ansId), x = o?.more?.[j];
     if (!x) return '없는 값이에요.';
     if (BY20.includes(x.stat) && !(n && Math.abs(n) <= 20)) return '답에 더하는 지표는 한 번에 1부터 20까지예요.';
     if (BY5.includes(x.stat) && !(n >= 1 && n <= 5)) return '매니저 기술 경험은 +1부터 +5까지예요.';
     if (!Number.isFinite(n) || !n) return '0이 아닌 숫자를 적어 주세요.';
-    edit(() => { const y = own('marks', markKey(evId, beat)).fx[ansId][j]; y.op = n < 0 ? '-' : '+'; y.a = Math.abs(n); });
+    edit(() => { const y = effectList(own('marks', markKey(evId, beat)), ansId, o.more ?? [])[j]; y.op = n < 0 ? '-' : '+'; y.a = Math.abs(n); });
     return '';
   }
   const at = key.lastIndexOf('|'), s = DATA.src?.[key.slice(0, at)]?.[Number(key.slice(at + 1))];

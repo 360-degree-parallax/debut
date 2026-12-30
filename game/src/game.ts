@@ -174,15 +174,15 @@ function pushCard(st: GameState, card: ResultCard) {
 const names = (st: GameState, ids: string[]) => ids.map((id) => st.members.find((m) => m.id === id)?.name ?? id).join(' · ');
 
 /** 업무 · 돌발을 봤다고 적는다. 있던 지표가 바뀐 것은 diff가 세므로, 툴에서 만든 지표만 돌려준다 */
-function mark(st: GameState, ev: string, ans?: string, beat?: string): Change[] {
-  return joinGauges(ans === undefined ? [] : note(st, R, ev, ans, beat), note(st, R, ev)).filter((x) => defOf(x.key))
+function mark(st: GameState, ev: string, ans?: string, beat?: string, actors?: string[]): Change[] {
+  return joinGauges(ans === undefined ? [] : note(st, R, ev, ans, beat, false, actors), note(st, R, ev, undefined, 'main', false, actors)).filter((x) => defOf(x.key))
     .map((x) => ({ label: x.who === 'team' ? x.label : `${names(st, [x.who])} ${x.label}`, by: x.by }));
 }
 
-/** 주간표에 넣은 활동은 그날 처음 할 때, 이번 주 목표는 그 주 첫 일을 할 때 적는다. 짜는 동안에는 답을 바꿀 수 있다 */
+/** 확정한 주간표는 confirmWeek에서 기록한다. 확정 없이 하루씩 시작한 옛 경로만 실행 때 기록한다. */
 function markPlan(st: GameState, { order }: TaskResult): Change[] {
   const w = st.studio;
-  if (w?.started !== st.day || st.day % 7 > 4 || order.concurrent || order.urgentHalf) return [];
+  if (w?.started !== st.day || w.plan || st.day % 7 > 4 || order.concurrent || order.urgentHalf) return [];
   const act = actFor(st, R, order), goals = goalIds(w.mission), once = (ev: string, ans: string, from: number) =>
     (storyOf(st).seen[ev] ?? -1) >= from ? [] : mark(st, ev, ans);
   return [...(act ? once('ACT/' + act, 'put', st.day) : []), ...goals.flatMap((g) => once('WEEK/' + g, 'pick', w.week * 7))];
@@ -192,7 +192,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues
   recordStudio(st, r, R);
   recordMemberWork(st, r, R); // PR #238 작업실 블록 횟수 · 점수
   countOrder(st,r,before);
-  const extra=[...mark(st,'TASK/'+r.order.task,r.approach.id),...markPlan(st,r)];
+  const extra=[...mark(st,'TASK/'+r.order.task,r.approach.id,undefined,r.order.members),...markPlan(st,r)];
   const changes=[...diff(before,snapshot(st,R),R),...extra];
   const contact=st.studio?.checkIn;
   if(contact?.day===st.day&&contact.uid===r.order.uid){
@@ -224,7 +224,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues
 
 function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
   const who = r.incident.members[0] ? names(st, [r.incident.members[0]]) : '';
-  const [ev, beat] = incKey(r.incident), extra = mark(st, ev, r.auto ? undefined : r.option.id, beat); // 시한이 지나 알아서 정한 답은 내가 고른 답이 아니다
+  const [ev, beat] = incKey(r.incident, st), extra = mark(st, ev, r.option.id, beat);
   const text = r.auto
     ? (who ? render(`답이 없어 {이름:이/가} 알아서 정했다: ${r.option.label}.`, { 이름: who }) : null) ?? `답하지 못한 채 지나갔다: ${r.option.label}.`
     : `「${r.option.label}」${r.note ? ` ${r.note}` : ''}`;

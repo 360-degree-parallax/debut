@@ -1,4 +1,5 @@
 // #378 P1 「이번 앨범에서 보여 줄 장면」. 두 가지를 증명한다: 선택은 성적 숫자 · 난수를 바꾸지 않고, 나간 영상 티저만 공개됐다고 말한다.
+import { DB } from '../src/core/stat';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { act, newStoryGame } from '../src/game';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
@@ -45,7 +46,13 @@ function baseSave(): string {
   return serialize(s);
 }
 let BASE = '';
-beforeAll(() => { BASE = baseSave(); });
+beforeAll(() => {
+  // 앨범 자체의 수치 불변 검사는 이벤트맵의 별도 보상을 비운 상태에서 비교한다.
+  const marks = DB.marks;
+  DB.marks = { ...marks, 'ALBUM/tracks#aim': {}, 'ALBUM/teaser#pick': {} };
+  BASE = baseSave();
+  return () => { DB.marks = marks; };
+});
 const load = () => deserialize(BASE);
 const id = (s: GameState, i: number) => s.members[i]!.id;
 /** 안준희 → 진태건 */
@@ -80,6 +87,9 @@ const playTo = (s: GameState, day: number) => { for (let g = 0; s.day < day && g
 /** 새 선택 칸과 티저 글에 붙은 장면 말만 지운 상태. 나머지는 모두 같아야 함. */
 function stripped(s: GameState, scenes: string[]) {
   const o = JSON.parse(serialize(s), (k, v) => (['aim', 'scene', 'shown', 'aimLine', 'spots'].includes(k) ? undefined : v)) as GameState;
+  // 선택한 답 외에 비교에서 빠지는 기록은 없다.
+  const seen = o.story?.seen ?? {};
+  for (const key of Object.keys(seen)) if (/^ALBUM\/(tracks(#aim)?|teaser(#pick)?)(=(self|cost|first|pair|four|none))?$/.test(key)) delete seen[key];
   let text = JSON.stringify(o);
   for (const t of scenes) text = text.split(' · ' + t).join('');
   return JSON.parse(text) as GameState;
@@ -164,6 +174,60 @@ function planned(aim: AimPick | null = PAIR) {
 }
 const item = (s: GameState, c = C) => s.teasers![String(c)]!.items.find((x) => x.step === 'teaser')!;
 const videoPosts = (s: GameState) => s.feed!.posts.filter((p) => p.kind === 'official' && p.text.includes('영상 티저'));
+
+describe('앨범 선택은 편집 중에는 적용하지 않는다', () => {
+  const variants: (AimPick | null)[] = [PAIR, {kind:'first',who:['T03']}, {kind:'four'}, null, {kind:'cost'}];
+  function reward(key:string, ans:string) {
+    DB.marks[key] = { fx: { [ans]: [{ who:'team', stat:'popularity', op:'+', a:1 }] } };
+  }
+  for(const pick of variants) {
+    const answer = pick?.kind ?? 'self';
+    it('타이틀 확정 때 마지막 목표 한 번만 · '+answer, () => {
+      const s=load();
+      openConceptMeeting(s,R);
+      s.activity!.records = [{ debut:false, production:9_000_000 } as never];
+      const key='ALBUM/tracks#aim';
+      reward(key,answer);
+      expect(setAim(s,PAIR,R)).toBe(true);
+      expect(setAim(s,pick,R)).toBe(true);
+      expect(s.story?.seen[key]).toBeUndefined();
+      pickCenter(s,id(s,0),null,R);
+      decideConcept(s,'ceo',null,R);
+      meetingBudget(s,'basic',R);
+      const start=s.group.popularity;
+      expect(pickTitle(s,'mass',R)).toBeNull();
+      expect(pickTitle(s,'mass',R)).not.toBeNull();
+      expect(s.story?.seen[key+'='+answer]).toBe(s.day);
+      expect(s.group.popularity).toBe(start+1);
+      DB.marks[key]={};
+    });
+    if(pick?.kind==='cost') continue;
+    const scene=pick?.kind ?? 'none';
+    it('통합 공개 때 직접 고른 장면만 한 번 · '+scene, () => {
+      const s=planned();
+      const key='ALBUM/teaser#pick';
+      reward(key,scene);
+      expect(setTeaserScene(s,C,{kind:'four'})).toBe(true);
+      expect(setTeaserScene(s,C,pick)).toBe(true);
+      expect(s.story?.seen[key]).toBeUndefined();
+      s.teasers![String(C)]!.items.find(x=>x.step==='tracklist')!.day=item(s).day;
+      s.day=item(s).day;
+      const start=s.group.popularity;
+      publishTeasers(s,R); publishTeasers(s,R);
+      expect(s.story?.seen[key+'='+scene]).toBe(s.day);
+      expect(s.group.popularity).toBe(start+1);
+      DB.marks[key]={};
+    });
+  }
+  it('답 없이 닫은 목표나 티저는 선택으로 치지 않는다',()=>{
+    const s=planned(null);
+    confirmTeaserScene(s,C);
+    s.day=item(s).day;
+    publishTeasers(s,R);
+    expect(s.story?.seen['ALBUM/tracks#aim']).toBeUndefined();
+    expect(s.story?.seen['ALBUM/teaser#pick']).toBeUndefined();
+  });
+});
 
 describe('나간 것만 공개됐다고 말한다', () => {
   it('나가기 전에는 공개 장면이 없고, 나간 뒤에는 못 바꾸며 두 번 나가지 않는다', () => {

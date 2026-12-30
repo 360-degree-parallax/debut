@@ -46,6 +46,7 @@ eval-art 월말 평가 그림
 event-copy 날짜에 맞춘 이야기 말
 event-days 이야기가 나오는 날
 event-db 이벤트 맵에서 만든 것
+exit-watch-ui 이탈 신호 알림
 exit-art 이탈 화면 그림
 expression-alias 표정 이름 짝
 fan-archive 팬 글 모음

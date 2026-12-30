@@ -1,6 +1,7 @@
 import {rememberDiscovery} from './discovery';
 import {recoveryStep} from './recovery';
 import {afterBroadcast} from './broadcast';
+import { earnTask, settleChat } from './exchange';
 import { settleLevels } from './member-level';
 import {lifeNight as operationsNight} from './life/index'
 import {afterPair,nextPractice,pitches,offDay,fiftieth} from './first-team-stories';
@@ -41,6 +42,7 @@ import { evaluateMonth, type IdolChange } from './idol';
 import { checkIncidents, dayStop, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
 import { expireMemories, pruneMemories } from './memory';
 import { recordTask } from './followup';
+import { expireConflicts } from './personal-settlement';
 import { buildMonthReport, chargeDaily } from './notebook';
 import type { MonthReport } from './model';
 import { featureOpen, openingNight } from './opening';
@@ -178,7 +180,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   bandGains(res.event.deltas,res.def.id,R,partsOf(res.order,st.members.length),res.order); // DEC-408 한 번에 오르는 폭
   attachDuo(st,res.order.uid,res.event,R);
   recoveryGrowth(st, res, R);
-  applyEvent(st, res.event, R);
+  if (applyEvent(st, res.event, R).applied) earnTask(st,order);
   rememberDiscovery(st,res.discovery);
   const response=[...afterBroadcast(st,res,R),...recoveryStep(st,res)];
   if(response.length&&res.def.nocheck)res.note=[res.note,...response].filter(Boolean).join('\n');
@@ -316,6 +318,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   runUrgent(st,R,hooks); // DEC-235 일정을 시작하지 않은 날에도 그날 것은 처리
   deliverStory(st,R);
   expireDue(st, R, hooks, true);
+  expireConflicts(st,R);
   finishShow(st,R);
   offerShow(st,R); // DEC-221 대표의 공연 제안(글만)
   activityNight(st, R, F); // 활동기: 주간 순위 · 결산 · 다음 컴백 · 연말 시상식(DEC-085)
@@ -337,6 +340,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   settleLevels(st);
   recordGrowth(st);
   posterEvening(st, R); // DEC-377 밤 화면을 거치지 않은 날
+  settleChat(st);
   st.day += 1;
   closeMonths(st, R.idol.monthDays); // DEC-239 끝난 달은 고정비까지 들어간 잔고로 닫음
   st.mode = modeFor(st, st.day, F, R); // 하루 ↔ 주 전환은 달력으로(DEC-059). 창업 판은 데뷔 전 늘 하루

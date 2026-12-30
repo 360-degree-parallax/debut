@@ -13,6 +13,7 @@ import { skillLevel } from './manager';
 import { CORE_SKILLS, type GameState, type Member } from './model';
 import { removeMember } from './setup';
 import { noteAlumni } from './alumni';
+import { noteSign } from './exit-watch';
 import {
   L, LIFE_TEXT, apply, brief, ensureLife, lifeRng, nameOf, newsLine, say,
   type ExitCase, type LifeState, type MoneyKind,
@@ -89,6 +90,7 @@ const debutOrPlay = (st: GameState) => !st.opening || st.opening.stage === 'play
 
 function sendSignal(st: GameState, life: LifeState, m: Member, n: number, R: Rules): void {
   life.signals[m.id] = n + 1;
+  noteSign(life, m.id, n, st.day);
   const S = T().signals;
   if (n === 0) {
     // ① 채팅이 조용해짐: 매니저 톡에 짧은 답 + 읽음 표시만. 채팅 엔진의 「서운함」 말투 표시도 켬

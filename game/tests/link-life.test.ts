@@ -14,6 +14,7 @@ import {
 } from '../src/core/link-life';
 import type { GameState } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
+import { applySets, DB } from '../src/core/stat';
 import { newGame } from '../src/core/setup';
 
 function state() {
@@ -77,19 +78,28 @@ describe('LINK 생활 대화',()=>{
     expect(threadOptions(s,t).map(x=>x.id)).toContain(`r${index}`);
     let reloaded = deserialize(serialize(s));
     let saved = reloaded.chat!.threads.find(x=>x.id===t.id)!;
+    // 저장 직전 상태에 원고별 효과를 직접 한 번씩 반영한다. 답장 처리나 이벤트 키 변환은 재사용하지 않는다.
+    const expected = structuredClone(reloaded);
+    const checkReply = (beat: string, answer: string) => {
+      const key = 'LINKLIFE/' + d.id + '#' + beat;
+      applySets(expected, R, DB.marks[key]?.fx?.[answer] ?? [], '');
+      expect(reloaded.story?.seen[key + '=' + answer]).toBe(s.day);
+      expect(reloaded.rel).toEqual(expected.rel);
+      expect(reloaded.manager.xp).toEqual(expected.manager.xp);
+    };
     expect(replyChat(reloaded,saved.id,`r${index}`,R)).toBe(true);
     expect(replyChat(reloaded,saved.id,`r${index}`,R)).toBe(false);
+    checkReply('main', 'r' + index);
     const selected = d.choices[index]!;
     if ('follow' in selected && selected.follow) {
       reloaded = deserialize(serialize(reloaded));
       saved = reloaded.chat!.threads.find(x=>x.id===t.id)!;
       expect(replyChat(reloaded,saved.id,'follow',R)).toBe(true);
       expect(replyChat(reloaded,saved.id,'follow',R)).toBe(false);
+      checkReply('follow' + index, 'follow');
     }
     expect(saved.status).toBe('done');
     expect(saved.lines.some(l=>l.from==='manager')).toBe(true);
-    expect(reloaded.rel).toEqual(s.rel);
-    expect(reloaded.manager.xp).toEqual(s.manager.xp);
     expect(clock(reloaded)).toEqual(before);
   });
 

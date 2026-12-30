@@ -93,9 +93,9 @@ function lockerReason(st: GameState, a: ActivityState, R: Rules, day: ShowDay): 
 export function sit(st: GameState, id: string | null): void {
   const t = pendingShow(st);
   if (!t || t.step !== 'seat') return;
+  if (!t.locker || (id !== null && !t.locker.members.includes(id))) return;
+  note(st, RULES, 'STAGE/seat', id ?? 'none', 'seat'); note(st, RULES, 'STAGE/seat');
   if (id === null) { t.step = 'live'; return; }
-  if (!t.locker?.members.includes(id)) return;
-  note(st, RULES, 'STAGE/seat', id, 'seat'); note(st, RULES, 'STAGE/seat');
   t.locker.sat = id;
   t.step = 'locker';
 }
@@ -104,7 +104,7 @@ export function answerLocker(st: GameState, id: string): void {
   const t = pendingShow(st);
   if (!t?.locker || t.step !== 'locker') return;
   t.locker.answer = id;
-  note(st, RULES, 'STAGE/seat', id, t.locker.reason);
+  note(st, RULES, 'STAGE/seat', id === 'duo' ? 'both' : id, t.locker.reason);
   t.step = 'backstage';
 }
 export function toStage(st: GameState): void {
@@ -246,7 +246,10 @@ const LOOK_NEXT: Record<LookStep, ShowStep> = { lookAsk: 'lookReplay', lookRepla
 /** from 단계일 때만 다음으로(타이머와 누르기가 겹쳐도 한 번). */
 export function nextLook(st: GameState, from: LookStep): void {
   const t = pendingShow(st);
-  if (t?.step === from) t.step = LOOK_NEXT[from];
+  if (t?.step !== from) return;
+  if (from === 'lookAsk') note(st, RULES, 'END/last-look', 'again', 'main');
+  if (from === 'lookLater') note(st, RULES, 'END/last-look', 'home', 'later');
+  t.step = LOOK_NEXT[from];
 }
 
 /** 밤 정산 앞(activity.ts): 안 본 무대가 있으면 추천으로 끝냄. */

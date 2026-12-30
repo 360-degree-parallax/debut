@@ -1,3 +1,4 @@
+import { note } from '../src/core/story-mark';
 import {describe,it,expect} from 'vitest';
 import {act,R,F} from '../src/game';
 import {newGame} from '../src/core/setup';
@@ -65,8 +66,9 @@ describe('마무리 화면 순서',()=>{
     toPhoto(s,R);takePhoto(s,R,'together');stayBlank(s,R);expect(serialize(s)).toBe(before);
     s.day-=1;toStage(s,R);expect(s.finale).toBeUndefined();
   });
-  it('수치는 그룹 기록 말고 바뀌지 않는다(같은 씨앗)',()=>{
+  it('졸업 기록과 사진·날짜 선택 효과만 남는다(같은 씨앗)',()=>{
     const a=cast(),b=cast();walk(a);act.graduate(b);
+    note(b,R,'END/photo','shoot');note(b,R,'END/date','stay','bubbles');
     const keys=(s:ReturnType<typeof cast>)=>JSON.stringify([s.members,s.company,s.group,s.manager,s.day,s.minute,s.rng,s.groupLevel]);
     expect(keys(a)).toBe(keys(b));
   });

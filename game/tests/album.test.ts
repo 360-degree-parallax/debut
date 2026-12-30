@@ -1,4 +1,5 @@
 // DEC-343 금요일 사진과 첫 월말 평가의 마지막 장면: 후보 · 한 주 한 장 · 사진 0~4장 · 미리보기 · 월말 밤 연락.
+import { note } from '../src/core/story-mark';
 import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {defaultShot,keepShot,photos,shotCut,shotDay,shotName,weekShots,type AlbumPhoto} from '../src/core/album';
@@ -117,9 +118,12 @@ describe('마지막 장면',()=>{
     act.evalFirst(s,'T03');act.evalGo(s);
     expect(openEval(deserialize(serialize(s)))!.month!.cut!.key).toBe(list.at(-1)?.key??'default');
   });
-  it('어떤 사진을 골라도 의욕 말고는 아무 값도 다르지 않다',()=>{
-    const run=(day:number|null)=>{const s=evalDay([],four);finish(s,'T01',day);return JSON.stringify([s.members,s.opening!.evals!.map(e=>[e.avg,e.pass]),{...s,opening:0,members:0}])};
-    expect(new Set([null,9,16,22].map(run)).size).toBe(1);
+  it('사진과 네 명 컷은 선택 효과를 제외하고 같은 평가를 남긴다',()=>{
+    const run=(day:number|null)=>{const s=evalDay([],four);finish(s,'T01',day);
+      note(s,R,'EVAL/month1',day===null?'photo':'four','cut');
+      return [s.members,s.opening!.evals!.map(e=>[e.avg,e.pass]),{...s,opening:0,members:0}]};
+    const base=run(null);
+    for(const day of [9,16,22])expect(run(day)).toEqual(base);
   });
   it('모든 사진에 이름과 장면 글이 있다',()=>{
     const keys=new Set(['first','team','solo','shoot']);

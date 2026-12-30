@@ -77,6 +77,13 @@ try {
         }, { scale });
         assert.deepEqual(bad, [], `${width} ${kind} ${label}`);
       };
+      // 저장 직후 팬사인회가 이어지는 날에는 먼저 쪽지를 전달하고 HOME으로 돌아온다.
+      const sign = at('.ax-sign[role=dialog]');
+      for (let n = 0; n < 10 && await sign.isVisible(); n++) {
+        await sign.locator('.ax-btn:enabled, [data-give]:enabled').first().click({ timeout: 5000 });
+        await p.waitForTimeout(250);
+      }
+      assert.equal(await sign.isVisible(), false);
       await check('아침');
       let picked = [];
       const saved = () => p.evaluate(() => localStorage.getItem('debut-save'));

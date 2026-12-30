@@ -1,3 +1,4 @@
+import { earn } from './exchange';
 // DEC-129 ④ 숙소 개선 · 팬 이벤트 · 대표 품의. 화면 · 브라우저 API를 쓰지 않는다.
 // 큰돈은 대표 결재(공용 판정 budget.ts ceoApprove — 제작 예산(②)과 같은 길), 작은 돈은 매니저 재량. 결재받은 큰 지출의 결과는 대표 신임으로.
 // 대표 성향 · 신임 숫자 · 결재 점수는 화면으로 안 나감: 대표 말 한 줄 + 이유 한 줄만. 값은 rules.json dorm · fanEvent(가안), 글은 data/dorm.json(자리글).
@@ -60,6 +61,7 @@ export function upgradeDorm(st: GameState, R: Rules = RULES): SpendResult {
   const said = () => { note(st, R, 'DORM/upgrade', String(to), 'pick'); note(st, R, 'DORM/upgrade'); };
   if (needsApprovalCost(st, fee, R)) {
     const v = ceoApprove(st, { cost: fee, bias: R.dorm.bias[styleOf(st)] + (R.dorm.size[to] ?? 0), extraFixed }, R);
+    earn(st,'ceo','work');
     lines = ceoSay('dorm', st, v);
     verdict = v.verdict;
     if (v.verdict === 'hold') d.held[upKey(to)] = st.day + R.dorm.holdDays;
@@ -155,6 +157,7 @@ export function openFanEvent(st: GameState, id: FanId, R: Rules = RULES): SpendR
   const approval = needsApprovalCost(st, cost, R);
   if (approval) {
     const v = ceoApprove(st, { cost, bias: R.fanEvent.bias[styleOf(st)] + (R.fanEvent.size[id] ?? 0) }, R);
+    earn(st,'ceo','work');
     lines = ceoSay('fan', st, v);
     verdict = v.verdict;
     if (v.verdict === 'hold') F.held[id] = st.day + R.dorm.holdDays;

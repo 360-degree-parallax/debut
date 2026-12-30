@@ -1,3 +1,4 @@
+import { earn } from './exchange';
 // 공백기 멤버 프로듀싱(PR #238, 2026-12-18 사용자 「권하는 안대로」). 기획: 07-ideation/member-producing-offseason.md.
 // 공백기에 멤버가 먼저 LINK 음성 메모로 곡 이야기를 꺼낸다(씨앗) → 답으로 혼자 · 둘, 녹음 예산을 정한다(작업 미팅) →
 // 주간표 「작업실」 블록 3번(데모 · 가이드 녹음 · 마무리) → 마무리 다음 주 금요일에 낸다(발매) → 다음 컴백 콘셉트 회의에 수록곡 후보.
@@ -211,6 +212,7 @@ function setBudget(st: GameState, w: MemberWork, want: Budget, t: ChatThread, R:
   const cost = BUDGET[want].cost;
   if (cost > 0) {
     const v = ceoApprove(st, { cost, bias: 0 }, R);
+    earn(st,'ceo','work');
     t.lines.push({ at: (t.lines.at(-1)?.at ?? absNow(st)) + 1, from: 'system', text: copy.ceo[v.verdict], kind: 'note' });
     if (v.verdict === 'approve') ev(st, R, `mw:budget:${w.id}`, 'member_work', [{ kind: 'company', key: 'balance', by: -cost, cat: '멤버 작업 녹음' }]);
     else budget = 'room';
