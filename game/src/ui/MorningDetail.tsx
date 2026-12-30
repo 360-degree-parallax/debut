@@ -183,11 +183,11 @@ function paintTurn(el:HTMLElement,names:(HTMLElement|null)[],L:Layout,whole:bool
   const seams=el.querySelectorAll('.md-seam');
   for(const [i,j] of [whole?1:0,1].entries()){const x=seam(j);seams[i]?.setAttribute('d',x>0&&x<w&&!(whole&&i)?`M${x} ${a.y(x)}L${x-L.slant} ${h}`:'')}
   // 이름: 앞에 있는 두 칸은 제 칸 위에, 다음 칸과 지난 칸은 양 끝에
-  const js=whole?[0,2]:[0,1,2],side=26*L.k,mid1=L.mid/2,mid2=(L.mid+w)/2;
+  const js=whole?[0,2]:[0,1,2],side=46*L.k,mid1=L.mid/2,mid2=(L.mid+w)/2;
   const nameX=(d:number)=>d<=-1?side+(d+1)*S:d<0?mix(mid1,side,-d):d<=1?mix(mid1,mid2,d):mix(mid2,w-side,Math.min(1,d-1));
   const xs=js.map(j=>whole&&j===0?mix(w/2,mid1,u):nameX(j-u));
   js.forEach((_,i)=>{const e=names[i];if(!e)return;const x=xs[i]!,s=Math.atan((a.y(x+1)-a.y(x-1))/2);
-    e.style.left=x+'px';e.style.top=a.y(x)+t/2+'px';e.style.visibility=x<side*.6||x>w-side*.6?'hidden':'';(e.firstElementChild as HTMLElement).style.transform=`rotate(${s}rad)`});
+    e.style.left=x+'px';e.style.top=a.y(x)+t/2+'px';e.style.visibility=x<side*.4||x>w-side*.4?'hidden':'';(e.firstElementChild as HTMLElement).style.transform=`rotate(${s}rad)`});
   let big='',small='';
   const n=S/12;
   for(let i=Math.floor((u*S-L.mid)/n)-1;;i++){

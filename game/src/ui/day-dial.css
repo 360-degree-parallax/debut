@@ -29,7 +29,7 @@
 .dd-svg .dd-piece{stroke:#ffb6dc;stroke-width:3px;stroke-linecap:round}
 /* 눈금 띠의 칸 이름 */
 .wrap.app .arc .dd-name{position:absolute;z-index:9;display:grid;place-items:center;min-width:52px;height:44px;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;translate:-50% -50%;color:#fff;font-family:var(--font-ko);font-size:max(16px,calc(22 * var(--u,1px)));font-weight:800;line-height:1;white-space:nowrap;text-shadow:0 1px 4px #120c24}
-.wrap.app .arc p.dd-name{pointer-events:none}
+.wrap.app .arc p.dd-name{pointer-events:none;height:28px}
 .wrap.app .arc .dd-name.on{color:var(--fl-mint)}
 .dd-name span{display:flex;align-items:center;gap:3px}
 .dd-name i{font-style:normal;font-size:1.05em;line-height:.8;translate:0 -1px}
@@ -51,3 +51,7 @@
 .wrap.app .sun .eve-skip:not(.main){position:absolute;z-index:11;right:max(7.2%,var(--game-right,0px));bottom:26.5%;min-width:88px;height:44px;margin:0;padding:0 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-size:max(14px,calc(17*var(--u)));font-weight:700;text-shadow:0 1px 8px #120c24}
 .wrap.app .sun .sun-top .sun-chips button.more{min-width:44px}
 .wrap.app .sun .dd .sun-bust-hit{left:3%;width:25.5%}
+/* 진행 중 급한 톡 · 제안: 판의 오른쪽 어깨 위. 「오전」 「오후」 글자를 덮지 않음 */
+.wrap.app .arc.df-running .arc-news{top:52px;left:auto;max-width:43%}
+/* 아침 카드: 이름의 누르는 자리는 띠 위쪽으로. 바로 아래 카드와 겹치지 않음 */
+.wrap.app .arc.md .dd-name{box-sizing:border-box;height:44px;place-items:end center;padding-bottom:0;translate:-50% -83%}

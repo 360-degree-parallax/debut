@@ -130,8 +130,8 @@ try {
       const bad = await p.evaluate(() => {
         const box = (e) => e.getBoundingClientRect(), hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         const seen = (s) => [...document.querySelectorAll(s)].filter((e) => { const c = getComputedStyle(e), r = box(e); return c.visibility !== 'hidden' && +c.opacity > .1 && r.width > 0 && r.left < innerWidth - 4; });
-        const out = [], text = seen('.dd-seq,.arc-now'), acts = seen('.sun-chips button,.sun-go,.eve-skip,.sun-faces,.dd-name,.arc-orb');
-        for (const a of text) { for (const b of acts) if (hit(box(a), box(b))) out.push(a.className + ' × ' + b.className); for (const b of text) if (a !== b && a.compareDocumentPosition(b) & 4 && hit(box(a), box(b))) out.push(a.className + ' × ' + b.className); if (box(a).right > innerWidth + 1) out.push('밖 ' + a.className); }
+        const out = [], text = seen('.dd-seq,.arc-now'), acts = seen('.arc-news button,.sun-chips button,.sun-go,.eve-skip,.sun-faces,.dd-name,.arc-orb');
+        for (const a of text) { for (const b of acts) if (a !== b && hit(box(a), box(b))) out.push(a.className + ' × ' + b.className); for (const b of text) if (a !== b && a.compareDocumentPosition(b) & 4 && hit(box(a), box(b))) out.push(a.className + ' × ' + b.className); if (box(a).right > innerWidth + 1) out.push('밖 ' + a.className); }
         const head = document.querySelector('.sun-day'); for (const c of seen('.sun-top > *')) if (head && hit(box(head), box(c))) out.push('윗줄 겹침 ' + c.className); const chips = document.querySelector('.sun-chips'), top = seen('.dd-name.on')[0]; if (chips && top && box(chips).bottom > box(top).bottom) out.push('제안 줄이 판 안에 있음');
         return out;
       });
@@ -156,7 +156,9 @@ try {
     p = await open('open'); await at(p, 0); await p.locator('.sun-bubble').waitFor(); await shot('home-say', '.arc'); await apart(p, 'home-say'); await p.locator('[data-dial-to="1"]').first().click(); await at(p, 1);
     await p.locator('[data-dial-to="2"]').first().click(); await at(p, 2); await shot('home-open', '.arc'); await apart(p, 'home-open');
     // 진행: 저절로만 돌아감
-    for (const k of ['am', 'pm']) { p = await open('run-' + k); await p.locator('.arc-running .dd').waitFor(); assert.equal(await p.locator('[data-dial-to]').count(), 0); await shot('run-' + k, '.arc'); await apart(p, 'run-' + k); }
+    for (const k of ['am', 'pm']) { p = await open('run-' + k); await p.locator('.arc-running .dd').waitFor(); assert.equal(await p.locator('[data-dial-to]').count(), 0); // 급한 톡이 온 때의 줄 자리(모양만 넣어 봄)
+      await p.evaluate(() => { const e = document.querySelector('.arc-news') ?? document.querySelector('.arc-canvas').appendChild(Object.assign(document.createElement('div'), { className: 'arc-news' })); e.innerHTML = '<button type="button" class="arc-note k-talk" data-chip="talk">답할 일 · 승재에게 온 톡</button><button type="button" class="arc-note k-post" data-chip="post">제안 2건</button>'; });
+      await shot('run-' + k, '.arc'); await apart(p, 'run-' + k); }
     // 저녁: 약속한 사람이 들어가 있음 → 그 방에서 만남이 열림
     p = await open('promise'); await p.locator('.eve-home').waitFor(); await shot('eve-promise', '.arc'); await apart(p, 'eve-promise');
     await p.locator('[data-eve-go]').click(); await p.locator('.lkx-room').waitFor();
