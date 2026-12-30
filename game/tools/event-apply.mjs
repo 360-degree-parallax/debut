@@ -12,7 +12,8 @@ import { check } from './event-tool/check-db.mjs';
 import { CODES, numbered } from './event-tool/codes.mjs';
 
 const DB = 'event-db.json', DAYS = 'event-days.json';
-const BOXES = { stats: '지표', maps: '맵', events: '이벤트', start: '시작값', marks: '더한 조건 · 지표', lines: '본편 글', days: '자리', texts: '다른 글', patch: '고친 수치', src: '원본' };
+import { validTags } from './event-tool/app/content-tags.mjs';
+const BOXES = { tags: '콘텐츠 분류', stats: '지표', maps: '맵', events: '이벤트', start: '시작값', marks: '더한 조건 · 지표', lines: '본편 글', days: '자리', texts: '다른 글', patch: '고친 수치', src: '원본' };
 const isBox = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const one = (text) => [{ where: '', text }];
 /** 게임에 있던 이벤트 → 답 id. 넘기면 없는 이벤트 · 답을 가리키는 내용을 막는다.
@@ -111,9 +112,23 @@ function merge(part, data, get, put, old) {
     if (!next.bad.length) put(name, next.text);
   }
   if (part.src && !bad.length) follow(join(data, '../..'), part.src, get, put);
-  for (const [name, rows] of Object.entries(part)) if (name !== 'texts' && name !== 'src') {
+  for (const [name, rows] of Object.entries(part)) if (name !== 'texts' && name !== 'src' && name !== 'tags') {
     const to = name === 'days' ? days.scenes : (db[name] ??= {});
     for (const [id, v] of Object.entries(rows)) if (v === null) delete to[id]; else to[id] = v;
+  }
+  const tagFile = 'tools/event-tool/content-overrides.json';
+  const removed = Object.keys(part.events ?? {}).filter(id=>part.events[id]===null);
+  if (Object.keys(part.tags ?? {}).length || (removed.length && existsSync(join(data,'..',tagFile)))) {
+    const tags = JSON.parse(get(tagFile));
+    for (const [id,row] of Object.entries(part.tags ?? {})) {
+      // 실제 반영은 oldIds()로 검사한다. 잠금 검사에서 과거 커밋을 재현할 때는 당시 색인이 없다.
+      if (old && !Object.hasOwn(old,id) && !Object.hasOwn(db.events,id) && !removed.includes(id)) return one('없는 이벤트 분류: '+id);
+      if (row===null) delete tags[id];
+      else if (validTags(row)) tags[id]=row;
+      else return one('잘못된 콘텐츠 분류: '+id);
+    }
+    for(const id of removed) delete tags[id];
+    put(tagFile,JSON.stringify(tags,null,2)+'\n');
   }
   if (db.patch && !Object.keys(db.patch).length) delete db.patch;
   // 고친 수치는 적힌 자리에 고치기 전 값이 그대로 있어야 덮인다
