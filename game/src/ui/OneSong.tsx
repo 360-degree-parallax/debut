@@ -1,3 +1,4 @@
+import { background } from './backgrounds';
 import { RULES } from '../core/config';
 import { note } from '../core/story-mark';
 import {useState} from 'preact/hooks';
@@ -46,7 +47,7 @@ export function OneSong({s,run,leave}:Props & {leave?:()=>void}){
     who:speakers[name]??name,name,text,speakerphone:name==='진태건'&&place==='공연 사흘 전'
   }));
   return <VnStage key={reading.seat??'opening'} modal book={false} class="one-song" state={s} fixedOutfit="concert"
-    attrs={{'data-song':reading.seat??'opening'}} chapter={title+' · '+here.place} bg={here.place==='무대 옆'?FINALE.place.backstage:here.bg}
+    attrs={{'data-song':reading.seat??'opening'}} chapter={title+' · '+here.place} bg={here.place==='무대 옆'?background('BG36-02'):here.place==='객석'?background('BG57-01'):here.bg}
     scenery={here.place==='객석'?<StageScene s={s}/>:undefined}
     label={title} lines={lines} initialStep={reading.page} onStep={page=>show({...reading,page})}
     onClose={close} onFinish={reading.seat?()=>{
