@@ -7,7 +7,7 @@ import type {ChatThread} from './chat-model';
 import {workToday,partOf} from './link-scenes';
 import {hashStr} from './rng';
 import {RULES} from './config';
-import {movedAt,note,open,when} from './story-mark';
+import {movedAt,note,open} from './story-mark';
 import {condOk,type Sent} from './moved-due';
 
 type Row = {
@@ -113,6 +113,13 @@ export function pulseCasual(s:GameState){
   const jobs=workToday(s);
   const windows=['group','personal','activity','aside','extra','evening'] as const;
   const hours=[8,10,13,15,17,19];
+  // 옮긴 날과 조건은 여섯 시간대에서 같아 부를 때마다 연락 하나에 한 번만 본다.
+  const gate=new Map<string,boolean>();
+  const allowed=(id:string)=>{
+    let ok=gate.get(id);
+    if(ok===undefined)gate.set(id,ok=open(s,'CASUAL/'+id,'main',inDays(s)));
+    return ok;
+  };
   for(const [i,slot] of windows.entries()){
     const key=prefix+day+':'+slot;
     const at=start+hours[i]!*60+hashStr(s.group.name+key)%30;
@@ -124,7 +131,7 @@ export function pulseCasual(s:GameState){
     const recent=(room:string)=>ch.used[prefix+'last:'+room]??-1;
     const candidates=rows.filter(r=>{
       if(ch.used[prefix+r.id]!==undefined||blocked.has(r.room)||before.has(r.id)&&debuted(s)||
-         r.lines.some(([who])=>ch.closed[who!]!==undefined)||!when(s,'CASUAL/'+r.id,inDays(s))||!open(s,'CASUAL/'+r.id))return false;
+         r.lines.some(([who])=>ch.closed[who!]!==undefined)||!allowed(r.id))return false;
       if(r.close&&(s.rel.mgr[r.room]?.rapport??0)<originalMin(s,'CASUAL/'+r.id,r.room,'rapport',48))return false;
       if(r.room!=='group'&&seen(r.room)>=2)return false;
       if(r.tasks)return slot==='activity'&&jobs.some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)));

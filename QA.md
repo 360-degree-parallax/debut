@@ -1,5 +1,6 @@
 # DEBUT 검수·결함 대장
 
+- 2026-12-30 · Claude · `claude/inspiring-albattani-lvyu5x`(병합 때 적용) · 결함: `money-balance` · `debut-balance` 시험의 결과가 파일 순서에 따라 달라짐. 원인: 시험 파일이 모듈을 나눠 쓰는데(`isolate: false`) `event-move-pulse.test.ts`가 끝날 때 `event-db.json`의 `marks` 1,233개를 모두 지우고 되돌리지 않아, 같은 일꾼에서 뒤에 도는 시뮬이 조건과 효과 없이 돌았다. `event-move` · `event-move-link-force` · `event-reach` 등도 일부나 차례를 바꿔 둔 채 끝났다. 순서는 시험 캐시 유무로 갈려 CI와 로컬이 달랐다. 재현: 1b404b99에서 캐시 없이 전체 시험 → `debut-balance` 실패, 혼자 돌리면 통과. 수정: `tests/setup-bond.ts`가 시험 파일마다 이벤트 자료를 처음대로 되돌린다. 검사: `tests/shared-data.test.ts`. 참고: 1b404b99의 진짜 값은 기준 밖이었고(섞기 잔고 중앙 4,310만 · 연말 상 0.467) #528 뒤에는 안이다(4,054만 · 0.6). 이어서 드러난 것: `link-casual` 8주 시험은 자료가 지워진 채 돌 때만 빨랐고(0.2초), 온전한 자료에서는 8.8초라 CI에서 20초 제한을 넘겼다. 일상 톡마다 같은 조건을 여러 번 찾던 것을 한 번으로 줄여 1.9초. 옮긴 날과 조건을 넣은 판까지 전후 저장이 같다.
 - 2026-12-30 · Codex · #536 · 19시에 기존 계단·소연습실·옥상 경로로 진입하면 낮으로 고정되던 문제를 수정. 연습 진행도 저녁 칸을 우선한다. 가로 브라우저에서 08시·13시·19시와 숙소 21시 비교. 회귀 검사는 game/tests/backgrounds.test.ts. 실제 폰 미확인.
 
 - 2026-12-30 · Claude · `claude/great-hypatia-p0h1jn` · #516(병합 때 적용) · 결함: 평일 아침 카드 화면에 브리핑이 나오지 않아 멤버의 개인 연습 불참 신호를 볼 곳이 없었다. 위쪽 한 줄로 알리게 고침. 재현: `game/`에서 `node tests/exit-watch-ui.mjs`(가로 일곱 크기, 한 명 · 두 명 · 없음 · 바꿀 수 없는 날)와 `tests/exit-watch.test.ts`. 실제 폰은 확인 전.
