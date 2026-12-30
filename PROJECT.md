@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-30 · Codex · codex/six-stories · [#533](https://github.com/360-degree-parallax/debut/pull/533) 데뷔 후 여섯 사건과 후속 34장면, 선택지 25개를 연결했다. [선택지 증감 기준](00-bible/03-scenario.md)을 추가했다. 신규 산출물 없이 기존 사건을 확장해 제작 합계 유지.
+
 2026-12-30 · Claude · 시간대별 카드 그림 연결 · 신규 행동 26종 중 14종을 기존 활동 카드 그림에 이었습니다([지시서](game/docs/assets/schedule-card-brief.md)). 신규 제작 12종은 그림을 고른 뒤 잇습니다. 그림 파일 수와 제작 진행판 합계는 유지.
 
 2026-12-30 · Codex · codex/three-slots · #525 오전·오후 팬 일정과 선택 저녁 편성 점검. [카드 이미지 지시서](game/docs/assets/schedule-card-brief.md)에 신규 제작 12종과 재사용 후보 14종 정리. 제작 수량과 마일스톤 판정 유지.
