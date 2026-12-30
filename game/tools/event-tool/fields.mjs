@@ -91,6 +91,14 @@ function more() {
   workN(['limit', 'value', 'perDay'], '줄이는 기준', '하루에 여는 일반 업무', '건까지', 1, 9); workN(['limit', 'value', 'perWeek'], '줄이는 기준', '한 주에 여는 일반 업무', '건까지', 1, 40); workN(['limit', 'value', 'bundle'], '줄이는 기준', '같은 종류를 묶는 기간', '일 안', 0, 28);
   for (const [k, name] of Object.entries({ budget_cut: '연습실 비용', sasaeng: '숙소 앞에 온 사람', skip_meal: '거른 끼니', ceo_diet_order: '대표의 관리 지시' })) workN(['rest', 'value', k], '지난 답을 기억하는 기간', `${name} · 잘 풀린 뒤 쉬는 기간`, '일', 0, 112);
   workN(['memory', 'value'], '지난 답을 기억하는 기간', '되돌아온 글을 쓰는 기간', '일 안', 0, 200);
+  // 멤버 사이 · 맞는 연습(5단계): 문턱, 성장 배율, 남는 날
+  const TIES = { crack: '갈등이 깊은 둘', battle: '경쟁하는 둘', far: '서먹한 둘', plain: '무난한 둘', close: '호흡이 맞는 둘', spar: '겨루는 중인 둘', mended: '갈등을 푼 둘' }, tieN = (at, sec, short, unit, lo, hi, integer = true) => add(RU, at, `${sec} · ${short}`, ['운영', '멤버 사이와 맞는 연습', sec, short, unit], { min: lo, max: hi, integer });
+  for (const [k, name] of [['crack', '갈등으로 보는 크랙'], ['battle', '경쟁으로 보는 경쟁심'], ['far', '서먹하다고 보는 값'], ['close', '호흡이 맞다고 보는 값']]) tieN(['worldPair', 'at', 'value', k], '사이를 나누는 기준', name, k === 'far' ? '점 미만' : '점 이상', 0, 100);
+  for (const [k, name] of Object.entries(TIES)) tieN(['worldPair', 'growth', 'value', k], '함께 연습할 때 성장 배율', name, '', 0.5, 1.5, false);
+  tieN(['worldPair', 'days', 'value', 'mended'], '남는 기간', '갈등을 푼 뒤', '일', 0, 60); tieN(['worldPair', 'days', 'value', 'spar'], '남는 기간', '겨룬 뒤', '일', 0, 60);
+  tieN(['worldPair', 'center', 'value', 'battle'], '센터 회의', '주력이 같은 멤버의 경쟁심', '점', 0, 30); tieN(['worldPair', 'center', 'value', 'crack'], '센터 회의', '같은 센터가 이어질 때 크랙', '점', 0, 30); tieN(['worldPair', 'mail', 'value'], '남는 기간', '평가 전에 알리는 메일', '일 전', 1, 20);
+  for (const [k, name] of [['grow', '맞는 훈련의 성장 배율'], ['stamina', '맞는 훈련의 체력 소모 배율'], ['center', '현장에서 센터의 성장 배율'], ['others', '현장에서 다른 멤버의 성장 배율']]) tieN(['worldFit', k, 'value'], '맞는 연습', name, '', 0.5, 1.5, false);
+  tieN(['worldFit', 'learn', 'value'], '맞는 연습', '트레이너가 알려 주기까지 마친 횟수', '번', 1, 30);
   // 다른 회사 네 팀의 한 주(4단계): 주기 · 습관 · 순위 점수 · 우리 대응의 값
   const ACT4 = { train: '연습한 주', promo: '홍보한 주', rest: '쉰 주', come: '새 노래 활동 주' }, V3 = { skill: '실력', fame: '인지도', tired: '피로' }, dec = (at, sec, short, unit, lo, hi) => add(RU, ['worldRival', ...at], `${sec} · ${short}`, ['운영', '다른 회사 팀', sec, short, unit], { min: lo, max: hi, integer: false });
   for (const k in V3) dec(['start', 'value', k], '팀의 한 주', `시작할 때 ${V3[k]}`, '점', 0, 100);

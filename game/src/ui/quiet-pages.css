@@ -35,6 +35,10 @@
 .wrap.app .qp-grown em{color:var(--c);font-size:var(--s);font-weight:var(--px-w-strong)}
 .wrap.app .qp-grown b{font-size:max(24px,calc(30 * var(--u)));font-weight:700;font-variant-numeric:tabular-nums}
 .wrap.app .qp-grown small{color:#cfc2ea;font-size:var(--s)}
+.wrap.app .qp-fit{margin:0 0 calc(22 * var(--u))}
+.wrap.app .qp-fit :is(b,small){display:block;line-height:1.4}
+.wrap.app .qp-fit b{font-size:max(16px,calc(18 * var(--u)));font-weight:var(--px-w-strong)}
+.wrap.app .qp-fit small{color:#cfc2ea;font-size:var(--s)}
 .wrap.app .qp .qp-none{margin:calc(8 * var(--u)) 0 calc(24 * var(--u));font-size:max(15px,calc(16 * var(--u)))}
 .wrap.app .qp-scenes button{display:grid;grid-template-columns:calc(max(46px,50 * var(--u))) minmax(0,1fr) auto;align-items:start;gap:calc(8 * var(--u));width:100%;min-height:max(60px,calc(74 * var(--u)));margin:0;padding:calc(13 * var(--u)) 0;background:linear-gradient(#ffffff1c,#ffffff1c) right bottom/calc(100% - 58 * var(--u)) 1px no-repeat;color:#fff;text-align:left}
 .wrap.app .qp-scenes button:active{background-color:#8b5cf62e}

@@ -13,6 +13,7 @@ import './talk-meet.mjs'; // 값 번호는 부른 차례로 매겨져 글 식별
 import './talk-weekend.mjs';
 import './talk-rival.mjs';
 import './talk-work.mjs';
+import './talk-pair.mjs';
 import { smooth } from './names.mjs';
 import { have } from './talk-lib.mjs';
 

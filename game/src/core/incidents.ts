@@ -1,5 +1,6 @@
 import {noteAbsence} from './link-care';
 import {entrusted} from './life/delegate';
+import {solvePair} from './life/bond';
 import {bundled,followOf,followText,isGeneral,logWork,markFollow,noteWork,roomFor,slotsToday,takeSlot} from './life/workload';
 import {absenceSafe,absenceTold,previous,remember} from './absence';
 import CARE from '../../data/team-care.json';
@@ -472,6 +473,7 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   }
   bandGains(ev.deltas, inc.id, R);
   if (roll) ev.deltas.push({ kind: 'xp', skill: opt.check!.skill, by: roll.grade === 'great' ? 2 : 1 });
+  if (!auto) solvePair(st, inc.id, opt.id, inc.members, !roll || roll.grade === 'great' || roll.grade === 'success', R);
   applyEvent(st, ev, R);
   if(!auto&&inc.id==='skip_practice'&&inc.members[0])noteAbsence(st,inc.members[0]); // DEC-416: 며칠 뒤 LINK로 다시
   const note = teamOnResolve(st, inc, opt.id, ev.deltas, auto, R); // 리더의 갈등 해결 + · 라이브 실수 파트 바꾸기(DEC-095)

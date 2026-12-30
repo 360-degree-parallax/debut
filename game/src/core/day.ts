@@ -1,6 +1,7 @@
 import {countEvening} from './life/drop-in';
 import {rememberDiscovery} from './discovery';
 import {afterBroadcast} from './broadcast';
+import {learnFit} from './life/aptitude';
 import { earnTask, settleChat } from './exchange';
 import { settleLevels } from './member-level';
 import {lifeNight as operationsNight} from './life/index'
@@ -189,6 +190,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   const response=[...afterBroadcast(st,res,R),...recoveryStep(st,res)];
   if(response.length&&res.def.nocheck)res.note=[res.note,...response].filter(Boolean).join('\n');
   else if(response.length)(res.roll.review??=[]).push(...response);
+  learnFit(st, res.order.task, res.order.members, res.def.area !== '실력', !!res.order.duoSync); // 맞는 훈련을 알아 감(#439)
   duoDone(st, R, res.order); // DEC-210 호흡
   recordPractice(st, res.order, res.event.id, R); // 멤버가 고른 연습(T1): 끝낸 연습만
   recordPair(st, res.order.members[0]); // 둘이 정한 연습(T2)

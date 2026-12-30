@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-30 · Claude · `claude/pair-training-9` · 병합될 때 적용. M2~M5 사이가 틀어진 둘은 합동 연습 성장이 줄고, TEAM 관계에 갈등으로 보인다. 맞는 훈련은 트레이너가 알려 준다([DEC-471](06-decisions/decision-log.md)). 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 갈등이 생긴 뒤 푸는 길을 스스로 찾는지, 맞는 훈련을 안 뒤 일정이 한쪽으로 쏠리는지.
+
 2026-12-30 · Claude · `claude/training-work-8` · [#534](https://github.com/360-degree-parallax/debut/pull/534) · 병합될 때 적용. M2~M5 되풀이되는 일반 업무가 줄고, 「할 일과 기록」에서 팬레터와 일반 게시물을 따로 맡긴다([DEC-470](06-decisions/decision-log.md)). 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 한 주에 여는 연락의 양, 되돌아온 연락이 지난 답과 이어져 보이는지, 실제 폰에서 스위치 누르기.
 
 2026-12-30 · Claude · `claude/rival-moves-7` · [#531](https://github.com/360-degree-parallax/debut/pull/531) · 병합될 때 적용. M4~M5 음악방송 순위에서 다른 회사 네 팀이 스스로 움직이고, 데뷔 뒤 PULSE에서 순위 대응을 고른다([DEC-469](06-decisions/decision-log.md)). 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 라이벌 새 노래와 우리 활동이 겹친 주의 순위 체감, 대응 세 가지를 고르는 빈도, 실제 폰에서 대응 글씨 크기.

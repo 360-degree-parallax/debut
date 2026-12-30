@@ -2807,5 +2807,11 @@
  "WORK/skip_meal": 2806,
  "WORK/ceo_diet_order": 2807,
  "WORK/bundle": 2808,
- "WORK/entrust": 2809
+ "WORK/entrust": 2809,
+ "TIE/crack": 2810,
+ "TIE/battle": 2811,
+ "TIE/far": 2812,
+ "FIT/0": 2813,
+ "FIT/1": 2814,
+ "FIT/2": 2815
 }

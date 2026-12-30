@@ -18,6 +18,7 @@ import type { ChatThread } from './chat-model';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
 import { initBudgetMeeting, levelRule, settleBasic, submitBudget, type BudgetLevel } from './budget';
+import { centerRivals } from './life/bond';
 import { signpostAfterConcept } from './signpost';
 import { feedOpen, feedSignals, feedTeaser } from './feed';
 import { clamp, type GameState, type Member } from './model';
@@ -143,6 +144,7 @@ export function pickCenter(st: GameState, center: string, parts: Record<PartAxis
     for (const m of st.members) t.roles[m.id]!.center = m.id === center;
     deltas.push(...centerSeed(st, center, R));
   }
+  deltas.push(...centerRivals(st, center, old === center, R));
   if (parts) {
     const ch = partChange(st, before, parts, R);
     deltas.push(...ch.deltas);

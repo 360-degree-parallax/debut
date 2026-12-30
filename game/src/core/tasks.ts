@@ -6,6 +6,7 @@ import tasksJson from '../../data/tasks.json';
 import handJson from '../../data/hand.json';
 import activityJson from '../../data/activity.json';
 import { RULES, type Rules } from './config';
+import { matched } from './life/aptitude';
 import { buildEvent, growthAmount, mergeEffects, preDebutKey, type Effects } from './effects';
 export { growthAmount };
 import { shapeDuo } from './duo-practice';
@@ -166,7 +167,7 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   const scale = order.task.startsWith("slot_")?1:R.gradeScale[roll.grade] * (appr.scale ?? 1);
   const id = `d${st.day}:${order.task}.${order.approach}:${order.members.join('+')}:${order.uid}`;
   const base = { id, day: st.day, minute, kind: order.task };
-  const ev = buildEvent(st, base, payEffects(st, R, def.id, good ? def.success : def.fail), { members: order.members, scale, grow: appr.grow, field: def.area !== '실력' }, R);
+  const ev = buildEvent(st, base, payEffects(st, R, def.id, good ? def.success : def.fail), { members: order.members, scale, grow: appr.grow, field: def.area !== '실력', duo: !!order.duoSync }, R);
   if (good) noteClient(st, R, def.id); // DEC-129 ③ 단골 등급(돈 버는 일을 성공으로 마친 횟수, 이번 보수는 올리기 전 등급)
   // 접근 방식의 고정 효과는 결과와 상관없이 그대로
   const result=settle(st,order,good,def);
@@ -186,6 +187,8 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   // 매니저 경험: 대성공 2 · 그 밖 1 (+ 접근 방식 보너스). 대실패에서도 배운다(가안)
   if (!def.nocheck) Object.assign(ev, { roll, actors: order.members }); // 아이돌 성장 유형: 활동 판정 기록
   if (!def.nocheck) ev.deltas.push({ kind: 'xp', skill: def.skill, by: (roll.grade === 'great' ? XP_GREAT : XP_BASE) + (appr.xp ?? 0) });
+  // 맞는 훈련은 덜 지친다(#439). 성장은 buildEvent의 fit이 같은 판단으로
+  for (const d of ev.deltas) if (d.kind === 'state' && d.stat === 'stamina' && d.by < 0 && matched(st, d.member, order.task, def.area !== '실력', !!order.duoSync)) d.by *= R.worldFit.stamina;
   shapeDuo(st, R, order, ev, roll.grade); // DEC-210 둘이 연습 · 듀엣 영상
   let note: string | undefined=result.note;
   if (!force && def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay && rng.next() < R.hand.outingRisk) {

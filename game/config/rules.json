@@ -716,6 +716,22 @@
     "rest": {"value": {"budget_cut": 28, "sasaeng": 14, "skip_meal": 28, "ceo_diet_order": 42}, "status": "가안", "source": "P1-05 해결된 뒤 같은 일이 쉬는 날 수. 숙소 앞 사건은 위기라 짧게"},
     "memory": {"value": 56, "status": "가안", "source": "P1-05 지난 결정을 이어서 말하는 날 수"}
   },
+  "worldPair": {
+    "at": {"value": {"crack": 50, "battle": 60, "far": 32, "close": 52}, "status": "가안", "source": "P1-06. 갈등 50 중재 · 경쟁 60 선의의 경쟁은 기존 기준. 서먹함 · 가까움은 합 − 균열 ÷ 2, 자동 플레이 분포(30~60)에서 잡음"},
+    "growth": {"value": {"crack": 0.85, "battle": 1, "far": 0.95, "plain": 1, "close": 1.04, "spar": 1.08, "mended": 1.04}, "status": "가안", "source": "P1-06 둘 이상이 함께하는 연습 · 무대 성장. 월말 평가 기준 점수에는 넣지 않음(#435와 이중 차감 방지)"},
+    "days": {"value": {"mended": 14, "spar": 7}, "status": "가안", "source": "P1-06 중재 뒤 14일 · 겨루기 뒤 7일"},
+    "center": {"value": {"battle": 8, "crack": 4}, "status": "가안", "source": "P1-06 주력이 같은 멤버의 센터를 의식. 같은 센터가 이어지면 갈등. 갈등 8은 자주 만나는 자동 플레이에서 갈등 사건을 늘리고 8주 평가를 3판에서 1판으로 떨어뜨려 4로 낮춤"},
+    "mail": {"value": 7, "status": "가안", "source": "P1-06 평가 일주일 전 트레이너 메일"},
+    "solve": {"value": {"group_silence.group": "mended", "group_silence.dm": "mended", "part_dispute.split": "mended", "part_dispute.battle": "spar"}, "status": "가안", "source": "5단계 갈등 조정과 겨루기를 이미 있는 두 사건의 답에 잇는다. 갈등이 문턱 이상일 때 잘 풀리면 회복, 경쟁이 문턱 이상일 때 맞대결이면 겨루기"}
+  },
+  "worldFit": {
+    "style": {"value": {"T01": "개인", "T02": "단체", "T03": "현장", "T20": "개인"}, "status": "가안", "source": "P1-02(#439) 멤버마다 맞는 훈련. 개인 · 단체 · 현장"},
+    "grow": {"value": 1.08, "status": "가안", "source": "P1-02 맞는 훈련의 성장"},
+    "stamina": {"value": 0.8, "status": "가안", "source": "P1-02 맞는 훈련의 체력 소모"},
+    "center": {"value": 1.08, "status": "가안", "source": "P1-02 현장에서 센터의 성장. 적성과 따로 곱함"},
+    "others": {"value": 0.98, "status": "가안", "source": "P1-02 현장에서 센터가 아닌 멤버의 성장"},
+    "learn": {"value": 6, "status": "가안", "source": "5단계 맞는 훈련을 이만큼 마치면 트레이너가 알려 줌"}
+  },
   "worldInvite": {
     "when": {
       "value": {
