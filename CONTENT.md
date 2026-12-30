@@ -2,6 +2,8 @@
 
 2026-12-29 · Codex · `codex/pair-84-approved` · 병합 시 팀원 관계 공통 84편 중 확정 4 → 84, 초안 80 → 0. 지문 191줄, 대사 187줄 × 두 말투. 전용 40편은 그대로 유지. 같은 두 사람에게 같은 공통 장면은 한 번만 기록하며 새로운 보상은 없다. 276쌍 × 네 관계는 조합 검증 범위이며 플레이 발생량이 아니다.
 
+2026-12-31 · Claude · `claude/outside-trainee-18` · [#545](https://github.com/360-degree-parallax/debut/pull/545) · 병합될 때 적용. 팀 밖 사람의 새 이벤트 초안 75개(윤경원 · 고민석 · 장무혁 · 박기태 · 윤진혁)를 `04-scenario/event-inbox/`로 넣음. 표에 놓인 것 70개, 다른 장면에서 이어지는 것 5개. 잠긴 원고와 앞서 넣은 이벤트는 바꾸지 않음.
+
 2026-12-31 · Claude · `claude/outside-red-17` · [#544](https://github.com/360-degree-parallax/debut/pull/544) · 병합될 때 적용. 팀 밖 사람의 새 이벤트 초안 59개(최원석 · 황인성 · 윤상길 · 이서강)를 `04-scenario/event-inbox/`로 넣음. 표에 놓인 것 55개, 다른 장면에서 이어지는 것 4개. 잠긴 원고와 앞서 넣은 이벤트는 바꾸지 않음.
 
 2026-12-31 · Claude · `claude/outside-alt-16` · [#543](https://github.com/360-degree-parallax/debut/pull/543) · 병합될 때 적용. 팀 밖 사람의 새 이벤트 초안 58개(한지율 · 여준서 · 맹지후 · 이범진)를 `04-scenario/event-inbox/`로 넣음. 표에 놓인 것 54개, 다른 장면에서 이어지는 것 4개. 잠긴 원고와 앞서 넣은 이벤트는 바꾸지 않음.

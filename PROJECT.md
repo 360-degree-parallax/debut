@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-31 · Claude · `claude/outside-trainee-18` · [#545](https://github.com/360-degree-parallax/debut/pull/545) · 병합될 때 적용. 팀 밖 사람 이야기 연습생 다섯 사람(윤경원 · 고민석 · 장무혁 · 박기태 · 윤진혁). 첫 만남부터 친구 · 연애 · 결별까지 장면과 LINK 75개, 연락처 기록 5개. 말투는 [DEC-479](06-decisions/decision-log.md), 수치는 DEC-476을 따름. 제작 합계 유지(글은 초안). 남은 사람: 없음. 팀 밖 20명의 이야기 초안이 모두 들어감.
 - 2026-12-31 · Claude · `claude/outside-red-17` · [#544](https://github.com/360-degree-parallax/debut/pull/544) · 병합될 때 적용. 팀 밖 사람 이야기 런 온 레드와 ±0의 네 사람(최원석 · 황인성 · 윤상길 · 이서강). 첫 만남부터 친구 · 연애 · 결별까지 장면과 LINK 59개, 연락처 기록 4개. 말투는 [DEC-479](06-decisions/decision-log.md), 수치는 DEC-476을 따름. 제작 합계 유지(글은 초안). 남은 사람: 연습생 다섯 사람.
 - 2026-12-31 · Claude · `claude/outside-alt-16` · [#543](https://github.com/360-degree-parallax/debut/pull/543) · 병합될 때 적용. 팀 밖 사람 이야기 ALT+1 네 사람(한지율 · 여준서 · 맹지후 · 이범진). 첫 만남부터 친구 · 연애 · 결별까지 장면과 LINK 58개, 연락처 기록 4개. 말투는 [DEC-479](06-decisions/decision-log.md), 수치는 DEC-476을 따름. 제작 합계 유지(글은 초안). 남은 사람: 9명(런 온 레드 · ±0 · 연습생).
 - 2026-12-31 · Claude · `claude/outside-nhf-15` · [#542](https://github.com/360-degree-parallax/debut/pull/542) · 병합될 때 적용. 팀 밖 사람 이야기 NHF 네 사람(탁이현 · 신동혁 · 염재오 · 문준영). 첫 만남부터 친구 · 연애 · 결별까지 장면과 LINK 60개, 연락처 기록 4개. 말투는 [DEC-479](06-decisions/decision-log.md), 수치는 DEC-476을 따름. 제작 합계 유지(글은 초안). 남은 사람: 13명(ALT+1 · 런 온 레드 · ±0 · 연습생).
