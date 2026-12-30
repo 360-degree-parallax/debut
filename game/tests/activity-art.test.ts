@@ -37,6 +37,7 @@ describe('활동 카드 그림 대응표', () => {
       if (e.approach) expect(t!.approaches.some((a) => a.id === e.approach), `${e.task}:${e.approach}`).toBe(true);
       const key = e.task + ':' + (e.approach ?? '');
       expect(seen.has(key)).toBe(false); seen.add(key);
+      if (e.task.startsWith('slot_')) continue; // 시간대별 행동은 기존 그림을 같이 쓴다. 짝은 아래 검사가 고정한다
       if (e.code !== 'T04' && e.code !== 'T08' && e.code !== 'T11' && e.code !== 'A04') expect(codes.has(e.code)).toBe(false);
       codes.add(e.code);
     }
@@ -45,6 +46,11 @@ describe('활동 카드 그림 대응표', () => {
     for (const task of [...TASKS, ...FIXED_TASKS, ...ACT_TASKS]) {
       for (const a of task.approaches) expect(activityArt(task.id, a.id, all), task.id + ':' + a.id).toBeTruthy();
     }
+  });
+  it('시간대별 행동 14종은 제작 지시서가 정한 기존 그림을 쓴다', () => {
+    const pairs = { photo: 'C01', sound: 'S03', hello: 'C09', dance: 'C06', local: 'S10', sign: 'A12', edit: 'M03', review: 'S06', walk: 'S09', live: 'C08', extra: 'S07', talk: 'H01', out: 'H10', sleep: 'H04' };
+    for (const [id, code] of Object.entries(pairs)) expect(activityArt(`slot_${id}`, 'standard', all), id).toBe(`activity-cards/${code}.webp`);
+    expect(table.entries.filter((e) => e.task.startsWith('slot_'))).toHaveLength(14);
   });
   it('방식 줄이 먼저, 없으면 업무 줄, 표에 없으면 null · 파일이 없으면 null', () => {
     expect(activityArt('train_solo', 'vocal', all)).toBe('activity-cards/T01.webp');

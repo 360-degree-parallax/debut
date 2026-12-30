@@ -1,0 +1,20 @@
+{
+  "chance": 35,
+  "recall": 7,
+  "lasting": 3,
+  "quiet": 3,
+  "practice": 0,
+  "talk": 1,
+  "stage": 2,
+  "conflict": 3,
+  "broadcast": 1,
+  "training": 0,
+  "repeat": 0.5,
+  "xp": 1,
+  "interest": 3,
+  "rapport": 2,
+  "mental": 5,
+  "drive": 4,
+  "energy": 6,
+  "bonus": 3
+}

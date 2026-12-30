@@ -1,3 +1,4 @@
+import {rememberDiscovery} from './discovery';
 import {rubric} from './life/rubric'
 import {bandGains,partsOf} from './gain-band';
 import {duoDone,duoOrder} from './duo-practice';
@@ -35,7 +36,7 @@ export interface WeekPreview{
   /** BLOCKS 순서. 남은 날이 없으면 null */
   blocks:({before:PreviewSnap;after:PreviewSnap}|null)[];
   /** 첫날(오늘)의 오전 · 오후 한 칸씩(아침 세부, DEC-319) */
-  halves:Partial<Record<'am'|'pm',{before:PreviewSnap;after:PreviewSnap}>>;
+  halves:Partial<Record<'am'|'pm'|'eve',{before:PreviewSnap;after:PreviewSnap}>>;
 }
 
 /** 지금 목표인 평가가 쓰는 점수(month-exam): 데뷔 평가면 데뷔조 인원 상위, 월말은 전원 본업 평균. */
@@ -98,10 +99,10 @@ function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecover
     const before=blocks[b]?.before??snapOf(st,R);
     const used=new Set<string>(),dayStart=structuredClone(st);
     timetable(dayJobs(week,day),R).forEach(({job,start},i)=>{
-      const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
+      const slot:'am'|'pm'|'eve'=start<R.hand.slotMinutes.am?'am':start<R.hand.slotMinutes.am+R.hand.slotMinutes.pm?'pm':'eve';
       const from=day===first?halves[slot]?.before??snapOf(st,R):undefined;
       bundle(job).forEach((x,k)=>{
-        const order:TaskOrder={uid:`preview:${day}:${i}:${k}`,task:x.task,approach:x.approach,members:[...x.members],
+        const order:TaskOrder={uid:`preview:${day}:${i}:${k}`,task:x.task,approach:x.approach,members:[...x.members],individual:x.individual,
           ...(x.shortform?{shortform:true}:{}),...(x.share?{share:x.share}:{}),...(x.duoSync?{duoSync:duoOrder(dayStart,x)}:{}),...(x.ending?{ending:x.ending}:{}),...(k?{concurrent:true}:{})};
         if(!k&&!used.has(slot)){order.slot=slot;used.add(slot)}
         const res=resolveOrder(st,order,st.minute,noRng,R,'success');
@@ -109,6 +110,7 @@ function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecover
         bandGains(res.event.deltas,res.def.id,R,partsOf(order,st.members.length),order);
         recoveryGrowth(st,res,R);
         applyUncapped(st,res.event,R);
+        rememberDiscovery(st,res.discovery);
         duoDone(st,R,order); // 복사본에만 반영
         recordTaskDone(st,res,R);
       });

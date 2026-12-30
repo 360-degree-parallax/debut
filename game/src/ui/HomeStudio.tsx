@@ -60,7 +60,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [showPractice, setShowPractice] = useState(false);
   const [cameraKey,askCamera]=useState('');
   const [confirm,show]=useState(false);
-  const [editor,setEditor]=useState<{day?:number;index:number;half:'am'|'pm'}|null>(null);
+  const [editor,setEditor]=useState<{day?:number;index:number;half:'am'|'pm'|'eve'}|null>(null);
   const w = draft(s, R);
   const init=needsSlate(s,w);
   useLayoutEffect(()=>{if(init)run(x=>{prepareMissions(x,R);prepareThemes(x,R,F);const w=x.studio;if(w?.mission?.cards?.length)return;const pick=w&&recommendMission(x,w,R);if(pick&&!w.mission?.selected)chooseMission(x,pick,R)})},[init,s.day]);
