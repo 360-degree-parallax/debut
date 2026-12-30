@@ -85,7 +85,8 @@ try {
       }
       return s;
     };
-    const next = (s) => { act.endDay(s); quiet(s); return s; };
+    // 아침에 먼저 열리는 이야기 장면은 읽은 것으로 둠. 여기서는 그 뒤의 아침 화면을 봄
+    const next = (s) => { act.endDay(s); quiet(s); for (let i = 0; i < 40; i++) { const x = tutPick(s, R, 'morning'); if (!x) break; act.tut.done(s, x.id); } return s; };
     const out = {};
     out.week2 = serialize(monday(7));
     out.monday = serialize(monday(21));

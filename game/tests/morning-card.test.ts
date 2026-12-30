@@ -120,7 +120,7 @@ describe('찾아가면 오르는 것',()=>{
     const pa={am:list[0]!.cards[0]!.id,pm:list[1]!.cards[0]!.id},pb={am:list[0]!.cards[1]!.id,pm:list[1]!.cards[1]!.id};
     expect(pa).not.toEqual(pb);
     for(const [s,p] of [[a,pa],[b,pb]] as const){
-      const before=Object.fromEntries(s.members.map(m=>[m.id,rel(s,m.id)])),want=cards(s,p).map((h)=>h.cards.find(c=>c.id===p[h.half])!);
+      const before=Object.fromEntries(s.members.map(m=>[m.id,rel(s,m.id)])),want=cards(s,p).map((h)=>h.cards.find(c=>c.id===(p as Record<string,string>)[h.half])!);
       expect(confirmMorning(s,R,p)).toBe('');toNight(s);
       expect(visitsOn(s,s.day).map(v=>v.done)).toEqual([true,true]);
       expect(gainsOn(s,s.day)).toEqual(want.map(c=>({who:c.who,rel:c.rel})));

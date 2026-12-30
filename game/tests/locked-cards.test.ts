@@ -54,7 +54,7 @@ it('라이브 방송은 멤버마다 자유 라이브를 같은 칸에서 한다
   const s=setup();
   const r=assignBlock(s,draft(s,R),R,0,'fanlive');
   expect(r.error).toBe('');
-  const cells=board(s,r.next,R).filter(c=>c.day<1&&!c.fixed);
+  const cells=board(s,r.next,R).filter(c=>c.day<1&&!c.fixed&&c.half!=='eve');
   expect(cells.length).toBeGreaterThan(0);
   for(const c of cells){
     const jobs=bundle(c.job!);

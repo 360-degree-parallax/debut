@@ -16,7 +16,7 @@
 .wrap.app .arc .arc-time .arc-left{position:static;color:#fff;font-weight:var(--px-w-strong);white-space:nowrap}
 .wrap.app .arc .arc-next{max-width:calc(140 * var(--u))}
 .wrap.app .arc .arc-next b{font-size:max(var(--min),calc(23 * var(--u)));line-height:1.2}
-.arc-next .got{display:block;font-size:max(14px,calc(17 * var(--u)))}
+.arc-next .got{display:block;font-size:max(17px,calc(17 * var(--u)))}
 .arc-next .got em{font-style:normal;font-weight:var(--px-w-strong);color:var(--fl-mint);white-space:nowrap}
 
 /* 얼굴 줄: 진행 · 회사 일정 밤은 글 왼쪽 줄에 맞춤(회사 일정 밤은 .sun 밖이라 모양을 여기서도 줌) */
