@@ -32,7 +32,7 @@ export function lifePage({ st, set, sect, table, tr, link, na, kst }) {
   const s = (st().life = { ...FIRST, ...st().life }), to = (more) => set({ life: { ...st().life, ...more } }), num = (x, unit = '') => (x === null || x === undefined ? na() : one(x) + unit);
   const seg = (key, opts, label) => h('div.ds-seg', { role: 'group', 'aria-label': label }, Object.entries(opts).map(([k, t]) => h('button' + (s[key] === k ? '.on' : ''), { 'aria-pressed': String(s[key] === k), onclick: () => to({ [key]: k }) }, t)));
   const W = weeks(L, s.way), B = base(L, s.way), all = B.reduce((a, b) => a + b, 0), W89 = cut(L, s.way, '8-9'), miss = missed(L), sleep = idle(L), T = total(L, s.goal);
-  const gone = Object.entries(miss).filter(([k]) => k !== '옛 저장 전용' && k !== '미측정').reduce((n, [, l]) => n + l.length, 0), spans = L.spans.map((x) => [x, part(L, s.way, x)]).filter(([, p]) => p);
+  const gone = Object.entries(miss).filter(([k]) => !['옛 저장 전용', '미측정', '그림 대기'].includes(k)).reduce((n, [, l]) => n + l.length, 0), spans = L.spans.map((x) => [x, part(L, s.way, x)]).filter(([, p]) => p);
   const known = spans.slice(1).filter(([, p]) => p.rate !== null), worst = known.find(([, p]) => p.rate < 50) ?? known.sort((a, b) => a[1].rate - b[1].rate)[0]; // 플레이어가 먼저 만나는 「우선 보완」 구간
   const wide = (...kids) => h('div.ds-wide', {}, ...kids), copy = async (t, what = '지시문을') => { if (await copyText(t)) toast(`${what} 복사했어요.`); else to({ text: t }); };
   const card = (name, big, unit, sub, go) => h('button.ds-card', { onclick: go }, h('span', {}, name), h('b', {}, big, unit && h('i', {}, unit)), h('small', {}, sub));
@@ -66,12 +66,12 @@ export function lifePage({ st, set, sect, table, tr, link, na, kst }) {
   // 8주 → 9주
   const K = CUTS[s.cut], x = cut(L, s.way, s.cut), row2 = (name, r, whole) => r && tr([name, ...[r[0], r[1]].map((v) => (whole ? comma(Math.round(v)) : one(v))), h(r[1] < r[0] ? 'b.lf-down' : 'b', {}, `${r[1] > r[0] ? '+' : r[1] < r[0] ? '−' : ''}${whole ? comma(Math.round(Math.abs(r[1] - r[0]))) : one(Math.abs(r[1] - r[0]))}`), r[0] ? `${sign(Math.round((r[1] / r[0] - 1) * 100))}%` : na('기준 없음'), `${Math.round(r[2] * 100)}%`]);
   const step = sec('lf-cut', '무료가 끝난 뒤 달라지는 것', `두 구간을 모두 지낸 같은 ${comma(x.n)}판끼리`, seg('cut', Object.fromEntries(Object.entries(CUTS).map(([k, [a, b]]) => [k, `${a} → ${b}`])), '견줄 구간'),
-    wide(table(['', ...K, '차이', '비율', '줄어든 판'], [row2('처음 보는 접점', x.all), ...L.ch.map((n, c) => row2(n, x.ch[c])), row2('새 접점이 없는 날', x.zero), row2('답할 것', x.ask), row2('읽는 글자', x.chars, true), row2('자동 게시판 글(따로)', x.board)])));
+    wide(table(['', ...K, '차이', '비율', '줄어든 판'], [row2('처음 보는 접점', x.all), ...L.ch.map((n, c) => row2(n, x.ch[c])), row2('새 접점이 없는 날', x.zero), row2('고정 사건이 없는 날', x.hold), row2('답할 것', x.ask), row2('읽는 글자', x.chars, true), row2('자동 게시판 글(따로)', x.board)])));
 
   // ① 보유량 대비 소비량
   const F = L.funnel, runs = Object.values(L.ways).reduce((n, w) => n + w.runs, 0), cell = (n, d) => [comma(n), h('small', {}, d ? ` ${Math.round((n / d) * 100)}%` : '')];
-  const funnel = sec('lf-funnel', '가진 원고 가운데 나온 것', `원고 번호 기준 · ${comma(runs)}판을 합쳐서`, null, wide(table(['채널', '등록', '연결', '기간 후보', '조건 충족(적어도)', '발생', '끝까지', '미측정'], F.map((f) => tr([f.name, comma(f.made), h('span', {}, cell(f.linked, f.made)), h('span', {}, cell(f.inTime, f.linked)), h('span', {}, cell(f.met, f.inTime)), h('span', {}, cell(f.out, f.inTime)), h('span', {}, cell(f.done, f.out)), f.blind ? link(comma(f.blind), () => to({ open: { why: '미측정' }, more: 40, text: '' })) : '0'])))),
-    h('p.ds-note', {}, '%는 바로 앞 단계에서 넘어온 비율이고, 「발생」은 기간 후보로 나눠요. 조건을 채웠지만 밀린 원고는 게임이 남기지 않아 확인된 것만 셌어요. 화면에 떴는지와 열어 봤는지는 화면 없이 돌려 알 수 없어요(미측정). 글만 남는 팬 글은 첫 줄이 같은 원고로 찾았어요.'));
+  const funnel = sec('lf-funnel', '가진 원고 가운데 나온 것', `원고 번호 기준 · ${comma(runs)}판을 합쳐서`, null, wide(table(['채널', '등록', '연결', '기간 후보', '조건 충족(적어도)', '발생', '열람', '끝까지', '미측정'], F.map((f) => tr([f.name, comma(f.made), h('span', {}, cell(f.linked, f.made)), h('span', {}, cell(f.inTime, f.linked)), h('span', {}, cell(f.met, f.inTime)), h('span', {}, cell(f.out, f.inTime)), f.open || !f.dark ? h('span', {}, comma(f.open), f.dark ? h('small', {}, ` 모름 ${comma(f.dark)}`) : '') : na('미측정'), h('span', {}, cell(f.done, f.out)), f.blind ? link(comma(f.blind), () => to({ open: { why: '미측정' }, more: 40, text: '' })) : '0'])))),
+    h('p.ds-note', {}, '%는 바로 앞 단계에서 넘어온 비율이고, 「발생」은 기간 후보로 나눠요. 조건을 채웠지만 밀린 원고는 게임이 남기지 않아 확인된 것만 셌어요. 「열람」은 자동 플레이가 실제로 연 것만 세고, 열지 않는 PULSE 같은 곳은 모름으로 따로 적어요. 글만 남는 팬 글은 첫 줄이 같은 원고로 찾았어요.'));
 
   // ③ 안 나온 까닭
   const causes = sec('lf-why', '한 번도 안 나온 까닭', '까닭을 누르면 원고가 보여요', null, h('div.ds-list.lf-why', {}, Object.entries(CAUSES).filter(([k]) => miss[k]).sort((a, b) => (a[0] === '미측정' || a[0] === '옛 저장 전용') - (b[0] === '미측정' || b[0] === '옛 저장 전용') || miss[b[0]].length - miss[a[0]].length).map(([k, fix]) => h('div.ds-row', {}, h('button.ds-go', { onclick: () => to({ open: { why: k }, more: 40, text: '' }) }, h('b', {}, k), h('span', {}, `${comma(miss[k].length)}편`), h('small', {}, fix))))),
@@ -113,7 +113,7 @@ export function lifePane({ st, set, table, tr, na }) {
   const list = (ids, note) => [h('div.ds-list', {}, ids.slice(0, s.more).map((id) => h('div.ds-row', {}, h('button.ds-go', { onclick: () => openItem('이벤트', id) }, h('span.ds-tag', {}, codeOf(id)), h('b', {}, EV.get(id)?.title ?? id), h('small', {}, [EV.get(id)?.when, note?.(id)].filter(Boolean).join(' · '))))), !ids.length && h('p.ds-none', {}, '해당하는 원고가 없어요.')), ids.length > s.more && h('button.btn.line.ds-more', { onclick: () => to({ more: s.more + 100 }) }, `더 보기 · ${comma(ids.length - s.more)}편 남음`)];
   // 바로 써 볼 수 있는 것(날짜만 끝났거나 차례에 밀린 것)을 앞에, 조건 · 앞 이벤트를 고쳐야 하는 것을 뒤에
   const rank = (x) => ({ '기간이 짧거나 끝남': 0, '다른 원고와 경쟁': 1 }[x] ?? 2);
-  const unseen = (r, c) => Object.entries(L.items).filter(([id, x]) => typeof x === 'string' && !['미측정', '옛 저장 전용', '멤버가 남아 있어 안 나옴'].includes(x) && EV.has(id) && (c === undefined || L.seat[id] === c) && within(EV.get(id), r, rank(x) === 0)).sort((a, b) => rank(a[1]) - rank(b[1])).map(([id]) => id);
+  const unseen = (r, c) => Object.entries(L.items).filter(([id, x]) => typeof x === 'string' && !['미측정', '옛 저장 전용', '그림 대기', '멤버가 남아 있어 안 나옴'].includes(x) && EV.has(id) && (c === undefined || L.seat[id] === c) && within(EV.get(id), r, rank(x) === 0)).sort((a, b) => rank(a[1]) - rank(b[1])).map(([id]) => id);
   const cal = (w) => h('button.btn.line', { onclick: () => { setWeek(w); ui.scroll.week = 0; setView('week'); } }, '캘린더에서 열기');
   if (o.week) {
     const w = o.week, x = weeks(L, s.way)[w - 1], B = base(L, s.way), all = B.reduce((a, b) => a + b, 0), rate = x.n && all ? Math.round((x.m / all) * 100) : null, [g, t] = x.n ? grade(rate) : ['', '미측정'], ids = unseen([w, w]);
