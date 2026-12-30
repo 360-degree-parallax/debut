@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-31 · Claude · `claude/fork-tone-19` · [#546](https://github.com/360-degree-parallax/debut/pull/546) · 병합될 때 적용. M3~M5 갈림길 이야기의 글만 바뀐다. 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 데뷔 뒤 15~22주차 밤에 「토요일 저녁 칸」을 읽고 두 답의 이어지는 글 보기.
+
 2026-12-31 · Claude · `claude/outside-trainee-18` · [#545](https://github.com/360-degree-parallax/debut/pull/545) · 병합될 때 적용. M4 · M5 팀 밖 사람과의 만남에 연습생 다섯 사람(윤경원 · 고민석 · 장무혁 · 박기태 · 윤진혁)이 더해진다. 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 데뷔 뒤 밤에 고민석을 만나 연락처를 받고 LINK로 먼저 온 연락에 답하기.
 
 2026-12-31 · Claude · `claude/outside-red-17` · [#544](https://github.com/360-degree-parallax/debut/pull/544) · 병합될 때 적용. M4 · M5 팀 밖 사람과의 만남에 런 온 레드와 ±0의 네 사람(최원석 · 황인성 · 윤상길 · 이서강)이 더해진다. 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 데뷔 뒤 밤에 최원석을 만나 연락처를 받고 LINK로 먼저 온 연락에 답하기.
