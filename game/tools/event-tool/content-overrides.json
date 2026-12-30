@@ -3775,7 +3775,7 @@
   "INC/birthday": {
     "era": "전 기간",
     "career": "무관",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "INC/hair_shop": {
     "career": "무관"
@@ -3810,12 +3810,12 @@
   "INC/sports_injury": {
     "era": "전 기간",
     "career": "무관",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "INC/exit_after": {
     "era": "전 기간",
     "career": "무관",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "INC/live_mistake_vocal": {
     "career": "무관",
@@ -3832,7 +3832,7 @@
   "INC/shoot_two_left": {
     "era": "전 기간",
     "career": "무관",
-    "replay": "반복 가능"
+    "replay": "일정 기간 후 재발생"
   },
   "JOB/advert/cast": {
     "career": "무관",
@@ -4258,31 +4258,31 @@
     "career": "무관",
     "expiry": "한정",
     "cause": "행동 연계",
-    "replay": "일정 기간 후 재발생"
+    "replay": "일회성"
   },
   "AFTER/live": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "한정",
     "cause": "행동 연계",
-    "replay": "일정 기간 후 재발생"
+    "replay": "일회성"
   },
   "AFTER/radio": {
     "era": "데뷔 후",
     "career": "무관",
     "expiry": "한정",
     "cause": "행동 연계",
-    "replay": "일정 기간 후 재발생"
+    "replay": "일회성"
   },
   "AFTER/return": {
     "career": "무관",
     "expiry": "한정",
-    "replay": "일정 기간 후 재발생"
+    "replay": "일회성"
   },
   "AFTER/revisit": {
     "career": "무관",
     "expiry": "한정",
-    "replay": "일정 기간 후 재발생"
+    "replay": "일회성"
   },
   "SHOOT/offer": {
     "cause": "행동 연계",
