@@ -60,8 +60,19 @@ const seenText = (v) => hash([v.id, v.chapter, v.time, v.art,
   [...(v.lines ?? []), ...(v.after ?? [])].map((l) => [l.who, l.name, l.text]),
   v.choice?.options.map((o) => [o.id, o.label, (o.lines ?? []).map((l) => [l.who, l.text])])]);
 
-function readScene(M, s, d, v, log) {
+function readScene(M, s, d, v, log, get) {
   const { act, R } = M.G;
+  // 이벤트맵 장면은 화면처럼 먼저 열고 같은 슬롯에서 선택지와 결과를 다시 읽는다.
+  const event = v.id.startsWith('e.');
+  const current = () => {
+    const view = get();
+    if (!view || view.id !== v.id || view.fresh) throw Error('장면을 다시 읽지 못함: ' + v.id);
+    return view;
+  };
+  if (v.fresh) {
+    act.tut.start(s, v.id);
+    v = current();
+  }
   let opt = '';
   if (v.choice && !v.choice.picked) {
     // 고를 수 없는 답이 있어 되는 것이 나올 때까지 돌아가며 누른다
@@ -71,7 +82,7 @@ function readScene(M, s, d, v, log) {
       if (act.tut.choose(s, v.id, o.id)) { opt = o.id; break; }
     }
   }
-  const now = M.T.tutView(s, R, M.T.tutScene(v.id));
+  const now = event ? current() : M.T.tutView(s, R, M.T.tutScene(v.id));
   const ok = act.tut.done(s, v.id);
   count(d, 'scene');
   log(`scene ${v.id} ${opt} ${ok} ${seenText(v)} ${opt ? seenText(now) : ''}`);
@@ -89,7 +100,7 @@ function scene(M, s, d, log) {
   if (M.ROOM.roomDay(s, R)) { const w = s.firstWeek08?.weekend; views.push(() => M.T.tutPick(s, R, w?.day === s.day && w.pm ? 'night' : 'morning')); }
   for (const get of views) {
     const v = get();
-    if (v && once(d, `scene:${s.day}:${s.phase}:${v.id}`)) { readScene(M, s, d, v, log); return true; }
+    if (v && once(d, `scene:${s.day}:${s.phase}:${v.id}`)) { readScene(M, s, d, v, log, get); return true; }
   }
   return false;
 }
