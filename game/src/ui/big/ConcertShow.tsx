@@ -1,3 +1,4 @@
+import { background } from '../backgrounds';
 // 콘서트 당일(UA2x · UC2x)과 다음 날 결산. 모양 DEC-299(stage.css). 값은 core/concert의 결산과 같은 함수로만 읽고, 고른 것은 계획 칸(encore · greet · live)에만 적는다.
 import { RULES } from '../../core/config';
 import { note } from '../../core/story-mark';
@@ -53,7 +54,7 @@ function Live({ s, run, p }: { s: GameState; run: Run; p: ConcertPlan }) {
   const here = (ids: string[]) => ids.filter((id) => s.members.some((m) => m.id === id));
   const list = p.setlist;
   const act = step < list.length ? list[step] : called && step === list.length ? enc : undefined;
-  const bg = { art: STAGE, shade: SHADE + dim(VEIL[b]) };
+  const bg = { art: background('BG46-02'), shade: SHADE + dim(VEIL[b]) };
   useSceneMusic(act ? 'concert-song' : enc && !asked && step === list.length ? 'concert-call' : 'concert-greet');
   const calling = !act && !!enc && !asked && step === list.length;
   useCrowd(calling ? (b === 'low' ? 'few' : 'call') : act || b === 'low' ? concertCrowd(p.tier, b) : 'warm', act ? step : calling ? 'call' : greet ?? 'greet');
@@ -110,7 +111,7 @@ function Live({ s, run, p }: { s: GameState; run: Run; p: ConcertPlan }) {
   });
   const title = decided && greet ? render(C.greetDone, { 이름: nameOf(s, greet) }) : C.greetTitle;
   return (
-    <Big cls={'cc life-concert bc-greet ' + b + (greet ? ' picked' : '') + (decided ? ' decided' : '')} label={C.greetTitle} bg={{ art: STAGE, shade: dim(0.56) }}>
+    <Big cls={'cc life-concert bc-greet ' + b + (greet ? ' picked' : '') + (decided ? ' decided' : '')} label={C.greetTitle} bg={{ art: background('BG46-02'), shade: dim(0.56) }}>
       {ids.map((id, i) => {
         const on = greet === id;
         return <button key={id} type="button" class={'cc-col' + (on ? ' on' : '')} style={{ ...at(i * w, 0, w, 480), ...tone(id) }} aria-pressed={on} aria-label={nameOf(s, id)} disabled={decided} onClick={() => pick(id)}>
@@ -134,7 +135,7 @@ export function ConcertRecap({ s, run, r }: { s: GameState; run: Run; r: Concert
   useSceneMusic(`concert-${kind}`);
   const onStage = [...new Set((r.program ?? []).flatMap((t) => t.members))].filter((id) => s.members.some((m) => m.id === id));
   const ids = onStage.length ? onStage : s.members.map((m) => m.id);
-  const art = r.cancelled ? BACK : STAGE;
+  const art = r.cancelled ? BACK : background('BG46-03');
   const close = () => run((x) => {
     const h = x.concert?.history.find((a) => a.day === r.day && a.tier === r.tier && a.kind === r.kind);
     if (h) h.viewed = true;

@@ -1,3 +1,4 @@
+import { background } from '../backgrounds';
 // DEC-220 ① 팬사인회: 쪽지 세 장을 한 장씩, 멤버에게 끌거나 눌러 건넨다. 누가 맞는지는 미리 보이지 않는다.
 import { memberBg } from '../member-art';
 import { useState } from 'preact/hooks';
@@ -26,7 +27,7 @@ export function FanSign({ s, run }: { s: GameState; run: Run }) {
   const [drag, setDrag] = useState<{ x: number; y: number; from: [number, number]; grab: string }>();
   const [over, setOver] = useState<string>(); // 쪽지를 끌고 있는 카드
   if (!scene) return null;
-  const bg = { bg: 'art/story/eval1_done.webp', shade: 'linear-gradient(#120c24c0,#120c24ee)', pos: '50% 50%' };
+  const bg = { bg: background('BG41-01'), shade: 'linear-gradient(#120c24c0,#120c24ee)', pos: '50% 50%' };
   if (!picked && !scene.given) {
     const go = (a: SignApproach) => { run((x) => setFansignApproach(x, a)); setPicked(true); };
     return <Stage kind="sign act-px" label={F.title} {...bg}>

@@ -114,8 +114,8 @@ try {
     for (let i = 0; i < 20 && !await p.locator('.sl-fig.front > .sl-bust').count(); i++) await next(p);
     assert.match(await p.locator('.sl-fig.front > .sl-bust').first().getAttribute('style'), /roster\/pixel\/guest\/T05\.webp/); await shot('1-first', '.vn');
     await reach(p, '2-ask');
-    // 고른 답 뒤에는 상대와 매니저의 변화가 이름과 함께 나란히 보인다
-    await p.locator('.vn-choices button').first().click(); await p.locator('.vn-gauge').waitFor(); assert.deepEqual(await p.locator('.vn-gauge h3').allInnerTexts(), ['강우', '나']); await shot('2-gauge', '.vn');
+    // 고른 답 뒤에는 상대의 변화가 이름과 함께, 매니저 능력치는 대사의 「나」 옆에 보인다
+    await p.locator('.vn-choices button').first().click(); await p.locator('.vn-gauge').waitFor(); assert.deepEqual(await p.locator('.vn-gauge h3').allInnerTexts(), ['강우']); assert.match(await p.locator('.sl-name .vg-me').innerText(), /\S/); await shot('2-gauge', '.vn');
     p = await open('ask'); await reach(p, '3-love'); assert.equal(await p.locator('.vn-choices .choice, .vn-choices .opt').count(), 3);
     p = await open('two'); await reach(p, '4-two');
     const labels = (await p.locator('.vn-choices').innerText()).replace(/\s+/g, ' '); assert.match(labels, /그 사람이랑 먼저 이야기/); assert.doesNotMatch(labels, /저도 좋아해요/);

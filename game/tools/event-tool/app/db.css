@@ -131,3 +131,4 @@ p.sd{padding-top:24px}
   .db.dbx .shead{grid-template-columns:auto 1fr;padding:4px 8px}
   .db.dbx .schips{grid-column:1/-1}
 }
+@media (max-width:640px){.dbtabs .tabs{gap:0}.dbtabs .tabs button{min-width:48px;padding:0 4px}}

@@ -29,7 +29,7 @@ try {
     const { book } = await import('/src/core/life/shared.ts');
     const { ensureChat } = await import('/src/core/chat.ts');
     const { tutPick } = await import('/src/core/tutscene.ts');
-    // 여기서는 LINK만 봄. 저절로 생기는 저녁 만남(DEC-467)은 이미 지난 밤으로 둠
+    // 여기서는 LINK만 봄. 저절로 생기는 저녁 만남(DEC-488)은 이미 지난 밤으로 둠
     const serialize = (s) => { book(s).numbers.dropDay = s.day; return save.serialize(s); };
     const night = (day) => {
       const s = newStoryGame(3);
