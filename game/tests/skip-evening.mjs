@@ -10,7 +10,7 @@ export async function readMeet(p) {
   const end = p.locator('[data-meet-end]:visible'), pick = p.locator('[data-meet-pick]:visible'), next = p.locator('.meet-vn .vn-next:visible');
   for (let i = 0; i < 80 && await p.locator('.meet-vn').count(); i++) {
     if (await end.count()) { await end.click(); await p.locator('.meet-vn').waitFor({ state: 'detached' }); return; }
-    if (await pick.count()) await pick.first().click();
+    if (await pick.count()) await pick.first().click({ timeout: 2000 }).catch(() => {}); // 고르는 사이 장면이 넘어가면 다시 봄
     else if (await next.count()) await next.click({ force: true });
     await new Promise((r) => setTimeout(r, 40)); // iframe 안(FrameLocator)에서도 씀
   }

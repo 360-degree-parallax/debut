@@ -7,6 +7,7 @@ import {execSync} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
+import { skipEvening } from './skip-evening.mjs';
 
 const require=createRequire(import.meta.url);
 const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),execSync('npm root -g').toString().trim()+'/..']}));
@@ -157,10 +158,12 @@ try {
   await p.locator('.wr').first().waitFor();
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).day),7,'검수를 열 뿐 하루는 그대로');
   await start('reply');
+  await skipEvening(p);
   assert.equal(await p.locator('[data-night-item]').count(),1);
   await end.click(); // 한 번
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('debut-save')).day===8,null,{timeout:15000});
   await start('clean');
+  await skipEvening(p);
   assert.equal(await p.locator('[data-night-item]').count(),0);
   await end.click(); // 한 번
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('debut-save')).day===8,null,{timeout:15000});
