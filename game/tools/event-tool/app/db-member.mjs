@@ -116,7 +116,7 @@ function value(m, s, r, how, see) {
     if (!save(n)) input.value = f.value;
   });
   const fx = draft !== null && needEffect(s, see, r, draft, startOf(s.id, m.id));
-  return h('div.mbamt' + (how === 'up' ? toneClass(s, f.value) : ''), {},
+  return h('div.mbamt' + (how === 'up' ? toneClass(s, f.value) : ''), { 'data-origin': f.key.startsWith('more|') ? 'mark' : 'source' },
     h('label', {}, input, how === 'see' && h('span', {}, r.need.op)),
     f.value !== f.orig && h('div.mborig', {}, h('small', {}, `원래 ${show(f.orig)} → ${show(f.value)}`), h('button', { 'aria-label': `${label} 원래대로`, onclick: () => resetValue(f.key) }, '원래대로')),
     fx && h('div.mborig', { role: 'status' }, h('small', {}, `새로 열리는 ${comma(fx.open)} · 막히는 ${comma(fx.shut)}`),
