@@ -44,6 +44,7 @@ export function active(m:Member,d:Domain,day:number){
   return x && x.until>=day?x:undefined;
 }
 export function adjustment(s:GameState,task:string,ids:readonly string[]){
+  if(s.opening && s.opening.flow!=='fixed4')return {team:0,personal:0};
   const d=domain(task);
   const team=policyEffect(s.teamPolicy?.type??0,task);
   if(!d||d==='broadcast')return {team,personal:0};

@@ -157,6 +157,16 @@ function incident(d) {
 const FTS = core.first_team_stories, EIGHT = T('처음 여덟 주(첫 팀 네 명)');
 const perMember = (key) => (d, opts) => IDS.map((m) => { const x = FTS.$rows[key][m]; return { id: m, cond: all(EIGHT, T(NAME[m] + '일 때')), lines: x.ask && key !== 'skip_practice' ? talk(NAME[m], x.ask) : [], ask: opts({ ...x, __who: NAME[m] }) }; });
 const STORY = {
+  act_fan_obsess: () => {
+    const script = data('taegeon-search');
+    const scene = rows => rows.map(text => ['', text]);
+    return [{ id: 'T02', cond: T('첫 팀 진태건 · 어제 라이브 첫 선택 전'), lines: scene(script.intro) },
+      ...['phone','together','leave'].map(id => {
+        const { label, after, later } = script[id];
+        return { id: 'T02-' + id, cond: T('진태건 · ' + label, at('INC/act_fan_obsess', id, 'main')),
+          lines: scene([label, ...after, ...later]) };
+      })];
+  },
   family_call: perMember('family_call'), settle_q: perMember('settle_q'),
   skip_practice: (d, opts) => IDS.map((m) => ({ id: m, cond: all(EIGHT, T(NAME[m] + '일 때')), lines: [['트레이너', `트레이너입니다. ${NAME[m]} 씨 첫 시간 출석 칸이 비어 있습니다. 늦게 들어왔는지 그날 못 왔는지 본인에게도 확인 부탁드립니다.`]], ask: opts({ ...FTS.$rows.skip_practice[m], __who: NAME[m] }) })),
   birthday: (d, opts) => IDS.map((m) => ({ id: m, cond: all(EIGHT, T(NAME[m] + ' 생일')), lines: [['', `오늘은 ${NAME[m]} 생일이다. 단체방에 축하한다고 쓰다가 전송 버튼 앞에서 손을 멈췄다. 여기다 쓰면 케이크는 언제 꺼내지.`]], ask: opts({ ...FTS.$rows.birthday[m], __who: NAME[m] }) })),

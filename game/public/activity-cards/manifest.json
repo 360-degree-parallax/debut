@@ -145,7 +145,7 @@
   },
   {
     "code": "C07",
-    "name": "프로필 촬영",
+    "name": "제품 언박싱 촬영",
     "category": "콘텐츠",
     "src": "C07.webp",
     "prototypeId": 22,
@@ -650,5 +650,53 @@
     "src": "A13.webp",
     "width": 768,
     "height": 512
+  },
+  {
+    "code": "D06",
+    "name": "라디오 게스트",
+    "category": "시간대별 행동",
+    "src": "D06.webp",
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "D08",
+    "name": "오디션 영상 제출",
+    "category": "시간대별 행동",
+    "src": "D08.webp",
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "D11",
+    "name": "숙소 영화 감상",
+    "category": "시간대별 행동",
+    "src": "D11.webp",
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "D12",
+    "name": "팬레터 읽기",
+    "category": "시간대별 행동",
+    "src": "D12.webp",
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "D13",
+    "name": "아침 팬 인사",
+    "category": "시간대별 행동",
+    "src": "D13.webp",
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "D14",
+    "name": "일찍 잠들기",
+    "category": "시간대별 행동",
+    "src": "D14.webp",
+    "width": 612,
+    "height": 408
   }
 ]
