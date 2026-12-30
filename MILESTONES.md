@@ -2,7 +2,7 @@
 
 2026-12-31 · Claude · `claude/ending-six-20` · [#PRNO](https://github.com/360-degree-parallax/debut/pull/PRNO) · 병합될 때 적용. M5 졸업 공연 뒤에 조건을 갖춘 판만 「마지막 질문」이 나온다. 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 태건의 자리 갈래를 끝까지 하고 「현장으로 정하기」 눌러 보기.
 
-2026-12-31 · Claude · `claude/fork-tone-19` · [#546](https://github.com/360-degree-parallax/debut/pull/546) · 병합될 때 적용. M3~M5 갈림길 이야기의 글만 바뀐다. 단정과 역산을 금지하는 기준(DEC-481)으로 한 번 더 고쳤다. 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 데뷔 뒤 15~22주차 밤에 「토요일 저녁 칸」을 읽고 두 답의 이어지는 글 보기.
+2026-12-31 · Claude · `claude/fork-tone-19` · [#546](https://github.com/360-degree-parallax/debut/pull/546) · 병합될 때 적용. M3~M5 갈림길 이야기의 글만 바뀐다. 단정과 역산을 금지하는 기준(DEC-481)과 지난 일을 요약하지 않는 기준(DEC-483)으로 다시 고쳤다. 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 데뷔 뒤 15~22주차 밤에 「토요일 저녁 칸」을 읽고 두 답의 이어지는 글 보기.
 
 2026-12-31 · Claude · `claude/outside-trainee-18` · [#545](https://github.com/360-degree-parallax/debut/pull/545) · 병합될 때 적용. M4 · M5 팀 밖 사람과의 만남에 연습생 다섯 사람(윤경원 · 고민석 · 장무혁 · 박기태 · 윤진혁)이 더해진다. 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 데뷔 뒤 밤에 고민석을 만나 연락처를 받고 LINK로 먼저 온 연락에 답하기.
 
