@@ -1,59 +1,16 @@
-.wrap.app .trip-board{
-  --gap:clamp(8px,1.6vh,18px);
-  position:fixed;inset:0;z-index:49;isolation:isolate;display:grid;
-  grid-template-rows:auto minmax(0,1fr) auto;gap:var(--gap);
-  padding:max(var(--gap),env(safe-area-inset-top)) max(2.4vw,env(safe-area-inset-right)) max(var(--gap),env(safe-area-inset-bottom)) max(2.4vw,env(safe-area-inset-left));
-  background:var(--fl-night);color:var(--fl-ink-night);font-size:clamp(13px,1.65vw,20px);line-height:1.35;text-align:left
+/* 주간표의 무대, 이름표, 장소 탭과 하단 확정 영역을 그대로 사용한다. */
+.wrap.app .trip-board{position:fixed;inset:0;z-index:49;background:var(--fl-night);padding-inline:var(--game-left,0px) var(--game-right,0px)}
+.trip-board .trip-plan{display:flex;align-items:center;gap:12px}
+.trip-board .trip-detail{display:grid;gap:6px;min-width:0;flex:1}
+.trip-board .trip-detail p,.trip-board .trip-log{font-size:clamp(13px,3.6cqh,16px);line-height:1.4;color:var(--wkd-sub)}
+.trip-board .trip-detail p{overflow:auto;max-height:2.8em}
+.trip-board .trip-detail b{color:var(--fl-mint)}
+.trip-board .trip-log{overflow:auto}
+.trip-board .trip-log p+p{margin-top:5px}
+.trip-board .trip-detail select{flex:2;min-width:0;background:var(--fl-night);border:1px solid var(--wkp-edge);font:inherit;color:inherit;padding:0 8px;min-height:36px}
+.wrap.app .trip-board .wkd .wl-chips button{padding:0 3px}
+@container wkd (max-width:700px){
+  .trip-board .trip-plan{gap:5px}
+  .wrap.app .trip-board .wkd>.wkd-head{gap:4px;padding:0 4px}
+  .wrap.app .trip-board .wkd .wkd-tabs button{padding:0 6px}
 }
-.trip-board>.wk-scenery{z-index:-2}
-.trip-board:before{content:"";position:absolute;inset:0;background:var(--fl-scrim);z-index:-1}
-.trip-head,.trip-foot,.trip-row,.trip-faces{display:flex;align-items:center;gap:var(--gap)}
-.trip-head strong{font-size:1.4em;margin-right:auto}
-.trip-head strong:before{content:"";display:inline-block;width:.32em;height:1em;background:var(--fl-mint);margin-right:.6em;vertical-align:-.1em}
-.trip-foot>span{flex:1;color:var(--fl-ink-night-2)}
-.wrap.app .trip-board :is(button,select){
-  font:inherit;color:var(--fl-ink-night);background:var(--fl-glass);border:1px solid var(--fl-glass-edge);
-  border-radius:8px;padding:.4em .85em;min-height:44px;cursor:pointer;white-space:nowrap
-}
-.wrap.app .trip-board button[aria-pressed=true]{background:var(--fl-pick);box-shadow:0 0 0 2px var(--fl-mint);color:var(--fl-mint)}
-.wrap.app .trip-board button.trip-primary{background:var(--fl-action);font-weight:800;min-width:10em}
-.trip-board :focus-visible{outline:2px solid var(--fl-mint);outline-offset:3px}
-.trip-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vw}
-.wrap.app .trip-list button{
-  position:relative;isolation:isolate;display:flex;align-items:flex-start;flex-direction:column;
-  text-align:left;overflow:hidden;padding:1em;gap:.25em;white-space:normal;border-radius:12px
-}
-.trip-icon{width:100%;height:40%;min-height:0;margin:auto;filter:drop-shadow(0 4px 0 var(--fl-night))}
-.trip-list button:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(var(--fl-glass-edge) 1px,transparent 1px) 0 0/5px 5px;mask-image:linear-gradient(transparent,#000 38%,transparent 76%)}
-.trip-list button[aria-pressed=true]:after{content:"✓";position:absolute;top:0;right:0;padding:.28em .65em;background:var(--fl-mint);color:var(--fl-night);border-radius:0 0 0 10px;font-weight:bold}
-.trip-list small{background:var(--fl-glass);padding:.26em .6em;border-radius:5px;color:var(--fl-ink-night)}
-.trip-list b{font-size:1.48em}
-.trip-faces{min-height:28px;gap:3px;margin-top:.3em;font-size:.9em;color:var(--fl-ink-night-2)}
-.trip-grid{display:grid;grid-template-columns:36fr 64fr;gap:2vw;min-height:0}
-.trip-spot,.trip-people{overflow:auto;min-width:0}
-.trip-spot{align-self:end;max-height:100%;padding:4px}
-.trip-spot strong{font-size:2em}
-.trip-board p{margin:.45em 0;color:var(--fl-ink-night-2)}
-.trip-choice{display:grid;gap:6px;padding:3px}
-.trip-people{background:var(--fl-glass);border:1px solid var(--fl-glass-edge);border-radius:12px;padding:0 1em}
-.trip-row,.trip-people p{min-height:25%;padding:.4em 0}
-.trip-people p{min-height:0;padding:.8em 0}
-.trip-people>:not(:last-child){border-bottom:1px solid var(--fl-glass-edge)}
-.trip-row>div{flex:1}
-.trip-row small{display:block;color:var(--fl-ink-night-2);font-size:max(12px,.86em)}
-.wrap.app .trip-row select{width:9em;padding:0 .4em;background:var(--fl-night)}
-@media(max-height:440px){
-  .trip-spot strong{font-size:1.5em}
-  .trip-choice{gap:4px}
-  .trip-spot:has(.trip-choice) p{display:none}
-  .trip-row{padding:3px 0}
-  .wrap.app .trip-list button{padding:.7em}
-}
-@media(max-width:740px){
-  .trip-grid{grid-template-columns:31fr 69fr}
-  .wrap.app .trip-grid button{padding:.3em .4em}
-  .trip-people{padding:0 .45em}
-  .trip-list b{font-size:1.2em}
-  .trip-faces{gap:0}
-}
-@media(max-height:340px){.wrap.app .trip-board{--gap:5px}.trip-row{padding:1px 0}}
