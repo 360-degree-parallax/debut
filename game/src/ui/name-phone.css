@@ -95,3 +95,11 @@ dialog.np.np[data-kb] button.np-go { position:static; flex:none; width:auto; hei
 .np[data-kb] .np-preview { margin:0; font-size:15px; }
 .np[data-kb] .np-error { min-height:18px; font-size:12px; }
 @media (prefers-reduced-motion:reduce) { .np-preview { transition:none; } .np[data-done] .np-list li { animation:none; background:linear-gradient(90deg,#8a50f0f2,#7a3fe03d); } }
+
+/* 매니저 사진: 휴대폰 위쪽을 꽉 채우는 연락처 사진. 제목은 사진 위에 얹음(화면 자판이 열리면 사진은 접힘) */
+.np[data-side="manager"]:not([data-kb]) .np-phone { padding-top:0; }
+.np[data-side="manager"]:not([data-kb]) .np-head { position:absolute; z-index:1; top:0; left:0; right:0; padding:calc(16 * var(--k)) 0 calc(26 * var(--k)); text-align:center; color:#fff; text-shadow:var(--px-ui-shadow); background:linear-gradient(#110a22d9,#110a2200); }
+.np[data-side="manager"] .np-photo { position:relative; align-self:stretch; width:auto; height:calc(290 * var(--k)); margin:0 calc(-28 * var(--k)) calc(6 * var(--k)); }
+.np[data-side="manager"] .np-photo::after { content:''; position:absolute; inset:auto 0 -1px; height:22%; background:linear-gradient(#17102f00,#17102f); }
+.np[data-side="manager"] .np-photo img { width:100%; height:100%; margin:0; object-fit:cover; object-position:50% 12%; }
+@media (max-width:899px) { .np[data-side="manager"] .np-photo { height:calc(236 * var(--k)); margin:0 calc(-22 * var(--k)) calc(4 * var(--k)); } }
