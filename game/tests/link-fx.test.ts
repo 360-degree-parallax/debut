@@ -1,3 +1,4 @@
+import { archiveContact, linkBond } from '../src/core/link-bond';
 // LINK 답장 효과(DEC-198): 답한 말풍선에 공개 값 차이가 남고, 단계 축하는 한 번만.
 import { describe, expect, it } from 'vitest';
 import { ensureChat, replyChat, sendFirst, stageOfMember, threadOptions } from '../src/core/chat';
@@ -65,4 +66,25 @@ describe('「먼저 말 걸기」로 연 빈 방', () => {
     ensureChat(st).threads.push({ id: 'life:t', tpl: 'life:name', room: id, kind: 'life', members: [], at: 1, lines: [], read: true, turn: 0, status: 'wait', chosen: [], vars: {} } as never);
     expect(() => linkTabBadge(st)).not.toThrow();
   });
+});
+
+it('개인방 교류도는 대화 완료 후 올라가고 정리 · 저장 뒤에도 유지된다', () => {
+  const { st, id } = open();
+  const ch = ensureChat(st);
+  const before = linkBond(st, id);
+  const ceo = linkBond(st, 'ceo')!;
+  const line = withReplyFx(st, 'ceo', () => {
+    ch.threads.push({ id:'probe', kind:'outsider', room:'ceo', tpl:'probe', members:[], at:1,
+      lines:[{ at:1, from:'manager', text:'…', tone:'warm' }], turn:-1, status:'done', read:true, chosen:[], vars:{} });
+  });
+  expect(line!.fx!.bits).toContainEqual({id:'ceo', k:'e', d:5});
+  const after = linkBond(st, 'ceo')!;
+  expect(after.chemi).toBeGreaterThan(ceo.chemi);
+  expect(after.guard).toBeLessThan(ceo.guard);
+  expect(linkBond(st, id)).toEqual(before);
+  expect(linkBond(st, 'group')).toBeUndefined();
+  archiveContact(ch, ch.threads.pop()!);
+  expect(linkBond(deserialize(serialize(st)), 'ceo')).toEqual(after);
+  sendFirst(st, id, 'hi', R);
+  expect(linkBond(st,id)!.exchange).toBe(before!.exchange + 5);
 });
