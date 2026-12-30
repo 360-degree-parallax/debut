@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-31 · Antigravity · `bible/natural-rhythm-rewrite` · 병합될 때 적용. 집필 기준 바이블 3종(`03-scenario.md` · `06-voices.md` · `02-character.md`)의 문체 호흡과 비확정 예시만 바꿔 플레이에 영향이 없다. 체크와 판정 유지. 다음 검수는 개정된 바이블 기준으로 대면 장면 초안을 다시 읽고 호흡이 자연스럽게 이어지는지 확인하기.
+
 2026-12-31 · Claude · `claude/channel-voice-21` · [#548](https://github.com/360-degree-parallax/debut/pull/548) · 병합될 때 적용. 집필 기준 문서만 바꿔 플레이에 영향이 없다. 체크와 판정 유지. 다음 검수는 새 기준으로 고친 PULSE 글을 게임에서 읽어 보기.
 
 2026-12-31 · Claude · `claude/ending-six-20` · [#547](https://github.com/360-degree-parallax/debut/pull/547) · 병합될 때 적용. M5 졸업 공연 뒤에 조건을 갖춘 판만 「마지막 질문」이 나온다. 사람 플레이 증빙이 없어 체크와 판정은 유지. 다음 검수는 태건의 자리 갈래를 끝까지 하고 「현장으로 정하기」 눌러 보기.
