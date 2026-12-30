@@ -27,15 +27,14 @@ const SPOTS = ['morning', 'start', 'noon', 'end', 'night', 'side'];
 // 게임 코드에 note를 더해 이었으면 그 줄을 뺀다.
 export const DEAF = [
   // 종류 전체
-  '^(EARLY|STILL|PRACTICE|LATER|GOAL|CEO|CLOSER|VISIT|TAKE|DUET|COMBO|LIVE|RIVAL|PRESS|DEBT|BORED|MILE|FAME|FREE|HISTORY|RECALL|EXIT|OFFICIAL|FANPOST|WATCH|FANLIFE|FANACC|TREND|BUZZ|SCOOP|NEWS|ASK|PRIZE|ALBUM|SOLO)/',
+  '^(EARLY|STILL|PRACTICE|LATER|GOAL|CEO|CLOSER|VISIT|TAKE|DUET|COMBO|LIVE|RIVAL|PRESS|DEBT|BORED|MILE|FAME|FREE|HISTORY|RECALL|EXIT|OFFICIAL|FANPOST|WATCH|FANLIFE|FANACC|TREND|BUZZ|SCOOP|NEWS|ASK)/',
   // 일부만 적는 종류
-  '^STORY/(?!first-post#)', '^FIRST/(offer|day5)#', '^END/(year|show|last-look)#', '^BYE/(T\\d\\d|lights)#', '^MONTH/(found|grade)#', '^SETTLE/(?!sheet#)',
+  '^STORY/(?!first-post#)', '^FIRST/(offer|day5)#', '^END/(year|show)#', '^BYE/(T\\d\\d|lights)#', '^MONTH/(found|grade)#', '^SETTLE/(?!sheet#)',
   '^SEEN/(promise|photo-talk)#', '^JOB/[^/]+/(release|fan)#', '^CAST/reply#', '^PHOTO/record:', '^LIFE/press#', '^SONG/(rehearsal|release)#', '^STAGE/(rank|next)#',
   '^SHOW/(teaser-post|parts-talk|result|offer|wrap)#', '^SHOOT/done#', '^WEEKEND/action#', '^WORK/[^/]+/(release|meeting)#', '^ALUMNI/(?![^/]+/link#)', '^PULSE/(A|L14|L12|E|B)#',
   // 아직 올라오지 않는 글(personal-pulse.ts의 waiting)
-  '^PP/(S19|S23|S34|S52|T16|T25|T30|T36|T44|D18|D19|D20|D36|J17|J29)#',
-  // 답만 안 적는 것. 점심 표 · 평가 컷 · 기념 자리는 고른 쪽에 따라 저장이 달라지면 안 되는 곳이다
-  '^FIRST/day6#main=', '^EVAL/month1#.*=(four|photo)$', '^STAGE/seat#.*=none$',
+  '^PP/(S19|S23|S34|S52|T16|T25|T30|T36|D18|D19|D20|J17|J29)#',
+  // 검수 메일(T44, D36)은 보류 목록에 있으나 승인과 반려를 모두 기록한다.
 ];
 /** 게임이 안 적는가. ans가 없으면 「다 보면」 */
 const deaf = (ev, ans, beat = 'main') => DEAF.some((r) => new RegExp(r).test(ev + (ans ? `#${beat}=${ans}` : '#main')));
@@ -169,8 +168,9 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
   const onlyCond = (where, id) => isLevel(id) && bad(where, `「${LEVELS[id].name}」 지표는 조건에서만 쓸 수 있어요. 다른 지표를 골라 주세요.`);
   const set = (where, x) => {
     onlyCond(where, x.stat); onlyCond(where, x.a?.stat);
-    const all = x.who === 'all'; // 「모든 멤버」는 멤버마다 있는 지표를 바꿀 때만
-    if (all && STAT.has(x.stat) && STAT.get(x.stat).who !== 'member') bad(where, `「${STAT.get(x.stat).name}」 지표는 멤버마다 있는 값이 아니라 「모든 멤버」로 바꿀 수 없어요.`);
+    const actor = x.who === 'actor', all = x.who === 'all' || actor;
+    if (actor && !where.startsWith('TASK/')) bad(where, '「일정 참여 멤버」는 업무 이벤트의 지표 변경에만 쓸 수 있어요.');
+    if (all && STAT.has(x.stat) && STAT.get(x.stat).who !== 'member') bad(where, `「${STAT.get(x.stat).name}」 지표는 멤버마다 있는 값이 아니라 「${actor ? '일정 참여 멤버' : '모든 멤버'}」로 바꿀 수 없어요.`);
     const d = pick(where, all && STAT.get(x.stat)?.who === 'member' ? { ...x, who: TEAM[0] } : x), { a } = x, from = a.stat !== undefined && pick(where, a);
     if (![...'=+-*/%'].includes(x.op) || !(num(a) || from !== false || (a.rand.length === 2 && a.rand.every(num)))) throw 0;
     if (d?.type === 'flag' && (x.op !== '=' || (from !== false ? from?.type !== 'flag' : (a.rand ?? [a]).some((n) => n !== 0 && n !== 1)))) bad(where, `「${d.name}」 지표는 켜거나 끄기만 할 수 있어요. 숫자로 셈하지 않게 고쳐 주세요.`);
@@ -180,7 +180,7 @@ export function check(db, days, ids, move = ids?.move, range = ids?.range) { // 
     for (const x of list) {
       set(where, x);
       if (!['+', '-'].includes(x.op) || !num(x.a)) continue;
-      const by = x.op === '-' ? -x.a : x.a, keys = (x.who === 'all' ? TEAM : [x.who]).map((m) => m + ' ' + x.stat);
+      const by = x.op === '-' ? -x.a : x.a, keys = (x.who === 'all' || x.who === 'actor' ? TEAM : [x.who]).map((m) => m + ' ' + x.stat);
       if (BY20.includes(x.stat) && !(by && Math.abs(by) <= 20)) bad(where, '답에 더하는 지표는 한 번에 1부터 20까지예요.');
       if (BY5.includes(x.stat) && !(by >= 1 && by <= 5)) bad(where, '매니저 기술 경험은 +1부터 +5까지예요.');
       if (keys.some((k) => done.has(k))) bad(where, `한 답에서 「${STAT.get(x.stat)?.name}」 지표를 두 번 바꿔요. 하나로 합쳐 주세요.`);

@@ -22,6 +22,20 @@ function ready(){
  ensureFeed(s,R);
  return s;
 }
+it.each(['T44','D36'])('사진 대기 중인 %s는 새로 보내지 않고, 이미 받은 검수 메일만 한 번 처리한다',id=>{
+ const s=ready();s.day=12;feedRelease(s,R);
+ expect(waiting.has(id)).toBe(true);
+ expect(s.feed!.personal!.private[id]).toBeUndefined();
+ s.feed!.personal!.private[id]={day:s.day};
+ s.inbox.push({id:'personal:'+id,day:s.day,minute:s.minute,from:stories[id]!.member,to:'manager',channel:'mail',read:false,text:stories[id]!.text});
+ for(const approve of [false,true]){
+   const x=structuredClone(s);
+   decidePersonal(x,R,id,approve);decidePersonal(x,R,id,!approve);
+   expect(x.story?.seen['PP/'+id+'#main='+Number(approve)]).toBe(s.day);
+   expect(x.story?.seen['PP/'+id+'#main='+Number(!approve)]).toBeUndefined();
+   expect(x.feed!.posts.filter(p=>p.personalId===id)).toHaveLength(approve?1:0);
+ }
+});
 it('첫 주, 보관 중, 예약 중인 인사에서는 시작하지 않는다',()=>{
  const s=ready();s.day=6;feedRelease(s,R);expect(s.feed?.personal).toBeUndefined();
  s.day=7;s.firstWeek08!.decision='keep';feedRelease(s,R);expect(s.feed?.personal).toBeUndefined();

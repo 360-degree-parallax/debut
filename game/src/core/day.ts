@@ -39,6 +39,7 @@ import { evaluateMonth, type IdolChange } from './idol';
 import { checkIncidents, dayStop, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
 import { expireMemories, pruneMemories } from './memory';
 import { recordTask } from './followup';
+import { expireConflicts } from './personal-settlement';
 import { buildMonthReport, chargeDaily } from './notebook';
 import type { MonthReport } from './model';
 import { featureOpen, openingNight } from './opening';
@@ -315,6 +316,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   runUrgent(st,R,hooks); // DEC-235 일정을 시작하지 않은 날에도 그날 것은 처리
   deliverStory(st,R);
   expireDue(st, R, hooks, true);
+  expireConflicts(st,R);
   finishShow(st,R);
   offerShow(st,R); // DEC-221 대표의 공연 제안(글만)
   activityNight(st, R, F); // 활동기: 주간 순위 · 결산 · 다음 컴백 · 연말 시상식(DEC-085)

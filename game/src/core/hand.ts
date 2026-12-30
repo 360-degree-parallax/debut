@@ -550,11 +550,11 @@ export function defaultApproach(st: GameState, task: string, prefer: string | nu
 }
 
 /** 키우기 제안을 넣은 채 일정이 굳으면 적는다. 카드에는 툴 id가 없어 제목의 끝말로 가린다(저장 모양 그대로). 제목이 없는 옛 카드는 적지 않는다 */
-export function noteGrow(st: GameState, R: Rules, cards: HandCard[]): void {
+export function noteGrow(st: GameState, R: Rules, cards: HandCard[], from?: number): void {
   for (const c of cards) {
     if (c.kind !== 'grow' || c.follow) continue;
     const k = Object.entries(HAND_DATA.titles?.grow ?? {}).find(([, t]) => c.title?.endsWith(t.slice(t.lastIndexOf('}') + 1)))?.[0];
-    if (k) { note(st, R, 'GROW/' + k, 'put'); note(st, R, 'GROW/' + k); }
+    if (k && (from === undefined || (st.story?.seen['GROW/' + k] ?? -1) < from)) { note(st, R, 'GROW/' + k, 'put'); note(st, R, 'GROW/' + k); }
   }
 }
 

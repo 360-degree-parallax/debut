@@ -1,3 +1,5 @@
+import { authoredAnswer } from './answer-fx.mjs';
+import { effectList, extraError, originalHits } from './answer-fx.mjs';
 import { inline, now, seat, seatsOf, setShown, setValue as setSource } from './source.mjs';
 import { fileTitle, openSource } from './db-source.mjs';
 import { limitKey } from '../grades.mjs';
@@ -7,10 +9,10 @@ import { supportsGrade } from './reach.mjs';
 import { h, icon, iconBtn, toast, uid } from './dom.mjs';
 import { DATA, codeOf, crew, MEMBERS, NAME, SPOTS, deep, sceneOf } from './data.mjs';
 import { DB, draft, edit, editEvent, mine, own, ui, undo } from './state.mjs';
-import { STAT, armText, atoms, isFlag, isMember, kindTag, memberOpts, nameOf, readable, rows, textOf, whoFor } from './text.mjs';
+import { STAT, armText, atoms, isFlag, isMember, kindTag, memberOpts, nameOf, readable, rows, setText, textOf, whoFor } from './text.mjs';
 import { EV, branchOf, branchTag, byAns, deafAns, deafEnd, editLine, editText, fed, gatePage, markKey, oddsOf, pct, picked, readRow, rowText } from './model.mjs';
 import { OLDMAPS, atOf, between, itemsOf, placed, putRow, rowOf } from './seat.mjs';
-import { statCondition, condBox, fxChips, money, numIn, plus, seg, sel, setRow, statPick, textBox, typed } from './form.mjs';
+import { miniForm, openForm, statCondition, condBox, fxChips, money, numIn, plus, seg, sel, setRow, statPick, textBox, typed } from './form.mjs';
 import { go, toMap } from './map.mjs';
 import { COL, oddsBar, seatForm, warnCond, why } from './panel.mjs';
 import { atForm } from './move-at.mjs';
@@ -220,7 +222,7 @@ function sentence(v) {
 /** 게임에 있던 이벤트: 되는 것만 단추로 */
 const gateLock = (v) => DATA.lock?.[sceneOf(v.id) || v.id];
 
-const editMark = (key, fn) => edit(() => fn(own('marks', key)));
+const editMark = (key, fn) => edit(() => fn(mine.marks[key] === null ? (mine.marks[key] = {}) : own('marks', key)));
 const editFx = (key, ans) => (fn) => editMark(key, (m) => { m.fx ??= {}; fn((m.fx[ans] ??= [])); });
 function oldPage(v, inPane) {
   const gate = markKey(v.id), fixed = rows(v.cond);
@@ -274,12 +276,63 @@ function fxStep(v, p, o, text, i) {
   }));
 }
 const plusText = (n) => (n < 0 ? '−' : '+') + Math.abs(n);
+/** 원본 효과는 patch로, 추가 지표는 대목·답별 marks.fx로 고친다. */
+export function answerFx(v, p, o, all = [], rest = []) {
+  const key = markKey(v.id, p.id), deaf = deafAns(v.id, p.id, o.id);
+  const locked = v.old || !authoredAnswer(v.id, o.id) || deaf;
+  const original = !!o.fx?.length && h('div.fxs', {}, h('small', {}, '원래 효과'), o.fx.map((f, i) =>
+    locked ? h('span.tag.k-지표.set', {}, f) : fxStep(v, p, o, f, i)));
+  const slot = h('div.slot'), list = o.more ?? [];
+  const beat = v.id.startsWith('INC/') && p.id !== 'main' ? p.id.split(/[|-]/).map((id) => ({ again: '다시 부탁', true: '사실', false: '사실 아님' })[id] ?? nameOf(id)).join(' · ') : '';
+  const actor = v.id.startsWith('TASK/');
+  const who = actor ? 'actor' : [(v.id.startsWith('INC/') && p.id.split(/[|-]/)[0]), ...(v.who ?? [])].find((x) => NAME[x]) ?? MEMBERS[0].id;
+  const hits = (x, f) => originalHits(x.fx, DATA.vals, f.stat);
+  const write = (targets, f, index = -1) => {
+    const warnings = [];
+    for (const x of targets) {
+      const error = extraError(x.more ?? [], f, index);
+      if (error) return toast(`“${x.label}” ${error}`);
+      const same = hits(x, f);
+      if (same.length && (index < 0 || f.stat !== list[index]?.stat || f.who !== list[index]?.who))
+        warnings.push(`“${x.label}” 원래 효과 · ${same.join(' · ')}`);
+    }
+    if (warnings.length && !confirm(`${warnings.join('\n')}\n같은 지표가 원래 효과에도 있어요. 대상이 같으면 중복 적용될 수 있어요.\n${setText(f)} 변경을 계속할까요?`)) return;
+    editMark(key, (m) => {
+      for (const x of targets) {
+        const values = effectList(m, x.id, x.more);
+        if (index < 0) values.push(structuredClone(f)); else values[index] = structuredClone(f);
+      }
+    });
+  };
+  const open = (index = -1) => openForm(slot, miniForm(
+    index < 0 ? { stat: 'rapport', who, op: '+', a: 1 } : structuredClone(list[index]),
+    (f, change) => [setRow(f, change, { draft: true, actor }), hits(o, f).length > 0 && h('small.fx-warn', { role: 'status' }, '원래 효과에도 같은 지표가 있어요.')],
+    (f) => write([o], f, index), index < 0 ? '넣기' : '저장'));
+  const remove = (i) => editMark(key, (m) => { effectList(m, o.id, list).splice(i, 1); });
+  const others = all.map((x, i) => ({ n: CIRC[i], label: x.label, option: x }))
+    .filter(({ option: x }) => x.id !== o.id && authoredAnswer(v.id, x.id) && !deafAns(v.id, p.id, x.id));
+  const common = beat && DB.marks[markKey(v.id)]?.fx?.[o.id]?.length > 0;
+  return [original || null,
+    !v.old && authoredAnswer(v.id, o.id) && deaf && h('p.none', {}, '게임이 이 답을 따로 적지 않아서 지표를 더할 수 없어요.'),
+    (!locked || list.length > 0) && h('div.fxs.answer-effects', {},
+      h('small', {}, '추가 지표', beat && ' · ' + beat, o.inherited && ' (공통값 사용 중)'),
+      list.map((f, i) => {
+        const text = setText(f);
+        return h('span.tag.k-지표.extra-fx', {}, text,
+          hits(o, f).length > 0 && h('small.fx-warn', {}, '원본과 같은 지표'),
+          !locked && h('button', { 'aria-label': text + ' 수정', onclick: () => open(i) }, '수정'),
+          !v.old && (!o.inherited || list.length > 1) && h('button', { 'aria-label': text + ' 삭제', onclick: () => remove(i) }, common && list.length === 1 ? '공통값 복원' : '삭제'));
+      }),
+      !locked && [plus('지표', () => open()), quickFx({ who, actor, others, batch: (f, selected) => write([o, ...selected.map((x) => x.option)], f) }), rest]),
+    o.inherited && h('small.none', {}, '수정하거나 더하면 이 대목의 답에만 따로 저장돼요.'),
+    slot];
+}
 function oldOpt(v, p, o, all, n) {
   const key = markKey(v.id, p.id), to = (byAns.get(v.id + '|' + o.id) ?? []).filter((x) => EV.has(x) && !EV.get(x).old), fold = `${key}=${o.id}`;
   const first = o.was ?? o.label, here = typeof o.at !== 'string' && inline(o, first);
   const rename = (t) => (here ? told(setShown(o, first, t), o) : typeof o.at === 'number' ? editText({ ...o, text: undefined }, t) : editLine(v.id, o, (s) => { s.first = '▸ ' + t; }, true));
   return h('div.arm', {}, h('div.cmd', {}, o.at === undefined && !here ? h('b', {}, o.label) : typed('b', o.label, '답', rename, { must: true }), seatTag(o)), rows(o.cond).map((c) => h('i.when', {}, textOf(c))),
-    v.old || o.id === 'line' || (deafAns(v.id, p.id, o.id) && !o.more?.length) ? [h('div.fxs', {}, (o.fx ?? []).map((f) => h('span.tag.k-지표.set', {}, f))), !v.old && o.id !== 'line' && h('p.none', {}, '게임이 이 답을 따로 적지 않아서 지표를 더할 수 없어요.')] : fxChips(o.fx?.map((f, i) => fxStep(v, p, o, f, i)), o.more, editFx(key, o.id), v.who, [quickFx({ who: (v.who ?? []).find((x) => NAME[x]) ?? MEMBERS[0].id, add: (f) => editFx(key, o.id)((l) => putFx(l, f)), others: all.map((x, i) => ({ n: CIRC[i], label: x.label, add: (f) => editFx(key, x.id)((l) => putFx(l, f)), skip: x === o || x.id === 'line' || deafAns(v.id, p.id, x.id) })).filter((x) => !x.skip) }), plus('이어지는 이벤트', () => follow(v, p, o))]),
+    answerFx(v, p, o, all, [plus('이어지는 이벤트', () => follow(v, p, o))]),
     to.length ? h('small.none', {}, '이어짐: ' + to.map((x) => EV.get(x).title).join(', ')) : null,
     o.list.length ? h('details', { open: ui.open.has(fold), ontoggle: (ev) => (ev.target.open ? ui.open.add(fold) : ui.open.delete(fold)) }, h('summary', {}, `고른 뒤 ${o.list.length}줄`), o.list.map((c, i) => oldSay(v, c, `${p.id}:${o.id}:${i}`, i))) : null);
 }
