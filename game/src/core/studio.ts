@@ -1,3 +1,4 @@
+import {FREE,validPlan,freeChoices} from './free-time';
 import missions from '../../data/weekly-missions.json';
 import { note } from './story-mark';
 import {duoActOf} from './duo-practice';
@@ -82,7 +83,7 @@ export const available = (s:GameState,R:Rules) => s.opening?.flow==='fixed4' && 
   s.day>=R.studio.firstDay && s.phase==='morning' && !s.queue.length && !!s.hand && s.hand.day===s.day &&
   (!s.hand.slots.am && !s.hand.slots.pm || weekRuns(s) && [s.hand.slots.am,s.hand.slots.pm].every(x=>!x||x.type==='fixed')) && !s.running;
 const group = (s:GameState) => s.members.map(m=>m.id);
-const all = ['field_shoot','practice_group','rest_dorm','rest_out','care_dinner','fan_meeting','variety_solo','concert_door','overseas_offer',FAN_TASK];
+const all = [FREE,'field_shoot','practice_group','rest_dorm','rest_out','care_dinner','fan_meeting','variety_solo','concert_door','overseas_offer',FAN_TASK];
 export const participants = (s:GameState,j:Job) => all.includes(j.task)?group(s):j.members;
 export const elapsed = (jobs:Job[]) => jobs.reduce((n,j)=>n+taskMinutes(j),0);
 export const capacity = (s:GameState,R:Rules) => Math.max(0,Math.min(R.workdayMinutes,R.hand.slotMinutes.am+R.hand.slotMinutes.pm)-(s.minute-R.dayStartMinute));
@@ -326,6 +327,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   const taken=new Set<string>(),leave=jobs.filter(j=>j.task==='care_leave');
   let cash=s.company.balance;
   const free=programsFor(s,R).map(p=>p.task);
+  if((w.week>0||s.firstWeek08?.free)&&studioDay(s)<5&&!dilemma(s,w,R))free.push(FREE);
   // A+C: same duration, one explicit assignment per member and at most one manager.
   const basics=weeklyPrograms(s,R);
   // 데뷔 후에도 같은 주간표를 쓴다. 활동기와 공백기의 손패에는 개인 연습이 없다.
@@ -349,6 +351,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   const clash='동시 일정의 참여자와 업무를 확인해 주세요.';
   const firstDuo=!!s.firstWeek08&&w.week===0; // DEC-214 · 237: 첫 주에도 둘이 연습(네 명 각자 묶음)을 받음
   for(const j of jobs){
+    if(j.task===FREE&&(!validPlan(j.individual)||j.alongside?.length||j.card||j.watch||j.minutes!==undefined||j.ending))return clash;
     if(j.company)continue; // 회사가 잡은 칸은 위에서 그대로인지 봄
     if(j.minutes!==undefined&&fitMinutes(j).minutes!==j.minutes)return clash;
     const paper=(j.alongside??[]).filter(desk);
@@ -501,6 +504,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
   for(const {job:j,start} of timetable(w.jobs,R)){
     if(enqueue(trial,j.task,j.approach,j.members,R))return false;
     const order=trial.queue.at(-1)!;
+    if(j.individual)order.individual=structuredClone(j.individual);
     if(j.alongside)order.alongside=structuredClone(j.alongside);
     if(j.minutes!==undefined)order.minutes=j.minutes;
     if(j.watch)order.watch=true;
@@ -590,6 +594,10 @@ export function examLead(s:GameState,R:Rules){
     return ST.exam.filter(x=>s.members.some(m=>m.id===x.id))[(s.day+(s.opening?.step??0))%ST.exam.length];
 }
 export function activity(s:GameState,w:StudioState,j:Job,id:string,R:Rules):Mode{
+  if(j.task===FREE&&j.individual){
+    const a=freeChoices(s,j.individual).members.find(x=>x.m.id===id)?.action;
+    return a==='rest'||a==='walk'?'rest':a==='dance'||a==='stage'?'dance':a==='comm'?'phone':'vocal';
+  }
   const other=j.alongside?.find(x=>x.members.includes(id));
   if(other)return activity(s,w,other,id,R);
   const m=s.members.find(x=>x.id===id);

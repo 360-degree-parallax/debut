@@ -109,6 +109,7 @@ export type Phase = 'morning' | 'queue' | 'running' | 'night';
 export type Mode = 'active' | 'offseason';
 
 export interface TaskOrder {
+  individual?: import('./free-time').FreePlan;
   /** DEC-235 일정 전에 따로 보는 30분(일정 칸 · 주간표에 들어가지 않음) */
   urgentHalf?: boolean;
   /** DEC-236 주말 보충 연습: 매니저 경험 없음 */

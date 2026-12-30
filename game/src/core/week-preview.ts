@@ -101,7 +101,7 @@ function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecover
       const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
       const from=day===first?halves[slot]?.before??snapOf(st,R):undefined;
       bundle(job).forEach((x,k)=>{
-        const order:TaskOrder={uid:`preview:${day}:${i}:${k}`,task:x.task,approach:x.approach,members:[...x.members],
+        const order:TaskOrder={uid:`preview:${day}:${i}:${k}`,task:x.task,approach:x.approach,members:[...x.members],individual:x.individual,
           ...(x.shortform?{shortform:true}:{}),...(x.share?{share:x.share}:{}),...(x.duoSync?{duoSync:duoOrder(dayStart,x)}:{}),...(x.ending?{ending:x.ending}:{}),...(k?{concurrent:true}:{})};
         if(!k&&!used.has(slot)){order.slot=slot;used.add(slot)}
         const res=resolveOrder(st,order,st.minute,noRng,R,'success');

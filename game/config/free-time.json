@@ -1,0 +1,18 @@
+{
+  "stamina": 28,
+  "mental": 35,
+  "trainingCost": 6,
+  "growth": 0.55,
+  "rest": 12,
+  "walk": 7,
+  "study": 0.5,
+  "meeting": 6,
+  "rapport": 1,
+  "quiet": 5,
+  "practice": 1,
+  "talk": 4,
+  "grit": 1,
+  "swing": 6,
+  "social": 4,
+  "manager": 0
+}

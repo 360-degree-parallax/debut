@@ -203,3 +203,5 @@ import './flat-cards.css';
 import './free-eight.css';
 import './alert-wall.css';
 import './day-pick.css';
+
+import './individual-week.css';

@@ -71,7 +71,7 @@ export function personalChoices(s:GameState,day:number,half:Half){
 }
 const halves: Half[] = ['am','pm'];
 const key = (day:number,h:Half) => day+'-'+h;
-const signature = (j:Job) => JSON.stringify([j.task,j.approach,[...j.members].sort(),j.card,j.alongside,j.watch,j.ending]);
+const signature = (j:Job) => JSON.stringify([j.task,j.approach,[...j.members].sort(),j.card,j.alongside,j.watch,j.ending,j.individual]);
 const same = (a:Job[],b:Job[]) => a.map(signature).join('|')===b.map(signature).join('|');
 function slots(w:StudioState,R:Rules) {
   const result:Slots = {};

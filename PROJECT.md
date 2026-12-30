@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-- 2026-12-30 · Codex · [#511](https://github.com/360-degree-parallax/debut/pull/511) · 진행 중. 업무 판정 근거와 [방송·무대·연습·갈등 후속 처리](game/src/core/recovery.ts)를 연결. 기존 원고 재사용. 이벤트맵 LINK › 일 결과 뒤 톡 및 데이터베이스 › 운영 › 사건 후속 대응에서 편집. 산출물 집계 변화 없음.
+- 2026-12-30 · Codex · [#511](https://github.com/360-degree-parallax/debut/pull/511) · 진행 중. 업무 판정 근거와 [방송·무대·연습·갈등 후속 처리](game/src/core/recovery.ts)를 연결. 기존 원고 재사용. 이벤트맵 LINK › 일 결과 뒤 톡 및 데이터베이스 › 운영 › 사건 후속 대응에서 편집. 산출물 집계 변화 없음. [개별 편성](game/src/core/free-time.ts)과 매니저·멤버의 자율 시간은 운영 › 개별 편성과 자율 시간에서 편집.
 
 - 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. 시험 플레이 제보 2건 수정: 2주차에 목표를 둘 고르면 둘째 이야기가 중간부터 뜨고 끝나지 않던 것, 이야기 장면 · 전화 뒤에서 게임 시계가 가던 것. 화면 시험 `story-stuck`을 더함. 원고 · 이벤트 자료 · 저장 형식 · 합계 유지. 이벤트맵에서 조정할 새 데이터 없음.
 

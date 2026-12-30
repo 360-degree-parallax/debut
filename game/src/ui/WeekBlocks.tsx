@@ -1,3 +1,4 @@
+import {IndividualWeek} from './IndividualWeek';
 import {copyOpen} from '../core/plan-compare'
 // 주간 일정 두 화면(DEC-196, 2026-12-22 사용자 확정): 일주일 보기 · 활동 고르기. 개인 연습 설정 · 주말 고르기.
 // 규칙은 core/week-blocks.ts(블록 → 실제 날짜 칸), 예상은 core/week-preview.ts(성공 가정, 저장 안 바꿈). 화면은 고른 것을 보여 주고 저장만 부른다.
@@ -80,6 +81,7 @@ const closeMenu=(e:Event)=>{const d=(e.currentTarget as HTMLElement).closest('de
 
 export function WeekBlocks(p:WeekBlocksProps){
   const {s,w,put}=p;
+  const [individual,openIndividual]=useState(false);
   const [saved,storePlan]=useState<typeof w>()
   const openPost=useContext(WeekPost),readOnly=useContext(WeekReadOnly);
   const [placed,setPlaced]=useState(-1);
@@ -172,6 +174,9 @@ export function WeekBlocks(p:WeekBlocksProps){
       <h2>{say(UI.title,{w:w.week+1})}{locked?' · 확정':''}</h2>
       {alert?<p class="wkd-note wb-error" role="alert">{alert}</p>:w.left?.length?<p class="wkd-note" role="status">{w.left.join(' ')}</p>:null}
       <span class="wkd-space"/>
+      {!locked&&!readOnly&&!p.sealed&&(w.week>0||s.firstWeek08?.free)&&<>
+        <button class="wb-event" onClick={()=>openIndividual(true)}>개별 편성</button>
+      </>}
       {incidents.length>0&&<>
         <button class="wb-event" onClick={e=>(e.currentTarget.nextElementSibling as HTMLDialogElement).showModal()}>⚡ 돌발 {incidents.length}</button>
         <dialog class="wb-events" aria-label="진행 중인 돌발 이벤트">
@@ -205,6 +210,7 @@ export function WeekBlocks(p:WeekBlocksProps){
       </details>}
       {help&&<p class="wkd-help" role="status">이번 주에 넣은 일정을 평소대로(성공) 마쳤을 때의 값이에요. 밝은 부분이 늘어날 몫이고, 대성공 · 실패면 달라져요.</p>}
     </header>
+    {individual&&!locked&&!readOnly&&!p.sealed&&<IndividualWeek s={s} w={w} put={put} close={()=>openIndividual(false)}/>}
 
     {!locked&&!readOnly&&!p.sealed&&p.run&&<PracticeLine s={s} w={w} run={p.run} open={x=>{setPreset(x);openBlock(x.block)}}/>}
 

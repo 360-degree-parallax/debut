@@ -179,7 +179,8 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   recoveryGrowth(st, res, R);
   applyEvent(st, res.event, R);
   const response=[...afterBroadcast(st,res,R),...recoveryStep(st,res)];
-  if(response.length) (res.roll.review??=[]).push(...response);
+  if(response.length&&res.def.nocheck)res.note=[res.note,...response].filter(Boolean).join('\n');
+  else if(response.length)(res.roll.review??=[]).push(...response);
   duoDone(st, R, res.order); // DEC-210 호흡
   recordPractice(st, res.order, res.event.id, R); // 멤버가 고른 연습(T1): 끝낸 연습만
   recordPair(st, res.order.members[0]); // 둘이 정한 연습(T2)

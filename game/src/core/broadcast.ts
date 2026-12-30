@@ -33,7 +33,7 @@ export function broadcastEffect(s:GameState,id:string,approach:string,R:Rules) {
 }
 
 export function afterBroadcast(s:GameState,r:TaskResult,R:Rules) {
-  const {task,approach,members}=r.order;
+  const {task,approach,members}=r.meeting?{task:'care_talk',approach:'listen',members:[r.meeting]}:r.order;
   const good=r.roll.grade==='great'||r.roll.grade==='success';
   const lines:string[]=[];
   const follow=r.order.card && s.followups?.list.find(f=>f.card===r.order.card);

@@ -62,7 +62,7 @@ export function incidentOrder(r:TaskResult){
   return {task,members};
 }
 export function recoveryStep(s:GameState,r:TaskResult){
-  const {task,members}=incidentOrder(r),d=domain(task);
+  const {task,members}=r.meeting?{task:'care_talk',members:[r.meeting]}:incidentOrder(r),d=domain(task);
   const duo=r.order.duoSync;
   const paired=task==='train_solo'&&duo&&!duo.video?duo.with:undefined;
   const bad=r.roll.grade==='botch'||r.roll.grade==='fail';

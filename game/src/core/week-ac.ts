@@ -22,7 +22,7 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
   const fixed=past||!!job?.company||!!job?.card&&s.post?.cases[job.card]?.status==='booked'||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
     !!w.pinned?.includes(day+'-'+half)||rows.length>1||
-    !!job&&(job.card?!blockOfferTask(R,job.task)&&!isCare(job.task):!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out','care_leave','rel_mediate'].includes(job.task)||
+    !!job&&(job.card?!blockOfferTask(R,job.task)&&!isCare(job.task):!job.ending&&!['free_time','practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out','care_leave','rel_mediate'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
   return {...p,job,index:rows[0]?.index??-1,fixed,past};
  });
@@ -73,7 +73,7 @@ export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],j:Job|nu
   if(!keys.includes(cell.key))continue;
   if(cell.fixed){skipped.push(label+' 고정');continue}
   const from=describe(s,job),to=describe(s,j??undefined);
-  if(from===to&&job?.card===j?.card&&job?.approach===j?.approach&&!!job?.shortform===!!j?.shortform&&duoSig(job)===duoSig(j)){skipped.push(label+' 동일');continue}
+  if(JSON.stringify(job?.individual)===JSON.stringify(j?.individual)&&from===to&&job?.card===j?.card&&job?.approach===j?.approach&&!!job?.shortform===!!j?.shortform&&duoSig(job)===duoSig(j)){skipped.push(label+' 동일');continue}
   const i=timetable(dayJobs(next,day),R).find(r=>r.half===half)?.index??-1;
   next=replaceJob(next,day,half,i,j,R);
   edits.push(label+'　'+from+' → '+to);
