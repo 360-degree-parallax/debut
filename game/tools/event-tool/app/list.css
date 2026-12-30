@@ -40,7 +40,10 @@
 .lt .cwh{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-variant-numeric:tabular-nums}
 .lt .csc{color:var(--mute);text-overflow:ellipsis;font-size:12px}
 .lt .condbox{min-width:0;overflow:hidden;text-overflow:ellipsis;padding:1px 7px;border:1px solid var(--line2);border-radius:8px;font-size:12px;color:var(--sub)}
-.lt .cfx .fxc{flex:none;white-space:nowrap}
+.lt .cfx{container-type:inline-size;container-name:fxcell}
+.lt .cfx .fxc{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt .cfx .more2{flex:none}
+@container fxcell (max-width:360px){.lt .cfx .fxc small{display:none}}
 .lt .num{text-align:right;font-variant-numeric:tabular-nums}
 .lt .first{display:flex!important;gap:4px;align-items:center}.lt .first>i{font-style:normal}
 .chname[class]{display:block;width:max-content;padding:0 6px;border-radius:5px;background:var(--kb);color:var(--kt);font-weight:800;font-size:12px;line-height:17px;white-space:nowrap}

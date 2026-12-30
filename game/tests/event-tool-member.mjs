@@ -56,7 +56,9 @@ try {
     const seats = await p.evaluate(() => { const n = new Map(); for (const [k, l] of Object.entries(TOOL.DATA.src)) for (const x of l) if (x) (n.get(x.id) ?? n.set(x.id, new Set()).get(x.id)).add(k.split('|')[0]); return [...n].filter(([id, s]) => s.size > 1 && id.startsWith('incidents')).length; });
     assert.ok(seats > 0, '함께 쓰는 자리가 있다');
     // 고치면 목록 · 지표 · 멤버 · 이벤트가 같은 값, 되돌리면 모두 원래 값
-    const box = p.locator('.mbuse[data-id="LINK/rice"] .mbamt input, .mbuse .mbamt input').first(), old = await box.inputValue(), label = await box.getAttribute('aria-label');
+    const sources = p.locator('.mbuse .mbamt[data-origin="source"] input[aria-label$="바뀌는 양"]');
+    while (!await sources.count() && await p.locator('.mbmore').count()) await p.locator('.mbmore').first().click();
+    const box = sources.first(), old = await box.inputValue(), label = await box.getAttribute('aria-label');
     await box.fill(String(+old === 1 ? 2 : 1)); await p.keyboard.press('Tab');
     const patch = await mine(); assert.equal(Object.keys(patch.patch).length, 1, '자료 칸 하나');
     const same = await p.evaluate(() => { const [seat] = Object.keys(TOOL.mine.patch), [key, l] = Object.entries(TOOL.DATA.src).find(([, l]) => l.some((s) => s?.id === seat)), [id, beat, ans, i] = key.split('|');
