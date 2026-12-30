@@ -465,9 +465,9 @@
     },
     "fail": {},
     "always": {
-      "co.balance": -10000
+      "co.balance": -40000
     },
-    "hint": "1만원 · 전원 의욕 +2, 멘탈 +1"
+    "hint": "4만원 · 전원 의욕 +2, 멘탈 +1"
   },
   "slot_walk": {
     "name": "둘만의 산책",
@@ -558,9 +558,9 @@
     },
     "fail": {},
     "always": {
-      "co.balance": -5000
+      "co.balance": -20000
     },
-    "hint": "5천원 · 전원 멘탈 +3"
+    "hint": "2만원 · 전원 멘탈 +3"
   },
   "slot_talk": {
     "name": "고민 들어주기",

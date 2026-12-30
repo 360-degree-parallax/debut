@@ -58,7 +58,7 @@ export function IndividualWeek({s,w,put,close}:{s:GameState;w:StudioState;put:(v
             pick(j&&{...j,members:j.members.length?j.members:s.members.slice(0,taskDef(j.task)!.arity).map(m=>m.id)});
           }}>
             <option value="">기존 일정 · 자율 편성</option>
-            {options.map(j=><option value={j.task+'/'+j.approach}>{schedule[j.task]?.best===String(Math.floor(key/5)+1)?'★ ':''}{scheduleName(j)} · {taskDef(j.task)?.approaches.find(a=>a.id===j.approach)?.label}</option>)}
+            {options.map(j=><option value={j.task+'/'+j.approach}>{schedule[j.task]?.best===String(Math.floor(key/5)+1)?'★ ':''}{scheduleName(j)}{taskDef(j.task)?.approaches.length===1?'':' · '+taskDef(j.task)?.approaches.find(a=>a.id===j.approach)?.label}</option>)}
           </select>
           {picked&&def&&<>
             <p>{schedule[picked.task]?.hint}</p>

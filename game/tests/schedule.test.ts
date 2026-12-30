@@ -51,7 +51,7 @@ it('현재와 다음 날의 저녁 예약을 저장하고 분리해서 실행한
  const start=a.company.balance;
  startRun(a);const result=advance(a,840,R);
  expect(result.filter(r=>r.order.task==='slot_film')).toHaveLength(1);
- expect(a.company.balance).toBe(start-5000);
+ expect(a.company.balance).toBe(start-20000);
  expect(blocked(a,film)).toContain('횟수');
  expect(allowed('slot_film','am')).toBe(false);
 });
@@ -124,5 +124,21 @@ it('100개 시드로 4주간 같은 낮 일정을 유지하고 저녁 효과를 
  console.log('original rotation / free cash %',original.sort((a,b)=>a-b)[49],free.sort((a,b)=>a-b)[49]);
  console.log('100 seeds · 28 days · net cash %, vocal %, fandom %, fatigue pp',medians);
  expect(medians.every(Number.isFinite)).toBe(true);
- expect(Math.abs(medians[0]!)).toBeLessThanOrEqual(15);expect(medians[1]!).toBeLessThanOrEqual(15);expect(medians[2]!).toBeLessThanOrEqual(15);expect(medians[3]!).toBeLessThanOrEqual(5);
+ expect(free.every(x=>x===0)).toBe(true);
+ expect(medians[0]!).toBeLessThan(0);
+ expect(schedule.slot_snack!.always!['co.balance']).toBe(-40000);
+ expect(schedule.slot_film!.always!['co.balance']).toBe(-20000);
+ expect(medians[1]!).toBeLessThanOrEqual(15);expect(medians[2]!).toBeLessThanOrEqual(15);expect(medians[3]!).toBeLessThanOrEqual(5);
 },120000);
+it('확정 뒤 잔고가 줄면 당일 야식만 자율로 바꾼다',()=>{
+ const s=setup(),w=draft(s,R);
+ w.plan={weekdaysOnly:true,original:{},edits:[],excluded:{},completed:[]};
+ w.evenings={1:{task:'slot_snack',members:[],approach:'standard',half:'eve'}};
+ s.studio=w;s.day=8;s.hand=null;ensureHand(s,R);
+ s.company.balance=1000000;
+ expect(draft(s,R).jobs.find(x=>x.half==='eve')?.task).toBe('slot_snack');
+ s.company.balance=0;
+ const day=draft(s,R);
+ expect(day.jobs.find(x=>x.half==='eve')?.task).toBe('free_time');
+ expect(day.left?.join(' ')).toContain('잔고 부족');
+});

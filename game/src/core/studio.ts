@@ -229,7 +229,20 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   if(eve&&!dilemma(s,w,R)&&!(d===3&&route(w)===0))w.jobs.push({...eve,half:'eve'});
   if(firstJoint(s,R))w.jobs=[];
   if(s.firstWeek08 && s.day<7){delete w.calendar[5];delete w.calendar[6];delete w.afternoons?.[5];delete w.afternoons?.[6];if(firstWeekend(s))w.jobs=[]}
-  return fitDay(s,syncCompany(s,w,R),R);
+  const synced=syncCompany(s,w,R);
+  // 월요일 이후 잔고나 멤버 상태가 바뀌어도 확정 주간표를 다시 열 수 없는 날이 막히지 않게 한다.
+  if(synced.plan&&d<5&&s.phase==='morning'){
+    let cash=s.company.balance-synced.jobs.filter(x=>x.company||x.card||x.ending).reduce((sum,x)=>sum+jobCost(s,x,R),0);
+    synced.jobs.forEach((j,i)=>{
+      if(j.company||j.card||j.ending)return;
+      const cost=jobCost(s,j,R);
+      const why=cost>0&&cash-cost<R.support.minBalance?'잔고 부족':j.task.startsWith('slot_')?blocked(s,j,synced.jobs.slice(0,i)):'';
+      if(!why){cash-=cost;return}
+      synced.jobs[i]={task:FREE,approach:'custom',members:[],individual:{members:{}},half:j.half};
+      (synced.left??=[]).push(jobName(j)+' · '+why+' → 자율');
+    });
+  }
+  return fitDay(s,synced,R);
 }
 export function firstJoint(s:GameState,R:Rules){
   if(!R.opening.fixed4.cardDays.includes(s.day)||s.opening?.skipTips||s.opening?.t4?.skipped||s.opening?.t4?.coachOff)return;
