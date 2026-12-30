@@ -1,3 +1,4 @@
+import { background } from './backgrounds';
 // 음악방송 날 화면(DEC-204): A 생중계 · 엔딩 고르기 · 컷 / B 대기실 / C 이번 주 순위 · 발표. 가로 전용 · 어두운 톤.
 // 규칙 · 판정은 core/stage-day.ts. 여기서는 저장된 결과를 순서대로 그리기만 하고, 숨김 값은 쓰지 않는다.
 import { crowdPoints } from '../core/crowd';
@@ -227,7 +228,7 @@ function note(s: GameState, t: ShowDay, id: string): string {
   return (t.locker && lockerScript(t.locker.reason, id)?.note) || T.beforeStage;
 }
 
-const SEAT_BG = 'art/story/w13.webp';
+const SEAT_BG = background('BG57-02');
 
 /** 그림 속 자리 순서대로. 자리가 없는 멤버는 고른 간격. */
 function seated(s: GameState) {
@@ -279,7 +280,7 @@ function Backstage({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
   const after = script?.answers.find((a) => a.id === t.locker!.answer)?.after ?? (t.locker!.answer === 'solo' ? T.duoDropped : T.duoKept);
   return (
     <Screen kind="backstage" label={T.strip[2]!}>
-      <Bg path="art/story/rival_debut.webp" pos="50% 50%" shade="linear-gradient(#120c2499,#120c2400 34%,#120c2400 58%,#120c24d9)" />
+      <Bg path={background('BG39-02')} pos="50% 50%" shade="linear-gradient(#120c2499,#120c2400 34%,#120c2400 58%,#120c24d9)" />
       <Strip t={t} at={2} />
       <div class="sd-msg" style={{ '--c': color(id) } as never}>
         <i style={who(`roster/pixel/vn-1221/${id}.png`, 'face')} />
