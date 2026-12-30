@@ -1,4 +1,4 @@
-// 밤 화면 시험이 저절로 생기는 저녁 만남(DEC-467)을 지나간다. 만남이 없는 밤이면 그대로
+// 밤 화면 시험이 저절로 생기는 저녁 만남(DEC-488)을 지나간다. 만남이 없는 밤이면 그대로
 export async function skipEvening(p) {
   await p.locator('.meet-vn, .night-moon').first().waitFor({ timeout: 60000 });
   if (!await p.locator('.meet-vn').count()) return;

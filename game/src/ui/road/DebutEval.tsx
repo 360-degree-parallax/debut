@@ -1,3 +1,4 @@
+import { background } from '../backgrounds';
 // DEC-219 ③ 무대 5분 전(시안 ZC3x) → ④ 데뷔 평가(시안 ZB3x). 판정은 엔진에서 끝난 값을 그대로 보여 주기만 함.
 import { crowdPoints } from '../../core/crowd';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -38,7 +39,7 @@ function Backstage({ s, run, name, done }: { s: GameState; run: Run; name: strin
   const m = s.members.find((x) => x.id === sat);
   const before = (id: string) => (T.before as Record<string, string>)[id] ?? ST.exam.find((x) => x.id === id)?.before;
   return (
-    <Stage room label={name} kind="road-back" attrs={{ 'data-eval-phase': 'backstage' }} bg={`linear-gradient(#120c2400 40%, #120c2466 55%, #120c24f2 90%), ${art(sceneArt(ROAD.art.backstage))} 50% 0 / cover`}>
+    <Stage room label={name} kind="road-back" attrs={{ 'data-eval-phase': 'backstage' }} bg={`linear-gradient(#120c2400 40%, #120c2466 55%, #120c24f2 90%), ${art(background('BG36-01'))} 50% 0 / cover`}>
       <p class="rd-rec"><i />{T.tag}</p>
       <div class="rd-bottom back">
         {!m ? <>
