@@ -14,7 +14,8 @@ import {feature as aptitude} from './aptitude'
 import {feature as delegate} from './delegate'
 import {book,share,type State,type Feature,type Book,selected} from './shared'
 import type {Rules} from '../config'
-export const features:Feature[]=[
+// 부를 때 모은다. 기능 파일과 게임 코드가 서로 불러와서, 먼저 읽힌 파일에 따라 목록에 빈 자리가 생길 수 있다
+export const features=():Feature[]=>[
  delegate,
  aptitude,
  partners,
@@ -36,12 +37,12 @@ export function lifeNight(s:State,R:Rules){
  const b=book(s)
  if(b.numbers.closed===s.day)return
  b.numbers.closed=s.day
- for(const f of features)f.night?.(s,b,R)
+ for(const f of features())f.night?.(s,b,R)
 }
 export function views(s:State,id:string,R:Rules){
  const m=selected(s,id)
  const b:Book=s.teamOps??{numbers:{},text:{},journal:[]}
- return m?features.map(f=>({title:f.title,...f.view(s,b,m,R)})):[]
+ return m?features().map(f=>({title:f.title,...f.view(s,b,m,R)})):[]
 }
 export function chooseLife(s:State,id:string,key:string,R:Rules){
  return s.phase==='night'&&runLife(s,id,key,R)

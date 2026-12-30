@@ -1,4 +1,4 @@
-import {describe,it,expect} from 'vitest'
+import {describe,it,expect,vi} from 'vitest'
 import {act,newStoryGame,R} from '../src/game'
 import {chooseIncident as resolve} from '../src/core/incidents'
 import {book} from '../src/core/life/shared'
@@ -68,5 +68,12 @@ describe('훈련 적성',()=>{
  it('현장 적성과 센터 효과는 따로 곱한다(#439)',()=>{
   const s=start(),b=book(s);b.numbers.observeT02=1;b.numbers.observeT03=1;b.text.center='T03'
   expect(matched(s,'T02','train_team4')).toBe(true);expect(matched(s,'T02','train_solo')).toBe(false);expect(fit(s,'T03','live',true)).toBeCloseTo(1.08*1.08)
+ })
+ it('어느 파일을 먼저 불러와도 밤에 고르는 목록이 빠지지 않는다',async()=>{
+  for(const first of [()=>import('../src/core/life/aptitude'),()=>import('../src/core/life/partners'),()=>import('../src/core/life/center'),()=>import('../src/core/tasks')]){
+   vi.resetModules();await first()
+   const {features}=await import('../src/core/life/index')
+   expect(features().every(Boolean)).toBe(true)
+  }
  })
 })
