@@ -3,7 +3,7 @@ import { assignmentAt } from '../core/personal-settlement';
 // 활동기 화면(DEC-085 · con-05-activity): 오늘 일정 머리 줄 · 컴백까지 한 줄 · 주간 순위 카드 · 활동 결산 · 시상식 · 세 겹.
 // 엔진(core/activity.ts)이 만든 글과 공개 값(팀 팬 수 · 순위 · 돈)만 그린다. 앨범 완성도 · 멤버별 인지 · 코어팬 숫자는 쓰지 않음.
 import {
-  ACT_DATA, activityView, markSeen, memberLayers, pendingActivity,
+  ACT_DATA, activityView, markSeen, memberLayers, pendingActivity, replyAward,
 } from '../core/activity';
 import { Num } from './num';
 import { SceneMusic } from './scene-music';
@@ -59,5 +59,5 @@ export function ActivityOverlay({ s, run }: { s: GameState; run: Run }) {
   if (p.kind === 'show') return <ShowOverlay s={s} run={run} />;
   if (p.kind === 'rank') return <RankShow key={`${p.rank.cycle}.${p.rank.week}`} s={s} r={p.rank} close={() => run((x) => markSeen(x, 'rank'))} />;
   if (p.kind === 'settle') return <><SceneMusic at="act-settle" /><Settle key={p.rec.cycle} s={s} rec={p.rec} close={() => run((x) => markSeen(x, 'settle'))} /></>;
-  return <><SceneMusic at="act-award" /><Awards s={s} list={p.list} close={() => run((x) => markSeen(x, 'award'))} /></>;
+  return <><SceneMusic at="act-award" /><Awards s={s} list={p.list} choose={(a, prize, i) => run(x => replyAward(x, R, a, prize, i))} close={() => run((x) => markSeen(x, 'award'))} /></>;
 }

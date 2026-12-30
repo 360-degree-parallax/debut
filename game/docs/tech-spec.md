@@ -163,7 +163,7 @@ game/
 ### 11-1. 얼굴 — `src/core/face.ts` · `src/ui/Face.tsx` (DEC-100 P0-1)
 - 한 사람 = 한 얼굴: `faceSpec(id, mood?)` = 도트(`faceOf(faceSeedOf(id))`, 시드 = `hashStr(id)` — 예전 LINK · 프로필 값 그대로) + `portrait`(roster-profile, 지금 모두 null). 셀렉 · 보충 후보 · 팀 소개 · LINK 방 · 전화(표정 `withMood`) · 수첩 · 프로필 · 결과 카드 멤버 줄이 모두 이것만 씀. 예전 버그: 셀렉 목록은 판마다 뽑은 시드(`SelectCand.face`), LINK · 프로필은 id 해시라 같은 사람이 달라 보였음. `SelectCand.face`는 이제 첫인상 · 면접 글 고르기에만 씀.
 - 화면: `<MemberFace id size mood>` · `<Face face>`. `portrait`가 있으면 `<img>`(상대 경로는 vite base 기준, `public/`), 못 불러오면 도트로. 시험 `tests/p0-1-selection.test.ts`가 화면 코드의 `faceOf(` 직접 호출을 막음.
-- 멤버가 빠지는 장치: 탈퇴(§19, DEC-093). 데뷔 뒤 빈자리면 `castStage`가 보충 캐스팅을 다시 엶(`life.refill`). 옛 다섯 명 저장만이고 새 저장(fixed4)은 떠나지 않는다(DEC-462). 해지 · 방출 버튼은 없음.
+- 멤버가 빠지는 장치: 탈퇴(§19, DEC-093). 데뷔 뒤 빈자리면 `castStage`가 보충 캐스팅을 다시 엶(`life.refill`). 옛 다섯 명 저장만이고 새 저장(fixed4)은 떠나지 않는다(DEC-463). 해지 · 방출 버튼은 없음.
 
 ## 12. 회사 운영 — `src/core/company.ts`
 값: `config/rules.json` company(가안, 체급 이름만 확정). 월말에 한 번 부른다.
@@ -277,7 +277,7 @@ game/
 | 신호 | need × 0.33 · 0.6 · 0.85에 하나씩: ① 채팅방에 짧은 답 + 읽음 표시만(`ChatThread` tpl `life_quiet`, `chat.sulk`) ② 브리핑 「연습에 안 나왔다」 ③ 피드 신호 `exit_face`(BUZZ). 세 신호 뒤 need일이면 `life.exit`(「할 얘기 있어요」, 한 번에 한 명) |
 | 붙잡기 | `exitTalk`: 이유 2개(`exitReasons`, 상태 · 라포 · 가드 · 본업 꼴찌) → 첫 이유에 맞는 답 0.8 · 다른 맞는 답 0.4 · 틀린 답 0.1 + 말발 · 마음 단계. 성공 = 라포 · 의욕 · 멘탈 ↑, 약속이면 `promises`(21일 뒤 바닥 + 10 이상이면 지킴, 아니면 깨짐 → 기억 「약속_깨짐」 · 약한 고리 +1). 실패 → `exitMoney`(share · rest · solo, 월 비용 · 6달, 받아들일 확률 0.85 − 전에 돈으로 잡은 횟수 × 0.35, 가드 · 라포 안 바뀜, 약한 고리 +1) 또는 `let` |
 | 나감 | `removeMember` + 손패 · 큐 · 열린 사건 · 글 검수 · 공백 주 계획 정리, 그룹 팬덤 · 인기 · 여론 −, 남은 멤버 의욕 · 멘탈 −, 기사 · `exit_leave` 신호, 사건 `exit_after`(빈자리), `life.refill` |
-| 고정 네 명(DEC-462) | `team-care.ts`: 새 저장(`flow fixed4`)은 「나감」 대신 `leaveRift`(결과 `rift`, 신뢰 · 경계 변화, `life.rifts`) → 며칠 뒤 `care_talk` · `rel_meal`을 끝내면 `mendRift`. `castStage` · `refillOpen` 늘 닫힘. 저장 41판 `settleTeam`이 열려 있던 보충만 닫음. 불참 재발은 `absence.ts`(21일 기억 · 28일 쉼, 기록 칸 `teamOps`), 실패 뒤 부담과 준비는 `recovery.ts`(`Member.recovery`, 판정 `judge.ts chance` · `activity.ts stageChance`에 더함) |
+| 고정 네 명(DEC-463) | `team-care.ts`: 새 저장(`flow fixed4`)은 「나감」 대신 `leaveRift`(결과 `rift`, 신뢰 · 경계 변화, `life.rifts`) → 며칠 뒤 `care_talk` · `rel_meal`을 끝내면 `mendRift`. `castStage` · `refillOpen` 늘 닫힘. 저장 41판 `settleTeam`이 열려 있던 보충만 닫음. 불참 재발은 `absence.ts`(21일 기억 · 28일 쉼, 기록 칸 `teamOps`), 실패 뒤 부담과 준비는 `recovery.ts`(`Member.recovery`, 판정 `judge.ts chance` · `activity.ts stageChance`에 더함) |
 | 약속 · 비밀 · 개인 목표 | 조건과 값 `rules.worldAsk · worldMemo · worldStory`, 글 `data/world-*.json`. 밤 LINK 차례는 `link-life.ts regularLife`: 약속 시간 묻기(`sendAsk due`) → 원래 연락 → 날짜를 정한 연락 → 지난 일(`life/memo.ts`) → 대표의 질문 · 지친 멤버(`life/ask.ts`) → 개인 목표(`life/story-link.ts`). 하루 한 통이고 원고 연락의 주 두 통 몫은 쓰지 않음. 약속은 LINK에서 잡고(`makePromise`) 시간을 묻기 전에는 하루씩 미룸. 저장 42판 `keepOldPromises`가 옛 약속도 같은 규칙으로 옮김. 함께한 날은 `day.ts`가 `worldMemo.share` 업무에서 셈 |
 | 초대 · 만남 · 장소 | 조건과 값 `rules.worldInvite · worldPlace`, 글 `data/world-invite.json · world-place.json`. 멤버 초대 `life/invite.ts`(원고 연락이 없는 목요일부터 주 두 번 안, 주말 · 주말 약속을 물은 금요일 제외, 미룬 답은 다음 날 다시). 찾아가기 `life/place.ts`(LINK 「먼저 연락하기」의 만나기 단추 → `startVisit` → 그 자리의 두 말 `replySpot` → 다음 날 톡 `sendPlaceNext`). 효과와 교류도 적립(`exchange.ts earn`)은 둘 다 `life/shared.ts meet()`을 지나며 하루 한 번(`life/meet/날`). 최근 7일 방문 수로 100 · 80 · 50 · 20%, 다섯째부터 막음 |
 | 계약 조건 | `chargeContracts`: 날마다 월 비용 ÷ 28을 장부 「계약 조건」으로. 한 사람에 하나: 같은 멤버를 다시 돈으로 잡으면 앞 계약은 그날 끝남 |

@@ -15,7 +15,7 @@ import type { GameState, HandCard, Message, PostCase, PostReply } from './model'
 import { settleOf } from './offer-card';
 import { ensurePost, noteCard } from './post-state';
 import { markAsk } from './shoot-partner';
-import { note } from './story-mark';
+import { hasChoiceFx, note } from './story-mark';
 import { signed, signedRange, type Settle } from './settle-fmt';
 import { available, dilemma, draft, issue, participants, proposals, route, studioDay, type Job, type StudioState } from './studio';
 import { taskDef, taskMinutes } from './tasks';
@@ -460,7 +460,11 @@ export function sendReply(s: GameState, R: Rules, uid: string, r: Reply, dn: Day
   rec.read = true;
   // 이미 보류한 메일에 또 보류하면 새 답이 아니다
   if (r.kind !== rec.status) {
-    for (const ev of ['OFFER/' + card.task, 'POST/offer']) { note(s, R, ev, r.kind); note(s, R, ev); }
+    const offer = 'OFFER/' + card.task;
+    note(s, R, offer, r.kind);
+    note(s, R, offer);
+    note(s, R, 'POST/offer', r.kind, 'main', hasChoiceFx(offer, r.kind));
+    note(s, R, 'POST/offer');
     if (r.kind === 'accept' && r.move) note(s, R, 'POST/offer', 'move', 'overlap');
     if (card.partner && r.kind !== 'hold') { note(s, R, 'SHOOT/offer', r.kind === 'accept' ? 'yes' : 'no'); note(s, R, 'SHOOT/offer'); }
   }

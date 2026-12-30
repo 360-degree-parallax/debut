@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-30 · Codex · [이벤트맵 원고 검토](08-spec/systems/content-108/debut-content-review.md) · [#521](https://github.com/360-degree-parallax/debut/pull/521) · 미평가 1,705편의 원문 대조 등급과 사유를 반영했다. [선택지 지표 기획](08-spec/systems/content-108/choice-consequences.md)을 추가했다. 기존 798편의 평가는 유지했다. 현행 선택지 3,966개에 원본 효과와 추가 지표를 연결하고 이벤트맵에서 답별 효과를 편집하도록 했다. 다음 검수는 C 73편의 조건과 후속 결과다.
+
 2026-12-30 · Codex · `codex/weekend-content-brief` · [주말 자유 일정과 자율 사건 지시서](08-spec/systems/weekend-autonomy.md) · [#517](https://github.com/360-degree-parallax/debut/pull/517) · [108주 발주서](08-spec/systems/content-108/README.md)와 기존 원고 791건의 연결·개작 작업표 추가. 이벤트 목록과 발주 CSV에 제작 분류 6종 추가. 원고·조건 기반 자동 분류와 GitHub 보정 저장 연결. [분류 검토표](08-spec/systems/content-108/classification-review.csv) 1,737건 중 1,162건 변경. 게임 원고·진행 규칙 유지. M1~5 판정과 산출물 합계 유지. 다음 검수는 25주 이후 새 접점과 주말 사건의 실제 노출.
 
 2026-12-30 · Claude · `claude/great-hypatia-p0h1jn` · #516 · 이탈 신호를 평일 아침에 미리 알림([DEC-458](06-decisions/decision-log.md)) · 관련 구간 M1~M5 평일 아침 · 실제 사람 플레이 증빙이 없어 체크와 판정은 유지 · 다음 검수: 신호를 본 이용자가 도움 없이 챙기기까지 가는지.
@@ -15,7 +17,7 @@
 
 2026-12-30 · Claude · `claude/shared-memory-2` · [#520](https://github.com/360-degree-parallax/debut/pull/520) · 약속 · 비밀 · 개인 목표 · 영향 M1~M5의 밤 LINK · 관계 단계 · 다음 검수는 약속을 지킨 판과 어긴 판의 뒤 연락, 대표에게 비밀을 말한 뒤 멤버의 연락을 실제 폰에서 확인. 자동 검사와 자동 플레이만 했으므로 체크와 판정은 그대로 둔다.
 
-2026-12-30 · Claude · `claude/team-recovery-1` · [#518](https://github.com/360-degree-parallax/debut/pull/518) · 고정 네 명의 위기와 회복(DEC-462) · 영향 M1~M5의 평일 아침 · 밤 상담 · 연습 불참 · 다음 검수는 상담을 풀지 못한 뒤 면담으로 푸는 흐름을 실제 폰에서 확인. 자동 검사와 자동 플레이만 했으므로 체크와 판정은 유지.
+2026-12-30 · Claude · `claude/team-recovery-1` · [#518](https://github.com/360-degree-parallax/debut/pull/518) · 고정 네 명의 위기와 회복(DEC-463) · 영향 M1~M5의 평일 아침 · 밤 상담 · 연습 불참 · 다음 검수는 상담을 풀지 못한 뒤 면담으로 푸는 흐름을 실제 폰에서 확인. 자동 검사와 자동 플레이만 했으므로 체크와 판정은 유지.
 
 2026-12-29 · Codex · [codex/routes-24](04-scenario/routes-24.md) · 24인 관계·멀티엔딩 검토안. 다음 단계는 84편 도달성 분류와 5인 검증. 기존 판정 유지.
 
@@ -60,6 +62,8 @@
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 밤의 「숙소」 창을 LINK에 합침([DEC-455](06-decisions/decision-log.md)) · 영향 M1~M2 평일 밤 · 다음 검수 실제 폰에서 합동 연습을 한 밤. 체크와 구간 판정은 유지.
 
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 「지나온 길」 첫 주 사진 벽의 잘림과 중복 그림 수정 · 영향 M1 첫 주 TEAM 화면 · 다음 검수 실제 폰에서 첫 주 화면. 체크와 구간 판정은 유지.
+
+2026-12-30 · Claude · `card-art-31` · PULSE 사진첩 15장 · 활동 카드 3장을 바꾸고 태건 연습 그림 1장을 더함([DEC-462](06-decisions/decision-log.md)) · 영향 PULSE 사진 글 · 활동 카드 · 연습 결과 · 다음 검수 568×320에서 정사각 사진과 활동 카드의 얼굴이 잘리지 않는지. 체크와 구간 판정은 유지.
 
 2026-12-30 · Claude · `card-art-30` · PULSE 사진첩 4장과 활동 카드 4장을 바꿈([DEC-461](06-decisions/decision-log.md)) · 영향 PULSE 사진 글 · 활동 카드 · 다음 검수 568×320에서 정사각 사진과 활동 카드의 얼굴이 잘리지 않는지. 체크와 구간 판정은 유지.
 

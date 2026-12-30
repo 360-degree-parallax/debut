@@ -112,6 +112,7 @@ export function monthEvalGo(st: GameState, R: Rules): boolean {
   const m = open(st);
   if (!m?.staged || m.stage !== 'order' || !m.first) return false;
   m.cut = structuredClone(cutOf(st, m));
+  note(st, R, 'EVAL/month1', m.cut.key === 'default' ? 'four' : 'photo', 'cut');
   begin(st, m, R);
   return true;
 }

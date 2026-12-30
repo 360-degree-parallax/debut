@@ -1,3 +1,4 @@
+import { authoredAnswer } from './answer-fx.mjs';
 // 플로우: 전체 구조(마인드맵) · 이벤트 연결 · 조건 추적. 색인과 자리 셈은 refs.mjs.
 //   고른 것 · 보던 자리는 ui.scroll.flow에 둔다(새로 고쳐도 남는다).
 import { $, comma, h, icon, toast } from './dom.mjs';
@@ -165,7 +166,7 @@ function ways(id) {
     }
   } else {
     for (const p of v.pages) for (const c of p.list) for (const o of c.opts ?? []) {
-      if (o.id === 'line') continue;
+      if (!authoredAnswer(v.id, o.id)) continue;
       const stuck = deafAns(id, p.id, o.id);
       way(`답 「${readable(o.label) || '빈 답'}」`, stuck ? h('p.none', {}, '게임이 이 답을 따로 적지 않아서 이을 수 없어요.') : h('div.fl-acts', {},
         h('button.btn.soft', { onclick: () => { const had = new Set(Object.keys(mine.events)); follow(v, p, o); const made = Object.keys(mine.events).find((x) => !had.has(x)); if (made) { setView('map'); centerOn(id, true); openEvent(made); linkPane(id); } } }, icon('plus'), '이어지는 새 이벤트'),
