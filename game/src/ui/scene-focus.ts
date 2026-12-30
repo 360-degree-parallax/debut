@@ -6,6 +6,8 @@ export const SCENE_RATIO = `${SCENE_W} / ${SCENE_H}`;
 /** 월~금 카드의 그림. 이름 = 일정-멤버(DEC-419) */
 const day = (k: string) => `art/day/${k}.webp`;
 const bond = (k: string) => `art/bond/${k}.webp`, story = (k: string) => `art/story/${k}.webp`, practice = (k: string) => `art/practice/${k}.webp`;
+/** 활동과 일상 · 개인 대화 · 팬 이야기 한 편의 그림. 이름 = 이야기 ID(DEC-479) */
+const series = (k: string) => `art/series/${k}.webp`;
 // 첫 장면 그림(first-takes)
 const take = (id: string) => `first-takes/${id}.webp`;
 export const SCENE_FOCUS: Readonly<Record<string, number>> = {
@@ -273,6 +275,14 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   // 새로 고른 그림 8장(DEC-467)
   [day('dinner-T01-T02')]: .50, [day('practice-T03-T20')]: .52, [day('camera-T01-T03')]: .45, [day('rehearsal-T02-T03')]: .50,
   [day('rehearsal-T02-T20')]: .55, [practice('T02-rap05-bad')]: .50, [practice('T03-vocal04-bad')]: .45, [practice('T20-charm07-bad')]: .50,
+  // 이벤트에 붙인 그림 27장(DEC-479)
+  [story('six-photo-a')]: .50, [story('six-photo-b')]: .50, [story('six-guide-a')]: .50, [story('six-guide-c')]: .50,
+  [story('six-pay-0')]: .50, [story('six-pay-1')]: .50, [story('six-pay-3')]: .50, [story('six-pay-5')]: .50,
+  [story('six-practice')]: .50, [story('six-guide')]: .50, [story('six-guide-b')]: .50, [story('tae-live')]: .50,
+  [series('A10')]: .50, [series('A17')]: .50, [series('A19')]: .50, [series('A26')]: .50,
+  [series('A30')]: .50, [series('L03')]: .50, [series('L15')]: .50, [series('L17')]: .50,
+  [series('F16')]: .50, [series('A04')]: .50, [series('A27')]: .50, [series('L14')]: .50,
+  [series('L16')]: .50, [series('L18')]: .50, [day('choreo-T02-T20')]: .48,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
@@ -288,6 +298,9 @@ export function scenePos(path: string | null | undefined, frame: number, fallbac
   const at = Math.min(1, Math.max(0, (SCENE_FOCUS[path!]! - seen / 2) / (1 - seen)));
   return `${Math.round(at * 100)}% 0%`;
 }
+
+/** 이야기 한 편에 붙인 그림. 없으면 글만 보인다 */
+export const seriesArt = (id: string): string | undefined => (isScene(series(id)) ? series(id) : undefined);
 
 /** 그날 카드에 나오는 멤버와 똑같은 사람들이 그려진 그림. 없으면 undefined(지금처럼 방과 멤버를 겹쳐 그림) */
 export function dayArt(act: string, who: readonly string[]): string | undefined {

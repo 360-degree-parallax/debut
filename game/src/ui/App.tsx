@@ -1,5 +1,6 @@
 import { routed } from './backgrounds';
 import { incidentFor } from '../core/incidents';
+import { dialogueCut } from './StoryArt';
 import { searchIntro, searchAnswer, searchDue } from '../core/taegeon-search';
 import {DoorScene} from './DoorScene';
 import {allows8} from '../core/free-eight';
@@ -744,7 +745,7 @@ function IncidentScene({ s, inc, choose, close }: { s: GameState; inc: Incident;
   if (done) {
     lines.push({ who: 'manager', name: '', text: answerLabel(inc) }, ...said(picked));
     if (inc.taeSearch && inc.status === 'done') {
-      for (const text of searchAnswer(inc.chosen)?.after ?? []) lines.push({ who: '', text });
+      for (const text of searchAnswer(inc.chosen)?.after ?? []) lines.push({ who: '', text, storyCut: dialogueCut('tae.' + inc.chosen, text) });
     }
     if (reply && who) lines.push({ who: who.id, name: who.name, text: reply.text });
     const rel = (card?.rel ?? []).map((d) => ({ ...d, name: given(s.members.find((x) => x.id === d.id)?.name ?? '') }));
