@@ -25,7 +25,7 @@ const risky=(j:Job|null)=>!!j&&bundle(j).some(x=>((taskDef(x.task)?.fail['group.
 /** DEC-210 고르기 탭 여섯: 혼자 · 둘이 · 넷이(불빛 화면) · 콘텐츠 · 밖에서 · 챙기기(활동 카드, DEC-340) */
 const tabOf=(cat:number,id:string)=>cat===0?0:cat===1?(id==='duo'?1:2):cat+1;
 type Span='day'|'am'|'pm';
-export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset,whole}:{/** 월요일 주간 일정: 하루에 하나만 넣는다(오전 · 오후 나누기와 한 칸짜리 챙기기 없음) */whole?:boolean;/** 멤버가 고른 연습에서 열었을 때 미리 놓아 둘 것(T1) */preset?:Preset;/** 정해진 날: 이름과 그림(고를 것이 없음) */held?:{title:string;image?:string};s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 「비우기」(DEC-340). 이유가 있으면 그 글 */clear:(half?:'am'|'pm')=>string;/** 처음 열 탭 번호(DEC-219) */start?:number;/** 팀 기록 「이대로 넣기」가 미리 골라 둔 활동 */want?:string}){
+export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset,whole,whom}:{/** 챙기기를 열 때 먼저 골라 둘 멤버 */whom?:string;/** 월요일 주간 일정: 하루에 하나만 넣는다(오전 · 오후 나누기와 한 칸짜리 챙기기 없음) */whole?:boolean;/** 멤버가 고른 연습에서 열었을 때 미리 놓아 둘 것(T1) */preset?:Preset;/** 정해진 날: 이름과 그림(고를 것이 없음) */held?:{title:string;image?:string};s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 「비우기」(DEC-340). 이유가 있으면 그 글 */clear:(half?:'am'|'pm')=>string;/** 처음 열 탭 번호(DEC-219) */start?:number;/** 팀 기록 「이대로 넣기」가 미리 골라 둔 활동 */want?:string}){
   const label=BLOCKS[b]!.label;
   const view=blockView(s,w,R,b),halves=halfViews(s,w,R,b);
   // 나뉜 날을 다시 열면 챙기기가 든 칸(없으면 오후)부터
@@ -56,7 +56,7 @@ export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset,whole}:
   },[s,w,b,s.day,s.minute]);
   const [who,setWho]=useState<Record<number,string[]>>(()=>{
     const had=halves.find(h=>actOf(h.act)?.care)?.job?.members,at=span==='am'?rested.am:rested.pm;
-    return {1:careWho(at,1),2:careWho(at,2),...(had?.length?{[had.length]:had}:{})};
+    return {1:whom?[whom]:careWho(at,1),2:whom?[whom,...careWho(at,s.members.length).filter(x=>x!==whom)].slice(0,2):careWho(at,2),...(had?.length&&(!whom||had.includes(whom))?{[had.length]:had}:{})};
   });
   const rows=options.filter(o=>o.act.cat===cat);
   // 카드마다: 그 활동을 넣은 편집본으로 이 블록까지 이어 계산(앞 블록 결과 반영)

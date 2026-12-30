@@ -130,7 +130,7 @@ it('준희의 비니 글 뒤에 음반 가게 글이 오고, 음반 가게 두 �
  const state=s.feed!.personal!;
  const beanie=state.archive![state.public.J26!.post]!;
  const photos=state.archive![state.public.recordShop!.post]!;
- expect(beanie.lines).toEqual([]); // 벗은 사진 글(J27)을 빼면서 청하는 댓글도 뺌(DEC-458)
+ expect(beanie.lines).toEqual([]); // 벗은 사진 글(J27)을 빼면서 청하는 댓글도 뺌(DEC-459)
  expect(photos.lines).toEqual(['이거 두 장 승재가 찍어줬지']);
  expect(state.public.J26!.at).toBeLessThan(photos.at);
  expect(state.public.J27).toBeUndefined();

@@ -66,7 +66,7 @@ const immediate:Record<string,string>={recordShop:'J32',poll:'J19',J13:'J14',J18
 const delayed=new Set(['F09','F10','F12']);
 /** 사진 없이는 뜻이 통하지 않는 글과, 그 글을 받는 글(D19)(DEC-317 · DEC-318 · DEC-346 · DEC-347 · DEC-358 · DEC-363). 새 사진을 정할 때까지 올리지 않는다. 이미 올라온 글은 그대로 둔다. */
 export const waiting:ReadonlySet<string>=new Set(['S19','S23','S34','S52','T16','T25','T30','T36','T44','D18','D19','D20','D36','J17','J29']);
-/** 뺀 글(DEC-458). 원고 자료에는 남아 있지만 게임과 이벤트 맵에 나오지 않는다. 옛 저장이 예약해 둔 것도 올리지 않는다. */
+/** 뺀 글(DEC-459). 원고 자료에는 남아 있지만 게임과 이벤트 맵에 나오지 않는다. 옛 저장이 예약해 둔 것도 올리지 않는다. */
 export const removed:ReadonlySet<string>=new Set(['J27']);
 for(const id of removed)delete stories[id];
 const pack=(s:GameState,x:string)=>x.replaceAll('{그룹}',s.group.name||'우리 팀').replaceAll('{약칭}',s.group.name.replace(/\s/g,'').slice(0,4)||'team');
