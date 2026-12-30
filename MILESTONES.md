@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-30 · Codex · `codex/weekend-content-brief` · [주말 자유 일정과 자율 사건 지시서](08-spec/systems/weekend-autonomy.md) · 기획 제안만 공유. M1~5 판정과 산출물 합계 유지. 다음 검수는 25주 이후 새 접점과 주말 사건의 실제 노출.
+
 2026-12-30 · Claude · `claude/great-hypatia-p0h1jn` · #516 · 이탈 신호를 평일 아침에 미리 알림([DEC-458](06-decisions/decision-log.md)) · 관련 구간 M1~M5 평일 아침 · 실제 사람 플레이 증빙이 없어 체크와 판정은 유지 · 다음 검수: 신호를 본 이용자가 도움 없이 챙기기까지 가는지.
 
 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 2주차 월요일의 둘째 목표 이야기가 멈추던 것과 장면 · 전화 중에 시계가 가던 것을 고침 · 영향 M1~M2 하루 진행 · 다음 검수 실제 폰에서 목표를 둘 고른 DAY 8과 관계 장면이 뜨는 날. 체크와 구간 판정은 유지.
