@@ -50,8 +50,12 @@ export function unlockDay(st: GameState, f: Feature, R: Rules): number {
   if (isFixed4(st)) return R.opening.unlocksFixed4[f];
   return R.opening.unlocks[f === 'link' ? 'incident' : f];
 }
-/** 이 판의 데뷔조 인원: 새 저장(fixed4)은 4명(DEC-116), 옛 저장 5명. 예전에 멤버가 떠난 fixed4 저장은 남은 사람이 곧 팀이다(보충하지 않으므로 평가가 막히지 않게) */
-export const teamSize = (st: GameState, R: Rules): number => (isFixed4(st) ? Math.min(R.opening.debutTeamSizeFixed4, st.members.length || R.opening.debutTeamSizeFixed4) : R.opening.debutTeamSize);
+/** 이 판의 데뷔조 인원: 새 저장(fixed4)은 4명(DEC-116), 옛 저장 5명. 멤버가 떠난 기록이 남은 옛 fixed4 저장은 떠난 만큼 줄인다(보충하지 않으므로 평가가 막히지 않게). 기록 없이 비면 그대로 4명을 본다 */
+export function teamSize(st: GameState, R: Rules): number {
+  if (!isFixed4(st)) return R.opening.debutTeamSize;
+  const full = R.opening.debutTeamSizeFixed4, gone = st.life?.left.length ?? 0;
+  return Math.max(1, full - gone, Math.min(full, gone ? st.members.length : 0));
+}
 /** 아직 안 열린 기능이 남았나(「안내 건너뛰기」 버튼을 보일지). */
 export function tipsLeft(st: GameState, R: Rules): boolean {
   if (!st.opening || st.opening.skipTips || st.opening.stage === 'done') return false;
