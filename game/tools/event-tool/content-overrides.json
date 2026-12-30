@@ -1,1 +1,7392 @@
-{}
+{
+  "TUT/d1.pro-a": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.pro-b": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.door": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.call": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.call-b": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.meet": {
+    "cause": "자연 발생"
+  },
+  "TUT/w1.first": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.first-practice": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.name": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.named": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.night": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.leave": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.dm": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.group": {
+    "cause": "자연 발생"
+  },
+  "TUT/d2.morning": {
+    "cause": "자연 발생"
+  },
+  "TUT/d2.office": {
+    "cause": "자연 발생"
+  },
+  "TUT/b.ticket": {
+    "cause": "자연 발생"
+  },
+  "TUT/w1.fall": {
+    "cause": "자연 발생"
+  },
+  "TUT/b.handover": {
+    "cause": "자연 발생"
+  },
+  "TUT/b.mirror": {
+    "cause": "자연 발생"
+  },
+  "TUT/w1.wrong": {
+    "cause": "자연 발생"
+  },
+  "TUT/w2.brow": {
+    "cause": "자연 발생",
+    "arc": "연속"
+  },
+  "TUT/d2.junhee": {
+    "cause": "자연 발생"
+  },
+  "TUT/d3.none": {
+    "cause": "기억 연계"
+  },
+  "TUT/w02.lesson": {
+    "cause": "자연 발생"
+  },
+  "TUT/w02.lyrics": {
+    "cause": "자연 발생"
+  },
+  "TUT/w02.monitor": {
+    "cause": "자연 발생",
+    "arc": "연속"
+  },
+  "TUT/w02.office": {
+    "cause": "자연 발생"
+  },
+  "TUT/d1.greet": {
+    "cause": "자연 발생"
+  },
+  "TUT/w3.files": {
+    "cause": "기억 연계"
+  },
+  "TUT/d3.files": {
+    "cause": "자연 발생"
+  },
+  "TUT/w3.retake": {
+    "cause": "자연 발생"
+  },
+  "TUT/d4.morning": {
+    "cause": "자연 발생"
+  },
+  "TUT/w04.side-radio": {
+    "cause": "자연 발생"
+  },
+  "TUT/w4.intro": {
+    "cause": "자연 발생"
+  },
+  "TUT/w04.open": {
+    "cause": "자연 발생"
+  },
+  "TUT/d4.junhee-e": {
+    "cause": "기억 연계"
+  },
+  "TUT/w04.side-teaser": {
+    "cause": "자연 발생"
+  },
+  "TUT/d5.office": {
+    "cause": "자연 발생"
+  },
+  "TUT/d6.visit": {
+    "cause": "자연 발생"
+  },
+  "TUT/d6.doha": {
+    "cause": "기억 연계"
+  },
+  "TUT/d6.pick": {
+    "cause": "자연 발생"
+  },
+  "TUT/d7.report": {
+    "cause": "자연 발생",
+    "arc": "연속"
+  },
+  "TUT/d7.rental-pre": {
+    "cause": "기억 연계"
+  },
+  "TUT/d7.exit": {
+    "cause": "자연 발생"
+  },
+  "TUT/w8.pay": {
+    "cause": "자연 발생"
+  },
+  "TUT/w08": {
+    "cause": "자연 발생"
+  },
+  "TUT/w8.again": {
+    "cause": "자연 발생"
+  },
+  "TUT/w08.side-stage": {
+    "cause": "자연 발생",
+    "arc": "연속"
+  },
+  "TUT/w08.side-wedding": {
+    "cause": "자연 발생"
+  },
+  "TUT/w08.side-bell": {
+    "cause": "자연 발생",
+    "arc": "연속"
+  },
+  "TUT/d1.rehearsal": {
+    "cause": "자연 발생"
+  },
+  "TUT/d2.practice": {
+    "arc": "연속"
+  },
+  "TUT/d7.call": {
+    "cause": "상태 연계"
+  },
+  "TUT/d7.link": {
+    "cause": "상태 연계",
+    "arc": "연속"
+  },
+  "TUT/d7.miss": {
+    "cause": "기억 연계"
+  },
+  "LINK/d2-first": {
+    "cause": "자연 발생"
+  },
+  "STORY/photo": {
+    "cause": "자연 발생"
+  },
+  "STORY/photo-time": {
+    "cause": "자연 발생"
+  },
+  "STORY/first-post": {
+    "cause": "자연 발생"
+  },
+  "FIRST/day6": {
+    "cause": "자연 발생"
+  },
+  "FIRST/day7": {
+    "cause": "자연 발생"
+  },
+  "STORY/interview": {
+    "cause": "자연 발생"
+  },
+  "STORY/drive": {
+    "cause": "자연 발생"
+  },
+  "TUT/w09": {
+    "cause": "자연 발생"
+  },
+  "STORY/shoes": {
+    "cause": "자연 발생"
+  },
+  "TUT/w09.link": {
+    "cause": "자연 발생"
+  },
+  "STORY/estimate": {
+    "cause": "자연 발생"
+  },
+  "STORY/shop": {
+    "cause": "자연 발생"
+  },
+  "TUT/w10": {
+    "cause": "자연 발생"
+  },
+  "FINAL/train": {
+    "cause": "자연 발생"
+  },
+  "FINAL/seat": {
+    "expiry": "한정",
+    "cause": "성취 연계",
+    "replay": "일회성"
+  },
+  "FINAL/time": {
+    "cause": "실패 연계"
+  },
+  "FINAL/shoot": {
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "STILL/w08": {
+    "expiry": "한정",
+    "cause": "기억 연계",
+    "replay": "일회성"
+  },
+  "STILL/w10": {
+    "expiry": "한정",
+    "cause": "기억 연계",
+    "replay": "일회성"
+  },
+  "STILL/w12": {
+    "expiry": "한정",
+    "cause": "기억 연계",
+    "replay": "일회성"
+  },
+  "STILL/w13": {
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "replay": "일회성"
+  },
+  "STILL/w17": {
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "연속",
+    "replay": "일회성"
+  },
+  "STILL/w34": {
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "replay": "일회성"
+  },
+  "STILL/w54": {
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "replay": "일회성"
+  },
+  "STILL/w68": {
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "replay": "일회성"
+  },
+  "STILL/w88": {
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "replay": "일회성"
+  },
+  "STILL/w96": {
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "replay": "일회성"
+  },
+  "STILL/w104": {
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "replay": "일회성"
+  },
+  "STILL/w108": {
+    "era": "데뷔 후",
+    "career": "도약기",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "EVAL/month1": {
+    "cause": "자연 발생"
+  },
+  "EVAL/debut": {
+    "expiry": "한정"
+  },
+  "SEEN/photo-talk": {
+    "cause": "자연 발생"
+  },
+  "LATER/day50": {
+    "cause": "자연 발생"
+  },
+  "ASIDE/group-video": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "ASIDE/field": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "ASIDE/rest": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "ASIDE/song": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "반복 가능"
+  },
+  "WEEKEND/out-0": {
+    "replay": "반복 가능"
+  },
+  "WEEKEND/out-1": {
+    "replay": "반복 가능"
+  },
+  "WEEKEND/out-2": {
+    "replay": "반복 가능"
+  },
+  "WEEKEND/out-3": {
+    "replay": "반복 가능"
+  },
+  "WEEKEND/meet-0": {
+    "replay": "반복 가능"
+  },
+  "WEEKEND/meet-1": {
+    "replay": "반복 가능"
+  },
+  "WEEKEND/meet-2": {
+    "replay": "반복 가능"
+  },
+  "WEEKEND/meet-3": {
+    "replay": "반복 가능"
+  },
+  "WEEKEND/action": {
+    "arc": "분기"
+  },
+  "BYE/T01": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "성장 변주"
+  },
+  "BYE/T02": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "성장 변주"
+  },
+  "BYE/T03": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "성장 변주"
+  },
+  "BYE/T20": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "성장 변주"
+  },
+  "BYE/lights": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "BYE/stay-T01": {
+    "cause": "자연 발생",
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BYE/stay-T02": {
+    "cause": "자연 발생",
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BYE/stay-T03": {
+    "cause": "자연 발생",
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BYE/stay-T20": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BDAY/T03.eve": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버별 1회"
+  },
+  "BDAY/T03.evening": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버별 1회"
+  },
+  "BDAY/T02.eve": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버별 1회"
+  },
+  "BDAY/T02.evening": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버별 1회"
+  },
+  "OLD/day1-intake": {
+    "cause": "자연 발생",
+    "arc": "연속"
+  },
+  "OLD/day2-schedule": {
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "OLD/day3-approach": {
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "OLD/day4-link": {
+    "cause": "자연 발생"
+  },
+  "OLD/day5-social": {
+    "cause": "자연 발생"
+  },
+  "OLD/day6-casting": {
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "OLD/day7-report": {
+    "cause": "자연 발생"
+  },
+  "MONTH/report": {
+    "cause": "자연 발생"
+  },
+  "SETTLE/sheet": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생"
+  },
+  "SETTLE/found": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "SETTLE/minus": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "상태 연계",
+    "arc": "연속"
+  },
+  "SETTLE/long": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "상태 연계"
+  },
+  "SETTLE/first-T01": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "멤버별 1회"
+  },
+  "SETTLE/first-T02": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "멤버별 1회"
+  },
+  "SETTLE/first-T03": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "멤버별 1회"
+  },
+  "SETTLE/first-T20": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "멤버별 1회"
+  },
+  "SETTLE/ahead": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/next-T01": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/next-T02": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/next-T03": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/next-T20": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/together-T01-T02": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "멤버 조합별 1회"
+  },
+  "SETTLE/together-T01-T03": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "멤버 조합별 1회"
+  },
+  "SETTLE/together-T01-T20": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "멤버 조합별 1회"
+  },
+  "SETTLE/together-T02-T03": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "멤버 조합별 1회"
+  },
+  "SETTLE/together-T02-T20": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "멤버 조합별 1회"
+  },
+  "SETTLE/together-T03-T20": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "멤버 조합별 1회"
+  },
+  "SETTLE/together-T01-T02-T03": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/together-T01-T02-T20": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/together-T01-T03-T20": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/together-T02-T03-T20": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/together-T01-T02-T03-T20": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/last-T01": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/last-T02": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/last-T03": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/last-T20": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/complete": {
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "SETTLE/other-two": {
+    "career": "무관",
+    "expiry": "기념",
+    "cause": "성취 연계",
+    "replay": "일회성"
+  },
+  "SETTLE/other-three": {
+    "career": "무관",
+    "expiry": "기념",
+    "cause": "성취 연계",
+    "replay": "일회성"
+  },
+  "SETTLE/other-together": {
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "SETTLE/other-last": {
+    "career": "무관",
+    "expiry": "기념",
+    "cause": "성취 연계",
+    "replay": "일회성"
+  },
+  "END/last-look": {
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "END/year": {
+    "cause": "자연 발생",
+    "arc": "연속",
+    "replay": "일회성",
+    "expiry": "기념"
+  },
+  "END/show": {
+    "cause": "자연 발생",
+    "arc": "분기",
+    "replay": "일회성",
+    "expiry": "기념"
+  },
+  "END/one-song": {
+    "replay": "일회성"
+  },
+  "END/photo": {
+    "replay": "일회성"
+  },
+  "END/date": {
+    "replay": "일회성"
+  },
+  "LINK/rice": {
+    "cause": "자연 발생"
+  },
+  "LINK/slate": {
+    "cause": "자연 발생"
+  },
+  "LINK/l01": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINK/l02": {
+    "replay": "일회성"
+  },
+  "LINK/l04": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "LINK/l03": {
+    "replay": "일회성"
+  },
+  "LINK/g2": {
+    "cause": "자연 발생",
+    "replay": "일회성"
+  },
+  "LINK/c": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINK/f": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINK/g1": {
+    "cause": "자연 발생",
+    "replay": "일회성"
+  },
+  "LINK/a": {
+    "replay": "일회성"
+  },
+  "LINK/e": {
+    "replay": "일회성"
+  },
+  "LINK/d": {
+    "replay": "일회성"
+  },
+  "LINK/b": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINK/g4": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINK/g5": {
+    "replay": "일회성"
+  },
+  "LINK/g6": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINK/g3": {
+    "cause": "자연 발생",
+    "replay": "일회성"
+  },
+  "LINK/ep04": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINK/ep02": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINK/drawing": {
+    "replay": "일회성"
+  },
+  "LINK/ep03": {
+    "replay": "일회성"
+  },
+  "LINK/ep01": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINK/ep06": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINK/ep05": {
+    "cause": "자연 발생",
+    "replay": "일회성"
+  },
+  "LINK/verse": {
+    "replay": "일회성"
+  },
+  "LINK/paper": {
+    "career": "무관",
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINK/drawer": {
+    "replay": "일회성"
+  },
+  "CALL/phone01": {
+    "cause": "자연 발생"
+  },
+  "CALL/phone02": {
+    "cause": "자연 발생"
+  },
+  "CALL/phone03": {
+    "era": "전 기간",
+    "career": "데뷔 초",
+    "cause": "자연 발생"
+  },
+  "CALL/phone04": {
+    "era": "전 기간",
+    "career": "신인 활동기",
+    "cause": "행동 연계"
+  },
+  "CALL/phone05": {
+    "era": "전 기간",
+    "career": "신인 활동기",
+    "cause": "자연 발생"
+  },
+  "CALL/phone06": {
+    "era": "전 기간",
+    "career": "성장기",
+    "cause": "관계 연계"
+  },
+  "CALL/phone07": {
+    "era": "전 기간",
+    "career": "데뷔 초",
+    "cause": "자연 발생"
+  },
+  "CALL/phone08": {
+    "era": "전 기간",
+    "career": "성장기",
+    "cause": "기억 연계"
+  },
+  "CALL/phone09": {
+    "era": "전 기간",
+    "career": "신인 활동기",
+    "cause": "자연 발생"
+  },
+  "CALL/phone10": {
+    "era": "전 기간",
+    "career": "성장기",
+    "cause": "관계 연계"
+  },
+  "CALL/phone11": {
+    "era": "전 기간",
+    "career": "도약기",
+    "cause": "자연 발생"
+  },
+  "CALL/phone12": {
+    "era": "전 기간",
+    "career": "신인 활동기",
+    "cause": "자연 발생"
+  },
+  "CALL/phone13": {
+    "era": "전 기간",
+    "career": "성장기",
+    "cause": "자연 발생"
+  },
+  "CALL/phone14": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "관계 연계"
+  },
+  "CALL/phone15": {
+    "era": "전 기간",
+    "career": "신인 활동기",
+    "cause": "기억 연계"
+  },
+  "CALL/phone16": {
+    "era": "전 기간",
+    "career": "도약기",
+    "cause": "기억 연계"
+  },
+  "CALL/phone17": {
+    "era": "전 기간",
+    "career": "도약기"
+  },
+  "CALL/phone18": {
+    "era": "전 기간",
+    "career": "신인 활동기",
+    "cause": "자연 발생"
+  },
+  "CALL/phone19": {
+    "era": "전 기간",
+    "career": "성장기",
+    "cause": "관계 연계"
+  },
+  "CALL/phone20": {
+    "era": "전 기간",
+    "career": "도약기",
+    "cause": "기억 연계"
+  },
+  "BOND/B01": {
+    "replay": "일회성"
+  },
+  "BOND/B02": {
+    "replay": "일회성"
+  },
+  "BOND/B03": {
+    "replay": "일회성"
+  },
+  "BOND/B04": {
+    "replay": "일회성"
+  },
+  "BOND/B05": {
+    "replay": "일회성"
+  },
+  "BOND/B06": {
+    "replay": "일회성"
+  },
+  "BOND/B07": {
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "BOND/B08": {
+    "replay": "일회성"
+  },
+  "BOND/B09": {
+    "replay": "일회성"
+  },
+  "BOND/B10": {
+    "replay": "일회성"
+  },
+  "BOND/B11": {
+    "replay": "일회성"
+  },
+  "BOND/B12": {
+    "replay": "일회성"
+  },
+  "BOND/B13": {
+    "replay": "일회성"
+  },
+  "BOND/B14": {
+    "replay": "일회성"
+  },
+  "BOND/B15": {
+    "replay": "일회성"
+  },
+  "BOND/B16-P": {
+    "replay": "일회성"
+  },
+  "BOND/B16": {
+    "replay": "일회성"
+  },
+  "BOND/B17-T01": {
+    "replay": "일회성"
+  },
+  "BOND/B18-T01": {
+    "replay": "일회성"
+  },
+  "BOND/B17-T02": {
+    "replay": "일회성"
+  },
+  "BOND/B18-T02": {
+    "replay": "일회성"
+  },
+  "BOND/B17-T03": {
+    "replay": "일회성"
+  },
+  "BOND/B18-T03": {
+    "replay": "일회성"
+  },
+  "BOND/B17-T20": {
+    "replay": "일회성"
+  },
+  "BOND/B18-T20": {
+    "replay": "일회성"
+  },
+  "승01": {
+    "replay": "일회성"
+  },
+  "승02": {
+    "replay": "일회성"
+  },
+  "승03": {
+    "replay": "일회성"
+  },
+  "승04": {
+    "replay": "일회성"
+  },
+  "승05": {
+    "replay": "일회성"
+  },
+  "승06": {
+    "replay": "일회성"
+  },
+  "승07": {
+    "replay": "일회성"
+  },
+  "승08": {
+    "replay": "일회성"
+  },
+  "승09": {
+    "replay": "일회성"
+  },
+  "승10": {
+    "replay": "일회성"
+  },
+  "태01": {
+    "replay": "일회성"
+  },
+  "태02": {
+    "replay": "일회성"
+  },
+  "태03": {
+    "replay": "일회성"
+  },
+  "태04": {
+    "replay": "일회성"
+  },
+  "태05": {
+    "replay": "일회성"
+  },
+  "태06": {
+    "replay": "일회성"
+  },
+  "태07": {
+    "replay": "일회성"
+  },
+  "태08": {
+    "replay": "일회성"
+  },
+  "태09": {
+    "replay": "일회성"
+  },
+  "태10": {
+    "replay": "일회성"
+  },
+  "도01": {
+    "replay": "일회성"
+  },
+  "도02": {
+    "replay": "일회성"
+  },
+  "도03": {
+    "replay": "일회성"
+  },
+  "도04": {
+    "replay": "일회성"
+  },
+  "도05": {
+    "replay": "일회성"
+  },
+  "도06": {
+    "replay": "일회성"
+  },
+  "도07": {
+    "replay": "일회성"
+  },
+  "도08": {
+    "replay": "일회성"
+  },
+  "도09": {
+    "replay": "일회성"
+  },
+  "도10": {
+    "replay": "일회성"
+  },
+  "준01": {
+    "replay": "일회성"
+  },
+  "준02": {
+    "replay": "일회성"
+  },
+  "준03": {
+    "replay": "일회성"
+  },
+  "준04": {
+    "replay": "일회성"
+  },
+  "준05": {
+    "replay": "일회성"
+  },
+  "준06": {
+    "replay": "일회성"
+  },
+  "준07": {
+    "replay": "일회성"
+  },
+  "준08": {
+    "replay": "일회성"
+  },
+  "준09": {
+    "replay": "일회성"
+  },
+  "준10": {
+    "replay": "일회성"
+  },
+  "W01": {
+    "replay": "일회성"
+  },
+  "W02": {
+    "replay": "일회성"
+  },
+  "W03": {
+    "replay": "일회성"
+  },
+  "W04": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "W05": {
+    "replay": "일회성"
+  },
+  "W06": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "W07": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "W08": {
+    "replay": "일회성"
+  },
+  "W09": {
+    "replay": "일회성"
+  },
+  "W10": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "W11": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "W12": {
+    "replay": "일회성"
+  },
+  "S01": {
+    "replay": "일회성"
+  },
+  "T01": {
+    "replay": "일회성"
+  },
+  "D01": {
+    "replay": "일회성"
+  },
+  "J01": {
+    "replay": "일회성"
+  },
+  "W13": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "W14": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "W15": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "W16": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H04": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H07": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H13": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H17": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H19": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H02": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H03": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H09": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H11": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H14": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H15": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H18": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H05": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H06": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H08": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H10": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H12": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H16": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "H20": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "PAIR/0": {
+    "era": "전 기간",
+    "career": "무관",
+    "arc": "연속"
+  },
+  "PAIR/1": {
+    "era": "전 기간",
+    "career": "무관",
+    "arc": "연속"
+  },
+  "PAIR/2": {
+    "era": "전 기간",
+    "career": "무관",
+    "arc": "연속"
+  },
+  "PAIR/3": {
+    "era": "전 기간",
+    "career": "무관",
+    "arc": "연속"
+  },
+  "PAIR/4": {
+    "era": "전 기간",
+    "career": "무관",
+    "arc": "연속"
+  },
+  "PAIR/5": {
+    "era": "전 기간",
+    "career": "무관",
+    "arc": "연속"
+  },
+  "STUDIO/T01": {
+    "replay": "멤버별 1회"
+  },
+  "STUDIO/T02": {
+    "replay": "멤버별 1회"
+  },
+  "STUDIO/T03": {
+    "replay": "멤버별 1회"
+  },
+  "STUDIO/T20": {
+    "replay": "멤버별 1회"
+  },
+  "SJ/seungjae_shoot_role": {
+    "replay": "일회성"
+  },
+  "SJ/seungjae_center_take": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "CHAT/templates/st_early_sleep": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/st_legs": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/st_skip_dinner": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/st_voice_tired": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/st_backpain": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mt_jayo": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mt_compare": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mt_deleted": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mt_rain": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mt_fan_comment": {
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mo_choreo": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mo_early_room": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mo_cover": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mo_live_idea": {
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mo_lyric": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/st_good_day": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/sl_great": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/sl_great_photo": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/sl_great_thanks": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/sl_bad_sorry": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/sl_bad_night": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/sl_bad_reason": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mem_protect": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mem_empathy": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mem_rest": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mem_promise": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mem_ignored": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mem_scolded": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mem_bday": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mem_meal": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mem_noreply": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/pr_combi_photo": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/pr_combi_duet": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/pr_crack_vent": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/pr_crack_room": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/pr_combi_secret": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/pr_crack_rumor": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_snack": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_mom_thanks": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_hometown": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_window": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_cat": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_phone": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_washer": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_sleepless": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_movie": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_hair": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_capture": {
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_cold": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_dad_bday": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_old_song": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_noise": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_lunch": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_stretch": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_ask_mgr": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_just_thanks": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_morning": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_hum": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_book": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_friend_debut": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_room_clean": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_lost_item": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_bus": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_name_talk": {
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/st_tired_short": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mt_homesick": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_sing_req": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_hobby": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_hobby_photo": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_specialty": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lf_home_food": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/lk_like": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/dk_dislike": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mem_bday_forgot": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/ceo_push": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/ceo_praise": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/ceo_image": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/ceo_check": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/senior_rumor": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/senior_friend": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/senior_tip": {
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/producer_low": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/producer_high": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/trainer_tired": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/trainer_good": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/writer_offer": {
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/writer_push": {
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/reporter_check": {
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/family_worry": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/family_favor": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/friend_compare": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/outsiders/friend_miss": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_snack_vote": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_chores": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_aircon": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_playlist": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_who_ate": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_wakeup": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_combi_photo": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_crack_sharp": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_variety": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_bday_secret": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_rain_day": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_monitor": {
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_ramen": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_trainee_pics": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_p1_eve_eval": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p1_nickname": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p1_practice_video": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p1_laundry": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p1_stage_fright": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p2_concept_vote": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p2_demo_song": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p2_rec_day": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p2_lyrics_line": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p2_second_eval": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p3_name_reveal": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p3_teaser_cut": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p3_mv_set": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p3_showcase_eve": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "CHAT/group/g_p3_group_photo": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "replay": "일정 기간 후 재발생",
+    "expiry": "한정"
+  },
+  "STATUS/ma:T01": {
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "STATUS/ma:T02": {
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "STATUS/ma:T03": {
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "STATUS/ma:T20": {
+    "cause": "자연 발생",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "CHAT/calls/studio_frame": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "CHAT/calls/call_night_talk": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "CHAT/calls/call_cant_sleep": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "CHAT/calls/call_good_news": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "CHAT/calls/call_homesick": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "CHAT/calls/call_after_fight": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "CHAT/calls/call_fan_worry": {
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "CHAT/calls/call_urgent": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "CHAT/calls/mgr_call": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "CALL/cards": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일정 기간 후 재발생"
+  },
+  "JUNK/j_loan": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "JUNK/j_parcel": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "JUNK/j_fake_reporter": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "JUNK/j_sasaeng1": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "JUNK/j_sasaeng2": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "JUNK/j_trainee_group": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "기억 연계",
+    "replay": "일회성"
+  },
+  "JUNK/j_luck": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "JUNK/j_insure": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "JUNK/j_typo": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "JUNK/j_gym": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "LINK/vocal-request": {
+    "replay": "일회성",
+    "era": "전 기간",
+    "career": "무관",
+    "arc": "연속"
+  },
+  "TALK/cough": {
+    "replay": "반복 가능"
+  },
+  "TALK/mirror": {
+    "replay": "반복 가능"
+  },
+  "TALK/laugh": {
+    "replay": "반복 가능"
+  },
+  "TALK/end": {
+    "replay": "반복 가능"
+  },
+  "TALK/keys": {
+    "replay": "반복 가능"
+  },
+  "TALK/guide": {
+    "replay": "반복 가능"
+  },
+  "TALK/count": {
+    "replay": "반복 가능"
+  },
+  "TALK/water": {
+    "replay": "반복 가능"
+  },
+  "TALK/door": {
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "TALK/ricebox": {
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "TALK/thumb": {
+    "replay": "반복 가능"
+  },
+  "TALK/crop": {
+    "replay": "반복 가능"
+  },
+  "TALK/harmony": {
+    "replay": "반복 가능"
+  },
+  "TALK/back": {
+    "replay": "반복 가능"
+  },
+  "TALK/breath": {
+    "replay": "반복 가능"
+  },
+  "TALK/sleep": {
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "TALK/order": {
+    "replay": "반복 가능"
+  },
+  "TALK/tag": {
+    "replay": "반복 가능"
+  },
+  "TALK/star": {
+    "replay": "반복 가능"
+  },
+  "TALK/window": {
+    "replay": "반복 가능"
+  },
+  "TALK/last": {
+    "replay": "반복 가능"
+  },
+  "TALK/file": {
+    "replay": "반복 가능"
+  },
+  "TALK/pin": {
+    "replay": "반복 가능"
+  },
+  "TALK/timer": {
+    "replay": "반복 가능"
+  },
+  "TALK/shoes": {
+    "replay": "반복 가능"
+  },
+  "TALK/bag": {
+    "replay": "반복 가능"
+  },
+  "TALK/pudding": {
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "TALK/laundry": {
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "TALK/menu": {
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "TALK/quiet": {
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "WEEK2/g_p1_nickname": {
+    "cause": "자연 발생"
+  },
+  "WEEK2/g_p1_practice_video": {
+    "cause": "자연 발생"
+  },
+  "WEEK2/g_playlist": {
+    "cause": "자연 발생"
+  },
+  "WEEK2/g_chores": {
+    "cause": "자연 발생"
+  },
+  "WEEK2/g_who_ate": {
+    "cause": "자연 발생"
+  },
+  "WEEK2/g_p1_laundry": {
+    "cause": "자연 발생"
+  },
+  "TALK/mic": {
+    "replay": "반복 가능"
+  },
+  "TALK/angle": {
+    "replay": "반복 가능"
+  },
+  "TALK/late": {
+    "replay": "반복 가능"
+  },
+  "TALK/again": {
+    "replay": "반복 가능"
+  },
+  "TALK/solo-eye": {
+    "replay": "반복 가능"
+  },
+  "TALK/mark": {
+    "replay": "반복 가능"
+  },
+  "TALK/older": {
+    "replay": "반복 가능"
+  },
+  "TALK/old": {
+    "replay": "반복 가능"
+  },
+  "TALK/pair": {
+    "replay": "반복 가능"
+  },
+  "TALK/pair-cut": {
+    "replay": "반복 가능"
+  },
+  "TALK/break": {
+    "replay": "반복 가능"
+  },
+  "TALK/copy": {
+    "replay": "반복 가능"
+  },
+  "TALK/alone": {
+    "replay": "반복 가능"
+  },
+  "CASUAL/g01": {
+    "arc": "연속"
+  },
+  "CASUAL/g02": {
+    "arc": "연속"
+  },
+  "CASUAL/g03": {
+    "arc": "연속"
+  },
+  "CASUAL/g04": {
+    "arc": "연속"
+  },
+  "CASUAL/g05": {
+    "arc": "연속"
+  },
+  "CASUAL/g06": {
+    "arc": "연속"
+  },
+  "CASUAL/g07": {
+    "arc": "연속"
+  },
+  "CASUAL/g08": {
+    "arc": "연속"
+  },
+  "CASUAL/g09": {
+    "arc": "연속"
+  },
+  "CASUAL/g10": {
+    "arc": "연속"
+  },
+  "CASUAL/g11": {
+    "arc": "연속"
+  },
+  "CASUAL/g12": {
+    "arc": "연속"
+  },
+  "CASUAL/g13": {
+    "arc": "연속"
+  },
+  "CASUAL/g14": {
+    "arc": "연속"
+  },
+  "CASUAL/g15": {
+    "arc": "연속"
+  },
+  "CASUAL/g16": {
+    "arc": "연속"
+  },
+  "CASUAL/g17": {
+    "arc": "연속"
+  },
+  "CASUAL/g18": {
+    "arc": "연속"
+  },
+  "CASUAL/g19": {
+    "arc": "연속"
+  },
+  "CASUAL/g20": {
+    "arc": "연속"
+  },
+  "CASUAL/g21": {
+    "arc": "연속"
+  },
+  "CASUAL/g22": {
+    "arc": "연속"
+  },
+  "CASUAL/g23": {
+    "arc": "연속"
+  },
+  "CASUAL/g24": {
+    "arc": "연속"
+  },
+  "LINKLIFE/blue": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/zip": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/rain": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/tail": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/strip": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/gym": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/wish": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/rack": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/seat": {
+    "cause": "기억 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/piano": {
+    "cause": "기억 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/song": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/coffee": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/name": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/snack": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/pic1": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/pic2": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/pic3": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/pic4": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/feed1": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/feed2": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/feed3": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/feed4": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/news1": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/news2": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/news3": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/news4": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/key": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/quiet": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/shoes": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/water": {
+    "replay": "일회성"
+  },
+  "LINKLIFE/mail1": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/mail2": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/mail3": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "LINKLIFE/mail4": {
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "FREETALK/free-search": {
+    "cause": "자연 발생"
+  },
+  "FREETALK/free-flowers": {
+    "cause": "자연 발생"
+  },
+  "FREETALK/free-letter": {
+    "cause": "자연 발생"
+  },
+  "CARE/sj": {
+    "replay": "일회성"
+  },
+  "CARE/jh": {
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "CARE/absent-T01": {
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "CARE/absent-T02": {
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "CARE/absent-T03": {
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "CARE/absent-T20": {
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "URGENT/stamina:T01": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/stamina:T02": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/stamina:T03": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/stamina:T20": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/mental:T01": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/mental:T02": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/mental:T03": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/mental:T20": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/motivation:T01": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/motivation:T02": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/motivation:T03": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/motivation:T20": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/guard:T01": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/guard:T02": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/guard:T03": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/guard:T20": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/crack:T01": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/crack:T02": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/crack:T03": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/crack:T20": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/opinion:ceo": {
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "URGENT/settle:T01": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능",
+    "cause": "상태 연계"
+  },
+  "URGENT/settle:T02": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능",
+    "cause": "상태 연계"
+  },
+  "URGENT/settle:T03": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능",
+    "cause": "상태 연계"
+  },
+  "URGENT/settle:T20": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능",
+    "cause": "상태 연계"
+  },
+  "FOLLOW/public_botch": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "RETURN/T01-a": {
+    "cause": "행동 연계"
+  },
+  "RETURN/T01-b": {
+    "cause": "행동 연계"
+  },
+  "RETURN/T01-c": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T01-d": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T01-e": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T01-f": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T01-g": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T01-h": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T01-i": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T01-j": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T01-k": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T01-l": {
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-a": {
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-b": {
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-c": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-d": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-e": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-f": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-g": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-h": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-i": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-j": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-k": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T02-l": {
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-a": {
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-b": {
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-c": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-d": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-e": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-f": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-g": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-h": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-i": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-j": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-k": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T03-l": {
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-a": {
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-b": {
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-c": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-d": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-e": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-f": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-g": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-h": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-i": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-j": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-k": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "RETURN/T20-l": {
+    "cause": "행동 연계"
+  },
+  "LINKLIFE/door-found": {
+    "replay": "반복 가능"
+  },
+  "EVE/duo": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "EVE/lesson": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "EVE/joint": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "EVE/free": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자율 발생",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "EVE/dinner": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "EVE/studio": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "EVE/photo": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "CONTACT/mom": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/card": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/school": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/job": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/rent": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/clip": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/pick": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/dot": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/familyPhoto": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/guide": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/follow": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/draft": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/hall": {
+    "cause": "자연 발생"
+  },
+  "CONTACT/passed": {
+    "career": "데뷔 초",
+    "replay": "일회성"
+  },
+  "CONTACT/extended": {
+    "replay": "일회성"
+  },
+  "CONTACT/hallway": {
+    "career": "데뷔 초",
+    "expiry": "한정",
+    "replay": "일회성",
+    "cause": "행동 연계"
+  },
+  "CONTACT/junior": {
+    "replay": "일회성"
+  },
+  "CONTACT/pinkBag": {
+    "replay": "일회성",
+    "cause": "행동 연계"
+  },
+  "CONTACT/secondLeft": {
+    "replay": "일회성"
+  },
+  "CONTACT/sixCards": {
+    "replay": "일회성",
+    "cause": "행동 연계"
+  },
+  "CONTACT/resolution": {
+    "replay": "일회성"
+  },
+  "FIRST-TALK/hi": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계",
+    "arc": "분기"
+  },
+  "FIRST-TALK/praise": {
+    "era": "전 기간",
+    "career": "무관",
+    "arc": "분기"
+  },
+  "FIRST-TALK/yesterday": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계",
+    "arc": "분기"
+  },
+  "FIRST-TALK/plan": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계",
+    "arc": "분기"
+  },
+  "FIRST-TALK/status_ask": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계",
+    "arc": "분기"
+  },
+  "CEO/forecast": {
+    "expiry": "상시",
+    "cause": "상태 연계",
+    "replay": "일회성"
+  },
+  "CEO/saving": {
+    "era": "데뷔 후",
+    "career": "데뷔 초",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "CEO/dorm": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "실패 연계",
+    "replay": "반복 가능"
+  },
+  "CLOSER/T01": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "성장 변주"
+  },
+  "CLOSER/T02": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "성장 변주"
+  },
+  "CLOSER/T03": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "성장 변주"
+  },
+  "CLOSER/T20": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "성장 변주"
+  },
+  "VISIT/T01": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속"
+  },
+  "VISIT/T02": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속"
+  },
+  "VISIT/T03": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속"
+  },
+  "VISIT/T20": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속"
+  },
+  "VISIT/T01-T02": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속"
+  },
+  "VISIT/T01-T03": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속"
+  },
+  "VISIT/T01-T20": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속"
+  },
+  "VISIT/T02-T03": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속"
+  },
+  "VISIT/T02-T20": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속"
+  },
+  "VISIT/T03-T20": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속"
+  },
+  "VISIT/team": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속"
+  },
+  "VISIT/day-letter": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "분기"
+  },
+  "VISIT/day-camera": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "분기"
+  },
+  "VISIT/day-fanlive": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "분기"
+  },
+  "VISIT/day-duovideo": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "분기"
+  },
+  "VISIT/day-dinner": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "분기"
+  },
+  "VISIT/day-trip": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "분기"
+  },
+  "VISIT/way-vocal": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "분기"
+  },
+  "VISIT/way-dance": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "분기"
+  },
+  "VISIT/way-rap": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "분기"
+  },
+  "VISIT/way-charm": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "분기"
+  },
+  "VISIT/way-team": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "분기"
+  },
+  "VISIT/lesson": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "분기"
+  },
+  "VISIT/dorm": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "단편"
+  },
+  "VISIT/act": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "분기"
+  },
+  "VISIT/skill": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "분기"
+  },
+  "SERIES/A01": {
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "SERIES/A02": {
+    "career": "무관"
+  },
+  "SERIES/A03": {
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "SERIES/A04": {
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "SERIES/A05": {
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "SERIES/A06": {
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "SERIES/A07": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A08": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A09": {
+    "career": "무관"
+  },
+  "SERIES/A17": {
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "SERIES/A18": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A19": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A20": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A21": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A22": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A23": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A24": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A25": {
+    "career": "무관",
+    "cause": "성취 연계"
+  },
+  "SERIES/A26": {
+    "career": "무관",
+    "cause": "성취 연계"
+  },
+  "SERIES/A27": {
+    "career": "무관",
+    "cause": "성취 연계"
+  },
+  "SERIES/A28": {
+    "career": "무관",
+    "cause": "성취 연계"
+  },
+  "SERIES/A29": {
+    "cause": "상태 연계"
+  },
+  "SERIES/A30": {
+    "cause": "상태 연계"
+  },
+  "SERIES/A31": {
+    "cause": "상태 연계"
+  },
+  "SERIES/A32": {
+    "cause": "상태 연계"
+  },
+  "SERIES/L01": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L02": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L03": {
+    "career": "무관"
+  },
+  "SERIES/L04": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L05": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L08": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L09": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L10": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L11": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L14": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L15": {
+    "cause": "행동 연계"
+  },
+  "SERIES/L16": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L17": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L18": {
+    "career": "무관"
+  },
+  "SERIES/L19": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L20": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L21": {
+    "cause": "행동 연계"
+  },
+  "SERIES/L22": {
+    "cause": "자연 발생"
+  },
+  "SERIES/L23": {
+    "cause": "자연 발생"
+  },
+  "SERIES/H01": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H02": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H04": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H05": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H06": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H07": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H08": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H09": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H11": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H12": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H13": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H14": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H15": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H16": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H17": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H18": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H19": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H20": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H21": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H22": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H23": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H24": {
+    "cause": "상태 연계"
+  },
+  "SERIES/F01": {
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "SERIES/F02": {
+    "career": "무관"
+  },
+  "SERIES/F03": {
+    "cause": "행동 연계"
+  },
+  "SERIES/F05": {
+    "cause": "행동 연계"
+  },
+  "SERIES/F07": {
+    "cause": "자연 발생"
+  },
+  "SERIES/F09": {
+    "cause": "자연 발생"
+  },
+  "SERIES/F11": {
+    "cause": "자연 발생"
+  },
+  "SERIES/F13": {
+    "cause": "자연 발생"
+  },
+  "SERIES/F15": {
+    "cause": "자연 발생"
+  },
+  "SERIES/E01": {
+    "expiry": "한정"
+  },
+  "SERIES/E02": {
+    "expiry": "한정",
+    "cause": "실패 연계"
+  },
+  "SERIES/E03": {
+    "expiry": "한정",
+    "cause": "실패 연계"
+  },
+  "SERIES/E04": {
+    "expiry": "한정",
+    "cause": "실패 연계"
+  },
+  "SERIES/E05": {
+    "expiry": "한정"
+  },
+  "SERIES/E06": {
+    "expiry": "한정",
+    "cause": "실패 연계"
+  },
+  "SERIES/E07": {
+    "expiry": "한정",
+    "cause": "실패 연계"
+  },
+  "SERIES/E08": {
+    "career": "데뷔 초",
+    "cause": "실패 연계"
+  },
+  "SERIES/R01": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R02": {
+    "cause": "행동 연계"
+  },
+  "SERIES/R03": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R04": {
+    "career": "무관"
+  },
+  "SERIES/R05": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R06": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R07": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R08": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R09": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R10": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R11": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R12": {
+    "cause": "행동 연계"
+  },
+  "SERIES/R13": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R14": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R15": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R16": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R17": {
+    "cause": "자연 발생"
+  },
+  "SERIES/R18": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G01": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G02": {
+    "cause": "성취 연계"
+  },
+  "SERIES/G03": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G04": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G05": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G06": {
+    "cause": "기억 연계"
+  },
+  "SERIES/G07": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G08": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G09": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G10": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G11": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G12": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G13": {
+    "cause": "행동 연계"
+  },
+  "SERIES/G14": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G15": {
+    "cause": "자연 발생"
+  },
+  "SERIES/G16": {
+    "cause": "자연 발생"
+  },
+  "SERIES/C01": {
+    "cause": "자연 발생"
+  },
+  "SERIES/C02": {
+    "career": "무관",
+    "cause": "상태 연계"
+  },
+  "SERIES/C03": {
+    "cause": "자연 발생"
+  },
+  "SERIES/C04": {
+    "cause": "자연 발생"
+  },
+  "SERIES/C05": {
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "SERIES/C06": {
+    "cause": "자연 발생"
+  },
+  "SERIES/C07": {
+    "cause": "성취 연계"
+  },
+  "SERIES/C08": {
+    "cause": "자연 발생"
+  },
+  "SERIES/A2-17": {
+    "cause": "상태 연계"
+  },
+  "SERIES/A2-18": {
+    "cause": "상태 연계"
+  },
+  "SERIES/A2-19": {
+    "cause": "상태 연계"
+  },
+  "SERIES/A2-20": {
+    "cause": "상태 연계"
+  },
+  "SERIES/A2-21": {
+    "cause": "상태 연계"
+  },
+  "SERIES/A2-22": {
+    "cause": "상태 연계"
+  },
+  "SERIES/A2-23": {
+    "cause": "상태 연계"
+  },
+  "SERIES/A2-24": {
+    "cause": "상태 연계"
+  },
+  "SERIES/A2-25": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A2-27": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A2-28": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A2-29": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A2-30": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A2-31": {
+    "cause": "행동 연계"
+  },
+  "SERIES/A2-32": {
+    "cause": "행동 연계"
+  },
+  "SERIES/F2-01": {
+    "cause": "행동 연계"
+  },
+  "SERIES/F2-05": {
+    "cause": "행동 연계"
+  },
+  "SERIES/F2-13": {
+    "cause": "행동 연계"
+  },
+  "SERIES/F2-21": {
+    "cause": "행동 연계"
+  },
+  "SERIES/H2-02": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-03": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-04": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-05": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-06": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-07": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-08": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-09": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-10": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-11": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-12": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-16": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-17": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-18": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-20": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-21": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-22": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-23": {
+    "cause": "상태 연계"
+  },
+  "SERIES/H2-24": {
+    "cause": "상태 연계"
+  },
+  "SERIES/C2-05": {
+    "cause": "상태 연계"
+  },
+  "SERIES/C2-06": {
+    "cause": "상태 연계"
+  },
+  "SERIES/C2-07": {
+    "cause": "상태 연계"
+  },
+  "SERIES/C2-08": {
+    "cause": "상태 연계"
+  },
+  "SERIES/C2-09": {
+    "cause": "행동 연계"
+  },
+  "SERIES/C2-10": {
+    "cause": "행동 연계"
+  },
+  "SERIES/C2-11": {
+    "cause": "행동 연계"
+  },
+  "SERIES/C2-12": {
+    "cause": "행동 연계"
+  },
+  "SERIES/C2-13": {
+    "cause": "성취 연계"
+  },
+  "SERIES/C2-14": {
+    "cause": "성취 연계"
+  },
+  "SERIES/C2-15": {
+    "cause": "성취 연계"
+  },
+  "SERIES/C2-16": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-01": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-02": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-03": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-04": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-05": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-06": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-07": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-08": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-09": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-10": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-11": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-13": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-14": {
+    "cause": "성취 연계"
+  },
+  "SERIES/Z2-15": {
+    "cause": "성취 연계"
+  },
+  "INC/sick": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/late_night": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/skip_practice": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/guard_check": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/settle_q": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/night_practice": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/family_call": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/compare_post": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/group_silence": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/part_dispute": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/duo_request": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/ceo_order": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/budget_cut": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/fan_letter": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/sasaeng": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/live_slip": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/opinion_drop": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/rumor_article": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/good_review": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/stage_mishap": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/variety_offer": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/ceo_extra_gig": {
+    "career": "무관"
+  },
+  "INC/ceo_push_one": {
+    "career": "무관"
+  },
+  "INC/ceo_private": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/ceo_sponsor": {
+    "career": "무관"
+  },
+  "INC/ceo_settle_delay": {
+    "career": "무관"
+  },
+  "INC/ceo_rest_order": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/ceo_award_push": {
+    "career": "무관"
+  },
+  "INC/alone_practice": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/dorm_snack": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/skip_meal": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "INC/birthday": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "INC/hair_shop": {
+    "career": "무관"
+  },
+  "INC/after_stage": {
+    "career": "무관"
+  },
+  "INC/name_search": {
+    "career": "무관"
+  },
+  "INC/ceo_fansign_more": {
+    "career": "무관"
+  },
+  "INC/ceo_prerec_streak": {
+    "career": "무관"
+  },
+  "INC/ceo_diet_order": {
+    "career": "무관"
+  },
+  "INC/ceo_overseas_add": {
+    "career": "무관"
+  },
+  "INC/act_sasaeng_cam": {
+    "career": "무관"
+  },
+  "INC/act_schedule_cancel": {
+    "career": "무관"
+  },
+  "INC/act_fan_obsess": {
+    "career": "무관"
+  },
+  "INC/sports_injury": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "INC/exit_after": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "INC/live_mistake_vocal": {
+    "career": "무관"
+  },
+  "INC/live_mistake_dance": {
+    "career": "무관"
+  },
+  "INC/live_mistake_rap": {
+    "career": "무관"
+  },
+  "INC/shoot_two_left": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/advert/cast": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/advert/field": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "JOB/advert/release": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/advert/fan": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/advert/reply": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/acting/cast": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/acting/field": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "JOB/acting/release": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/acting/fan": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/acting/reply": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/editing/cast": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/editing/field": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "JOB/editing/release": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/editing/fan": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/editing/reply": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/lyrics/cast": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/lyrics/field": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "JOB/lyrics/release": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/lyrics/fan": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/lyrics/reply": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/music/cast": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/music/field": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "JOB/music/release": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/music/fan": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "JOB/music/reply": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "CAST/reply": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "CAST/T01:T02": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "CAST/T02:T01": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "CAST/T01:T03": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "CAST/T03:T01": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "CAST/T01:T20": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "CAST/T20:T01": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "CAST/T02:T03": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "CAST/T03:T02": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "CAST/T02:T20": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "CAST/T20:T02": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "CAST/T03:T20": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "CAST/T20:T03": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "TAKE/T01": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "회수",
+    "replay": "멤버별 1회"
+  },
+  "TAKE/T02": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "회수",
+    "replay": "멤버별 1회"
+  },
+  "TAKE/T03": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "회수",
+    "replay": "멤버별 1회"
+  },
+  "TAKE/T20": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "회수",
+    "replay": "멤버별 1회"
+  },
+  "PHOTO/record:T01": {
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "TOGETHER/T01+T02": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "TOGETHER/T01+T03": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "TOGETHER/T01+T20": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "TOGETHER/T02+T03": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "TOGETHER/T02+T20": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "TOGETHER/T03+T20": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHOICE/T01": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHOICE/T02": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHOICE/T03": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHOICE/T20": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "DUET/full": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "멤버 조합별 1회"
+  },
+  "COMBO/day": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "COMBO/repeat": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "성장 변주",
+    "replay": "반복 가능"
+  },
+  "PHOTO/poster": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "성취 연계",
+    "replay": "멤버별 1회"
+  },
+  "SONG/demo": {
+    "cause": "자연 발생"
+  },
+  "SONG/rehearsal": {
+    "replay": "일회성"
+  },
+  "SONG/release": {
+    "career": "데뷔 초",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "SONG/review": {
+    "expiry": "한정",
+    "replay": "일회성",
+    "era": "데뷔 후",
+    "career": "데뷔 초"
+  },
+  "TEAM/roles": {
+    "era": "시기별 분기",
+    "career": "무관",
+    "replay": "일회성",
+    "expiry": "한정"
+  },
+  "SHOW/meeting": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "SHOW/teaser-post": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "SHOW/parts-talk": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "SHOW/result": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "ALBUM/tracks": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "ALBUM/teaser": {
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "ALBUM/teaser-after": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "SHOW/shift": {
+    "career": "무관",
+    "cause": "행동 연계"
+  },
+  "LIVE/newsong": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "SHOW/ending": {
+    "career": "무관",
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "STAGE/seat": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "STAGE/ending": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "STAGE/rank": {
+    "career": "무관",
+    "cause": "행동 연계",
+    "arc": "분기"
+  },
+  "ALBUM/producer": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "STAGE/next": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "연속"
+  },
+  "RIVAL/nova": {
+    "cause": "자연 발생"
+  },
+  "FANSIGN/how": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "FANSIGN/vocal": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "FANSIGN/dance": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "FANSIGN/rap": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "FANSIGN/variety": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "FANSIGN/visual": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "FANSIGN/talk": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "AFTER/shop": {
+    "career": "무관",
+    "arc": "성장 변주",
+    "replay": "일정 기간 후 재발생",
+    "era": "전 기간"
+  },
+  "AFTER/event": {
+    "career": "무관",
+    "cause": "행동 연계",
+    "arc": "성장 변주",
+    "replay": "일정 기간 후 재발생",
+    "era": "데뷔 후"
+  },
+  "AFTER/music": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "arc": "성장 변주",
+    "replay": "일정 기간 후 재발생"
+  },
+  "AFTER/prerec": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "replay": "일정 기간 후 재발생"
+  },
+  "AFTER/live": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "replay": "일정 기간 후 재발생"
+  },
+  "AFTER/radio": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "replay": "일정 기간 후 재발생"
+  },
+  "AFTER/return": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일정 기간 후 재발생"
+  },
+  "AFTER/revisit": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일정 기간 후 재발생"
+  },
+  "SHOOT/offer": {
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "SHOOT/done": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "SHOOT/next": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "SHOW/offer": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "성취 연계",
+    "arc": "성장 변주"
+  },
+  "SHOW/plan": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "SHOW/rescue": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "SHOW/night": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "SHOW/wrap": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T01/seed": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "WORK/T01/form": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T01/budget": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T01/block": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T01/release": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T01/meeting": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T02/seed": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "WORK/T02/form": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T02/budget": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T02/block": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T02/release": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T02/meeting": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T03/seed": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "WORK/T03/form": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T03/budget": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T03/block": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T03/release": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T03/meeting": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T20/seed": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "WORK/T20/form": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T20/budget": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T20/block": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T20/release": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "WORK/T20/meeting": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "SOLO/conflict": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "LIFE/sports": {
+    "career": "무관",
+    "expiry": "기념",
+    "cause": "자연 발생"
+  },
+  "LIFE/masked": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "replay": "일정 기간 후 재발생"
+  },
+  "EXIT/signals": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "연속",
+    "replay": "반복 가능"
+  },
+  "LIFE/exit": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일정 기간 후 재발생"
+  },
+  "EXIT/pass": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "EXIT/promise": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "EXIT/contract": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "선택 결과별 1회"
+  },
+  "LIFE/press": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "PRESS/again": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "DEBT/warn": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "상태 연계",
+    "replay": "반복 가능"
+  },
+  "DEBT/limit": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "BORED/practice": {
+    "era": "전 기간",
+    "career": "무관",
+    "arc": "분기"
+  },
+  "ALUMNI/solo": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "ALUMNI/solo/link": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "ALUMNI/actor": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "ALUMNI/actor/link": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "ALUMNI/retire": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "ALUMNI/retire/link": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "ALUMNI/rival": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "ALUMNI/rival/link": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일정 기간 후 재발생"
+  },
+  "ALUMNI/rival-debut": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "PRIZE/v_awards": {
+    "career": "무관",
+    "expiry": "기념"
+  },
+  "PRIZE/hanbit_festa": {
+    "career": "무관",
+    "expiry": "기념"
+  },
+  "MILE/rookie": {
+    "career": "신인 활동기",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "MILE/fans": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "기념",
+    "replay": "일회성"
+  },
+  "MILE/deposit": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "기념",
+    "arc": "분기",
+    "replay": "멤버별 1회"
+  },
+  "MONTH/grade": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "성취 연계",
+    "arc": "분기"
+  },
+  "COMPANY/tier": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "COMPANY/cut": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "상태 연계",
+    "replay": "반복 가능"
+  },
+  "COMPANY/invest": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "상태 연계",
+    "replay": "일회성"
+  },
+  "CAREER/promotion": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "성장 변주",
+    "replay": "반복 가능"
+  },
+  "CAREER/pay": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "DORM/upgrade": {
+    "career": "무관",
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "DORM/fan": {
+    "career": "무관",
+    "cause": "행동 연계",
+    "replay": "반복 가능"
+  },
+  "FAME/gate": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "성취 연계",
+    "arc": "성장 변주",
+    "replay": "활동 단계별 1회"
+  },
+  "PP/S20": {
+    "career": "무관",
+    "era": "데뷔 후"
+  },
+  "PP/S34": {
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "PP/S35": {
+    "career": "무관"
+  },
+  "PP/S53": {
+    "career": "무관"
+  },
+  "PP/T26": {
+    "career": "무관",
+    "era": "데뷔 후"
+  },
+  "PP/T32": {
+    "career": "무관",
+    "era": "데뷔 후"
+  },
+  "PP/D25": {
+    "career": "무관",
+    "era": "데뷔 후"
+  },
+  "PP/D43": {
+    "career": "무관"
+  },
+  "PP/D44": {
+    "career": "무관"
+  },
+  "PP/J34": {
+    "career": "무관"
+  },
+  "PP/J35": {
+    "career": "무관",
+    "era": "데뷔 후"
+  },
+  "PP/J39": {
+    "career": "무관",
+    "era": "데뷔 후"
+  },
+  "PP/F09": {
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "PP/F10": {
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "PP/F12": {
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-S02": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-S04": {
+    "career": "성장기",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-S05": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-S06": {
+    "career": "신인 활동기",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-S07": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-S08": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-S10": {
+    "cause": "성취 연계"
+  },
+  "SERIES/PP80-S13": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-S14": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-S15": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-S16": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-S17": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-S19": {
+    "career": "성장기",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-S20": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-T01": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-T02": {
+    "career": "데뷔 초",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-T03": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-T04": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-T12": {
+    "cause": "성취 연계"
+  },
+  "SERIES/PP80-T13": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-T14": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-T15": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-T16": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-T17": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-T18": {
+    "career": "도약기",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-T20": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-D01": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-D02": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-D03": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-D04": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-D06": {
+    "career": "데뷔 초",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-D10": {
+    "cause": "성취 연계"
+  },
+  "SERIES/PP80-D13": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-D14": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-D15": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-D16": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-D17": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-D18": {
+    "career": "성장기",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-D19": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-D20": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-J01": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-J02": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-J03": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-J04": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-J06": {
+    "career": "신인 활동기",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-J10": {
+    "career": "신인 활동기",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-J13": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-J14": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-J15": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-J16": {
+    "cause": "상태 연계"
+  },
+  "SERIES/PP80-J17": {
+    "cause": "자연 발생"
+  },
+  "SERIES/PP80-J18": {
+    "career": "성장기",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-J19": {
+    "career": "성장기",
+    "expiry": "상시"
+  },
+  "SERIES/PP80-J20": {
+    "cause": "자연 발생"
+  },
+  "SERIES/P2-05": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-06": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-07": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-08": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-09": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-10": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-11": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-12": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-13": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-14": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-15": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-16": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-41": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-42": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-43": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-44": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-49": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-50": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-51": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-52": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-61": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-62": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-63": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-64": {
+    "cause": "상태 연계"
+  },
+  "SERIES/P2-65": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-66": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-67": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-68": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-69": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-70": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-71": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-72": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-73": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-74": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-75": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-76": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-77": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-78": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-79": {
+    "cause": "성취 연계"
+  },
+  "SERIES/P2-80": {
+    "cause": "성취 연계"
+  },
+  "FREE/rain": {
+    "cause": "자연 발생"
+  },
+  "FREE/vote": {
+    "cause": "자연 발생"
+  },
+  "FREE/school": {
+    "cause": "자연 발생"
+  },
+  "FREE/birthday": {
+    "cause": "자연 발생"
+  },
+  "FREE/again": {
+    "cause": "자연 발생"
+  },
+  "FREE/call": {
+    "cause": "자연 발생"
+  },
+  "PULSE/clip": {
+    "replay": "일회성"
+  },
+  "PULSE/A": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "PULSE/L14": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "PULSE/L12": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "PULSE/E": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "PULSE/B": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "REPLY/T01/notice": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T01/team": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T01/protect": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T01/advert": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T01/acting": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T01/editing": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T01/lyrics": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T01/music": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T02/notice": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T02/team": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T02/protect": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T02/advert": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T02/acting": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T02/editing": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T02/lyrics": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T02/music": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T03/notice": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T03/team": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T03/protect": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T03/advert": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T03/acting": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T03/editing": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T03/lyrics": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T03/music": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T20/notice": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T20/team": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T20/protect": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T20/advert": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T20/acting": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T20/editing": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T20/lyrics": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPLY/T20/music": {
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/credit": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/credit": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/company": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/company": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/links": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/links": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/duet": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/duet": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/photo": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/photo": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/phone": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/phone": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/file": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/file": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/door": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/door": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/breath": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/breath": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/timer": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/timer": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/chairs": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/chairs": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/chorus": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/chorus": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "PROMISE/first": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "REPAIR/first": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "HISTORY/company": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/links": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/credit": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/duet": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/photo": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/phone": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/file": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/door": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/breath": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/timer": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/chairs": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/first": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "HISTORY/chorus": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "일회성"
+  },
+  "RECALL/T01/reply": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "RECALL/T01/promise": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "RECALL/T01/now": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "RECALL/T02/reply": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "RECALL/T02/promise": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "RECALL/T02/now": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "RECALL/T03/reply": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "RECALL/T03/promise": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "RECALL/T03/now": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "RECALL/T20/reply": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "RECALL/T20/promise": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "RECALL/T20/now": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "replay": "선택 결과별 1회"
+  },
+  "TASK/sched_coord": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/sched_rest": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/care_clinic": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/care_talk": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/prod_session": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/lesson_ext": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/care_leave": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/care_dinner": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/train_solo": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/train_joint": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/train_team4": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/train_open": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/train_drill": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정"
+  },
+  "TASK/song_rehearsal": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/train_variety": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/rel_meal": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/rel_mediate": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/field_escort": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/field_shoot": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/ext_meeting": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/ext_fee": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/pr_monitor": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/pr_statement": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/pr_fan": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/co_report": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/co_ceo": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/ad_small": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/fan_meeting": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/variety_solo": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/ad_big": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/concert_door": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/overseas_offer": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_prep_concept": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_prep_record": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_prep_dance": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_prep_shoot": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_card_song": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_card_part": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_card_rec_coach": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_card_dance_extra": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_card_looks": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_card_teaser": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_card_rehearsal": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_showcase_rehearsal": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_showcase": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_prerec": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_live": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_fansign": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/act_variety": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "TASK/practice_group": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/rest_dorm": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/rest_one": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "arc": "단편"
+  },
+  "TASK/rest_out": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "TASK/fan_host": {
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "POST/check": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "자연 발생"
+  },
+  "DRAFT/0": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/1": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/2": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/3": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/4": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/5": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/6": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/9": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/10": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/11": {
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/12": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/15": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/16": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/17": {
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/18": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/21": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/22": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/23": {
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/24": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/27": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/28": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/29": {
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/30": {
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/31": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/32": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/33": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/34": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/35": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/36": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/37": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/38": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/39": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/40": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/41": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/42": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/43": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "DRAFT/44": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/45": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/46": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "DRAFT/47": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "cause": "행동 연계"
+  },
+  "TROLL/0": {
+    "cause": "상태 연계"
+  },
+  "TROLL/1": {
+    "cause": "상태 연계"
+  },
+  "TROLL/2": {
+    "cause": "상태 연계"
+  },
+  "PULSE/official": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "replay": "반복 가능",
+    "cause": "행동 연계"
+  },
+  "OFFICIAL/concept": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "OFFICIAL/concept_photo": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "OFFICIAL/tracklist": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "OFFICIAL/teaser": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "OFFICIAL/mv": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "OFFICIAL/debut-song": {
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "OFFICIAL/show": {
+    "era": "데뷔 후",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "OFFICIAL/article": {
+    "replay": "일회성"
+  },
+  "OFFICIAL/ending": {
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "FANPOST/team": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "FANPOST/birthday": {
+    "career": "무관",
+    "replay": "멤버별 1회"
+  },
+  "FANPOST/fandom-name": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계",
+    "replay": "일회성"
+  },
+  "ALUMNI/solo/0": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "ALUMNI/solo/1": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "ALUMNI/solo/2": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "ALUMNI/actor/0": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "ALUMNI/actor/1": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "ALUMNI/actor/2": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "ALUMNI/retire/0": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "ALUMNI/retire/1": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "ALUMNI/rival/0": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "ALUMNI/rival/1": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "ALUMNI/rivalGroup/0": {
+    "career": "무관",
+    "replay": "일회성",
+    "cause": "기억 연계",
+    "era": "전 기간"
+  },
+  "ALUMNI/rivalGroup/1": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "ALUMNI/rivalRank/0": {
+    "career": "무관",
+    "replay": "일회성",
+    "era": "전 기간"
+  },
+  "WATCH/full/0": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "WATCH/full/1": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "WATCH/close/0": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "WATCH/close/1": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "replay": "일회성"
+  },
+  "WATCH/part/fan_core": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "WATCH/part/fan_edit": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "WATCH/grow/fan_core": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "WATCH/grow/fan_edit": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "WATCH/pair/fan_pair": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "일회성"
+  },
+  "FANLIFE/1": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "연속"
+  },
+  "FANLIFE/2": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/3": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "연속"
+  },
+  "FANLIFE/4": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/5": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/6": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/7": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/8": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "연속"
+  },
+  "FANLIFE/9": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/10": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/11": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/12": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/13": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/14": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/15": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/16": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계",
+    "arc": "연속"
+  },
+  "FANLIFE/17": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/18": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/19": {
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "FANLIFE/20": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "행동 연계"
+  },
+  "FANACC/fan_core": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "FANACC/fan_photo": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "FANACC/fan_skill": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "FANACC/fan_pair": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "FANACC/fan_all": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "FANACC/fan_edit": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "FANACC/fan_critic": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "FANACC/fan_light": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기",
+    "replay": "반복 가능"
+  },
+  "TREND/birthday": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "기념"
+  },
+  "BUZZ/1": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "기념"
+  },
+  "BUZZ/2": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "기념"
+  },
+  "TREND/official_good": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/3": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/official_tired": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/4": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/5": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/official_honest": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/6": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/great": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/7": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/8": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/35": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/stage": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/10": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/variety": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/11": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/botch": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/9": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/rest": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/12": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/combi": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/13": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/crack": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/14": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/overwork": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/23": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/settle": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/24": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/draft_ok": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/15": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/draft_risky": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/16": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/draft_fix": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/censor": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/17": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/troll": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/18": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/notice": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/19": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/legal": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/20": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/found": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정"
+  },
+  "BUZZ/21": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/rumor": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/22": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/rival_debut": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/25": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/rival": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/26": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/27": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/28": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/34": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/exit_face": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/36": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/37": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/exit_leave": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/38": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/39": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/40": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/exit_stay": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/41": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/press_resurface": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/42": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/43": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/press_reveal": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/44": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/45": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/press_wait_grow": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/46": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/press_wait_calm": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "BUZZ/47": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "TREND/sports_medal": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/48": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/49": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "TREND/sports_last": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/50": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "TREND/sports_hurt": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/51": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "TREND/masked_leak": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/52": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "TREND/masked_reveal": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/53": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/54": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/55": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "TREND/award_win": {
+    "career": "무관"
+  },
+  "BUZZ/56": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "TREND/award_none": {
+    "career": "무관"
+  },
+  "BUZZ/57": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/ending-duo": {
+    "career": "무관"
+  },
+  "BUZZ/ending-first": {
+    "career": "무관"
+  },
+  "BUZZ/ending-single": {
+    "career": "무관"
+  },
+  "BUZZ/29": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/30": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/31": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/32": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/33": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/58": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/59": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/60": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/61": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/62": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/63": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/64": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/65": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/66": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/67": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/68": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/69": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/70": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/71": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/72": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/73": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/74": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/75": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/76": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/77": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/78": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/79": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/80": {
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/81": {
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/82": {
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/83": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/84": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/85": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/86": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/87": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/88": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/89": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/90": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/91": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/92": {
+    "era": "데뷔 후",
+    "career": "무관"
+  },
+  "BUZZ/93": {
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/94": {
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/95": {
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/96": {
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "BUZZ/97": {
+    "career": "무관",
+    "cause": "자연 발생"
+  },
+  "SCOOP/compare_post": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "SCOOP/live_slip": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "SCOOP/opinion_drop": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "SCOOP/rumor_article": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "SCOOP/good_review": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "SCOOP/act_sasaeng_cam": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "NEWS/rival_debut": {
+    "expiry": "한정",
+    "replay": "반복 가능"
+  },
+  "NEWS/legal": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "NEWS/censor": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능"
+  },
+  "NEWS/lineup": {
+    "cause": "행동 연계"
+  },
+  "OFFER/field_escort": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "OFFER/field_shoot": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "OFFER/ext_meeting": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "OFFER/ext_fee": {
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "OFFER/pr_fan": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "replay": "반복 가능"
+  },
+  "OFFER/ad_small": {
+    "career": "무관",
+    "cause": "상태 연계",
+    "replay": "반복 가능"
+  },
+  "OFFER/fan_meeting": {
+    "career": "무관",
+    "cause": "상태 연계",
+    "replay": "반복 가능"
+  },
+  "OFFER/variety_solo": {
+    "career": "무관",
+    "cause": "상태 연계",
+    "replay": "반복 가능"
+  },
+  "OFFER/ad_big": {
+    "career": "무관",
+    "cause": "상태 연계",
+    "replay": "반복 가능"
+  },
+  "OFFER/concert_door": {
+    "career": "무관",
+    "cause": "상태 연계",
+    "replay": "반복 가능"
+  },
+  "OFFER/overseas_offer": {
+    "career": "무관",
+    "cause": "상태 연계",
+    "replay": "반복 가능"
+  },
+  "POST/offer": {
+    "era": "전 기간",
+    "career": "무관",
+    "replay": "반복 가능",
+    "expiry": "한정"
+  },
+  "ACT/practice": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/lesson": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "arc": "단편"
+  },
+  "ACT/specialty": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/mock": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "arc": "단편"
+  },
+  "ACT/joint": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/choreo": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/live": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/rehearsal": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정"
+  },
+  "ACT/duo": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "arc": "단편"
+  },
+  "ACT/duovideo": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/letter": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/camera": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/photo": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/studio": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/fanlive": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/escort": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/adshoot": {
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/talk": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/clinic": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "arc": "단편"
+  },
+  "ACT/meal": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/leave": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "arc": "단편"
+  },
+  "ACT/mediate": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/dorm": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/free": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시"
+  },
+  "ACT/dinner": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "arc": "단편"
+  },
+  "ACT/trip": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "상시",
+    "arc": "단편"
+  },
+  "ASK/ceo/practice": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "ASK/ceo/variety": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "ASK/ceo/rest": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "ASK/member/practice": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "ASK/member/vocal": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "ASK/member/dance": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "ASK/member/variety": {
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "ASK/member/rest": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "ASK/member/talk": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "ASK/member/meal": {
+    "era": "전 기간",
+    "career": "무관",
+    "expiry": "한정",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "GROW/weak": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "상태 연계",
+    "replay": "반복 가능"
+  },
+  "GROW/near": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "상태 연계",
+    "replay": "반복 가능"
+  },
+  "GROW/gap": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "상태 연계",
+    "replay": "반복 가능"
+  },
+  "GROW/pair": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "관계 연계",
+    "replay": "반복 가능"
+  },
+  "WEEK/group-video": {
+    "era": "전 기간",
+    "career": "무관",
+    "arc": "분기"
+  },
+  "WEEK/shoot": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "WEEK/camera": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/variety": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/field": {
+    "era": "전 기간",
+    "career": "무관",
+    "arc": "분기"
+  },
+  "WEEK/escort": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "WEEK/meeting": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "WEEK/solo-show": {
+    "career": "무관"
+  },
+  "WEEK/rest": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/listen": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/meal": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/mediate": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "관계 연계",
+    "arc": "분기"
+  },
+  "WEEK/vocal": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/dance": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/rap": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/joint": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/monitor": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "행동 연계",
+    "arc": "분기"
+  },
+  "WEEK/fan-talk": {
+    "era": "전 기간",
+    "career": "무관"
+  },
+  "WEEK/fan-stage": {
+    "career": "무관"
+  },
+  "WEEK/speech": {
+    "era": "전 기간",
+    "career": "무관",
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/song": {
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/concept": {
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/practice": {
+    "cause": "자연 발생",
+    "arc": "분기"
+  },
+  "WEEK/big-ad": {
+    "career": "무관"
+  },
+  "WEEK/overseas": {
+    "career": "무관"
+  },
+  "WEEK/fee": {
+    "career": "무관"
+  },
+  "WEEK/ad": {
+    "career": "무관"
+  },
+  "CHAT/templates/mt_selfdoubt": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/templates/mo_eval_ready": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/group/g_name_ideas": {
+    "replay": "일정 기간 후 재발생"
+  },
+  "CHAT/arcs/arc_body": {
+    "arc": "연속",
+    "cause": "상태 연계"
+  },
+  "CHAT/arcs/arc_quit": {
+    "arc": "연속",
+    "cause": "실패 연계"
+  },
+  "CHAT/arcs/arc_friend": {
+    "arc": "연속",
+    "cause": "관계 연계"
+  },
+  "CHAT/arcs/arc_money": {
+    "arc": "연속",
+    "cause": "행동 연계"
+  },
+  "CHAT/arcs/arc_misread": {
+    "arc": "연속",
+    "cause": "관계 연계"
+  },
+  "DRAFT/7": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정"
+  },
+  "DRAFT/8": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정"
+  },
+  "DRAFT/13": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정"
+  },
+  "DRAFT/14": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정"
+  },
+  "DRAFT/19": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정"
+  },
+  "DRAFT/20": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정"
+  },
+  "DRAFT/25": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정"
+  },
+  "DRAFT/26": {
+    "era": "데뷔 전",
+    "career": "연습생",
+    "expiry": "한정"
+  },
+  "WEEK/rehearsal": {
+    "cause": "행동 연계",
+    "arc": "분기"
+  }
+}

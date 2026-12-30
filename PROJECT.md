@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-- 2026-12-30 · Codex · `codex/weekend-content-brief` · [주말 자유 일정과 자율 사건 지시서](08-spec/systems/weekend-autonomy.md) · [#517](https://github.com/360-degree-parallax/debut/pull/517) · [108주 발주서](08-spec/systems/content-108/README.md)와 기존 원고 791건의 연결·개작 작업표 추가. 이벤트 목록과 발주 CSV에 제작 분류 6종 추가. 원고·조건 기반 자동 분류와 GitHub 보정 저장 연결. 게임 원고·진행 규칙 유지. M1~5 판정과 산출물 합계 유지. 다음 검수는 25주 이후 새 접점과 주말 사건의 실제 노출.
+- 2026-12-30 · Codex · `codex/weekend-content-brief` · [주말 자유 일정과 자율 사건 지시서](08-spec/systems/weekend-autonomy.md) · [#517](https://github.com/360-degree-parallax/debut/pull/517) · [108주 발주서](08-spec/systems/content-108/README.md)와 기존 원고 791건의 연결·개작 작업표 추가. 이벤트 목록과 발주 CSV에 제작 분류 6종 추가. 원고·조건 기반 자동 분류와 GitHub 보정 저장 연결. [분류 검토표](08-spec/systems/content-108/classification-review.csv) 1,737건 중 1,191건 변경. 게임 원고·진행 규칙 유지. M1~5 판정과 산출물 합계 유지. 다음 검수는 25주 이후 새 접점과 주말 사건의 실제 노출.
 
 - 2026-12-30 · Claude · `claude/great-hypatia-p0h1jn` · #516 · 병합될 때 적용. 멤버 이탈 신호를 평일 아침 위쪽 한 줄로 미리 알리고 「요즘 ○○」에서 챙기기로 잇는다([DEC-458](06-decisions/decision-log.md) · [시안과 정한 것](07-ideation/exit-early/README.md) · 기획 #457). 규칙 `game/src/core/exit-watch.ts`, 화면 `game/src/ui/ExitWatch.tsx`, 글 `game/data/exit-watch-ui.json`. 이벤트 자료와 이탈 규칙은 바꾸지 않음. 산출물 합계 유지. 남은 일: 실제 폰 확인.
 - 2026-12-29 · Claude · `claude/great-hypatia-p0h1jn` · 병합될 때 적용. 시험 플레이 제보 2건 수정: 2주차에 목표를 둘 고르면 둘째 이야기가 중간부터 뜨고 끝나지 않던 것, 이야기 장면 · 전화 뒤에서 게임 시계가 가던 것. 화면 시험 `story-stuck`을 더함. 원고 · 이벤트 자료 · 저장 형식 · 합계 유지. 이벤트맵에서 조정할 새 데이터 없음.

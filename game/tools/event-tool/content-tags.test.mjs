@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {AXES,classify,stageOf} from './app/content-tags.mjs';
+import {AXES,classify,stageOf,validTags} from './app/content-tags.mjs';
 
 test('기존 여섯 축과 미분류',()=>{
   assert.deepEqual(AXES.map(a=>a.values.length-1),[4,6,4,8,5,7]);
@@ -69,4 +69,12 @@ test('공개 활동의 여러 후보보다 확정된 첫 주 기한을 우선한
   const v={id:'FOLLOW/public_fail',cond:{t:'팬 소통 방송 · 쇼케이스 결과가 실패'},beats:[{lines:[['','오늘은 쉬자.']]}]};
   assert.deepEqual(classify({...v,day:[0,6]}).era,['데뷔 전']);
   assert.deepEqual(classify(v).era,['전 기간']);
+});
+
+test('이벤트맵 공유 보정의 ID와 분류값이 저장 형식에 맞는다',()=>{
+  const rows=JSON.parse(readFileSync(new URL('./content-overrides.json',import.meta.url),'utf8'));
+  for(const [id,row] of Object.entries(rows)){
+    assert.match(id,/^[\p{L}\d][\p{L}\d+./:_|#-]*$/u);
+    assert.ok(validTags(row),id);
+  }
 });
