@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { mkdirSync, existsSync, readdirSync, mkdtempSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir, availableParallelism } from 'node:os';
@@ -12,8 +13,8 @@ const seeds = [101,303,404,505,606,707,809,907,1009,1103,1201,1301];
 const styles = ['first','last','rand','lazy',...members];
 
 async function simulate({dir,index,count,part}) {
-  const M = await import(dir+'/game.mjs');
-  const {newGame,play} = await import(dir+'/pilot.mjs');
+  const M = await import(pathToFileURL(dir+'/game.mjs').href);
+  const {newGame,play} = await import(pathToFileURL(dir+'/pilot.mjs').href);
   for (let i=index; i<96; i+=count) {
     if (part && Math.floor(i/12)+1 !== part) continue;
     const style = styles[i%8], target = members.includes(style);

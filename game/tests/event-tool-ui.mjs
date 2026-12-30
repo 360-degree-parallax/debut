@@ -284,7 +284,8 @@ try {
     assert.ok((await titles()).includes('기간 이야기') && !(await titles()).includes('조건 붙은 메인')); assert.ok(!(await listed('조건 붙은 메인')));
     assert.equal(await p.locator('.items button .tag:not(.br-period):not(.k-지표)').count(), 0);
     await shot('lane-filter');
-    await only.selectOption({ label: '조건' }); assert.ok((await titles()).includes('언젠가 이야기') && !(await titles()).includes('기간 이야기')); assert.ok(!(await listed('기간 이야기')));
+    // 조건 장면이 첫 화면보다 많을 때에도 검색으로 포함과 제외를 모두 확인한다.
+    await only.selectOption({ label: '조건' }); assert.ok(await listed('언젠가 이야기')); assert.ok(!(await titles()).includes('기간 이야기')); assert.ok(!(await listed('기간 이야기')));
     await only.selectOption({ label: '메인' }); assert.ok((await titles()).includes('조건 붙은 메인') && !(await titles()).includes('언젠가 이야기')); assert.ok(!(await listed('언젠가 이야기')));
 
     // 본편 맵: 기간은 걸치는 주마다, 기한 없는 조건은 한 곳에. 시간표에는 메인만
