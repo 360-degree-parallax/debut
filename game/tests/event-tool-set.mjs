@@ -59,8 +59,9 @@ try {
   await card.locator('select').selectOption('3'); assert.equal(await p.locator('.ladder [data-stage="3"] .relev', { hasText: '이어폰 한쪽' }).count(), 1); await shot('manager');
   const [[id, made]] = Object.entries((await mine()).events); assert.deepEqual([made.bond, made.who, made.cmds[0]], [{ who: 'T04', stage: 3 }, ['T04'], { c: 'say', who: 'T04', text: '이거 들어 보실래요?' }]);
   // 아무것도 안 쓰고 닫으면 만들지 않는다
+  const zero = p.locator('.ladder [data-stage="0"] .relev'), had = await zero.count();
   await by('탁이현 0단계 이벤트 만들기').click(); await by('다 썼어요').click();
-  assert.equal(await p.locator('.ladder [data-stage="0"] .relev').count(), 0);
+  assert.equal(await zero.count(), had);
   // 있던 관계 이벤트의 단계, 성격, 두 단계의 앞뒤가 바뀌는 점수
   await show({ dbItem: 'T01' }); await p.getByLabel('그거 올리시게요? 열리는 단계', { exact: true }).selectOption('2');
   // 성격이 「초안」이면 화면에 없고, 정해지면 나온다
