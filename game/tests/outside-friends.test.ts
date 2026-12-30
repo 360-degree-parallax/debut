@@ -2,94 +2,23 @@
 import { describe, expect, it } from 'vitest';
 import days from '../data/event-days.json';
 import json from '../data/outside.json';
-import { act, R } from '../src/game';
-import { byRank, deliverEvents, dueScenes, eventReplies, eventView, ready } from '../src/core/event-run';
-import type { GameState } from '../src/core/model';
-import { hasLink, mark, OUTSIDE, outsideStage, paceOk } from '../src/core/outside';
+import { R } from '../src/game';
+import { byRank } from '../src/core/event-run';
+import { mark, OUTSIDE, paceOk } from '../src/core/outside';
 import { deserialize, serialize } from '../src/core/save';
 import { DB, read, write } from '../src/core/stat';
-import { debuted } from '../src/dev/saves';
 import { guestHalf } from '../src/ui/guest-art';
-import { linkContact } from '../src/ui/link-contacts';
 import { hasArt } from '../src/art';
+import { at, live, lover, person } from './outside-live';
 
-const base = debuted();
-const at = (week: number): GameState => { const s = structuredClone(base); s.day = s.company.debutDay! + (week - 13) * 7; s.phase = 'night'; s.minute = 23 * 60; s.inbox = []; return s; };
-const FAM = { T05: 'kw', T10: 'ed', T12: 'se' } as const;
-type Who = keyof typeof FAM;
-interface Step { ev: string; ans: string; day: number; who: string }
-const isScene = (id: string) => id.startsWith('e.') && DB.events[id]?.kind === '장면';
-/** 하루씩 넘기며 whos의 일만 겪는다. 답은 이벤트 이름(kw1)이나 뒷부분(6)으로 정하고, 없으면 첫 답 */
-function live(s: GameState, answers: Record<string, string>, weeks: number, whos: Who[]): Step[] {
-  const seen: Step[] = [], mine = (id: string) => whos.some((w) => DB.events[id]?.bond?.who === w);
-  const want = (ev: string) => answers[ev.slice(2)] ?? answers[ev.replace(/^e\.[a-z]+/, '')];
-  for (const end = s.day + weeks * 7; s.day < end; s.day++) {
-    s.phase = 'night'; s.minute = 23 * 60; deliverEvents(s, R);
-    for (const t of s.chat?.threads ?? []) for (let i = 0; i < 5 && t.tpl.startsWith('ev:e.') && t.status === 'wait'; i++) {
-      const ev = s.story!.runs[t.tpl.slice(3)]!.ev, opts = eventReplies(s, t), o = opts.find((x) => x.id === want(ev)) ?? opts[0]!;
-      if (mine(ev)) seen.push({ ev, ans: o.id, day: s.day, who: DB.events[ev]!.bond!.who });
-      act.chat.reply(s, t.id, o.id);
-    }
-    for (let id: string | undefined, n = 0; n < 9 && (id = [...new Set([...dueScenes(s), ...Object.keys(days.scenes)])].find((x) => isScene(x) && mine(x) && ready(s, x))); n++) {
-      act.tut.start(s, id);
-      for (let i = 0; i < 9; i++) {
-        const v = eventView(s, R, id); if (!v?.choice || v.choice.picked) break;
-        const ev = s.story!.runs[id]!.ev, o = v.choice.options.find((x) => x.id === want(ev)) ?? v.choice.options[0]!;
-        seen.push({ ev, ans: o.id, day: s.day, who: DB.events[ev]!.bond!.who }); act.tut.choose(s, id, o.id);
-      }
-      act.tut.done(s, id);
-    }
-  }
-  return seen;
-}
-const keys = (x: Step[]) => x.map((k) => k.ev.replace(/^e\.[a-z]+/, '') + '=' + k.ans);
-const from = (who: Who) => (who === 'T12' ? 64 : 22);
-const lover = (s: GameState) => read(s, 'team', 'v.lover');
-const run = (who: Who, answers: Record<string, string>, weeks = 24) => { const s = at(from(who)), seen = live(s, answers, weeks, [who]); return { s, seen, k: keys(seen) }; };
-/** 오세빈은 갈림길의 첫 장면(e.sb1)에서 만나고, 두 사람은 1번에서 만난다 */
-const MET: Record<Who, [string, string, string, string, string]> = { T05: ['kw1', 'kw2', 'own', 'mine', 'kwc'], T10: ['ed1', 'ed2', 'free', 'num', 'edc'], T12: ['sb1', 'se1', 'rest', 'more', 'sec'] };
-
-for (const who of Object.keys(FAM) as Who[]) describe(NAME(who), () => {
-  const [first, again, good, bad, card] = MET[who], n = Number(who.slice(1));
-  it('맡겨 두면 까닭을 듣고, 마음을 확인하고, 약속을 지킨다', () => {
-    const { s, k } = run(who, { 6: 'same', 7: 'go' });
-    expect(k.some((x) => x.startsWith('3a='))).toBe(true); expect(k.some((x) => x.startsWith('3b='))).toBe(false);
-    expect(k).toContain('6=same'); expect(k.at(-1)).toBe('7=go'); expect(lover(s)).toBe(n); expect(hasLink(s, who)).toBe(true); expect(outsideStage(s, who)).toBe(2);
-    expect(deserialize(serialize(s)).outside).toEqual(s.outside);
-  });
-  it('대신 정했으면 수습한 뒤에야 연락이 온다', () => {
-    const { k } = run(who, { [again]: bad, '3b': 'later', '3c': 'mend', 6: 'friend' });
-    const i = (x: string) => k.findIndex((y) => y.startsWith(x)); expect(i('3b=later')).toBeGreaterThan(-1); expect(i('3c=mend')).toBeGreaterThan(i('3b')); expect(i('4=')).toBeGreaterThan(i('3c')); expect(k.some((x) => x.startsWith('8='))).toBe(true);
-  });
-  it('수습을 끝내 미루면 사적인 연락도 초대도 없다', () => {
-    const { k, s } = run(who, { [again]: bad, '3b': 'later', '3c': 'leave' }, 30); expect(k.at(-1)).toBe('3c=leave'); expect(lover(s)).toBe(0);
-  });
-  it('거리를 두겠다고 답하면 거기서 멈춘다', () => { expect(run(who, { 4: 'far' }, 30).k.at(-1)).toBe('4=far'); });
-  it('연락처는 받아들인 때만 생기고, 한 번 거절해도 다시 만난 뒤 한 번 더 묻는다', () => {
-    const no = run(who, { [first]: 'no', sb1: 'leave', [card]: 'no', [again]: good }), yes = run(who, { [first]: 'no', sb1: 'leave', [card]: 'card', [again]: good });
-    expect(hasLink(no.s, who)).toBe(false); expect(no.k.some((x) => x.startsWith('4='))).toBe(false); expect(hasLink(yes.s, who)).toBe(true); expect(yes.k.some((x) => x.startsWith('4='))).toBe(true);
-  });
-  it('친구로 답하면 다시 고백하지 않는다. 내가 먼저 물으면 상대도 다시 대답한다', () => {
-    const friend = run(who, { 6: 'friend' }, 34); expect(friend.k.filter((x) => /^6b?=/.test(x))).toEqual(['6=friend']); expect(lover(friend.s)).toBe(0);
-    const turn = run(who, { 6: 'friend', 8: 'ask' }, 34); expect(turn.k.slice(-2)).toEqual(['8=ask', '7=go']); expect(lover(turn.s)).toBe(n);
-  });
-  it('나중에라고 답하면 정한 날이 지나야 다시 만난다', () => {
-    const { seen } = run(who, { 6: 'later' }, 30), a = seen.find((x) => x.ans === 'later')!, b = seen.find((x) => x.ev.endsWith('6b'))!; expect(b.day - a.day).toBeGreaterThanOrEqual(json.pace.again);
-  });
-  it('약속을 놓치면 다시 잡고, 그만두면 친구로 돌아가는 것도 서로 묻는다', () => {
-    expect(run(who, { 6: 'same', 7: 'miss' }, 30).k.at(-1)).toBe('7b=go');
-    const { k, s } = run(who, { 6: 'same', 7: 'miss', '7b': 'end', 10: 'again' }, 34); expect(k.at(-1)).toBe('10=again'); expect(lover(s)).toBe(0);
-  });
-  it('이번 장면의 그림과 LINK 얼굴이 있다', () => { for (const p of [guestHalf(who)!, linkContact(who)!]) expect(hasArt(p), p).toBe(true); });
-});
-function NAME(who: Who) { return { T05: '지강우', T10: '채이든', T12: '오세빈' }[who]; }
+for (const who of ['T05', 'T10', 'T12'] as const) person(who);
 
 describe('여러 사람', () => {
   it('하루에 한 명, 같은 사람은 정한 날이 지나야 다시 나온다', () => {
     const s = at(22), seen = live(s, { 6: 'friend' }, 60, ['T05', 'T10', 'T12']), by = new Map<number, Set<string>>();
     for (const x of seen) by.set(x.day, (by.get(x.day) ?? new Set()).add(x.who));
     expect(Math.max(...[...by.values()].map((x) => x.size))).toBe(json.pace.perDay);
-    for (const who of Object.keys(FAM)) { const d = [...new Set(seen.filter((x) => x.who === who).map((x) => x.day))]; expect(d.length).toBeGreaterThan(5); for (let i = 1; i < d.length; i++) expect(d[i]! - d[i - 1]!).toBeGreaterThanOrEqual(json.pace.same); }
+    for (const who of ['T05', 'T10', 'T12']) { const d = [...new Set(seen.filter((x) => x.who === who).map((x) => x.day))]; expect(d.length).toBeGreaterThan(5); for (let i = 1; i < d.length; i++) expect(d[i]! - d[i - 1]!).toBeGreaterThanOrEqual(json.pace.same); }
   });
   it('같은 밤에 겹치면 이어지는 만남이 첫 만남보다 먼저다', () => {
     const ids = Object.keys(days.scenes).filter((x) => /^e\.(kw|ed|se)/.test(x)).sort(byRank), i = (x: string) => ids.indexOf('e.' + x);
