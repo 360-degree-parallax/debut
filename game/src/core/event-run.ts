@@ -50,7 +50,8 @@ export const isPeriod = (p: Place): boolean => p.day !== undefined && (p.until ?
 function rank(id: string): [number, number, number] {
   const p = placeOf(id);
   if (!p) return [-1, 0, 0];
-  const order = p.order ?? (Object.keys(table).indexOf(baseId(id)) + 1) * 10;
+  // 실제 출연일·마감에 묶인 장면은 기한 없는 후보보다 먼저. 편집기의 지정 순서는 유지한다.
+  const order = p.order ?? (id.startsWith('e.cFour') ? 0 : (Object.keys(table).indexOf(baseId(id)) + 1) * 10);
   return p.day === undefined ? [2, 0, order] : isPeriod(p) ? [1, p.until!, order] : [0, 0, order];
 }
 export const byRank = (a: string, b: string): number => {
@@ -161,6 +162,11 @@ function finish(s: GameState, R: Rules, id: string): void {
   const g = storyOf(s), run = g.runs[id]!;
   delete g.runs[id];
   if (g.held?.includes(id)) g.held = g.held.filter((x) => x !== id);
+  const ad=s.four?.ad;
+  if(run.ev==='e.cFourAda1' && ad?.status==='solo' && ad.signed==null && s.day<ad.shoot){
+    ad.signed=s.day;
+    s.log.push({day:s.day,minute:s.minute,eventId:run.ev,text:'과거 영상 유지와 답변 범위 서면 확인 · 안준희 동의로 단독 광고 계약 체결'});
+  }
   note(s, R, run.ev);
   if (run.next && !g.due.includes(run.next)) g.due.push(run.next);
 }

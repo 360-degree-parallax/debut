@@ -1,6 +1,7 @@
 import type { GameState } from './model';
 import type { Rules } from './config';
 import { skillLevel } from './manager';
+import { anniversary } from './group-level';
 import { hashStr } from './rng';
 
 export const prefix = 'e.cFour';
@@ -10,7 +11,7 @@ type Meal = {
 };
 export type Ad = {
   month:number; extra:boolean; shoot:number; fee:number; partnerFee:number;
-  status:'pending'|'solo'|'duo'|'lost'|'declined'; response?:number;
+  signed?:number; status:'pending'|'solo'|'duo'|'lost'|'declined'; response?:number;
 };
 export interface FourStories {
   shows?: number[];
@@ -51,7 +52,10 @@ export function fourReady(s:GameState,R:Rules,id:string) {
   const k=id.slice(prefix.length), d=s.four, ad=d?.ad, meal=d?.meal;
   const read=s.story?.seen ?? {};
   const choice=(scene:string,c:string)=>read[prefix+scene+'#main='+c];
-  if(k==='Album') return s.day>=debut+R.activity.award.yearDays-1 && s.day<debut+R.activity.award.yearDays+6;
+  if(k==='Album') {
+    const date=anniversary(s,R)!;
+    return s.day>=date-1 && s.day<=date;
+  }
   if(k.startsWith('Dance')) {
     const show=d?.shows?.at(-1);
     if(show!==s.day) return false;
@@ -72,7 +76,7 @@ export function fourReady(s:GameState,R:Rules,id:string) {
   if(!ad || !k.startsWith('Ad')) return false;
   switch(k){
     case 'Ad': return ad.status==='pending' && s.day<ad.shoot;
-    case 'Ada1': return ad.status==='solo' && s.day>ad.response!;
+    case 'Ada1': return ad.status==='solo' && s.day>ad.response! && s.day<ad.shoot;
     case 'Adb1': return ad.status==='duo' && s.day>=ad.shoot-1;
     case 'Adb2': return ad.status==='lost' && !!s.studio?.receipts.some(x=>x.task==='field_shoot' && x.day===s.day && x.day>ad.response!);
     case 'Adc1': return ad.status==='declined' && s.day>=ad.response!+2;

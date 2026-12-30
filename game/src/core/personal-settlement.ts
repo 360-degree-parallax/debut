@@ -152,7 +152,7 @@ export function projectsFor(st:GameState, month:number) {
     const ad=st.four?.ad;
     if(!ad || offer.id!=='advert' || ad.month!==month-1 || extra!==ad.extra || member!=='T20') return [project];
     if(ad.status==='lost'||ad.status==='declined') return [];
-    if(ad.status==='solo') return [{...project,fee:Math.round(ad.fee/2)}];
+    if(ad.status==='solo') return ad.signed==null && st.day>=ad.shoot ? [] : [{...project,fee:Math.round(ad.fee/2)}];
     if(ad.status==='duo') return [project,{...project,member:'T01',fee:ad.partnerFee,cost:0}];
     return [project];
   });
