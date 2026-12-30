@@ -199,7 +199,7 @@ try {
     await p.locator('.df-go').click();
     await compare('home');
     await start('weekend');
-    // DEC-467: 토요일에 갈 곳을 고르면 DEC-273의 그 일이 VN 창으로 열림
+    // DEC-488: 토요일에 갈 곳을 고르면 DEC-273의 그 일이 VN 창으로 열림
     await p.locator('.trip-board').waitFor();
     await check('weekend-activity');
     await p.locator('[data-free-go]').click();

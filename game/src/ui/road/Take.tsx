@@ -1,3 +1,4 @@
+import { background } from '../backgrounds';
 // DEC-219 ② 녹음 · DEC-276 새 모양(시안 road-px-2 2b): 왼쪽에 부른 사람, 오른쪽에 기울인 두 장. 고르면 노래 줄이 끝까지 채워지고 정리가 그 자리에 보임.
 import { useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
@@ -21,7 +22,7 @@ export function TakeScreen({ s, v, run }: { s: GameState; v: SongView; run: Run 
   const can = !!v.take?.canRetake;
   const line = [...K.lines].reverse().find((l) => l.who === 'producer')?.text;
   return (
-    <Stage room label={done ? S.head : K.head} kind={'road-take' + (done ? ' song-card' : '')} attrs={{ 'data-step': done ? 'summary' : 'take' }} bg={`linear-gradient(90deg, #120c2440, #1d1140c0 55%, #1d1140f0), ${art(ROAD.art.takeBg)} center / cover`}>
+    <Stage room label={done ? S.head : K.head} kind={'road-take' + (done ? ' song-card' : '')} attrs={{ 'data-step': done ? 'summary' : 'take' }} bg={`linear-gradient(90deg, #120c2440, #1d1140c0 55%, #1d1140f0), ${art(background('BG09-01'))} center / cover`}>
       {singer && <div class="rd-singer" style={{ '--c': color(singer.id) } as never} role="img" aria-label={singer.name}><i class="rd-cone" aria-hidden="true" /><Half id={singer.id} z={1.04} y={36} /></div>}
       <div class="rd-side">
         <h2 class="rd-h2">{done ? ROAD.take.full : render(ROAD.take.sang, { 이름: singer?.name ?? s.group.name })}</h2>

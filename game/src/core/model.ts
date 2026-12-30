@@ -423,6 +423,7 @@ export interface GameState {
   /** DEC-210 짝별 호흡(공개 값, 키 = pairKey). 숨김 콤비와 다른 값 */
   duoSync?: Record<string, import("./duo-practice").DuoSync>;
   /** 공백기 멤버 프로듀싱(PR #238): 씨앗 · 작업 · 발매한 멤버 곡. 선택 칸 — 없으면 아직 없음 */
+  six?: import('./six-stories').SixStories;
   memberWorks?: import('./member-work').MemberWorkState;
   hand?: HandState | null;
   /** DEC-235 들어준 급한 일: 일정 칸에 넣지 않고 day의 일정 전에 30분. done = 처리함(그날 화면의 한 줄용). 선택 칸 */

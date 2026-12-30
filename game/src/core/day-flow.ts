@@ -28,7 +28,7 @@ export interface DayFlow{
   cuts:{day:number;title:string;skill:number;popularity:number}[];
   /** 알림으로 이미 내려온 연락 id */
   shown:string[];
-  /** 저녁 칸을 지나 밤으로 넘어감(DEC-468). 선택 칸 */
+  /** 저녁 칸을 지나 밤으로 넘어감(DEC-486). 선택 칸 */
   eve?:boolean;
 }
 
