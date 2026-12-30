@@ -22,7 +22,7 @@ import { resumeWriter } from './writer.mjs';
 import { roadView } from './roadmap.mjs';
 import { pickDay } from './move.mjs';
 import { findings } from './check-page.mjs';
-import { issues, logOf, stepOf } from './dash-issues.mjs';
+import { issues, jobOf, logOf, stageOf, stepOf } from './dash-issues.mjs';
 import { unitsOf } from './units.mjs';
 import { reviews } from './review.mjs';
 import { scope } from './scope.mjs';
@@ -49,7 +49,7 @@ resumeWriter(); // 새로 고치기 전에 쓰던 집필 화면
 addEventListener('pagehide', saveUi);
 addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveUi());
 document.fonts?.ready.then(() => { if (ui.page === '이벤트' && ui.view === 'map' && !ui.sel) { render(); if (ui.map === '전체' && !kept) home(); } });
-window.TOOL = { ui, DATA, outlook: (id, at) => outlook(EV.get(id), at), entries, moveEvents, go, toMap, show, setView, openEvent, openItem, openSource, setSource, fit, EV, lockText, sendLink, problems, findings, issues, logOf, stepOf, reviews, scope, units: (id) => unitsOf(entries().find((x) => x.v.id === id)), undo, redo, saveUi, get mine() { return mine; }, get DB() { return DB; }, get nodes() { return nodes; } }; // 화면 시험용
+window.TOOL = { ui, DATA, outlook: (id, at) => outlook(EV.get(id), at), entries, jobOf, moveEvents, go, toMap, show, setView, openEvent, openItem, openSource, setSource, fit, EV, lockText, sendLink, problems, findings, issues, logOf, stageOf, stepOf, reviews, scope, units: (id) => unitsOf(entries().find((x) => x.v.id === id)), undo, redo, saveUi, get mine() { return mine; }, get DB() { return DB; }, get nodes() { return nodes; } }; // 화면 시험용
 (window.requestIdleCallback ?? ((f) => setTimeout(f, 1500)))(() => src()); // 원본 자료는 한가할 때 미리 읽어 둔다. 처음 여는 이벤트가 기다리지 않게
 checkSent(); // 올려 둔 것이 있으면 그 뒤 상태를 다시 본다
 import { openSource } from './db-source.mjs';

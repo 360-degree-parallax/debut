@@ -56,8 +56,13 @@ try {
   await p.waitForFunction(() => location.hash === '#v=dash');
   // 처음 보는 사람: 견줄 기준이 없다고 적고, 네 묶음이 나온다
   assert.match(await text(sec('마지막 확인 이후')), /비교 기준 없음/);
-  const today = await p.evaluate(() => { const l = TOOL.issues(); return { hot: l.filter((x) => x.g < 'P2').length, judge: l.filter((x) => x.judge && x.g > 'P1').length }; });
-  for (const [name, want] of [['즉시 수정', today.hot], ['내가 판단할 일', today.judge], ['다시 볼 원고', 0], ['해결 확인', 0]]) assert.equal(await text(sec(name).locator('header b')), String(want), name);
+  const today = await p.evaluate(() => { const l = TOOL.issues(), of = (k) => l.filter((x) => TOOL.jobOf(x) === k && TOOL.stageOf(x) !== 'later'); return { hot: of('fix').filter((x) => x.g < 'P2').length, judge: of('decide').length, make: of('make').length, text: of('text').length, again: of('again').length, sum: ['fix', 'decide', 'text', 'make', 'again'].reduce((n, k) => n + of(k).length, 0), all: l.filter((x) => TOOL.stageOf(x) !== 'later').length, held: l.filter((x) => TOOL.stageOf(x) === 'later').map((x) => [x.id, x.why]) }; });
+  assert.equal(today.sum, today.all, '한 문제는 한 갈래에만');
+  assert.ok(today.held.some(([id, why]) => id === 'B15' && /보류/.test(why)), '보류한 원고는 「오늘 확인」에서 빠지고 까닭이 남는다');
+  for (const [name, want] of [['긴급 수정', today.hot], ['기획 결정', today.judge], ['원고 검수', today.text], ['신규 제작', today.make], ['재검증', today.again], ['완료 확인', 0]]) assert.equal(await text(sec(name).locator('header b')), String(want), name);
+  // 관계 초안은 한 건으로 묶고 남은 수를 적는다. 이전 버전에서 잰 것은 버전과 재검증 단추가 붙고, 누르면 다시 재는 명령을 복사한다
+  if (today.text) assert.match(await text(sec('원고 검수')), /84편 가운데 \d+편 검수 남음/);
+  if (today.again) { assert.match(await text(sec('재검증')), /20\d\d-\d\d-\d\d · [0-9a-f]{8}에서 잼/); await sec('재검증').getByRole('button', { name: /재검증$/ }).first().click(); assert.match(await clip(), /^node tools\/event-tool\/play108\/run\.mjs/); }
   await by('전체 현황').click();
   // GitHub: 이 버전의 통과와 옛 버전의 통과를 나눈다
   await sec('검증 · 배포').getByText('✓ 통과').first().waitFor();
@@ -86,7 +91,7 @@ try {
   await by('거르기 풀기').click();
 
   // 문제: 급한 차례, 근거와 추정, 지시문
-  const all = await p.evaluate(() => TOOL.issues().map((x) => ({ id: x.id, no: x.no, g: x.g, title: x.title, weeks: x.weeks, who: x.who })));
+  const all = await p.evaluate(() => TOOL.issues().filter((x) => TOOL.stageOf(x) !== 'later').map((x) => ({ id: x.id, no: x.no, g: x.g, title: x.title, weeks: x.weeks, who: x.who })));
   assert.deepEqual(all.map((x) => x.g), all.map((x) => x.g).sort()); assert.equal(new Set(all.map((x) => x.id)).size, all.length); assert.ok(all.some((x) => x.id === 'pr-8'));
   assert.equal(await sec('조치 필요').locator('.ds-row').count(), Math.min(5, all.length));
   await p.getByLabel('멤버', { exact: true }).selectOption('T02'); assert.equal(await sec('조치 필요').locator('.ds-row').count(), Math.min(5, all.filter((x) => x.who.includes('T02')).length)); await by('거르기 풀기').click();
@@ -109,7 +114,7 @@ try {
   await p.evaluate((id) => { const k = 'debut.tool.issues', x = JSON.parse(localStorage.getItem(k)); x[id].proof = '옛 근거'; x.gone = { step: 'sent', title: '없어진 문제', at: 1 }; x['cg-없음'] = { title: '통과했던 문제', sent: 1, passed: { sha: 'aaaaaaaa', at: '2026-01-01T00:00:00Z' }, seen: 1 }; localStorage.setItem(k, JSON.stringify(x)); }, first.id);
   await p.reload(); await p.waitForFunction(() => window.TOOL);
   assert.equal(await p.getByRole('button', { name: /^진행 / }).innerText(), '진행 1');
-  await p.getByRole('button', { name: '해결 확인 1' }).click(); assert.match(await text(p.locator('.ds-list')), /없어진 문제\n.*재검사 통과 · 배포 확인/); await by('없어진 문제 확인 완료').click(); await p.getByRole('button', { name: '해결 확인 0' }).waitFor();
+  await p.getByRole('button', { name: '완료 확인 1' }).click(); assert.match(await text(p.locator('.ds-list')), /없어진 문제\n.*재검사 통과 · 배포 확인/); await by('없어진 문제 확인 완료').click(); await p.getByRole('button', { name: '완료 확인 0' }).waitFor();
   // 여러 건 한 번에, 보고서 파일
   await p.getByRole('button', { name: /^새로 발견/ }).click(); for (const i of [0, 1]) await p.locator('.ds-ck input').nth(i).check();
   await p.getByRole('button', { name: '고른 2건 복사' }).click(); assert.equal((await clip()).split('# [DEBUT 수정 요청]').length, 3);
@@ -146,7 +151,7 @@ try {
     const set = (u, v) => p.evaluate(([id, u, v]) => { const k = 'debut.tool.review', x = JSON.parse(localStorage.getItem(k)); x.ok[id][u][v] = 'old'; localStorage.setItem(k, JSON.stringify(x)); }, [id, u, v]);
     await set('text', 4); await again(); assert.deepEqual(await p.evaluate(() => TOOL.reviews().changed), [], '띄어쓰기만 바뀐 것은 승인을 풀지 않는다');
     await set('art', 0); await again(); assert.deepEqual(await p.evaluate(() => TOOL.reviews().changed), [id]);
-    await by('대시보드').click(); assert.equal(await text(sec('다시 볼 원고').locator('header b')), '1'); await by('검수 시작').click(); await p.locator('.rv-row').click();
+    await by('대시보드').click(); assert.equal(await text(sec('원고 검수').locator('header b')), String(today.text + 1)); await by('검수 시작').click(); await p.locator('.rv-row').click();
     assert.equal(await text(p.locator('.rv-units .on')), '이미지 · 연출\n▲ 달라짐'); assert.match(await text(p.locator('.rv-units button').first()), /✓ 승인/);
     // 수정 요청은 작업이 되고, 그 단위를 다시 승인하면 끝난다
     await by('수정 요청').click(); await p.getByLabel('고칠 내용').fill('표정을 웃는 얼굴로'); await by('요청 남기기').click();
@@ -162,7 +167,7 @@ try {
     commits = [{ sha: 'bbbbbbbbbbbb', html_url: 'https://github.com/x/commit/b', commit: { message: `고침 (${x.no})`, committer: { date: '2026-01-02T00:00:00Z' } } }];
     const { c, p, sec } = await open(1440, 900); await p.waitForFunction((id) => TOOL.stepOf(id) === '수정 완료', x.id);
     await p.evaluate(({ id, title }) => localStorage.setItem('debut.tool.issues', JSON.stringify({ [id]: { title, sent: 1, passed: { sha: 'aaaaaaaa', at: '2026-01-01T00:00:00Z' } } })), x);
-    await p.reload(); await p.waitForFunction((id) => window.TOOL?.stepOf(id) === '재발', x.id); assert.match(await text(sec('즉시 수정')), /↻ 재발/);
+    await p.reload(); await p.waitForFunction((id) => window.TOOL?.stepOf(id) === '재발', x.id); assert.match(await text(sec('긴급 수정')), /↻ 재발/);
     assert.ok(await p.evaluate((id) => TOOL.logOf(id).hist.some((h) => h[1] === '재발'), x.id)); commits = []; await c.close(); }
 
   // GitHub을 못 읽으면 통과라고 적지 않는다
@@ -188,7 +193,7 @@ try {
     assert.deepEqual(await look(), [], `${w}×${h}`);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/dash-${w}.png` });
     await p.getByRole('button', { name: '전체 현황', exact: true }).click(); assert.deepEqual(await look(), [], `${w}×${h} 전체 현황`);
-    await p.getByRole('button', { name: '오늘 확인', exact: true }).click(); await sec('즉시 수정').locator('.ds-go').first().click(); assert.deepEqual(await look(), [], `${w}×${h} 상세`);
+    await p.getByRole('button', { name: '오늘 확인', exact: true }).click(); await sec((await p.evaluate(() => TOOL.issues().some((x) => TOOL.jobOf(x) === 'decide'))) ? '기획 결정' : '재검증').locator('.ds-go').first().click(); assert.deepEqual(await look(), [], `${w}×${h} 상세`);
     const box = await p.locator('.ds-main').boundingBox(); assert.ok(box && box.width > 200);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/dash-${w}-pane.png` });
     // 검수: 단추 줄이 화면 맨 아래에 붙고 넘치지 않는다
