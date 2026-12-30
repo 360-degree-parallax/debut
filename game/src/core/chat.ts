@@ -1,3 +1,4 @@
+import { archiveContact } from './link-bond';
 import {pulseCasual} from './link-casual';
 import { dailyChoices, dailyKey, dailyText, dailyReplies, settleDaily, beginDaily, finishDaily } from './link-daily';
 import {queued,syncContacts} from './contact-queue';
@@ -405,7 +406,11 @@ function newDay(st: GameState, ch: ChatState, rng: Rng, R: Rules): void {
   const nj = rng.int(X.junkPerDay[0], X.junkPerDay[1]);
   ch.junkPlan = Array.from({ length: nj }, () => st.day * 1440 + rng.int(9 * 60, 23 * 60));
   // 오래된 대화 정리(다시 읽기는 keepDays일까지)
-  ch.threads = ch.threads.filter((t) => (t.vars.story && st.day<56) || dayOf(t.at) > st.day - X.keepDays || linkLifeSection(t) === 'invite' && t.status === 'wait');
+  ch.threads = ch.threads.filter((t) => {
+    if ((t.vars.story && st.day < 56) || dayOf(t.at) > st.day - X.keepDays || (linkLifeSection(t) === 'invite' && t.status === 'wait')) return true;
+    archiveContact(ch, t);
+    return false;
+  });
   ch.heard = ch.heard.slice(-30);
   // 닫힌 LINK: 라포가 크게 오르면(큰 사건 · 직접 만남으로) 다시 열림
   for (const [id, d] of Object.entries(ch.closed)) {
@@ -857,7 +862,7 @@ function applyReply(st: GameState, threadId: string, optId: string, R: Rules): b
   const idx = turn.replies.findIndex((r, i) => (r.id ?? `r${i}`) === optId);
   const r: Reply = idx >= 0 ? turn.replies[idx]! : CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length]!;
   t.chosen.push(optId);
-  t.lines.push({ at, from: 'manager', text: o.label });
+  t.lines.push({ at, from: 'manager', text: o.label, tone: r.tone });
   const who = t.kind === 'outsider' ? null : t.members[0] ?? null;
   const from = who ?? t.room;
   const say = r.say ?? (o.line ? CHAT.lineDefault[0]!.say : undefined);
