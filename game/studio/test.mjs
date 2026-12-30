@@ -281,3 +281,18 @@ test('경제 원본이 있을 때만 편집하고 범위와 순서를 검사한 
   commit(dir, undo, noop)
   assert.deepEqual(snapshot(dir).raw, raw)
 })
+
+test('사건 후속 대응 · 설정을 읽고 방침을 바꾼 뒤 복구한다',t=>{
+  const dir=fixture(t)
+  assert.ok(!snapshot(dir).fields.some(f=>f.extension==='recovery'))
+  copyFileSync(join(game,'config/recovery.json'),join(dir,'config/recovery.json'))
+  const {fields,raw}=snapshot(dir)
+  const f=fields.find(x=>x.extension==='recovery'&&x.path.join('/')==='policy/conflict/mediate')
+  const change=after=>bundle({id:f.id,before:f.value,after})
+  assert.throws(()=>plan(dir,change(4)))
+  const undo=commit(dir,change(1),noop)
+  assert.equal(snapshot(dir).fields.find(x=>x.id===f.id).value,1)
+  assert.throws(()=>plan(dir,change(0)))
+  commit(dir,undo,noop)
+  assert.deepEqual(snapshot(dir).raw,raw)
+})

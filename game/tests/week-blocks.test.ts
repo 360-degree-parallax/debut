@@ -43,8 +43,9 @@ it('평일은 하루씩 다섯 칸, 한 칸이 그날 오전 · 오후를 같은
   expect(BLOCKS.map(b=>b.days)).toEqual([[0],[1],[2],[3],[4]]);
   const s=setup(),w=plan(s,['practice','joint','dorm']);
   const cells=board(s,w,R);
+  expect(cells.filter(c=>c.half==='eve'&&!c.job)).toHaveLength(5);
   expect(cells.filter(c=>!c.fixed).length).toBeGreaterThan(4);
-  for(const c of cells.filter(c=>!c.fixed||c.job?.task==='train_team4')){
+  for(const c of cells.filter(c=>c.half!=='eve'&&(!c.fixed||c.job?.task==='train_team4'))){
     const b=BLOCKS.findIndex(x=>(x.days as readonly number[]).includes(c.day));
     expect(actFor(s,R,c.job),c.label).toBe(['practice','practice','joint','joint','dorm'][b]);
   }

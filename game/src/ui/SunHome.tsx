@@ -177,6 +177,7 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
     ? { time: x.time, name: x.title, job: x.job, sub: x.job ? growLine(s, R, x.job, slot) : x.focus }
     : { time: x?.time, name: T.empty, sub: T.open };
   const a = cell(am, 'am'), p = cell(pm, 'pm');
+  const eve = eveText(s, R), night = slots.find((x) => x.slot === 'eve'), e = night && (night.title || !eve.id) ? cell(night, 'eve') : undefined;
   const half = halfAt(s, am?.time);
   // 「이번 주 순위」 · 개인 일정은 알림 한 줄에 함께(왼쪽 위는 두 줄까지만)
   const v = activityView(s, R, F);
@@ -185,15 +186,15 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
   const items: SunChip[] = [...(say?.ask ? chips.filter((c) => !c.key.startsWith('talk:')) : chips), // 앞에 선 사람이 물으면 톡 칩은 빼고 나머지 수는 LINK 숫자
     ...(v?.phase === 'live' ? [{ key: 'rank', label: STAGE_TEXT.ui.rankOpen, open: () => setMore('rank') }] : []),
     ...(mine.length ? [{ key: 'personal', label: mine[0]! + (mine.length > 1 ? ` 외 ${mine.length - 1}` : ''), open: () => setMore('personal') }] : [])];
-  // 저녁 칸(DEC-464): 약속이 있으면 그 사람이 들어감. 오후 칸만 남은 날은 오후부터
-  const eve = eveText(s, R), next = nextText(s, R), now = hour >= 12 ? 1 : 0;
+  // 저녁 칸: 주간표에 넣은 저녁 일정이 먼저, 없으면 약속 · 초대한 사람. 오후 칸만 남은 날은 오후부터
+  const next = nextText(s, R), now = hour >= 12 ? 1 : 0;
   const dial: DialSlot[] = [
     { j: 0, key: 'am', label: DIAL.slot.am, sky: hour < 7 ? 'dawn' : 'morn', art: slotArt(a.job), time: a.time, name: a.name, sub: a.sub, onClick: weekly, attrs: { 'data-home-weekly': '', 'data-slot': 'am' } },
     { j: 1, key: 'pm', label: DIAL.slot.pm, sky: 'noon', art: slotArt(p.job), time: p.time, name: p.name, sub: p.sub, onClick: weekly, attrs: { 'data-slot': 'pm', ...(now ? { 'data-home-weekly': '' } : {}) } },
-    { j: 2, key: 'eve', label: DIAL.slot.eve, sky: 'night', night: true, art: cssUrl(eveArt()), time: DIAL.time, name: eve.name, sub: eve.sub, attrs: { 'data-slot': 'eve' } },
+    { j: 2, key: 'eve', label: DIAL.slot.eve, sky: 'night', night: true, ...(e ? { art: slotArt(e.job), time: e.time, name: e.name, sub: e.sub, onClick: weekly } : { art: cssUrl(eveArt()), time: DIAL.time, name: eve.name, sub: eve.sub }), attrs: { 'data-slot': 'eve' } },
     { j: 3, key: 'next', label: next.label, sky: 'morn', art: placeArt(next.task, next.approach).img, time: next.time, name: next.name, attrs: { 'data-slot': 'next' } },
   ];
-  const meet = eve.id && eve.id !== front ? eve.id : '';
+  const meet = !e && eve.id && eve.id !== front ? eve.id : '';
   return <MemberScreen.Provider value="home"><section class={`arc sun sun-home ${items.length ? 'has-chips' : ''}`} data-sun="home">
     <div class="arc-canvas">
       <DialStage slots={dial} now={now} max={2} piece={!!say && !say.ask} busts={[{ js: meet ? [0, 1, 3] : [0, 1, 2, 3], node: <Bust s={s} id={front} pick={() => setPickOpen(true)} /> }, ...(meet ? [{ js: [2], node: <Bust s={s} id={meet} /> }] : [])]}>

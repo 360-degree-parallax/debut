@@ -31,7 +31,7 @@ it('감점과 쉬는 날을 고치면 새 판의 성공 가능성과 28일이 �
   const {adjustment}=await import('../src/core/recovery'),{remember,absenceTask}=await import('../src/core/absence'),{CARE_TEXT}=await import('../src/core/team-care');
   const s=newStoryGame(7);act.nameCompany(s,'온결');act.prologue(s,'한결','f','nerve');
   s.members[0]!.recovery={practice:{day:s.day,source:'x',until:s.day+7,style:'talk',ready:false}};
-  expect(adjustment(s,'train_solo',['T01'])).toBe(-12);
+  expect(adjustment(s,'train_solo',['T01']).personal).toBe(-12);
   remember(s,'T01','ask','u1');s.day+=5;remember(s,'T01','ask','u2');absenceTask(s,'care_talk',['T01']);
   expect(s.teamOps!.numbers.safeT01).toBe(s.day+10);
   expect(CARE_TEXT.rift).toBe('{이름:은/는} 문을 닫았다.');

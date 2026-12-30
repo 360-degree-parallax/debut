@@ -68,7 +68,7 @@ export function savePracticeFocus(s:GameState,R:Rules,next:Record<string,Focus>)
 
 // ── 활동 목록 ────────────────────────────────────────────
 export const BLOCK_CATS=['개인 연습','단체 훈련','콘텐츠','외부 활동','휴식'] as const;
-type Ctx={s:GameState;R:Rules;day:number;half:'am'|'pm';focus:Record<string,Focus>;nth:number;duo?:DuoPlan;/** 챙길 멤버 · 레슨 받을 멤버 */who?:string[]};
+type Ctx={s:GameState;R:Rules;day:number;half:'am'|'pm'|'eve';focus:Record<string,Focus>;nth:number;duo?:DuoPlan;/** 챙길 멤버 · 레슨 받을 멤버 */who?:string[]};
 export interface BlockAct{
   id:string;cat:number;name:string;art:string;
   /** 이 칸에 들어갈 일. null이면 이 활동은 지금 고를 수 없음(lock이 이유) */
@@ -250,7 +250,7 @@ export const WEEKDAYS=BLOCKS;
 type Parts=readonly {label:string;days:readonly number[]}[];
 export function blockCells(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts=BLOCKS){
   const days=(parts[b]?.days??[]) as readonly number[];
-  return board(s,w,R).filter(c=>days.includes(c.day));
+  return board(s,w,R).filter(c=>days.includes(c.day)&&(c.half!=='eve'||!!c.job));
 }
 /** empty = 남은 날 중 고정이 아닌데 일이 비어 있는 칸 수. 활동 이름이 보여도 empty가 있으면 확정이 막힌다(blockGaps). */
 export interface BlockView{index:number;label:string;act:string;job?:Job;fixed:boolean;past:boolean;mixed:boolean;empty:number}
@@ -278,7 +278,7 @@ export function halfViews(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts
     return {half,act,job:c?.job,fixed:!!c?.fixed,past:!!c?.past,name:actOf(act)?.name??(c?.job?scheduleName(c.job):'')};
   });
 }
-type Half='am'|'pm';
+type Half='am'|'pm'|'eve';
 /** half = 한 칸만(없으면 하루). who = 챙길 멤버 · 레슨 받을 멤버 */
 export interface PickOpts{half?:Half;who?:string[]}
 const swap=(h:Half):Half=>h==='am'?'pm':'am';
