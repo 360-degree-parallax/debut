@@ -43,9 +43,10 @@ export const dash = () => ({
   board: attempt(() => board(read('../PROJECT.md'))),
   cg: attempt(() => pictures(JSON.parse(run('python3', ['04-scenario/cg-page.py', '--json'])))),
   plan: attempt(plan), assets: attempt(assets),
+  pairs: attempt(() => JSON.parse(read('data/pair-common.json')).length),
   drafts: attempt(() => JSON.parse(read('data/pair-common.json')).filter((x) => x.status === '초안').length),
   free: attempt(() => JSON.parse(read('config/rules.json')).release.freeThroughDay.value),
-  notes: JSON.parse(read('tools/event-tool/dash-notes.json')),
+  notes: ((n) => ({ ...n, balance: { ...n.balance, fresh: n.balance.data === stamp() } }))(JSON.parse(read('tools/event-tool/dash-notes.json'))),
   life: attempt(() => { const l = JSON.parse(read('tools/event-tool/dash-108.json')); return { ...l, fresh: l.v.data === stamp() }; }),
   shown: attempt(() => JSON.parse(read('tools/event-tool/dash-shown.json'))),
 });

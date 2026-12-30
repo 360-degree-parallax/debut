@@ -13,7 +13,7 @@ import { pendingLife } from '../src/core/life-night';
 import type { GameState } from '../src/core/model';
 import { morningKinds } from '../src/core/morning';
 import { closedFlowError } from '../src/core/opening';
-import { importSave, serialize } from '../src/core/save';
+import { deserialize, importSave, serialize } from '../src/core/save';
 import { slotNow } from '../src/core/weekly-prologue';
 import { DB, read, type Cond } from '../src/core/stat';
 import { has } from '../src/core/story-mark';
@@ -177,4 +177,16 @@ it('보관한 상태는 그대로 열리고, 못 여는 판은 까닭을 말한�
   expect(() => prepare({ id: 'x', answers: [], mode: 'kept', save: JSON.stringify({ version: SAVE_VERSION + 1 }) })).toThrow('더 새 게임');
   expect(() => prepare({ id: 'x', answers: [], mode: 'kept', save: '{잘림' })).toThrow('깨져');
   for (const day of [0, 21, 98]) { const w = prepare({ id: 'x', answers: [], mode: 'week', day })!.s!; expect([w.day, w.phase]).toEqual([day, 'morning']); }
+});
+
+it('답마다 비교: 관계 장면도 읽기 화면이 아니라 게임의 규칙으로 견준다', () => {
+  const { got, read: only } = compareEvent({ id: 'BOND/B01' });
+  if (typeof got === 'string') throw Error(got);
+  expect(only).toBe(false);
+  expect(got.rows.length).toBeGreaterThan(1);
+  for (const r of got.rows) {
+    expect(r.error).toBeUndefined(); expect(r.lines.length).toBeGreaterThan(0);
+    const s = deserialize(r.save!);
+    expect(s.bondScenes!.seen.B01!.pick).toBe(r.id); expect(s.bondScenes!.pending ?? null).toBeNull(); expect(has(s, { ev: 'BOND/B01', ans: r.id })).toBe(true);
+  }
 });

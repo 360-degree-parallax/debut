@@ -1,6 +1,7 @@
 // 테스트 플레이의 「답마다 비교」: 같은 직전 상태를 답마다 새로 복제해, 게임의 실제 규칙으로 한 번씩 답해 본다.
 // 저장 글(serialize)에서 매번 다시 읽으므로 한 갈래의 결과가 다른 갈래에 섞이지 않는다. 난수도 저장 안에 있어 같은 상태면 같은 결과다.
 import { act, R } from '../game';
+import { bondView } from '../core/bond-scenes';
 import { callOptions, threadOptions } from '../core/chat';
 import { titleOf } from '../core/event-why';
 import { incidentDef } from '../core/incidents';
@@ -71,8 +72,23 @@ function incident(s: GameState): Ask | null {
     pick(x, opt) { const had = x.results.length; act.choose(x, inc.uid, opt); return x.results.slice(had).flatMap((r) => (r.text ? [r.text] : [])); },
   };
 }
+/** 관계 장면 B01~B18. 고른 뒤 확인까지 눌러 본 기록이 남은 저장으로 잇는다 */
+function bond(s: GameState): Ask | null {
+  const v = bondView(s);
+  if (!v?.choices.length) return null;
+  const name = (x: GameState, k: string) => (k === 'N' ? '' : who(x, k === 'M' ? 'manager' : k));
+  return {
+    options: v.choices.map(({ id, label }) => ({ id, label })),
+    pick(x, opt) {
+      act.life.bondPick(x, opt);
+      const more = (bondView(x)?.lines ?? []).slice(v.lines.length).map(({ line }) => say(x, { name: name(x, line[0]), text: line[1] }));
+      act.life.bondClose(x);
+      return more;
+    },
+  };
+}
 /** 고른 종류의 고르기를 먼저 본다. 상태를 그 고르기 앞까지 민다 */
-export const askNow = (s: GameState, room?: string): Ask | null => (s.chat?.call ? call(s) : null) ?? incident(s) ?? (room ? link(s, room) : scene(s) ?? link(s));
+export const askNow = (s: GameState, room?: string): Ask | null => (s.chat?.call ? call(s) : null) ?? incident(s) ?? (room ? null : bond(s)) ?? (room ? link(s, room) : scene(s) ?? link(s));
 
 const REL = { rapport: '신뢰도', chemi: '호감도', guard: '경계심' }, STATE = { stamina: '체력', mental: '멘탈', motivation: '의욕' };
 /** 견줄 지표 전부: 멤버의 실력 · 상태 · 관계, 회사 돈, 툴에서 만든 지표 */

@@ -53,7 +53,8 @@ export function MissionVN({s,state,run}:Props){
     ['목요일 오전은 촬영','목요일 일정 유지','목요일 일정 유지'],
     ['목요일에 단체 연습','오늘 단체 연습','넷이 함께 연습할 날 필요']
   ];
-  return <VnStage state={s} class="wm-vn" label={label} chapter={label} clock={dayLabel(s.day)}
+  // 목표를 둘 고르면 이야기가 잇달아 나온다. 이야기마다 새로 열어야 첫 줄부터 읽고 끝까지 넘어간다
+  return <VnStage key={state.intro??'conflict'} state={s} class="wm-vn" label={label} chapter={label} clock={dayLabel(s.day)}
     bg={'scene/portrait/'+(a?.bg??'practice-room')+'.webp'} cast={[{id:a?.who??'T01',kind:'member'}]}
     lines={lines} initialStep={state.page} onStep={i=>run(x=>{x.studio!.mission!.page=i})}
     onFinish={a?()=>run(x=>finishIntro(x.studio!)):undefined}

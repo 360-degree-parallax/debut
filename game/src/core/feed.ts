@@ -213,9 +213,10 @@ export function isTired(m: Member | undefined, R: Rules): boolean {
 // ── 글 · 신호 만들기 ───────────────────────────────────
 function trim<T>(arr: T[], n: number) { if (arr.length > n) arr.splice(0, arr.length - n); }
 
+/** 댓글은 베껴 둔다. 나중에 달리는 댓글이 원고 목록에 붙어 다음 새 게임까지 따라가지 않게 */
 function addPost(st: GameState, R: Rules, p: Omit<FeedPost, 'id' | 'comments'>): FeedPost {
   const fs = ensureFeed(st, R);
-  const post: FeedPost = { ...p, id: `p${fs.seq++}`, comments: Math.round(p.likes * R.feed.commentRate) };
+  const post: FeedPost = { ...p, lines: [...p.lines], id: `p${fs.seq++}`, comments: Math.round(p.likes * R.feed.commentRate) };
   if(post.kind==='fan'){
     const account=accountAt(st,identity(st,post),post.at);
     if(account)post.byline={name:account.nick,handle:account.handle};

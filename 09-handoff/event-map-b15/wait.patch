@@ -1,0 +1,22 @@
+diff --git a/game/src/core/event-run.ts b/game/src/core/event-run.ts
+index a05b45ea..63321874 100644
+--- a/game/src/core/event-run.ts
++++ b/game/src/core/event-run.ts
+@@ -28,7 +28,7 @@ import { urgentHeld } from './urgent-link';
+ 
+ export type Spot = 'morning' | 'start' | 'noon' | 'end' | 'night' | 'side';
+ /** data/event-days.json의 한 줄 */
+-export interface Place { day?: number; until?: number; spot: Spot; time?: string; title?: string; send?: true; order?: number; map?: string; lane?: string; sub?: string }
++export interface Place { day?: number; until?: number; spot: Spot; time?: string; title?: string; send?: true; order?: number; map?: string; lane?: string; sub?: string; /** 앞 이벤트를 본 지 days일이 지나야 보낸다 */ wait?: { ev: string; days: number } }
+ /** 열쇠는 처음 시작한 이벤트 id. go로 넘어가면 ev · at만 바뀐다. next = 끝난 뒤 따로 나올 다른 종류의 이벤트 */
+ export interface Run { ev: string; at: number; log: TutLineView[]; end?: true; next?: string; /** 기다리는 고르기의 답 id. 읽던 사이 툴에서 줄이 바뀌면 이것으로 다시 찾는다 */ ask?: string[] }
+ 
+@@ -301,7 +301,7 @@ export function deliverEvents(s: GameState, R: Rules): void {
+   for (const t of s.chat?.threads ?? []) if (t.tpl.startsWith('ev:')) mend(s, R, t);
+   const waits = (id: string) => s.chat?.threads.some((t) => t.tpl === 'ev:' + id && t.status === 'wait');
+   for (const id of Object.keys(s.story?.runs ?? {})) if (kindOf(s, id) === 'LINK' && !waits(id)) finish(s, R, id); // 오래돼 정리된 대화
+-  const g = s.story, placed = Object.entries(table).filter(([id, p]) => isEvent(id) && timeTo(s, p)).flatMap(([id]) => copies(DB.events, id)).filter((id) => !g?.due.includes(id));
++  const g = s.story, placed = Object.entries(table).filter(([id, p]) => isEvent(id) && timeTo(s, p) && (!p.wait || s.day >= (g?.seen[p.wait.ev] ?? Infinity) + p.wait.days)).flatMap(([id]) => copies(DB.events, id)).filter((id) => !g?.due.includes(id));
+   for (const id of [...g?.due ?? [], ...placed].sort(byRank)) {
+     const d = eventOf(id);
+     if (!d || d.kind === '장면' || g?.runs[id] || !ready(s, id)) continue;

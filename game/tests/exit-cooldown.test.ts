@@ -1,11 +1,13 @@
 // 탈퇴 상담 반복 막기(2026-12-18): 붙잡은 뒤 쉬는 기간 · 팀 간격 · 계약 조건 한 사람에 하나 · 배경(아침 = 연습실).
 import { describe, expect, it } from 'vitest';
 import { RULES, TEST_FIXTURE as F, type Rules } from '../src/core/config';
-import { closeExit, exitMoney, exitTalk } from '../src/core/exit';
+import { closeExit, devOpenExit, exitMoney, exitTalk } from '../src/core/exit';
 import { type LifeRules } from '../src/core/life';
 import { lifeNight } from '../src/core/life-night';
 import type { GameState } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
+import { ensureChat, ringing } from '../src/core/chat';
+import { morningKinds } from '../src/core/morning';
 import { newGame } from '../src/core/setup';
 import { exitArt, exitLines } from '../src/ui/Life';
 import { LIFE_TEXT } from '../src/core/life';
@@ -111,5 +113,29 @@ describe('탈퇴 대화 줄: 서술은 이름표 아래로 가지 않음', () =>
     const out = exitLines([fill(X.open), X.reasons.empty!.text, fill(X.talkLose), fill(X.leave)], 'T03', '남도하');
     expect(out.map((l) => l.who)).toEqual(['T03', 'T03', '', '']);
     expect(out[2]!.focus).toBe('T03');
+  });
+});
+
+describe('떠난 멤버의 전화', () => {
+  const calling = (who: number) => {
+    const st = game(), id = st.members[0]!.id, ch = ensureChat(st);
+    st.day = 60; st.phase = 'morning';
+    const c = { id: 'call60', member: st.members[who]!.id, script: 'call_urgent', at: 0, status: 'ring', urgent: true, thread: null } as unknown as NonNullable<typeof ch.call>;
+    ch.call = c; ch.callbacks = [{ ...c, id: 'old', status: 'missed' }];
+    devOpenExit(st, R);
+    st.life!.exit!.member = id; st.life!.exit!.step = 'money';
+    expect(ringing(st)).not.toBeNull();
+    expect(exitMoney(st, 'let', R)).toBeNull();
+    expect(st.members.some((m) => m.id === id)).toBe(false);
+    return st;
+  };
+  it('걸려 오는 중에 떠나면 전화도 끝나 다음으로 넘어간다', () => {
+    const st = calling(0);
+    expect(ringing(st)).toBeNull(); expect(st.chat!.call!.status).toBe('missed'); expect(st.chat!.callbacks).toEqual([]);
+    expect(morningKinds(st, true)).not.toContain('call');
+  });
+  it('남은 멤버의 전화는 그대로 울린다', () => {
+    const st = calling(1);
+    expect(ringing(st)?.id).toBe('call60'); expect(st.chat!.callbacks).toHaveLength(1);
   });
 });
