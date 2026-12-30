@@ -95,7 +95,7 @@
 
 ### 1. 초고 전 필수 순서
 
-1. **[문체의 기준 작가와 예시](00-bible/03-scenario.md#style-writers)(박상영 + 장류진 + 백덕수), [금지 문장 예시](00-bible/03-scenario.md#no-verdict)를 먼저 읽는다.** 이어서 [SCENARIO 전문](00-bible/03-scenario.md)을 읽고 이번 경로의 사실과 해석, 기존 승인 여부와 문체 평가, 허용된 수정 범위를 구분한다.
+1. **[문체의 기준 작가와 예시](00-bible/03-scenario.md#style-writers)(박상영 + 장류진 + 백덕수), [금지 문장 예시](00-bible/03-scenario.md#no-verdict)를 먼저 읽는다.** LINK, PULSE, BUZZ, POST, 전화는 [시스템별 문체](00-bible/03-scenario.md#channel-style)도 읽고, PULSE와 BUZZ는 [준익 본문](00-bible/03-scenario.md#pulse-junik)을 직접 읽은 뒤에 쓴다. 이어서 [SCENARIO 전문](00-bible/03-scenario.md)을 읽고 이번 경로의 사실과 해석, 기존 승인 여부와 문체 평가, 허용된 수정 범위를 구분한다.
 2. [집필 원문 목록](02-reference/README.md#집필할-때-읽는-순서)의 순서대로 DAY 1·2와 두 연습 원고, 준익 관계·사건 사례, 캐릭터 화법과 호칭을 대조한다. 준익의 고유 대사·사건은 옮기지 않는다.
 3. [인물·관계](04-scenario/first-team-character-bible.json)와 [화법 원문](04-scenario/first-team-character-bible.md#voice)의 유사 상황, §05·07~09를 확인한다. LINK는 §06 승인 선톡, 공개 글은 [멤버별 원문](04-scenario/first-team-pulse-bible.md)을 읽는다. 공지·팬 댓글·익명 글의 발신자와 독자를 구분한다.
 4. 직전 장면, 선택지, 실제 이행과 다음 진입 조건을 확인한다. 다른 분기나 비교 예문을 공통 기억으로 만들지 않는다.

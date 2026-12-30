@@ -18,6 +18,14 @@ describe('바이블의 문체 기준', () => {
     expect(kinds).toHaveLength(10);
     for (const k of kinds) expect(k.split('\n').slice(1).filter((l: string) => /^\d+\. /.test(l)), k.split('\n')[0]).toHaveLength(10);
   });
+  it('시스템별 문체에 예시가 열 개씩 있고 PULSE는 준익 본문을 먼저 읽게 한다', () => {
+    const kinds = part('### 시스템별 예시', '## 무료 구간의 LINK와 PULSE').split(/^#### /m).slice(1);
+    const names = kinds.map((k: string) => k.split('\n')[0] ?? '');
+    expect(kinds).toHaveLength(10);
+    for (const [name, count] of [['PULSE', 5], ['BUZZ', 1], ['LINK', 2], ['POST', 1], ['전화', 1]] as const) expect(names.filter((n: string) => n.startsWith(name)), name).toHaveLength(count);
+    for (const k of kinds) expect(k.split('\n').filter((l: string) => /^\d+\. /.test(l)), k.split('\n')[0]).toHaveLength(10);
+    for (const text of [agents, flows]) for (const key of ['03-scenario.md#channel-style', '03-scenario.md#pulse-junik']) expect(text).toContain(key);
+  });
   it('금지 문장 세 종류에 고친 예시가 열 쌍씩 있다', () => {
     const bans = part('### 쓰지 않는 문장 예시', '<a id="style-writers">').split(/^#### /m).slice(1);
     expect(bans.map((b) => b.split('\n')[0])).toEqual(['단정', '역산', '지난 일 요약']);
