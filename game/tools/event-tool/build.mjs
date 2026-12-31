@@ -19,6 +19,7 @@ import { peelAll } from './val.mjs';
 import main from './main.mjs';
 import { memberSettings } from './member-data.mjs';
 import { dash } from './dash-data.mjs';
+import { people } from '../character/people.mjs';
 import { base } from './main-lib.mjs';
 import { APT, blank, IDS, leaves, NAME, SKILL, uniq } from './names.mjs';
 import post from './post.mjs';
@@ -118,7 +119,7 @@ const FIXED = { 'LINK/d2-first': '첫날 밤에 이어서 와요.', 'CALL/cards'
 // 꼬리표를 걷고 수치 표를 만든다
 const { vals, src } = peelAll(events, new Set([...stats.map((s) => s.id), 'boss', 'combi', 'crack', 'cash']));
 const codes = JSON.parse(read(CODES)), everyId = [...events.map((e) => e.id), ...Object.keys(db.events)];
-export const DATA = { backgroundLibrary: data('backgrounds'), tags: JSON.parse(readFileSync(join(import.meta.dirname, 'content-overrides.json'), 'utf8')), codes, quality: shown(book, SUMS), fields: fields(), cast: cast(), outfits: about.outfits, events, vals, src, files: used, stats, members, faces: Object.fromEntries([...cast().all.filter((m) => !m.first).map((m) => [m.id, `roster/pixel/portrait/${m.id}.webp`]), ...IDS.map((id) => [id, `art/link-team/${id}.webp`])]), arts, pics, moods, db, days, lock, gate, move: MOVE, range: RANGE, notes: [linkMove, pulseMove].flatMap(({ NOTES, ASK = [] }) => Object.entries(NOTES).map(([k, text]) => [KINDS[k] ?? [k], text, ASK.includes(k)])), deaf: DEAF, branch: 'main', road: { checks: rules.opening.checkpoints.value.map(({ day, name, debut }) => ({ day, name, debut: !!debut })), freeThroughDay: rules.release.freeThroughDay.value } };
+export const DATA = { people: people(), backgroundLibrary: data('backgrounds'), tags: JSON.parse(readFileSync(join(import.meta.dirname, 'content-overrides.json'), 'utf8')), codes, quality: shown(book, SUMS), fields: fields(), cast: cast(), outfits: about.outfits, events, vals, src, files: used, stats, members, faces: Object.fromEntries([...cast().all.filter((m) => !m.first).map((m) => [m.id, `roster/pixel/portrait/${m.id}.webp`]), ...IDS.map((id) => [id, `art/link-team/${id}.webp`])]), arts, pics, moods, db, days, lock, gate, move: MOVE, range: RANGE, notes: [linkMove, pulseMove].flatMap(({ NOTES, ASK = [] }) => Object.entries(NOTES).map(([k, text]) => [KINDS[k] ?? [k], text, ASK.includes(k)])), deaf: DEAF, branch: 'main', road: { checks: rules.opening.checkpoints.value.map(({ day, name, debut }) => ({ day, name, debut: !!debut })), freeThroughDay: rules.release.freeThroughDay.value } };
 
 /** 글이 툴에 하나도 안 나오는 자료: 화면 글 · 설정 · 그림과 소리의 이름. 새 자료 파일은 추출기가 읽게 하거나, 이벤트가 아니면 여기에 적는다 */
 const OTHER = new Set(`backgrounds activity-art album-board ambience bank-art bgm costume-products day-running day-title desk dialogue-art empty-preview eval-art exit-art exit-watch-ui expression-alias fan-archive feed-ui first-cast fx-ui goal-art hints home-a home-day home-dial home-lines home-night home-sun link-voice me-room meeting-scene member-art member-colors member-types name-phone naming notebook-notes notebook-pages notebook-ui offer-card oneliners open-up pair-common poster practice-live practice-notes pulse-aliases pulse-bonus pulse-follows pulse-ids record-shop rel-fx-ui relmap roster-profile roster-seeds scene-map scene-stand sfx sound-ui start-ui studio-map week-swap-ui week-goals-ui week-lead-art studio-week-ui talk-rewards talk-ui team-record today track-names turn-ui vn-art voice-clips wardrobe week-art week-extra win-art`.split(' ').map((f) => f + '.json'));
@@ -166,7 +167,7 @@ export function problems() {
   for (const id of Object.keys(JSON.parse(readFileSync(join(GAME, '../04-scenario/event-types.json'), 'utf8')).byId)) if (!seen.has(id)) bad(id, '옛 이벤트 목록에 있었는데 빠짐');
   for (const id of Object.keys(FIXED)) if (!seen.has(id)) bad(id, '잠근 이벤트가 없음');
   const shown = new Set(); for (const [t, at] of found) if (t.length > 7 && texts.has(t)) for (const f of Object.keys(at)) shown.add(f);
-  out.push(...about.problems, ...codeProblems(codes, everyId), ...qualityProblems(book, (id) => SUMS.has(id)));
+  out.push(...about.problems, ...DATA.people.problems, ...codeProblems(codes, everyId), ...qualityProblems(book, (id) => SUMS.has(id)));
   for (const f of files) if (!shown.has(f) && !OTHER.has(f)) bad('game/data/' + f, '툴이 모르는 자료. 이벤트 글이면 추출기에서 읽고, 아니면 build.mjs의 OTHER에 적기');
   out.push(...fieldProblems(DATA.fields), ...commonProblems());
   return out;
@@ -204,11 +205,11 @@ async function run(args) {
     const bad = [...problems(), ...mismatches()], { src, count } = origin();
     const leaves = (v) => (v && typeof v === 'object' ? Object.values(v).reduce((n, x) => n + leaves(x), 0) : 1);
     console.log(`원본 대조　자료 ${Object.keys(src.json).length}개 파일의 값 ${Object.values(src.json).reduce((n, o) => n + leaves(o), 0)}개 · 코드 ${Object.keys(src.code).length}개 파일의 글 ${Object.values(src.code).flat().length}개 · 이벤트 글 ${count.전체}줄(이벤트 맵이 지은 설명 ${count.설명 + count.수치}줄)`);
-    about.notes.forEach((x) => console.log('알림　' + x));
+    [...about.notes, ...DATA.people.notes].forEach((x) => console.log('알림　' + x));
     bad.forEach((x) => console.log(x));
     console.log(bad.length ? `고칠 것이 ${bad.length}개 있어요.` : `이벤트 ${events.length}개에 문제가 없어요.`);
     process.exitCode = bad.length ? 1 : 0;
-    return;
+    if (bad.length || !args.includes('--write')) return; // --check --write = 문제가 없을 때만 이어서 만든다
   }
   if (arg('--index')) return void write(resolve(arg('--index')), JSON.stringify(Object.fromEntries(events.map((e) => [e.id, e.title]))));
   DATA.branch = arg('--branch') ?? 'main';

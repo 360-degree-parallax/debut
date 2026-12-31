@@ -113,6 +113,7 @@ DEBUT의 이벤트를 한곳에서 만들고, 고치고, 배치하는 툴이다.
 | `game/tools/event-tool/app/*.mjs` · `app.css` · `app/*.css` | 툴 화면. `app/main.mjs`부터 하나로 묶인다 |
 | [`dashboard/`](dashboard/README.md) | 대시보드 기획과 구현(조사표 · 지표 정의서 · 세 시안 · 파일별 하는 일). 툴을 열면 처음 나오는 화면 |
 | `game/tools/event-tool/build.mjs`와 같은 폴더의 추출기 | 게임 자료를 읽어 `events.html` 하나로 만든다 |
+| `game/tools/character/*.mjs` · `game/tools/character-apply.mjs` | 인물 명부의 칸 규칙(화면과 반영기가 같이 씀)과 변경 묶음 반영 · 재빌드 · 다시 읽기. [쓰는 법](../../../04-scenario/character-inbox/README.md) |
 | `game/tools/event-tool/check-db.mjs` | 자료 검사. 툴 · 적용 · 시험이 함께 쓴다 |
 | `game/tools/event-apply.mjs` · `event-find.mjs` · `event-lock.mjs` | 넣기 · 찾기 · 잠금 |
 | `game/src/core/event-run.ts` · `event-expand.ts` | 새 이벤트를 돌리고, 멤버마다 펼친다 |
