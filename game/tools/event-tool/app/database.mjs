@@ -33,7 +33,7 @@ function openItem(db, id) {
   ui.picks.clear(); ui.reveal = true; ui.lo = false; openPane(null); paint(); $('.detail')?.focus({ preventScroll: true });
 }
 // ── 데이터베이스
-const DBS = ['멤버', '인물 명부', '지표', '음악', '의상', '운영', '결말', '원본 자료'];
+const DBS = ['멤버', '인물 명부', '지표', '음악', '의상', '운영', '결말', '배경', '원본 자료'];
 const isNew = (id) => id.startsWith('e.');
 function newEvent(more = {}, also) { const id = 'e.' + uid(); edit(() => { mine.events[id] = { title: '새 이벤트', kind: '장면', who: [], ...(DATA.arts?.[0] ? { art: DATA.arts[0][0] } : {}), cmds: [], ...more }; also?.(id); }); return id; }
 function dbItems() {
@@ -64,6 +64,7 @@ function database(box) {
   if (kind === '지표') return statScreen(root);
   if (kind === '멤버') return memberScreen(root);
   if (kind === '인물 명부') return peopleScreen(root);
+  if (kind === '배경') return backgroundScreen(root);
   if (kind === '원본 자료') return sourceScreen(root);
   if (SETS.includes(kind)) return setScreen(root, kind);
   root.classList.remove('show');
@@ -144,3 +145,30 @@ function copyEvent(id) {
 }
 
 export { DBS, backToStat, copyEvent, database, dropEvent, dropStat, isNew, limit, newEvent, openItem, putStart };
+function backgroundScreen(root) {
+  const { cuts, routes, screens } = DATA.backgroundLibrary;
+  const grid = h('div', {style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:16px'});
+  const count = h('strong');
+  const query = h('input', {type:'search', placeholder:'장소 · BG 번호 · 이벤트 ID', oninput:draw});
+  const filter = h('select', {onchange:draw, 'aria-label':'시간대'}, h('option',{value:''},'전체 시간대'),
+    [...new Set(Object.values(cuts).map(row=>row[1]))].map(x=>h('option',{},x)));
+  function draw() {
+    const cards = [];
+    for (const [id,[name,time]] of Object.entries(cuts)) {
+      const matches = key => id === key || !Object.hasOwn(cuts,key) && id.startsWith(key+'-');
+      const links = Object.entries(routes).filter(([,key])=>matches(key)).map(([key])=>key);
+      const uses = Object.entries(screens).filter(([key])=>matches(key)).map(([,value])=>value);
+      if (filter.value && time !== filter.value) continue;
+      if (![id,name,time,...links,...uses].join(' ').toLowerCase().includes(query.value.trim().toLowerCase())) continue;
+      const src = 'backgrounds/'+id+'.webp';
+      cards.push(h('article',{style:'overflow-wrap:anywhere'},
+        h('a',{href:src,target:'_blank',rel:'noopener'},h('img',{src,loading:'lazy',alt:name,style:'width:100%;aspect-ratio:16/9'})),
+        h('strong',{},id+' · '+name+' · '+time), h('div',{},uses.join(' / ')),
+        links.length ? h('details',{},h('summary',{},'연결 규칙 '+links.length+'개'),links.map(k=>h('div',{},k))) : null));
+    }
+    grid.replaceChildren(...cards);
+    count.textContent = '배경 '+cards.length+' / '+Object.keys(cuts).length;
+  }
+  root.replaceChildren(h('section',{style:'grid-column:1/-1;height:100%;overflow:auto;padding:16px'},count,' ',query,' ',filter,grid));
+  draw();
+}

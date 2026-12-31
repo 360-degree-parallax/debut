@@ -1,23 +1,59 @@
-/* 고른 답으로 바뀐 지표(VnGauge). 대사 · 단추와 겹치지 않게 오른쪽 위 */
-.vn.sl .vn-gauge{position:absolute;z-index:3;right:max(20px,env(safe-area-inset-right));top:max(15dvh,58px);width:clamp(178px,25vw,250px);max-height:52dvh;overflow:hidden;display:grid;gap:clamp(6px,2dvh,12px);pointer-events:none;
-  color:#fff;font-family:var(--px-ui-font);padding:clamp(8px,2.4dvh,14px) 14px;border-radius:12px;background:#140d28d9;animation:vg-in .25s ease-out both}
-.vn.sl .vn-gauge[data-wide]{grid-template-columns:1fr 1fr;width:clamp(300px,42vw,440px);column-gap:16px}
-.vn.sl .vn-gauge:has(.vg-who:nth-child(5)){grid-template-columns:repeat(3,1fr);width:min(66vw,640px)}
-.vn.sl .vn-gauge:has(.vg-who:nth-child(3)):has(li:nth-child(3)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;width:min(94vw,860px)}
-.vn-gauge h3{margin:0 0 4px;display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.25;font-weight:var(--px-w-strong)}
+/* 고른 답으로 바뀐 지표(VnGauge, DEC-477). 상대는 인물 오른쪽에 상자 없이, 매니저 능력치는 대사의 「나」 옆 */
+.vn.sl .vg-shade{position:absolute;z-index:2;right:0;top:0;width:min(46vw,460px);height:70dvh;pointer-events:none;
+  background:radial-gradient(ellipse 100% 60% at 100% 40%,#0d0720fa,#0d0720e0 50%,transparent);animation:vg-fade .3s ease-out both}
+.vn.sl .vn-gauge{position:absolute;z-index:3;right:max(24px,env(safe-area-inset-right));top:max(19dvh,62px);width:clamp(168px,23.5vw,290px);max-height:50dvh;display:grid;gap:clamp(8px,2.6dvh,16px);pointer-events:none;
+  color:#fff;font-family:var(--px-ui-font);text-shadow:0 1px 3px #0b0618}
+.vn.sl .vn-gauge h3{margin:0;display:flex;align-items:center;gap:8px;font-size:calc(var(--vg) + 1px);line-height:1.3;font-weight:var(--px-w-strong);color:#fff;animation:vg-row .28s cubic-bezier(.2,.8,.2,1) both}
 .vn-gauge h3 .px-face{--px-face:24px;width:24px;height:24px}
-.vn-gauge ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
-.vn-gauge li{display:grid;grid-template-columns:1fr auto auto;gap:2px 7px;align-items:baseline;font-size:14px;line-height:1.3;color:#d5c9ea;white-space:nowrap}
-.vn-gauge b{font-size:14px;font-weight:var(--px-w-strong);color:#fff;font-variant-numeric:tabular-nums}
-.vn-gauge em{font-style:normal;font-size:12px;color:#bafffc;font-variant-numeric:tabular-nums}
+.vn-gauge ul{list-style:none;margin:0;padding:0}
+.vn.sl :is(.vn-gauge,.vg-me){--vg:clamp(15px,2.4dvh,20px)}
+.vn-gauge li{display:grid;grid-template-columns:auto 1fr auto auto;gap:3px 7px;align-items:center;margin-top:clamp(7px,2.2dvh,12px);font-size:var(--vg);line-height:1.3;color:#e4daf6;white-space:nowrap;
+  animation:vg-row .32s cubic-bezier(.2,.8,.2,1) calc(80ms + var(--i) * 90ms) both}
+.vg-ic{width:14px;height:14px;flex:none;fill:#b9a6ec}
+.vg-ic.heart{fill:#ff9fc0}.vg-ic.ring{fill:#9fd0ff}.vg-ic.shield{fill:#c9b8ee}
+.vn-gauge b{font-size:var(--vg);font-weight:var(--px-w-strong);color:#fff;font-variant-numeric:tabular-nums}
+.vn-gauge em{font-style:normal;font-size:var(--vg);font-weight:var(--px-w-strong);color:#bafffc;font-variant-numeric:tabular-nums;animation:vg-pop .42s cubic-bezier(.2,1.5,.4,1) calc(420ms + var(--i) * 90ms) both}
 .vn-gauge li.down em{color:#ffb3b3}
-.vn-gauge u{grid-column:1/-1;height:5px;border-radius:4px;background:#ffffff26;overflow:hidden;text-decoration:none}
-.vn-gauge i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4fa9b4,#bafffc);transition:width .7s cubic-bezier(.2,.8,.2,1)}
-.vn-gauge li.down i{background:linear-gradient(90deg,#c65f74,#ffb3b3)}
-.vn.sl:has(.vn-gauge) .vn-relfx.small .rf-row,.vn.sl:has(.vn-relfx.big) .vn-gauge{display:none}
-@keyframes vg-in{from{opacity:0;transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){.vn.sl .vn-gauge{animation:none}.vn-gauge i{transition:none}}
-.vn.sl:has(.vn-gauge[data-wide]) .sl-reading .sl-result{display:none}
-@media(max-height:430px){.vn.sl .vn-gauge{top:54px;gap:7px;padding:8px 12px}.vn-gauge ul{gap:3px}.vn-gauge h3{margin:0 0 2px}.vn-gauge h3 .px-face{--px-face:20px;width:20px;height:20px}}
-.vn.sl .vn-gauge h3{color:#e9e3f5}
+.vn-gauge u{grid-column:1/-1;position:relative;height:4px;background:#ffffff30;text-decoration:none}
+.vn-gauge u i{display:block;position:absolute;left:0;top:0;bottom:0;background:#7fd6dc}
+.vn-gauge u.shield i{background:#a48fd8}
+.vn-gauge u i.vg-by{background:#f1ffff;box-shadow:0 0 6px #bafffc}
+.vn-gauge li.down u i.vg-by{background:#ffb3b3;box-shadow:0 0 6px #ffb3b3}
+/* 둘이 함께 바뀌면 막대를 빼고, 셋부터는 한 사람에 한 줄로 줄인다 */
+.vn.sl .vn-gauge[data-many] li{margin-top:3px}
+.vn.sl .vn-gauge[data-many] u{display:none}
+.vn.sl .vn-gauge[data-many=line]{top:max(14dvh,50px);width:clamp(208px,29vw,260px);gap:clamp(3px,1dvh,10px)}
+.vn.sl .vn-gauge[data-many=line] h3{gap:6px;line-height:1.2;font-size:15px}
+.vn-gauge[data-many=line] h3 .px-face{--px-face:18px;width:18px;height:18px}
+.vn-gauge[data-many=line] ul{display:flex;flex-wrap:wrap;gap:0 7px}
+.vn-gauge[data-many=line] li{display:flex;align-items:center;gap:3px;margin-top:2px;font-size:calc(var(--vg) - 1px)}
+.vn-gauge[data-many=line] li em{font-size:inherit}
+.vn-gauge[data-many=line] li.named .vg-ic,.vn-gauge[data-many=line] li b{display:none}
+.vn-gauge[data-many=line] li:not(.named) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* 매니저 능력치 */
+.vn.sl .vg-me{display:inline-flex;align-items:center;gap:10px;font-family:var(--px-ui-font);font-size:var(--vg);color:#fff;white-space:nowrap;animation:vg-fade .3s ease-out .25s both}
+.vg-skill{display:inline-flex;align-items:center;gap:8px;color:#ffe08a}
+.vg-skill em{font-style:normal;font-weight:var(--px-w-strong);animation:vg-pop .42s cubic-bezier(.2,1.5,.4,1) .75s both}
+.vg-pips{display:inline-flex;gap:3px}
+.vg-pips i{width:12px;height:7px;background:#ffffff3d}
+.vg-pips i.on{background:#ffe08a}
+.vg-pips i.new{box-shadow:0 0 7px #ffe08a;animation:vg-lit .5s steps(5) .65s both}
+.vg-pips[data-long]{width:72px;height:7px;background:linear-gradient(#ffe08a,#ffe08a) 0/calc(var(--p) * 100%) 100% no-repeat #ffffff3d;animation:vg-long .6s cubic-bezier(.2,.8,.2,1) .5s both}
+/* 단계가 오름: 칸이 차례로 빛나고 별이 튀어나온다 */
+.vg-ic.star{width:18px;height:18px;fill:#ffe08a;filter:drop-shadow(0 0 6px #ffe08a);animation:vg-star .7s cubic-bezier(.2,1.5,.4,1) 1s both}
+.vg-rise{font-weight:var(--px-w-strong)}
+.vg-rise .vg-pips i{animation:vg-sweep .5s ease-out calc(1s + var(--i) * 70ms) both}
+
+/* 관계 연출과 겹치면 하나만 */
+.vn.sl:has(.vn-gauge) .vn-relfx.small .rf-row,.vn.sl:has(.vn-relfx.big) :is(.vn-gauge,.vg-shade){display:none}
+.vn.sl:has(.vn-gauge,.vg-me) .sl-reading .sl-result{display:none}
 .vn.sl .sl-result,.vn .lg-result{white-space:pre-line}
+@keyframes vg-fade{from{opacity:0}}
+@keyframes vg-row{from{opacity:0;transform:translateX(14px)}}
+@keyframes vg-pop{from{opacity:0;transform:scale(1.7)}}
+@keyframes vg-lit{from{background:#ffffff3d;box-shadow:none}50%{background:#fff;box-shadow:0 0 12px #fff}}
+@keyframes vg-long{from{background-size:calc(var(--was) * 100%) 100%}}
+@keyframes vg-star{from{opacity:0;transform:scale(2.4) rotate(-40deg)}}
+@keyframes vg-sweep{0%{background:#ffe08a}45%{background:#fff;box-shadow:0 0 12px #fff}}
+@media(prefers-reduced-motion:reduce){.vn.sl :is(.vg-shade,.vn-gauge *,.vg-me,.vg-me *){animation:none!important}}

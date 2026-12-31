@@ -3,6 +3,8 @@ import type { GameState } from '../core/model';
 import {allScripts,groups,libraryFor,readSeries,reportLabel,seriesLines,type Episode} from '../core/series';
 import {lineAuthor} from '../core/pulseStories';
 import {Sheet} from './kit';
+import {portraitUrl} from './Face';
+import {SCENE_H,SCENE_W,seriesArt} from './scene-focus';
 import './series.css';
 
 type Run=(f:(s:GameState)=>unknown)=>void;
@@ -45,6 +47,8 @@ function Reader({list,s,run,pick,close,open}:{open?:string;list:Episode[];s?:Gam
     [x.id,x.title,x.gate,...x.lines.flat(),...x.end.flat(),...x.options.flatMap(o=>[o.label,...o.lines.flat()])].join(' ').toLowerCase().includes(query.trim().toLowerCase())));
   useLayoutEffect(()=>{if(page.current)page.current.scrollTop=0;mark(undefined)},[id]);
   const back=()=>{if(open){close();return}select('');choose(undefined);mark(undefined)};
+  const [failed,fail]=useState('');
+  const art=e&&seriesArt(e.id),shown=art&&art!==failed?art:undefined;
   const finished=!!e&&(!e.options.length||answer!==undefined);
   function request(){
     if(!e)return;
@@ -52,7 +56,7 @@ function Reader({list,s,run,pick,close,open}:{open?:string;list:Episode[];s?:Gam
     if(pick)pick(label);
     else window.dispatchEvent(new CustomEvent(reviewEvent,{detail:label}));
   }
-  return <Sheet class="sr-sheet" label={pick?'콘텐츠 검수':'이야기'} onDismiss={e?back:close}>
+  return <Sheet class={'sr-sheet'+(shown?' sr-has-art':'')} label={pick?'콘텐츠 검수':'이야기'} onDismiss={e?back:close}>
     <header><button type="button" onClick={e?back:close}>{e&&!open?'‹ 목록':'닫기'}</button>
       <strong>{e?e.title:pick?'콘텐츠 검수 · '+list.length:'이야기'}</strong>
       {e?<button type="button" onClick={request}>검수 요청</button>:<span>{visible.length}편</span>}</header>
@@ -67,6 +71,7 @@ function Reader({list,s,run,pick,close,open}:{open?:string;list:Episode[];s?:Gam
       {visible.map(x=><button key={x.id} type="button" onClick={()=>select(x.id)}>
         <small>{pick?x.id:groups[x.id[0]!]}</small><b>{x.title}</b><span>{s?.series?.[x.id]?.done?'읽음':pick?'›':'새 글'}</span>
       </button>)}</div></>:<>
+      {shown&&<img class="sr-art" src={portraitUrl(shown)} alt="" width={SCENE_W} height={SCENE_H} onError={()=>fail(shown)}/>}
       <div class={'sr-lines sr-kind-'+e.id[0]} ref={page}>
         <small>{pick?e.id+' · '+e.gate:groups[e.id[0]!]} · 문장을 누르면 검수할 줄을 지정해요.</small>
         {lines.map(([speaker,text],i)=><button type="button" class={'sr-line '+(speaker==='나'?'sr-me':speaker?'sr-said':'sr-narr')} key={i}

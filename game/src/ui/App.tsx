@@ -1,4 +1,6 @@
+import { routed } from './backgrounds';
 import { incidentFor } from '../core/incidents';
+import { dialogueCut } from './StoryArt';
 import { searchIntro, searchAnswer, searchDue } from '../core/taegeon-search';
 import {DoorScene} from './DoorScene';
 import {allows8} from '../core/free-eight';
@@ -743,7 +745,7 @@ function IncidentScene({ s, inc, choose, close }: { s: GameState; inc: Incident;
   if (done) {
     lines.push({ who: 'manager', name: '', text: answerLabel(inc) }, ...said(picked));
     if (inc.taeSearch && inc.status === 'done') {
-      for (const text of searchAnswer(inc.chosen)?.after ?? []) lines.push({ who: '', text });
+      for (const text of searchAnswer(inc.chosen)?.after ?? []) lines.push({ who: '', text, storyCut: dialogueCut('tae.' + inc.chosen, text) });
     }
     if (reply && who) lines.push({ who: who.id, name: who.name, text: reply.text });
     const rel = (card?.rel ?? []).map((d) => ({ ...d, name: given(s.members.find((x) => x.id === d.id)?.name ?? '') }));
@@ -751,7 +753,7 @@ function IncidentScene({ s, inc, choose, close }: { s: GameState; inc: Incident;
     const rows = changeLines(s, card?.changes ?? []);
     if (rows.length) lines.push({ who: '', kind: 'note', text: rows.map((r) => (r.who !== '나' && rows.filter((x) => x.who && x.who !== '나').length > 1 ? r.who + ' ' : '') + r.text).join(' · ') });
   }
-  return <VnStage state={s} label={def.title} chapter={def.title} modal="wide" bg={PRACTICE_BG}
+  return <VnStage state={s} label={def.title} chapter={def.title} modal="wide" bg={routed('INC/'+inc.id,s.minute) ?? PRACTICE_BG}
     attrs={{ 'data-inc-place': '', 'data-inc-done': inc.status }}
     cast={cast.map((id) => ({ id, kind: 'member' as const }))} lines={lines} onFinish={done ? close : undefined}
     choices={done ? undefined : <ol class="choices fw-acts" aria-label="고르기">
