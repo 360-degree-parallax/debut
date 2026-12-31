@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-31 · Antigravity · `bible/fan-alias-rework` · 병합될 때 적용. 첫 팀 써방명을 3단계(일상·품평·서치 회피)와 모에화 호칭, CP명 6종으로 개정하고 `pulse-aliases.json`의 우리 팀 4명·팀 별칭·듀오 표기에 반영(팬 계정 닉네임 개정안은 `pulse-fandom-bible.md`에 기록만, 데이터는 미적용). 게임 원고 수와 화면은 그대로라 제작 합계 유지. 남은 일은 팬 닉네임 개정을 코드·테스트와 함께 데이터에 반영하기.
 - 2026-12-31 · Antigravity · `bible/natural-rhythm-rewrite` · 병합될 때 적용. 단정 · 역산 · 지난 일 요약 금지를 유지하면서 대면 대화 · 서술 · 속말의 딱딱한 단문 나열과 단답 핑퐁을 걷어 내도록 바이블 3종(`03-scenario.md` · `06-voices.md` · `02-character.md`)의 기준과 비확정 예시를 전면 개정(확정 대사 · 선톡 · DAY 1~3 원문 유지). 게임 원고와 화면은 그대로라 제작 합계 유지. 남은 일은 개정된 바이블 기준으로 기존 초안과 신규 원고 검수하기.
 - 2026-12-31 · Claude · `claude/channel-voice-21` · [#548](https://github.com/360-degree-parallax/debut/pull/548) · 병합될 때 적용. 작가 비중과 준익 본문 기준을 LINK · PULSE · BUZZ · POST · 전화로 넓히고 예시 100개를 바이블에 넣음(DEC-484). 게임 원고와 화면은 그대로라 제작 합계 유지. 남은 일은 기존 초안에 적용하기.
 - 2026-12-31 · Claude · `claude/ending-six-20` · [#547](https://github.com/360-degree-parallax/debut/pull/547) · 병합될 때 적용. 여섯 결말의 판정과 「마지막 질문」 화면(시안 B), 결과 · 네 사람 · 쉬는 날 · 결말 도감, 이벤트맵 「결말」 탭(DEC-482). 결과 화면의 모양과 글은 초안이고 나머지 31개 결말은 없음. 완료로 세지 않아 제작 합계 유지.
