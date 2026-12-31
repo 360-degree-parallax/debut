@@ -100,6 +100,15 @@ const cuts=new Map([
     .map(line=>['e.sixGuide|'+line,'six-guide'] as [string,string]),
   ...['며칠 뒤 외부 보컬이 부른 가이드를 듣던 표승재가 이어폰 한쪽을 빼서 내 귀에 꽂아 줬다.','“매니저님이 듣기에도 이게 더 나아요? 저 어제 똑같은 데 불러 봤거든요.”']
     .map(line=>['e.sixGuidea|'+line,'six-guide-a'] as [string,string]),
+  // 제 사진을 넘겨 보는 승재 · 선곡 회의의 두 사람 · 종이를 챙기는 승재 · 버스 앱을 보는 준희(DEC-490)
+  ...['표승재가 내 옆에 쪼그리고 앉았다. 머리에 약을 발라 놔서 고개를 숙이면 안 된다는데 자꾸 내 전화기를 내려다보려고 해서 아예 손에 쥐여 줬다.','“어디서 찍은 건데?”','“차 찌그러진 날이요.”','주차장 천장에서 형광등이 떨어진 날이었다. 관리실에 보낼 사진 찍는 데 남도하가 떨어진 형광등이 자기보다 길다며 옆에 나란히 드러누웠다. 표승재가 걔를 일으키겠다고 한쪽 팔을 잡아당기다 같이 넘어진 것까지 내가 연사로 스물세 장을 찍었다.','“아…… 이거 그때였구나.”','“너 그때 패딩 입었잖아.”','“아, 그러네.”','표승재가 내 전화기를 돌려줬다. 사진은 한 장도 안 가져갔다.']
+    .map(line=>['e.sixPhoto|'+line,'six-photo'] as [string,string]),
+  ...['진태건이 노트북을 내 쪽으로 밀었다. 파일이 두 개였다. 날짜가 어젯밤인 것과 오늘 새벽인 것.','“어느 거?”','“어제 거요.”','“새벽 건?”','“그건 승재가 저 자고 나서 또 고친 거예요.”','건너편에서 표승재가 몸을 반쯤 일으켰다.','“매니저님, 거기 딱 팔 초만 달라요. 앞에만이라도 좀.”']
+    .map(line=>['e.sixSongb|'+line,'six-song-b'] as [string,string]),
+  ...['그날 표승재가 내게 자료를 버릴 거냐고 물었다. 달라기에 줬다. 차에 타자마자 뒷장부터 뒤적거리더니 한 장만 반으로 접어 주머니에 넣었다.']
+    .map(line=>['e.sixSong|'+line,'six-song-c'] as [string,string]),
+  ...['안준희가 버스 앱을 켜더니 한 달에 몇 번이나 집에 갈 수 있냐고 물었다.']
+    .map(line=>['e.sixPay2|'+line,'six-pay-2'] as [string,string]),
   // 어제 라이브: 평소처럼 하라고 한 날의 녹화
   ...['“혹시 태건 씨 오늘 목이 안 좋아요?”','작가가 내 옆에 와서 물었다. 모니터 안에서 진태건은 표승재가 하는 말에 고개를 끄덕이고 있었다. 무릎에 얹어 놓은 마이크가 아까부터 그대로였다.','쉬는 시간에 물을 갖다 주면서 목은 괜찮냐고 물었다.']
     .map(line=>['tae.leave|'+line,'tae-live'] as [string,string]),
@@ -107,6 +116,7 @@ const cuts=new Map([
 /** 짧은 사건은 처음부터 끝까지 한 그림(DEC-479) */
 const whole:Readonly<Record<string,string>>={
   'e.sixPhotoa':'six-photo-a','e.sixGuideb':'six-guide-b','e.sixGuidec':'six-guide-c',
+  'e.sixPhotoc':'six-photo-c','e.sixFan':'six-fan',
   'e.sixPay0b':'six-pay-0','e.sixPay1b':'six-pay-1','e.sixPay3b':'six-pay-3','e.sixPay5b':'six-pay-5',
 };
 // Keep the previous script key for saved scenes without indexing a second cut.

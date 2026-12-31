@@ -283,6 +283,14 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [series('A30')]: .50, [series('L03')]: .50, [series('L15')]: .50, [series('L17')]: .50,
   [series('F16')]: .50, [series('A04')]: .50, [series('A27')]: .50, [series('L14')]: .50,
   [series('L16')]: .50, [series('L18')]: .50, [day('choreo-T02-T20')]: .48,
+  // 43차에서 고른 이벤트 그림 25장과 식사 카드 1장(DEC-490)
+  [story('six-photo')]: .50, [story('six-photo-c')]: .50, [story('six-song-b')]: .50, [story('six-song-c')]: .50,
+  [story('six-fan')]: .50, [story('six-pay-2')]: .50, [series('A03')]: .50, [series('A07')]: .50,
+  [series('A11')]: .50, [series('A21')]: .50, [series('A25')]: .50, [series('L08')]: .50,
+  [series('L13')]: .50, [series('L21')]: .50, [series('L24')]: .50, [series('H04')]: .50,
+  [series('H12')]: .50, [series('F03')]: .50, [series('F07')]: .50, [series('F10')]: .50,
+  [series('E03')]: .50, [series('E04')]: .50, [series('G04')]: .50, [series('Z03')]: .50,
+  [series('Z06')]: .50, [day('meal-T03-T20')]: .48,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
