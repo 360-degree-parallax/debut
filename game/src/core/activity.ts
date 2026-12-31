@@ -421,6 +421,12 @@ export function todaySchedule(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE
   return {};
 }
 
+/** 그날 잡힌 컴백 준비 업무(없으면 undefined). 읽기만 */
+export const prepTaskOn = (st: GameState, R: Rules, day: number): string | undefined => {
+  const a = st.activity;
+  return a?.phase === 'prep' && a.comeback !== null && day < a.comeback ? prepFixed({ ...st, day }, a, R)?.item.task : undefined;
+};
+
 /** 그날 고정 일정(방송 · 팬사인회 · 준비 고정)이 있는지. 주말 방(DEC-203)이 「그 일이 먼저」를 판단함 */
 export function fixedOn(st: GameState, R: Rules, day: number, F: Fixture = TEST_FIXTURE): boolean {
   const a = st.activity;

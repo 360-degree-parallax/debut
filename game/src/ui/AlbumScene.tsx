@@ -4,6 +4,7 @@ import {
   AIM_TEXT as T, aimOptions, chipName, confirmTeaserScene, recallView, setAim, setTeaserScene, teaserOptions, teaserScene,
   type AimOption, type AimPick,
 } from '../core/album-aim';
+import { takeRows, takesOf } from '../core/album-take';
 import { SONG_TEXT } from '../core/song';
 import type { GameState } from '../core/model';
 import { render } from '../text/josa';
@@ -84,6 +85,7 @@ export function TeaserSheet({ s, run, comeback, close }: { s: GameState; run: Ru
   return <Sheet class="sun-sheet aa-home" label={T.teaser.title} onDismiss={dismiss}>
     <header><b>{T.teaser.title}</b><button type="button" onClick={dismiss}>{T.pick.close}</button></header>
     <p class="aa-now">{teaserText(s, comeback)}</p>
+    {takeRows(takesOf(s, comeback), null).map((t) => <p key={t.kind} class="aa-take" data-take={t.kind}><b>{t.label}</b>　{t.text}</p>)}
     <TeaserChoices s={s} run={run} comeback={comeback} done={close} />
   </Sheet>;
 }

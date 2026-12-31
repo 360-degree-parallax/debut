@@ -45,6 +45,15 @@ export function defaultSpots(s: GameState, comeback: number, trackId: string): S
 
 /** 앞으로 부를 두 자리: 손으로 정한 것 → (타이틀) 티저에 직접 고른 사람 → 기본값. 떠난 사람만 기본값으로. */
 export function plannedSpots(s: GameState, comeback: number, trackId: string): Spots | null {
+  const sp = chosenSpots(s, comeback, trackId), rec = sp && recordedPre(s, comeback, trackId);
+  return rec ? { first: sp.first, pre: rec } : sp;
+}
+/** 녹음을 마친 후렴 직전(타이틀곡만, #381). 부른 사람이 그대로라 더는 바뀌지 않는다 */
+export function recordedPre(s: GameState, comeback: number, trackId: string): string[] | null {
+  const x = find(s, comeback, trackId), t = x?.t.kind === 'title' ? x.p.takes?.rec : undefined;
+  return t && t.title === (planFor(s, comeback)?.title ?? null) && t.who.every((id) => has(s, id)) ? [...t.who] : null;
+}
+function chosenSpots(s: GameState, comeback: number, trackId: string): Spots | null {
   const d = defaultSpots(s, comeback, trackId);
   if (!d) return null;
   const { t } = find(s, comeback, trackId)!;
@@ -78,7 +87,7 @@ export function trackSpots(s: GameState, comeback: number, trackId: string): Spo
 export const spotsLocked = (s: GameState, comeback: number): boolean => !!s.producing?.[String(comeback)]?.locked || s.day >= comeback;
 
 /**
- * 두 자리를 저장. 오류 코드 또는 null: 'none' · 'locked' · 'track' · 'members' · 'same' · 'shown'(이미 나간 자리를 바꾸려 함).
+ * 두 자리를 저장. 오류 코드 또는 null: 'none' · 'locked' · 'track' · 'members' · 'same' · 'shown'(이미 나간 자리를 바꾸려 함) · 'recorded'(녹음을 마친 자리를 바꾸려 함).
  * 타이틀곡이면 아직 안 나간 영상 티저의 첫 소절 · 둘 장면을 여기 정한 사람으로 맞춤(혼자면 둘 장면은 담지 않기).
  */
 export function setTrackSpots(s: GameState, comeback: number, trackId: string, spots: Spots): string | null {
@@ -91,6 +100,7 @@ export function setTrackSpots(s: GameState, comeback: number, trackId: string, s
   if (new Set(pre).size !== pre.length) return 'same';
   const shown = shownSpot(s, comeback, trackId), now = trackSpots(s, comeback, trackId)!;
   if (shown === 'first' && first !== now.first || shown === 'pre' && pre.join() !== now.pre.join()) return 'shown';
+  if (recordedPre(s, comeback, trackId) && pre.join() !== now.pre.join()) return 'recorded';
   x.t.spots = { first, pre: [...pre] };
   const it = x.t.kind === 'title' ? teaserItem(s, comeback) : undefined;
   if (it && !it.published && (it.scene?.kind === 'first' || it.scene?.kind === 'pair')) {

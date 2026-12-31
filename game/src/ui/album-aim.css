@@ -20,3 +20,4 @@
 .rk.rk .rk-looks h4 { margin: 8px 0 0; font-size: 16.5px; color: var(--fl-mint, #bafffc); }
 .rk-look { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .rk-look span { flex: 1 0 100%; }
+.aa-home .aa-take { margin: 0 0 6px; font-size: 16.5px; word-break: keep-all; }

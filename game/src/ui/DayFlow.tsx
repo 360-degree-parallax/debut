@@ -49,6 +49,7 @@ import {nightExtra} from '../core/night-rhythm';
 import {eveLink,eveView} from '../core/evening';
 import {answerDrop,dropMember,dropScene,endDrop,startDrop} from '../core/life/drop-in';
 import {MeetScene} from './MeetScene';
+import {endTake,pickTake,takeView} from '../core/album-take';
 import {eveArt} from './day-dial-view';
 import {weekendUi} from '../core/life/weekend-own';
 import {openEvening,tonight} from '../core/studio-events';
@@ -97,7 +98,9 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
   const reason=needsChoice(s,R),blocked=!!reason;
   const stop=openIncidents(s).find(i=>i.blocking)??dayStop(s);
   // 저녁에 저절로 생기는 만남. 꼭 답할 일 · 이야기 · 검수가 있는 밤은 그 일부터
-  const meet=dropScene(s),free=!meet&&!blocked&&!guide&&!byeActive(s)&&!asking&&!dueReviews(s).length&&!storyWait(s)&&!nightExtra(s,R,false,false).story&&!!dropMember(s,R),evening=!!meet||free;
+  const meet=dropScene(s),calm=!meet&&!blocked&&!guide&&!byeActive(s)&&!asking&&!dueReviews(s).length&&!storyWait(s)&&!nightExtra(s,R,false,false).story;
+  // 녹음 · 안무를 마친 날의 확인 하나(#381). 저절로 생기는 만남보다 먼저
+  const take=calm?takeView(s,R):null,free=calm&&!take&&!!dropMember(s,R),evening=!!meet||!!take||free;
   useLayoutEffect(()=>{if(free&&!talk&&!answer)run(x=>{startDrop(x,R)})},[s.day,free,!talk&&!answer]);
   // 오늘 업무 결과는 이 화면에서 본 것으로 둠
   useLayoutEffect(()=>{if(s.results.some(c=>c.work&&!c.work.viewed&&c.day<=s.day))run(x=>{for(const c of x.results)if(c.work&&c.day<=x.day)c.work.viewed=true})},[s.day]);
@@ -152,6 +155,8 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
   if(byeActive(s)&&!blocked)return <FridayBye s={s} run={run} go={leave}/>;
   if(meet&&!talk&&!answer)return <MeetScene s={s} id={meet.id} kind="evening" title={meet.place+' | '+s.members.find(m=>m.id===meet.id)!.name} place={meet.place} lines={meet.lines} bg={eveArt(meet.place)}
     choices={meet.choices} pick={id=>run(x=>{answerDrop(x,R,id)})} picked={meet.picked} rel={meet.rel.map(k=>weekendUi[k])} done={()=>run(endDrop)}/>;
+  if(take&&!talk&&!answer)return <MeetScene s={s} id={take.who[0]??take.kind} with={take.kind==='rec'?take.who:s.members.map(m=>m.id)} kind="take" title={take.place} place={take.place} lines={take.lines}
+    bg={'scene/portrait/'+(take.kind==='rec'?'recording-booth':'practice-room')+'.webp'} choices={take.choices} pick={id=>run(x=>{pickTake(x,R,id)})} picked={take.picked} done={()=>run(endTake)}/>;
   const arc=!friday&&companyDay(s); // DEC-228: 회사 일정이 있던 날의 밤. 구성은 다른 날과 같음(DEC-272)
   const rank=arc?rankToday(s):null;
   const fill=(t:string,n:number)=>t.replace('{n}',String(n));

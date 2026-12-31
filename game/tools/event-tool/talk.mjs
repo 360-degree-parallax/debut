@@ -14,6 +14,7 @@ import './talk-weekend.mjs';
 import './talk-rival.mjs';
 import './talk-work.mjs';
 import './talk-pair.mjs';
+import './talk-take.mjs';
 import { smooth } from './names.mjs';
 import { have } from './talk-lib.mjs';
 

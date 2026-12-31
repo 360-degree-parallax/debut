@@ -28,6 +28,8 @@ export interface AlbumProduction {
   locked: boolean;
   /** #379 두 자리를 정한 뒤의 짧은 대화를 이미 봤는지(선택 칸) */
   talked?: boolean;
+  /** #381 녹음 · 안무에서 채택한 버전(선택 칸 — 없으면 고른 적 없음) */
+  takes?: Partial<Record<import('./album-take').TakeKind, import('./album-take').Take>>;
 }
 /** 읽기용 묶음: 저장된 것 + 지금 회의 결과에서 읽은 타이틀 */
 export interface ProductionView extends AlbumProduction { center: string | null; title: TitleId | null; parts: Record<string, number> }
