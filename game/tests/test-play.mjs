@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import assert from 'node:assert/strict';
 import { build } from 'vite';
-
+import { skipEvening } from './skip-evening.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'] }));
 const temp = mkdtempSync(join(tmpdir(), 'test-play-')), www = process.argv[2] ?? join(temp, 'www'), release = join(temp, 'release');
@@ -125,7 +125,7 @@ try {
   while (await next.count()) await next.click().catch(() => {});
   const save = () => p.evaluate(() => JSON.parse(document.querySelector('iframe').contentWindow.localStorage.getItem('debut-save')));
   assert.equal((await save()).story.seen['e.test1#main=a'], 16, '고른 답이 안 남았어요');
-  await g.locator('.df-go').click(); // 밤 화면의 다음 날 단추
+  await skipEvening(g); await g.locator('.df-go').click(); // 밤 화면의 다음 날 단추
   await p.waitForFunction(() => JSON.parse(document.querySelector('iframe').contentWindow.localStorage.getItem('debut-save')).day === 17);
   if (process.env.SHOT) { await p.waitForTimeout(2500); await p.screenshot({ path: `${process.env.SHOT}/play-이어-하기.png` }); }
   await p.getByRole('button', { name: '처음부터' }).click();

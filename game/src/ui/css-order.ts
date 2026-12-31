@@ -204,6 +204,8 @@ import './flat-cards.css';
 import './free-eight.css';
 import './alert-wall.css';
 import './day-pick.css';
+// 시계 판(DEC-486) — sun-home · day-arc · morning-detail의 자리를 덮음
+import './day-dial.css';
 
 import './individual-week.css';
 import './weekend-free.css';

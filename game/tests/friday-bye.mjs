@@ -4,7 +4,7 @@ import {execSync} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-
+import { skipEvening } from './skip-evening.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),execSync('npm root -g').toString().trim()+'/..']}));
 const dir=process.env.SHOT_DIR;
@@ -147,6 +147,7 @@ try {
 
   for(const stay of [false,true]){
     await start(stay);
+    await skipEvening(p);
     assert.equal((await p.locator('.df-go').innerText()).replace(/\s*→/,''),'퇴근');
     assert.equal(await p.locator('.df-cuts').count(),0);
     assert.equal(await p.locator('.df-lights,.df-foot>*').count()>0,true);
