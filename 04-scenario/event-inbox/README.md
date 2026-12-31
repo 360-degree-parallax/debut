@@ -57,9 +57,11 @@ PR이 여러 개면 하나씩 병합해 주세요. 「This branch has conflicts�
 3주 월~금에 오는 LINK(기간):
 
 ```json
-{"events":{"e.sample2":{"title":"내일 몇 시예요","kind":"LINK","who":["T02"],"room":"T02","cmds":[{"c":"say","who":"T02","text":"내일 몇 시에 모이죠?"},{"c":"ask","opts":[{"id":"a","label":"열 시","fx":[{"stat":"rapport","who":"T02","op":"+","a":1}]},{"id":"b","label":"이따 알려 줄게"}]}]}},
+{"events":{"e.sample2":{"title":"내일 몇 시예요","kind":"LINK","who":["T02"],"room":"T02","cmds":[{"c":"say","who":"T02","text":"내일 몇 시에 모이죠?"},{"c":"ask","opts":[{"id":"a","label":"열 시","fx":[{"stat":"rapport","who":"T02","op":"+","a":1},{"stat":"coord","who":"manager","op":"+","a":1}]},{"id":"b","label":"이따 알려 줄게","fx":[{"stat":"guard","who":"T02","op":"+","a":1},{"stat":"plan","who":"manager","op":"+","a":1}]}]}]}},
  "days":{"e.sample2":{"map":"본편","lane":"3주","sub":"월","day":14,"until":18,"spot":"night"}}}
 ```
+
+답에는 상대 쪽 지표와 매니저 능력치(`who: manager`)를 모두 하나 이상 붙여요(DEC-476).
 
 있던 이벤트의 답에 지표 더하기(`marks` 열쇠와 답 id는 `--id`에 나와요. 그 열쇠에 이미 더한 것이 있으면 함께 적어요):
 

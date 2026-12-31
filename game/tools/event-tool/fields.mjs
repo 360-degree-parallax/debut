@@ -4,7 +4,7 @@ import { checkRelations, validate } from '../../studio/model.mjs';
 import { snapshot } from '../../studio/store.mjs';
 import { data, GAME, read, rules } from './load.mjs';
 import { codeTexts } from './source.mjs';
-import { workFields } from './work-log.mjs';
+import { outsideFields, workFields } from './work-log.mjs';
 
 const pick = (o, at) => at.reduce((v, k) => v?.[k], o);
 const realFile = (f) => (f.startsWith('config:') ? `config/${f.slice(7)}.json` : ['rules', 'studio-addresses'].includes(f) ? `config/${f}.json` : `data/${f}.json`);
@@ -115,6 +115,7 @@ function more() {
   dec(['collab', 'value', 'fame'], '우리 팀의 대응', '합동 챌린지로 오르는 NHF 인지도', '점', 0, 30); dec(['collab', 'value', 'tired'], '우리 팀의 대응', '합동 챌린지로 오르는 NHF 피로', '점', 0, 50);
   for (const i of rules.worldRival.teaser.value.keys()) int(['worldRival', 'teaser', 'value', i], '새 노래 주기', `NHF · 데뷔 전 소식 ${i + 1}`, '주 뒤', 0, 6);
   got('worldStory', 'effects', '개인 목표의 효과', { clash: '갈등', help1: '첫째 도움', help2: '둘째 도움', result: '결과', recall: '회상' });
+  outsideFields(add);
   workFields(add);
   return out;
 }

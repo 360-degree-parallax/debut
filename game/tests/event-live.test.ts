@@ -7,7 +7,7 @@ import { syncContacts } from '../src/core/contact-queue';
 import { deliverEvents, type Place, type Spot } from '../src/core/event-run';
 import type { GameState } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
-import { DB, read, write, type Cmd, type EventDef, type Say, type StatSet } from '../src/core/stat';
+import { DB, read, storyOf, write, type Cmd, type EventDef, type Say, type StatSet } from '../src/core/stat';
 import { has } from '../src/core/story-mark';
 import { ensureFeed } from '../src/core/feed';
 import { beatStep, beatView, beatsLeft, tutPick, tutView, tutScene, type TutView } from '../src/core/tutscene';
@@ -35,7 +35,7 @@ const base = monday(), old = debuted();
 const at = (day: number, phase: 'morning' | 'night' = 'morning', from: GameState = base): GameState => {
   const s = structuredClone(from);
   s.day = day; s.phase = phase; s.minute = phase === 'night' ? 1200 : 480; s.incidents = []; s.queue = [];
-  for (const id of Object.keys(wasTable)) (s.opening!.t4!.flags ??= {})['s:' + id] = '1';
+  for (const id of Object.keys(wasTable)) { (s.opening!.t4!.flags ??= {})['s:' + id] = '1'; if (id.startsWith('e.')) storyOf(s).seen[id] = 0; } // 툴에서 만들어 이미 들어간 이벤트도 본 것으로
   return s;
 };
 const now = (s: GameState): TutView | null => tutPick(s, R, slotNow(s));

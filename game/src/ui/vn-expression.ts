@@ -1,6 +1,7 @@
 import { hasArt } from '../art';
 import { guessMood } from './illust';
 import { vnBust, type VnBust } from './vn-art';
+import { guestHalf } from './guest-art';
 import { CEO_HALF } from './ceo-art';
 import { wornArt } from './wear';
 
@@ -115,5 +116,7 @@ export function lineMood(who:string, text:string, authored?:string, was?:string)
 export const moodSlot = (who:string, mood:string): string => special[who]?.[mood] ?? shared[mood] ?? 'A0';
 export function lineBust(who:string, mood = 'neutral', scene?: string): VnBust | null {
   if (DRAWN.includes(who)) return { src: who === 'ceo' ? CEO_HALF : wornArt(who, moodSlot(who, mood), scene), pixel:true };
+  const guest = guestHalf(who);
+  if (guest && hasArt(guest)) return { src: guest, pixel: true };
   return vnBust(who, mood, hasArt, undefined, scene);
 }

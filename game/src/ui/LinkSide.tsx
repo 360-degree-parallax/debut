@@ -1,5 +1,7 @@
 // LINK 「멤버의 방」(DEC-198): 왼쪽 얼굴 · 게이지, 답장에 찍히는 반응, 관계 단계가 오를 때의 장면.
 // 공개 값(호감도 · 신뢰도 · 경계심 · 교류도)만 그림. 값은 엔진이 말풍선에 남긴 차이(line.fx)만 읽음.
+import { isOutsider, outsideStage, stageName } from '../core/outside';
+import { guestHalf, guestImg } from './guest-art';
 import { ceoImg } from './ceo-art';
 import { memberImg, asMember } from './member-art';
 import { linkBond } from '../core/link-bond';
@@ -48,9 +50,10 @@ const GAUGE = ['c', 'r', 'g', 'e'] as const;
 export interface Live { fx: LineFx; waiting: boolean }
 
 export function RoomSide({ s, id, live, openCard, quad, calm }: { s: GameState; id: string; live?: Live; openCard?: () => void; /** 단톡 사건: 왼쪽을 네 멤버 얼굴로(DEC-213) */ quad?: boolean; /** 먼저 연락하기가 열렸을 때: 게이지 대신 상태 메시지 한 줄(DEC-244) */ calm?: string }) {
-  const m = s.members.find((x) => x.id === id), rel = linkBond(s, id);
+  const m = s.members.find((x) => x.id === id), outside = isOutsider(s, id), rel = outside ? undefined : linkBond(s, id); // 팀 밖 사람은 팀의 관계 수치를 쓰지 않고 가까운 정도만
   const name = roomName(s, id);
   const art = m ? faceArt(id) : linkContact(id);
+  const guest = !m && guestHalf(id) ? guestImg(guestHalf(id)!, 'close', 1.1) : null;
   const bits = live && !live.waiting ? live.fx.bits.filter((b) => b.id === id) : [];
   const back = (k: LineFx['bits'][number]['k']) => (live?.waiting ? live.fx.bits.find((b) => b.id === id && b.k === k)?.d ?? 0 : 0);
   const value = { c: rel?.chemi, r: rel?.rapport, g: rel?.guard, e: rel?.exchange };
@@ -63,11 +66,12 @@ export function RoomSide({ s, id, live, openCard, quad, calm }: { s: GameState; 
       {quad ? <GroupPhoto ids={s.members.map((x) => x.id)} />
         : ceo ? <div class="lkx-face lkx-office"><img class="bg" src={portraitUrl(OFFICE_BG)} alt="" decoding="async" /><img class="who" {...ceoImg('talk', 1.28)} alt="" /></div>
         : m ? <img class="lkx-face" {...bigPhoto(id, 'close', 1.1)} alt="" decoding="async" />
+        : guest ? <img class="lkx-face" {...guest} alt="" decoding="async" />
         : art && <img class="lkx-face" {...memberImg(portraitUrl(art), 'close', { aspect: 1.1, screen: 'link' })} alt="" decoding="async" />}
       <div class="lkx-info">
         <h2>
           {m && openCard ? <button type="button" class="lkx-name" data-lk-open-card={id} onClick={openCard} aria-label={`${name} 프로필 카드`}>{name}</button> : <span class="lkx-name">{name}</span>}
-          {rel && <small>{stageDef(stage).name}</small>}
+          {outside ? <small>{stageName(outsideStage(s, id))}</small> : rel && <small>{stageDef(stage).name}</small>}
           {side.map((b) => <em key={b.k} class={goodBit(b) ? 'up' : 'down'} role="status">{LABEL[b.k]} {b.d > 0 ? '▲' : '▼'}</em>)}
         </h2>
         {calm !== undefined ? calm && <p class="lkx-calm">“{calm}”</p> : rel && <ul class="lkx-gauges">

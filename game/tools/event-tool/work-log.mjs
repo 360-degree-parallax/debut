@@ -24,6 +24,14 @@ export function workFields(add, t = data('work-log'), db = data('event-db')) {
     if (w.money) put(['works', k, 'money'], WORKS, w.name, '적어 두는 돈', whole(-100000000, 100000000), '원', '기록에만 적어요. 실제로 오가는 돈은 이벤트의 지표에서 고쳐요.');
   }
 }
+/** 팀 밖 사람과 만나는 간격 · 처음 관계 값 · 단계(data/outside.json) */
+export function outsideFields(add, t = data('outside')) {
+  const put = (at, sec, short, unit, min, max, hint = '') => add('data/outside.json', at, `${sec} · ${short}`, ['운영', '팀 밖 사람들', sec, short, unit, hint], { min, max, integer: true });
+  put(['pace', 'perDay'], '만나는 간격', '하루에 만나는 사람', '명까지', 1, 5); put(['pace', 'same'], '만나는 간격', '같은 사람을 다시 만나기까지', '일', 1, 28);
+  put(['pace', 'again'], '만나는 간격', '「나중에」 뒤에 다시 묻기까지', '일', 1, 56, '답의 이름이 later인 답을 고른 뒤에 세요.');
+  for (const [k, name] of [['chemi', '호감도'], ['rapport', '신뢰도'], ['guard', '경계심']]) put(['start', k], '처음 만났을 때', name, '점', 0, 100);
+  t.stages.forEach((x, i) => { add('data/outside.json', ['stages', i, 'name'], `가까운 정도 · ${i + 1}단계 이름`, ['운영', '팀 밖 사람들', '가까운 정도', `${i + 1}단계 이름`, '', ''], {}); if (i) put(['stages', i, 'min'], '가까운 정도', `「${x.name}」 시작`, '점', 1, 100); });
+}
 /** 이벤트 → 그 이벤트가 남기는 기록의 이름 */
 export function workLinks(t = data('work-log')) {
   const out = {};
