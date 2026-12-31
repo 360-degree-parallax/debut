@@ -6,6 +6,8 @@
 
 ## 새 세션의 첫 작업
 
+- [4인 제작 흐름](STUDIO.md)이 Codex 대화의 기본이다. 기획·콘텐츠·코딩 중 필요한 경로만 선택한다. Gemini 웹의 독립 검토와 Claude Code의 검수를 구별한다. 아래 Discord 명령은 별도 진입점이다.
+
 - “이어서” 요청은 [현재 작업](CURRENT.md)의 열린 ID를 [인계](HANDOFF.md)와 대조한다. [자료 목록](REFERENCE.md)에서 해당 업무의 원문만 고른다. 인계가 없거나 닫혔으면 임의로 다시 시작하지 않는다.
 - Discord 기본 경로는 Codex 기획 → Antigravity 집필 → Claude Code 검수다. 토론은 Codex → Antigravity → Codex다. 각 단계는 이전 결과를 검토해 다음 담당자가 바로 수행할 행동을 남긴다. 웹 비서의 직접 접근과 브리지 발췌 수신은 구분한다.
 
