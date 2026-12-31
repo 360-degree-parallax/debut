@@ -211,3 +211,4 @@ import './weekend-four.css';
 
 import './individual-week.css';
 import './weekend-free.css';
+import './path.css';

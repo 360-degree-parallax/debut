@@ -1,6 +1,6 @@
 // 끝낸 일의 기록: 여섯 분야의 실적과 사건 기록. 분야 · 기준 수 · 사건의 짝은 data/work-log.json(이벤트 맵 〉 운영에서 고침).
 // 일이 끝난 자리에서만 적는다: 이벤트의 답 · 끝(story-mark.ts note)과 끝난 업무(day.ts completeOrder). 같은 사건은 몇 번을 불러도 한 번만 남는다.
-// 화면에는 아직 내지 않는다. 7단계의 결말 판정이 읽는다.
+// 결말 판정(path-judge.ts)이 읽는다.
 import json from '../../data/work-log.json';
 import type { GameState } from './model';
 import { shareLink } from './outside';
@@ -24,7 +24,9 @@ export interface PathState {
   works: Record<string, Work>;
   /** 「분야.구간」 → 평소 업무로 쌓인 양 */ sum: Record<string, number>;
   /** 묶음 → 업무로 이행한 날 */ tags: Record<string, number[]>;
+  /** 마지막 질문에서 정한 결말. 한 번만 적는다 */ end?: EndState;
 }
+export interface EndState { id: string; day: number; rule: string; /** 갖춘 조건 */ proof: string[]; /** 되지 않은 결말과 모자란 조건 */ out: { id: string; miss: string[] }[]; step: 'team' | 'four' | 'mine' | 'done'; /** 「사람:near|far」 */ mine?: string }
 
 export const pathOf = (s: GameState): PathState => (s.path ??= { from: storyWeek(s), works: {}, sum: {}, tags: {} });
 /** 주차 → 구간(0~4). 마지막 주는 마지막 질문만 있는 주라 어느 구간도 아니다 */

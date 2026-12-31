@@ -97,8 +97,10 @@ function fill(s: GameState, text: string): string {
   });
   return render(put, { 이름: s.manager.name, 그룹: s.group.name }) ?? put.replace(/\{[^}]*\}/g, '');
 }
+/** 말하는 사람 칸에 적는 이름 */
+export const speaker = (s: GameState, who = ''): string => who && (member(s, who)?.name ?? outsideName(who) ?? TS.roles[who] ?? who);
 const row = (s: GameState, c: Say): TutLineView => ({
-  who: c.who, name: c.who && (member(s, c.who)?.name ?? outsideName(c.who) ?? TS.roles[c.who] ?? c.who), text: fill(s, sceneText(s, fourText(s, c.text))), ...(c.mood ? { mood: c.mood } : {}),
+  who: c.who, name: speaker(s, c.who), text: fill(s, sceneText(s, fourText(s, c.text))), ...(c.mood ? { mood: c.mood } : {}),
 });
 const nameOf = (s: GameState, who: string) => (who === 'manager' ? '나' : who === 'team' ? s.group.name : given(member(s, who)?.name ?? outsideName(who) ?? ''));
 /** 관계 값 하나의 움직임. 대본 기록의 결과 줄(DEC-150)과 두 불빛 연출(DEC-195)이 읽는다 */

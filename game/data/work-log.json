@@ -21,7 +21,7 @@
   "ad1.pass": { "name": "안경 광고를 거절함", "from": ["e.tg2=pass"], "by": "나" },
   "ad1.done": { "name": "안경 광고 촬영과 입금", "from": ["e.tg3"], "field": "C", "tag": "sponsor", "seen": "광고 담당자", "money": 900000 },
   "solo.offer": { "name": "태건의 단독 무대 섭외", "from": ["e.tg4"], "who": ["T02"] },
-  "cover": { "name": "표승재가 광고를 대신 맡고 인수", "from": ["e.tg5a"], "who": ["T01"], "by": "본인", "ok": "표승재", "seen": "나" },
+  "cover": { "name": "표승재가 광고를 대신 맡음", "from": ["e.tg5a"], "who": ["T01"], "by": "본인", "ok": "표승재", "seen": "나" },
   "solo.kept": { "name": "태건의 순서를 그대로 둠", "from": ["e.tg5a", "e.tg5b=pay", "e.tg5c"], "who": ["T02"], "fix": ["right"] },
   "solo.gave": { "name": "태건이 단독 무대를 양보함", "from": ["e.tg5d"], "who": ["T02"], "debt": "solo" },
   "solo.done": { "name": "태건의 첫 단독 무대", "from": ["e.tg6c", "e.tg6p", "e.tg6l"], "field": "A", "who": ["T02"], "seen": "공연장" },
