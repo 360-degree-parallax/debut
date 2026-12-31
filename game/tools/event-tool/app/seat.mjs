@@ -19,7 +19,7 @@ VIEWS.forEach((v, i) => { for (const k of [v.area + '|' + v.lane, v.area + '|' +
 const byFirst = (key) => (a, b) => (firstAt.get(key(a)) ?? 1e6) - (firstAt.get(key(b)) ?? 1e6);
 /** 자료에 없던 주 가지(옮기거나 새로 놓아 생긴 것)는 주 차례로 뒤에 */
 const weekNo = (l) => +(/^(\d+)주$/.exec(l)?.[1] ?? 0);
-const laneNames = (id) => uniq([...(DB.maps[id]?.lanes ?? []), ...inMap(id).map((v) => v.lane)]).sort(DB.maps[id] ? () => 0 : (a, b) => byFirst((l) => id + '|' + l)(a, b) || weekNo(a) - weekNo(b));
+const laneNames = (id) => uniq([...(DB.maps[id]?.lanes ?? []), ...inMap(id).map((v) => v.lane)].filter(Boolean)).sort(DB.maps[id] ? () => 0 : (a, b) => byFirst((l) => id + '|' + l)(a, b) || weekNo(a) - weekNo(b));
 const weekday = (s) => (s === '주말' ? 5 : WEEK.indexOf(s));
 const isWeekday = (s) => !!s && (s === '주말' || (s.length === 1 && WEEK.includes(s)));
 function subNames(id, lane) {

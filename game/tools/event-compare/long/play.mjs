@@ -82,6 +82,9 @@ function readScene(M, s, d, v, log, get) {
       if (act.tut.choose(s, v.id, o.id)) { opt = o.id; break; }
     }
   }
+  // 이어지는 답도 끝까지 고른다
+  const more = () => { const c = event && current().choice; return c && !c.picked ? c.options : []; };
+  for (let i = 0, l; i < 9 && (l = more()).length; i++) { const at = l.indexOf(pick(d, l)); if (![...l.slice(at), ...l.slice(0, at)].some((o) => act.tut.choose(s, v.id, o.id))) break; }
   const now = event ? current() : M.T.tutView(s, R, M.T.tutScene(v.id));
   const ok = act.tut.done(s, v.id);
   count(d, 'scene');

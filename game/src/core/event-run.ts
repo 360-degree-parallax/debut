@@ -11,6 +11,7 @@ import type { ChatLine, ChatThread } from './chat-model';
 import { RULES, type Rules } from './config';
 import { feedOpen, postEvent } from './feed';
 import { savedName } from './link-status';
+import { hasLink, isOutsider, outsideName, outsideStage } from './outside';
 import type { GameState } from './model';
 import { applySets, DB, eventOf, exact, lastBond, read, storyOf, type EventDef, type FxGauge, type Opt, type Say } from './stat';
 import { mail } from './story-inbox';
@@ -60,17 +61,20 @@ export const byRank = (a: string, b: string): number => {
 };
 
 /** 매니저와의 관계 이벤트가 열리는 단계인가 */
-export const close = (s: GameState, d: EventDef): boolean => !d.bond || !!member(s, d.bond.who) && stageOfMember(s, d.bond.who, RULES) >= d.bond.stage;
+export const close = (s: GameState, d: EventDef): boolean => !d.bond
+  || (member(s, d.bond.who) ? stageOfMember(s, d.bond.who, RULES) >= d.bond.stage : isOutsider(s, d.bond.who) && outsideStage(s, d.bond.who) >= d.bond.stage);
+/** 팀 밖의 사람이 주인공인 이벤트. 팀원과의 관계 장면이 쓰는 날짜 간격을 같이 쓰지 않는다 */
+const guest = (s: GameState, d: EventDef, id = d.bond?.who): boolean => id !== undefined && id === d.bond?.who && isOutsider(s, id);
 /** 관계 이벤트가 나와도 되는 날: 관계 장면(bond-scenes.ts)과 같은 첫날부터, 관계 장면이든 관계 이벤트든 하나 나오면 그만큼 쉰다 */
 export const bondDay = (s: GameState): number => Math.max(bondScenes.rules.firstDay, Math.max(s.bondScenes?.lastCg ?? -99, lastBond(s)) + bondScenes.rules.cgGap);
-const free = (s: GameState, d: EventDef): boolean => !d.bond || s.day >= bondDay(s) && !s.bondScenes?.pending;
+const free = (s: GameState, d: EventDef): boolean => !d.bond || guest(s, d) || s.day >= bondDay(s) && !s.bondScenes?.pending;
 /** 아직 안 봤고, 나오는 멤버가 모두 있고, 조건이 맞는가(겹쳐서 미룬 것은 맞았던 것으로). 읽던 것 · 이어서 나올 것(due)은 언제나 참 */
 export function ready(s: GameState, id: string): boolean {
   const d = eventOf(id);
   if (s.story?.runs[id]) return true;
   if (id.startsWith('e.cFour') && !fourReady(s,RULES,id)) return false;
   if (id.startsWith('e.six') && !candidates(s).includes(id)) return false;
-  return !!d && (d.who ?? []).every((x) => !/^T\d/.test(x) || !!member(s, x))
+  return !!d && (d.who ?? []).every((x) => !/^T\d/.test(x) || !!member(s, x) || guest(s, d, x))
     && (!!s.story?.due.includes(id) || !has(s, { ev: id }) && free(s, d) && (!!s.story?.held?.includes(id) || close(s, d) && check(s, d.cond)));
 }
 /** 날 · 조건과 상관없이 바로 다음 차례에 나올 장면: 읽다 만 것 → 다른 이벤트가 넘긴 것 */
@@ -80,11 +84,12 @@ export const dueScenes = (s: GameState): string[] => [...Object.keys(s.story?.ru
 /** {@T01} = 그 멤버 이름(떠난 멤버도 남는다), {@지표:누구} = 지금 값을 화면에 보이는 정수로. 뒤에 「:은/는」 조사 */
 function token(s: GameState, key: string): string {
   const [a, who] = key.split(':') as [string, string?];
-  if (who === undefined) return member(s, a)?.name ?? NAMES[a] ?? '';
+  if (who === undefined) return member(s, a)?.name ?? NAMES[a] ?? outsideName(a) ?? '';
   const v = read(s, who, a);
   if (v === undefined) return '-'; // 떠난 멤버: 빈 글이나 0으로 보이지 않게
   return a === 'balance' ? won(v) : (a in SKILL_LABEL ? points(v, RULES) : Math.round(v)).toLocaleString('ko-KR');
 }
+export const fillText = (s: GameState, text: string): string => fill(s, text);
 function fill(s: GameState, text: string): string {
   const put = text.replace(/\{@([^{}]*?)(:[^:{}]*\/[^:{}]*)?\}/g, (_, key: string, pair?: string) => {
     const v = token(s, key);
@@ -93,9 +98,9 @@ function fill(s: GameState, text: string): string {
   return render(put, { 이름: s.manager.name, 그룹: s.group.name }) ?? put.replace(/\{[^}]*\}/g, '');
 }
 const row = (s: GameState, c: Say): TutLineView => ({
-  who: c.who, name: c.who && (member(s, c.who)?.name ?? TS.roles[c.who] ?? c.who), text: fill(s, sceneText(s,fourText(s,c.text))), ...(c.mood ? { mood: c.mood } : {}),
+  who: c.who, name: c.who && (member(s, c.who)?.name ?? outsideName(c.who) ?? TS.roles[c.who] ?? c.who), text: fill(s, sceneText(s, fourText(s, c.text))), ...(c.mood ? { mood: c.mood } : {}),
 });
-const nameOf = (s: GameState, who: string) => (who === 'manager' ? '나' : who === 'team' ? s.group.name : given(member(s, who)?.name ?? ''));
+const nameOf = (s: GameState, who: string) => (who === 'manager' ? '나' : who === 'team' ? s.group.name : given(member(s, who)?.name ?? outsideName(who) ?? ''));
 /** 관계 값 하나의 움직임. 대본 기록의 결과 줄(DEC-150)과 두 불빛 연출(DEC-195)이 읽는다 */
 export interface RelMove { id: string; name: string; c?: number; r?: number; g?: number; from: number; to: number; was: string; now: string }
 const AXIS: Record<string, string> = { chemi: 'c', rapport: 'r', guard: 'g' };
@@ -104,7 +109,7 @@ export function watchRel(s: GameState, R: Rules): (got: FxGauge[]) => RelMove[] 
   const stages = () => new Map(s.members.map((m) => { const n = stageOfMember(s, m.id, R); return [m.id, { n, name: savedName(s, m.id, stageDef(n).saved, R) }]; }));
   const before = stages();
   return (got) => {
-    const rel = got.filter((x) => AXIS[x.key]), after = stages();
+    const rel = got.filter((x) => AXIS[x.key] && before.has(x.who)), after = stages();
     return [...new Set(rel.map((x) => x.who))].map((id) => {
       const a = before.get(id)!, b = after.get(id)!;
       return { id, name: nameOf(s, id), ...Object.fromEntries(rel.filter((x) => x.who === id).map((x) => [AXIS[x.key], x.by])), from: a.n, to: b.n, was: a.name, now: b.name };
@@ -269,7 +274,7 @@ export function sendBlock(s: GameState, R: Rules, id: string, d: EventDef): Send
   if (!linkOpen(s, R)) return 'link';
   if (pendingInvite(s)) return 'invite';
   if (room !== 'group') {
-    if (!member(s, room)) return 'member';
+    if (!member(s, room) && !hasLink(s, room)) return 'member';
     if (isClosed(s, room)) return 'closed';
   }
   // 시각이 정해진 것은 그 시각에서 본다: 그날 밤에야 생기는 물음(저녁 반응)은 낮의 LINK를 막지 않는다
@@ -288,7 +293,7 @@ function send(s: GameState, R: Rules, id: string, d: EventDef): void {
     // 방금 답한 줄이 몇 분 뒤로 적혀 있어도 대화는 지금 온 것이다(멈춘 시계에서 숨지 않게)
     const ch = ensureChat(s), { at, line } = arrivalAt(s, R, id, room), wait = !run.end;
     ch.threads.push({
-      id: `ev:${id}:${ch.seq++}`, tpl: 'ev:' + id, room, kind: room === 'group' && !wait ? 'group' : 'member', members: room === 'group' ? s.members.map((m) => m.id) : [room],
+      id: `ev:${id}:${ch.seq++}`, tpl: 'ev:' + id, room, kind: room === 'group' && !wait ? 'group' : room !== 'group' && !member(s, room) ? 'outsider' : 'member', members: room === 'group' ? s.members.map((m) => m.id) : [room],
       at, lines: bubbles(run.log.splice(0), line), turn: wait ? 0 : -1, status: wait ? 'wait' : 'done', read: false, chosen: [], vars: {},
     });
     if (wait) return;

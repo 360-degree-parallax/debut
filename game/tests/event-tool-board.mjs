@@ -24,7 +24,7 @@ const open = async (width, height, more = {}, pageBody = body) => {
 async function rating() {
   const { p, count, card, sel, grade } = await open(1363, 800);
   // 칸의 편수는 매겨 둔 파일과 같고, 손볼 칸만 펴져 있다
-  const book = await p.evaluate(() => { const n = {}; for (const e of TOOL.DATA.events) if (['LINK', '단톡'].includes(e.kind) && !e.old) { const g = TOOL.DATA.quality[e.id]?.[0] ?? 'none'; n[g] = (n[g] ?? 0) + 1; } return n; });
+  const book = await p.evaluate(() => { const n = {}; for (const e of [...TOOL.DATA.events, ...Object.entries(TOOL.DATA.db.events).map(([id, x]) => ({ ...x, id }))]) if (['LINK', '단톡'].includes(e.kind) && !e.old) { const g = TOOL.DATA.quality[e.id]?.[0] ?? 'none'; n[g] = (n[g] ?? 0) + 1; } return n; });
   for (const g of Object.keys(book)) assert.equal(await count(g), book[g], g + ' 칸');
   assert.deepEqual(await p.locator('.bd-col:not(.shut) .bd-head .qg').allTextContents(), ['D', 'C', 'B']);
   // 읽기: 말풍선, 톡 순서, 매기면 같은 칸의 다음 톡

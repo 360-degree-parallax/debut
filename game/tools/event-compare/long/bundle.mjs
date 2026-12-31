@@ -17,7 +17,7 @@ export const MODULES = {
 };
 
 /** 한쪽에만 있는 모듈: 있을 때만 넣는다 */
-const EXTRA = { DROP: 'core/life/drop-in' };
+const EXTRA = { DROP: 'core/life/drop-in', RUN: 'core/event-run' };
 
 export async function bundle(game, out) {
   const dir = resolve(game);
