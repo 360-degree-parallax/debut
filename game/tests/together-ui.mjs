@@ -51,6 +51,9 @@ try {
     { const s = night(28); book(s).numbers.dueT01 = 29; out.due = send(s, 'T01', 'ask:due'); }
     { const s = night(28); chooseLife(s, 'T20', 'promise', R); chooseLife(s, 'T20', 'keep', R); s.day = 34; s.checkpoint.day = 60; for (const m of s.members) m.state.stamina = 80; book(s).memos = []; s.chat.life.pushDay = undefined; out.boss = send(s, 'ceo', 'ask:boss'); }
     { const s = night(28); s.checkpoint.day = 200; const b = book(s); b.numbers.dueT02 = 30; s.day = 30; lifeNight(s, R); s.day = 34; for (const m of s.members) m.state.stamina = 80; out.broken = send(s, 'T02', 'memo:quiet'); }
+    { const s = night(28); s.checkpoint.day = 200; for (const m of s.members) { m.state.stamina = 80; s.rel.mgr[m.id].rapport = m.id === 'T03' ? 60 : 0; } out.meet = send(s, 'T03', 'meet:away'); }
+    { const s = night(28); s.checkpoint.day = 200; for (const m of s.members) m.state.stamina = 80; out.visit = serialize(s); }
+    { const s = night(28); s.checkpoint.day = 200; for (const m of s.members) m.state.stamina = 80; book(s).text.visitDaysT01 = '24,25'; out.often = serialize(s); }
     return out;
   });
   await make.close();
@@ -99,7 +102,7 @@ try {
       if (dir) await page.screenshot({ path: join(dir, `${name}-${tag}.png`), animations: 'disabled' });
       if (sel) for (const x of await measure(p, sel)) problems.push(`${tag} ${name}: ${x}`);
     };
-    try { await flow({ open, shot }); } catch (e) { if (dir && page) await page.screenshot({ path: join(dir, `fail-${tag}.png`) }); throw e; }
+    try { await flow({ open, shot }); await meetFlow({ open, shot }); } catch (e) { if (dir && page) await page.screenshot({ path: join(dir, `fail-${tag}.png`) }); throw e; }
     for (const e of errors) problems.push(`${tag} 오류 ${e}`);
     await ctx?.close();
   };
@@ -121,6 +124,28 @@ try {
       if (key === 'due') await p.locator('.chat-note.met').first().waitFor();
       await p.waitForFunction(() => !/입력 중/.test(document.querySelector('.lkx').textContent), null, { timeout: 30000 }); await shot(key + '-2', '.lkx');
     }
+  };
+  // 3단계: 먼저 청한 만남에 답하기 → 저녁에 찾아가기 → 그 자리의 두 말 → 자주 만난 뒤
+  const meetFlow = async ({ open, shot }) => {
+    const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('debut-save')));
+    const enter = async (p, name) => {
+      await p.locator('.mtabs button', { hasText: 'LINK' }).first().click();
+      await p.locator('.lkx button', { hasText: name }).first().click();
+      await p.locator('.lkx-room').first().waitFor();
+    };
+    const calm = (p) => p.waitForFunction(() => !/입력 중/.test(document.querySelector('.lkx').textContent), null, { timeout: 30000 });
+    let p = await open('meet'); await enter(p, '도하');
+    const opts = p.locator('.lkx-answer-row .lk-chip').filter({ visible: true });
+    await opts.nth(2).waitFor(); await shot('meet-1', '.lkx');
+    await opts.first().click(); await p.locator('.chat-note.met').first().waitFor(); await calm(p); await shot('meet-2', '.lkx');
+    let s = await saved(p); assert.equal(s.teamOps.personal, s.day); assert.equal(s.teamOps.invite, undefined);
+    p = await open('visit'); await enter(p, '승재');
+    await p.locator('[data-lk-first]').click(); const go = p.locator('[data-visit]'); await go.waitFor(); await shot('visit-1', '.fp');
+    await go.click(); const two = p.locator('.lkx-answer-row .lk-chip').filter({ visible: true });
+    await two.nth(1).waitFor(); await calm(p); await shot('visit-2', '.lkx');
+    await two.nth(1).click(); await p.waitForFunction(() => JSON.parse(localStorage.getItem('debut-save')).teamOps.text.placeNext); await calm(p); await shot('visit-3', '.lkx');
+    s = await saved(p); assert.equal(s.processed.filter((x) => x === 'life/meet/' + s.day).length, 1);
+    p = await open('often'); await enter(p, '승재'); await p.locator('[data-lk-first]').click(); await p.locator('[data-visit]').waitFor(); await shot('visit-often', '.fp');
   };
   const sizes = [...SIZES]; // 세 크기씩 동시에
   await Promise.all([0, 1, 2].map(async () => { for (let x; (x = sizes.shift());) { await size(x); console.log(x.join('×')); } }));

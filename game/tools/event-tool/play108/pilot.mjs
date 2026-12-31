@@ -8,7 +8,7 @@ const swap = (text, from, to) => { if (text.split(from).length !== 2) throw Erro
 /** game 폴더의 게임과 자동 플레이를 dir에 묶는다. edit(path, text)로 격리된 실험본의 규칙을 바꿀 수 있다 */
 export async function prepare(game, dir) {
   mkdirSync(dir, { recursive: true });
-  Object.assign(MODULES, { SER: 'core/series', POST: 'core/post', CASUAL: 'core/link-casual', RUN: 'core/event-run', QUEUE: 'core/contact-queue', MARK: 'core/story-mark', EVN: 'core/evening', RHY: 'core/night-rhythm', LLF: 'core/link-life', MDET: 'core/morning-detail', MCARD: 'core/morning-card', AFT: 'core/after-broadcast', SWAP: 'core/today-swap' });
+  Object.assign(MODULES, { SER: 'core/series', POST: 'core/post', CASUAL: 'core/link-casual', RUN: 'core/event-run', QUEUE: 'core/contact-queue', MARK: 'core/story-mark', EVN: 'core/evening', RHY: 'core/night-rhythm', LLF: 'core/link-life', SPOT: 'core/life/place', MDET: 'core/morning-detail', MCARD: 'core/morning-card', AFT: 'core/after-broadcast', SWAP: 'core/today-swap' });
   await bundle(game, dir + '/game.mjs');
   // 본 이벤트를 적는 한 곳(story-mark note)에 귀를 댄다. 읽기만 하고 게임 값은 건드리지 않는다
   let g = readFileSync(dir + '/game.mjs', 'utf8');

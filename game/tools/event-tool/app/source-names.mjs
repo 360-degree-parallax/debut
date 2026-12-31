@@ -88,6 +88,8 @@ team-care 고민 상담·연습 불참·실패 뒤 회복
 world-story 개인 목표
 world-memo 지난 약속과 비밀
 world-ask 약속·비밀·데려다주기
+world-invite 먼저 청하는 만남
+world-place 만난 곳에서 생기는 일
 link-care LINK 챙기는 말
 link-casual LINK 일상 톡
 link-casual-end LINK 일상 톡 마무리

@@ -143,9 +143,12 @@ export function linkTabBadge(s: GameState): Badge {
 }
 
 /** 내가 보낸 말풍선 중 상대가 아직 답하지 않은 것(방 안 「1」). `closedAt` = 상대가 LINK를 닫은 시각(절대 분) — 그 뒤 내 말은 답이 와도 안 읽은 것으로 남음. */
-export function unreadMine(bubbles: { key: string; at: number; from: string; kind?: string }[], closedAt?: number): Set<string> {
+type Said = { key: string; at: number; from: string; kind?: string; thread?: { life?: string } };
+/** 톡이 아니라 직접 만나서 본 장면(지문으로 이어짐) */
+export const isMet = (life?: string): boolean => /^(story|ask|meet|spot):/.test(life ?? '');
+export function unreadMine(bubbles: Said[], closedAt?: number): Set<string> {
   const out = new Set<string>();
-  const theirs = (b: { from: string; kind?: string }) => b.from !== 'manager' && b.from !== 'system' && b.kind !== 'note' && b.kind !== 'result';
+  const theirs = (b: Said) => b.kind === 'note' && isMet(b.thread?.life) || b.from !== 'manager' && b.from !== 'system' && b.kind !== 'note' && b.kind !== 'result';
   bubbles.forEach((b, i) => {
     if (b.from !== 'manager' || b.kind === 'note' || b.kind === 'result') return;
     if (closedAt !== undefined && b.at >= closedAt) { out.add(b.key); return; }
