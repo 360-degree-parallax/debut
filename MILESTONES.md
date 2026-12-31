@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-31 · Codex · CALL-REWORK-01 · [#554](https://github.com/360-degree-parallax/debut/pull/554) · 첫 주와 장기 연락 25편의 표시 경로 변경. 가로 6종에서 대표 통화 3편을 확인했다. 실제 기기와 전 구간 완주 검수 전이라 M1~M5 판정 유지.
+
 2026-12-31 · Codex · codex/studio-four-agent · [4인 제작 흐름](STUDIO.md)과 [다음 검증](HANDOFF.md) 정리. 본편 변경·실기기 증빙이 없어 M1~M5 판정과 합계 유지.
 
 2026-12-31 · Antigravity · `bible/fan-alias-rework` · 병합될 때 적용. 써방명·호칭·CP명 텍스트만 바꿔 플레이 진행에 영향이 없다. 체크와 판정 유지. 다음 검수는 PULSE에서 바뀐 별칭이 자연스럽게 읽히는지 확인하기.

@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-31 · Codex · CALL-REWORK-01 · [#554](https://github.com/360-degree-parallax/debut/pull/554) · LINK 새 발송 11편과 전화 연출 14편 구현 검토 중. 기존 카드 5편 유지. 원고 19편은 별도 집필한다. 산출물 수와 제작 합계 유지.
+
 - 2026-12-31 · Codex · codex/studio-four-agent · 병합 시 [4인 제작 흐름](STUDIO.md)과 WEEK-COPY-01 검토 결과를 연결한다. 다음은 아침 미선택 상태의 코드 확인. 운영 문서만 변경해 게임 제작 합계 유지.
 
 - 2026-12-31 · Antigravity · `bible/fan-alias-rework` · 병합될 때 적용. 첫 팀 써방명을 3단계(일상·품평·서치 회피)와 모에화 호칭, CP명 6종으로 개정하고 `pulse-aliases.json`의 우리 팀 4명·팀 별칭·듀오 표기에 반영(팬 계정 닉네임 개정안은 `pulse-fandom-bible.md`에 기록만, 데이터는 미적용). 게임 원고 수와 화면은 그대로라 제작 합계 유지. 남은 일은 팬 닉네임 개정을 코드·테스트와 함께 데이터에 반영하기.
