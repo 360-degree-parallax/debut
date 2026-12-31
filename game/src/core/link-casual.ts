@@ -1,5 +1,5 @@
 import {notBefore} from './chat-model';
-import { originalMin } from './original-min';
+import {originalMin} from './original-min';
 import endings from '../../data/link-casual-end.json';
 import bank from '../../data/link-casual.json';
 import type {GameState} from './model';
@@ -9,18 +9,35 @@ import {hashStr} from './rng';
 import {RULES} from './config';
 import {movedAt,note,open} from './story-mark';
 import {condOk,type Sent} from './moved-due';
+import {phaseFits} from './story-phase';
 
-type Row = {
+export type CasualAxis = 'ops' | 'search' | 'work' | 'upload';
+export type CasualRow = {
   id:string; room:string; lines:string[][];
   options?:string[][]; tasks?:string[]; after?:string; days?:number;
   aside?:string; close?:boolean;
+  /** 상태 기반 분기(고정 날짜/주차 대신 엔진 상태 사용) */
+  era?:'pre'|'post'|'any';
+  /** era === 'pre'일 때 storyPhase(s, RULES)와 대조 */
+  phase?:'p1'|'p2'|'p3';
+  /** era === 'post'일 때 데뷔일 기준 경과일 [최소, 최대?] */
+  postDays?:[number,number?];
+  /** 공계 게시·공개 이력 필요 여부 */
+  requiresPublic?:boolean;
+  /** 최소 그룹 팬덤 규모 */
+  minFans?:number;
+  /** 같은 축 7일 쿨다운 가드 */
+  axis?:CasualAxis;
+  /** 통합·보류 후보는 발동 제외 */
+  status?:'active'|'merge_candidate'|'hold';
 };
-const rows:Row[]=bank;
+const rows:CasualRow[]=bank as CasualRow[];
 /** 글이 저녁 · 밤을 말하는 안부가 올 수 있는 가장 이른 분(양치 · 야식) */
 const from:Record<string,number>={g31:19*60+10};
 const lookup=new Map(rows.map(r=>[r.id,r]));
 const cast=['T01','T02','T03','T20'];
 const prefix='casual:';
+export const AXIS_COOLDOWN=7;
 const minute=(s:GameState)=>s.day*1440+s.minute;
 const last=(t:ChatThread)=>t.lines.at(-1)?.at??t.at;
 const busy=(s:GameState,room:string)=>s.chat!.closed[room]!==undefined||
@@ -33,13 +50,39 @@ const inDays=(s:GameState)=>s.day>=2&&s.day<756;
 /** 아직 데뷔 전이라야 맞는 말(사인을 이제 만드는 중 · 회사에 연예인이 있냐는 동생) */
 const before=new Set(['p08','p20']);
 const debuted=(s:GameState)=>typeof s.company.debutDay==='number'&&s.day>=s.company.debutDay;
+const daysSinceDebut=(s:GameState)=>debuted(s)?s.day-(s.company.debutDay as number):-1;
+const hasPublicPost=(s:GameState)=>debuted(s)&&((s.feed?.posts?.length??0)>0);
+const castAlive=(s:GameState,r:CasualRow)=>r.lines.every(([who])=>s.members.some(m=>m.id===who));
+
+/** 상태 기반 발동 가드: 데뷔 여부·페이즈·데뷔 후 경과일·공개 이력·팬덤·화자 재적·보류 여부 */
+export function casualStateFits(s:GameState,r:CasualRow):boolean{
+  if(r.status==='hold'||r.status==='merge_candidate')return false;
+  if(!castAlive(s,r))return false;
+  const isDebut=debuted(s);
+  const era=r.era??(before.has(r.id)?'pre':'any');
+  if(era==='pre'){
+    if(isDebut)return false;
+    if(r.phase&&!phaseFits(r.phase,s,RULES))return false;
+  }else if(era==='post'){
+    if(!isDebut)return false;
+    if(r.postDays){
+      const d=daysSinceDebut(s);
+      if(d<r.postDays[0])return false;
+      if(r.postDays[1]!==undefined&&d>r.postDays[1])return false;
+    }
+  }
+  if(r.requiresPublic&&!hasPublicPost(s))return false;
+  if(r.minFans!==undefined&&(s.group.fandom??0)<r.minFans)return false;
+  return true;
+}
+
 /** 실제로 울리는 전화. 답할 LINK를 기다리느라 아직 안 울리는 전화는 다른 안부를 막지 않는다 */
 const ringing=(s:GameState)=>{const c=s.chat?.call;return c?.status==='live'||c?.status==='ring'&&!c.waitingForLink;};
 const evOf=(id:string)=>'CASUAL/'+id.replace(/^end:(.+)$/,'$1-end');
 // 툴에서 옮긴 안부가 하나라도 있으면 원래 기간 밖에서도 본다. 안 옮긴 것은 줄마다 기간을 다시 본다.
 function ready(s:GameState){
   return !!s.chat&&s.firstWeek08?.free&&(inDays(s)||rows.some(r=>movedAt(evOf(r.id))))&&!s.pendingScene&&
-    !ringing(s)&&cast.every(id=>s.members.some(m=>m.id===id));
+    !ringing(s)&&cast.some(id=>s.members.some(m=>m.id===id));
 }
 
 // A reply is a courtesy, never a 'wait' ticket. A newer conversation supersedes it.
@@ -69,10 +112,10 @@ export function answerCasual(s:GameState,id:string,index:number){
 
 // 전날 마지막으로 답할 수 있었던 안부만 다음 날 개인 연락 한 자리에 놓는다.
 // 결말을 따로 보내지 않는 소재는 새 일상 대화로 넘어간다.
-function yesterday(s:GameState,blocked:Set<string>):Row|undefined {
+function yesterday(s:GameState,blocked:Set<string>):CasualRow|undefined {
   const ch=s.chat!;
   for(const room of cast){
-    if(blocked.has(room))continue;
+    if(blocked.has(room)||!s.members.some(m=>m.id===room))continue;
     const t=ch.threads.filter(x=>x.room===room).at(-1);
     const id=t?.vars.casual;
     if(!t || !id || t.chosen.length || Math.floor(t.at/1440)!==s.day-1 || !Object.hasOwn(endings,id))continue;
@@ -88,7 +131,7 @@ export function casualForce(s:GameState,ev:string):Sent{
   const r=lookup.get(ev.slice(7)),ch=s.chat;
   if(!r||!ch)return false;
   if(ch.used[prefix+r.id]!==undefined)return 'sent';
-  if(!s.firstWeek08?.free||!cast.every(id=>s.members.some(m=>m.id===id))||ch.closed[r.room]!==undefined||
+  if(!s.firstWeek08?.free||!casualStateFits(s,r)||ch.closed[r.room]!==undefined||
      r.lines.some(([who])=>ch.closed[who!]!==undefined)||!condOk(s,ev)||r.close&&(s.rel.mgr[r.room]?.rapport??0)<originalMin(s,ev,r.room,'rapport',48)||
      r.tasks&&!workToday(s).some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)))||
      r.aside&&!ch.threads.some(t=>t.vars.casual===r.aside&&t.at>=s.day*1440&&t.at+15<=minute(s))||
@@ -102,6 +145,7 @@ export function casualForce(s:GameState,ev:string):Sent{
     members:[...new Set(lines.map(l=>l.from))],lines,at,turn:-1,status:'read',read:false,chosen:[],vars:{casual:r.id}});
   ch.used[prefix+r.id]=s.day;
   ch.used[prefix+'last:'+r.room]=s.day;
+  if(r.axis)ch.used[prefix+'axis:'+r.axis]=s.day;
   return 'sent';
 }
 
@@ -130,8 +174,12 @@ export function pulseCasual(s:GameState){
     const seen=(room:string)=>today.filter(t=>t.room===room).length;
     const recent=(room:string)=>ch.used[prefix+'last:'+room]??-1;
     const candidates=rows.filter(r=>{
-      if(ch.used[prefix+r.id]!==undefined||blocked.has(r.room)||before.has(r.id)&&debuted(s)||
-         r.lines.some(([who])=>ch.closed[who!]!==undefined))return false;
+      if(ch.used[prefix+r.id]!==undefined||blocked.has(r.room)||!casualStateFits(s,r)||
+         r.lines.some(([who])=>ch.closed[who!]!==undefined)||!allowed(r.id))return false;
+      if(r.axis){
+        const lastAxis=ch.used[prefix+'axis:'+r.axis];
+        if(lastAxis!==undefined&&day-lastAxis<AXIS_COOLDOWN)return false;
+      }
       if(r.close&&(s.rel.mgr[r.room]?.rapport??0)<originalMin(s,'CASUAL/'+r.id,r.room,'rapport',48))return false;
       if(r.room!=='group'&&seen(r.room)>=2)return false;
       if(r.tasks)return slot==='activity'&&jobs.some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)));
@@ -143,9 +191,9 @@ export function pulseCasual(s:GameState){
         day-Math.floor(last(t)/1440)>=(r.days??2));
       if(group)return r.room==='group';
       return r.room!=='group'&&(slot==='personal'||slot==='evening'&&day%8===0);
-    }).filter(r=>allowed(r.id)); // 이벤트맵 조회는 느려서 남은 후보에만 한다
+    });
     // Reserve the evening for promises. Prefer a member who has been quiet.
-    const rank=(r:Row)=>(r.after?0:100)+recent(r.room);
+    const rank=(r:CasualRow)=>(r.after?0:100)+recent(r.room);
     candidates.sort((a,b)=>rank(a)-rank(b)||hashStr(key+a.id+s.group.name)-hashStr(key+b.id+s.group.name));
     const row=(slot==='personal'?yesterday(s,blocked):undefined)??candidates[0];
     if(!row)continue;
@@ -162,5 +210,6 @@ export function pulseCasual(s:GameState){
     today.push(t);
     ch.used[prefix+row.id]=day;
     ch.used[prefix+'last:'+room]=day;
+    if(row.axis)ch.used[prefix+'axis:'+row.axis]=day;
   }
 }
