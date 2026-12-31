@@ -29,7 +29,7 @@ export function practiceRange(s:GameState,j:Job,id:string,R:Rules,requested?:Ski
  const results=grades.map(g=>{
   const effects=g==='success'||g==='great'?def.success:def.fail;
   const ev=buildEvent(s,{day:s.day,minute:s.minute,id:'preview',kind:j.task},effects,
-    {members:[id],scale:R.gradeScale[g]*(a.scale??1),grow:axis,field:def.area!=='실력'},R);
+    {members:[id],scale:R.gradeScale[g]*(a.scale??1),grow:axis,field:def.area!=='실력',duo:!!j.duoSync},R);
   let gain=0,drain=0;
   for(const d of ev.deltas){
    if(d.kind==='skill'&&d.skill===axis&&d.member===id)gain+=d.by*mult;
