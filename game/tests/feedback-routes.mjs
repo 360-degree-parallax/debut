@@ -153,7 +153,7 @@ try {
       },mode);
       await p.reload({timeout:30000});
       await p.addStyleTag({content:'.devdock{display:none!important}'});
-      await p.locator(mode==='weekend'?'.trip-board .wb-cta, .wk-vn':'.mtabs').first().waitFor();
+      await p.locator('.mtabs:visible, .wf4, .trip-board .wb-cta').first().waitFor();
     }
     async function compare(origin) {
       await check(origin+'-review');
@@ -199,7 +199,11 @@ try {
     await p.locator('.df-go').click();
     await compare('home');
     await start('weekend');
-    // 토요일 장소 선택이 있는 주에는 탐방을 시작한 뒤 장면을 확인한다.
+    // DEC-487: 네 칸에서 혼자 쉬면 DEC-273의 그 일이 VN 창으로 열림
+    await p.locator('.wf4').waitFor();
+    await check('weekend-activity');
+    await p.locator('.wf4 [data-join="solo"]').click();
+    await p.locator('.trip-board .wb-cta, .wk-vn').first().waitFor(); // 혼자 쉬는 날 갈 곳을 고르는 주도 있음
     if (await p.locator('.trip-board .wb-cta').isVisible()) await p.locator('.trip-board .wb-cta').click();
     await p.locator('.wk-vn').waitFor();
     await check('weekend-activity');

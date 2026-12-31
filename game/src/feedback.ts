@@ -52,7 +52,7 @@ const routes = [
   ['.call-modal', 'call', null],
   ['.st-settings', 'settings', null],
   ['[data-monthly], .eval-cinema, .evs', 'evaluation', 'result'],
-  ['.wk-vn', 'weekend', 'activity'],
+  ['.wk-vn, .wf4', 'weekend', 'activity'],
   ['.vn, .sl-stage', 'visual-novel', null],
   ['.wb-overview, .wb-pick, .wb-focus-edit, .wg', 'weekly-planner', null],
 ] as const;

@@ -4,6 +4,7 @@ import { eveMorning } from './core/evening';
 import { finishPersonalDay } from './core/week-plan';
 import { withRelDelta } from './core/rel-delta';
 import { openRoom, goOut, answerRoom, toNight, leaveRoom, closeBusy, settleRoom, drillSaturday } from './core/weekend-room';
+import { chooseFour } from './core/life/weekend-own';
 import {deliverStory} from './core/story-channels';
 import {normalizeWeeklyFanMail} from './core/hand';
 import {editAlbum} from './core/album-board';
@@ -414,7 +415,9 @@ export const act = logged({
     open: (st: GameState) => { openRoom(st, R); },
     go: (st: GameState) => goOut(st, R),
     answer: (st: GameState, i: number) => answerRoom(st, R, i),
-    night: (st: GameState) => toNight(st),
+    night: (st: GameState) => toNight(st, R),
+    /** 네 칸 주말: 멤버 id = 같이 가기, 'solo' = 혼자 */
+    choose: (st: GameState, id: string) => chooseFour(st, R, id),
     drill: (st: GameState) => drillSaturday(st, R, hooks),
     leave: (st: GameState, canAdvance: (nextDay: number) => boolean = () => true) => leaveRoom(st, R,
       (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },

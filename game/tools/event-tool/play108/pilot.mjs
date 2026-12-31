@@ -12,7 +12,7 @@ export async function prepare(game, dir) {
   await bundle(game, dir + '/game.mjs');
   // 본 이벤트를 적는 한 곳(story-mark note)에 귀를 댄다. 읽기만 하고 게임 값은 건드리지 않는다
   let g = readFileSync(dir + '/game.mjs', 'utf8');
-  const at = /function (note(?:\$\d+)?)\((\w+), (\w+), (\w+), (\w+), (\w+) = "main"\) \{/g, hits = [...g.matchAll(at)].filter((m) => g.slice(m.index, m.index + 260).includes('storyOf('));
+  const at = /function (note(?:\$\d+)?)\((\w+), (\w+), (\w+), (\w+), (\w+) = "main"(?:, [^)]*)?\) \{/g, hits = [...g.matchAll(at)].filter((m) => g.slice(m.index, m.index + 260).includes('storyOf('));
   if (hits.length !== 1) throw Error('본 이벤트를 적는 곳을 찾지 못함 ' + hits.length);
   g = g.replace(hits[0][0], () => `${hits[0][0]} globalThis.__noted?.(${hits[0][2]}, ${hits[0][4]}, ${hits[0][5]}, ${hits[0][6]});`);
   // 옮긴 이벤트 표는 도는 동안 바뀌지 않는다. 같은 것을 다시 찾지 않게 외워 둔다(결과는 같다)
