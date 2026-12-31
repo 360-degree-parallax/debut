@@ -86,6 +86,20 @@
   & .pa .pa-newfans button { display:flex; align-items:center; gap:10px; width:100%; min-height:max(48px,calc(var(--u)*52)); border-bottom:1px solid #ffffff18; }
   & .pa .pa-newfans button>span:last-child { display:flex; flex-direction:column; min-width:0; font-size:max(13px,calc(var(--u)*14)); }
 
+  /* 우리와 경쟁 팀의 순위 두 줄 · 노바 레이블 글 */
+  & .pa .pa-board { margin-top:calc(var(--u)*6); }
+  & .pa .pa-board h2 { font-size:max(12px,calc(var(--u)*14)); font-weight:500; color:#cdbfe8; }
+  & .pa .pa-board ol { margin:0; padding:0; list-style:none; }
+  & .pa .pa-board li { display:flex; align-items:baseline; gap:8px; padding:calc(var(--u)*7) 0; border-bottom:1px solid #ffffff18; font-size:max(13px,calc(var(--u)*15)); }
+  & .pa .pa-board em { flex:none; font-style:normal; font-weight:600; }
+  & .pa .pa-board b { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  & .pa .pa-board small { flex:none; font-size:max(12px,calc(var(--u)*13)); color:#cdbfe8; }
+  & .pa .pa-board .mine :is(em,b) { color:#bafffc; }
+  & .pa .pa-board .them :is(em,b) { color:#ffb3b3; }
+  & .pa .pa-board p { margin:0; padding:calc(var(--u)*6) 0; font-size:max(12px,calc(var(--u)*13)); color:#cdbfe8; }
+  & .pa .pa-label { display:grid; place-items:center; background:#5b3fa8; font-weight:600; color:#fff; }
+  & .pa .pa-overlap { display:block; font-size:max(12px,calc(var(--u)*13)); color:#ffb3b3; }
+
   /* 급한 줄: 상자 대신 얇은 줄 */
   & .pa button.pu-strip { display:flex; flex:none; align-items:center; gap:10px; width:100%; min-height:48px; padding:2px 0; border:0; border-bottom:1px solid #ffffff2e; background:none; }
   & .pa button.pu-strip.hot { border-bottom-color:var(--fl-pink); }

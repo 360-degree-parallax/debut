@@ -91,6 +91,7 @@ world-ask 약속·비밀·데려다주기
 world-invite 먼저 청하는 만남
 world-place 만난 곳에서 생기는 일
 weekend-own 네 사람이 따로 보내는 주말
+world-rival 다른 회사 네 팀의 소식
 link-care LINK 챙기는 말
 link-casual LINK 일상 톡
 link-casual-end LINK 일상 톡 마무리

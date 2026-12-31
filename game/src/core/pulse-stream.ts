@@ -4,6 +4,7 @@ import type { GameState } from './model';
 import type { Rules } from './config';
 import { buzzBoard, feedView, trendsView, type PostView } from './feed';
 import { scoopList, type Article } from './scoop';
+import { rivalOpen } from './life/nova';
 
 type Buzz = ReturnType<typeof buzzBoard>[number];
 export type StreamItem =
@@ -15,7 +16,7 @@ const minuteOf = (s: GameState) => s.day * 1440 + s.minute;
 
 export function newsItems(s: GameState): StreamItem[] {
   return scoopList(s).map((article) => ({ kind: 'news' as const, id: article.message.id, at: article.message.day * 1440 + article.message.minute, article }))
-    .filter((x) => x.at <= minuteOf(s));
+    .filter((x) => x.at <= minuteOf(s) && (!x.id.startsWith('nova:') || rivalOpen(s, x.article.message.day))); // 라이벌 소식은 우리 데뷔 뒤 것만
 }
 
 export function streamItems(s: GameState, R: Rules, social: boolean, limit = 60): StreamItem[] {
