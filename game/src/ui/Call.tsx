@@ -1,3 +1,4 @@
+import {callCue} from './call-cue';
 import { linkContact } from './link-contacts';
 import {useLayoutEffect,useRef,useState,useEffect} from 'preact/hooks';
 import type {GameState} from '../core/model';
@@ -190,6 +191,11 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
  const index=Math.min(c.cursor??0,Math.max(0,lines.length-1));
  const current=lines[index],prev=index>0?lines[index-1]:undefined,last=index>=lines.length-1;
 
+ const cue=callCue(c.script,index,last);
+ const praise=c.script==='lk:ep04:b4' && index===3
+   ? s.chat?.threads.find(t=>t.tpl==='first-praise' && t.room===c.member)?.lines.find(l=>l.from==='manager')?.text : undefined;
+ const rice=c.script==='lk:rice:pot' && index===1
+   ? thread?.lines.slice(1).find(l=>l.kind==='note')?.text : undefined;
  const doha=c.script===scriptId;
  const work=doha?question(s):undefined;
  const options=callOptions(s,R);
@@ -278,7 +284,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
  const narrow=stage.narrow;
  const slots=narrow?narrowSlots(hand.length,ring,stage.h):slotsOf(hand.length,ring);
  // 폰 가운데와 크기
- const size=narrow?1.18:1,px=narrow?158:186,py=230+mid;
+ const size=narrow?Math.min(1.18,stage.h/464):1,px=narrow?158:186,py=230+mid;
  const colors={'--heard':heard*360+'deg','--glow':30+50*heard+'px',
    '--room':cssUrl(hasArt('weekend/room-night.webp')?'weekend/room-night.webp':'weekend/room.webp')} as Record<string,string>;
  return <dialog class={'call-modal ph-phone'+(c.urgent?' urgent':'')} ref={box} style={colors} aria-label={(c.urgent?'긴급 ':'')+name+' 전화'} onCancel={e=>{e.preventDefault();if(done)close()}}>
@@ -296,6 +302,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
          <button type="button" data-phone="answer" class="ph-round yes" aria-label={CARD_TEXT.ui.answer} onClick={()=>run(x=>act.chat.answer(x))}><Handset/></button>
         </div>
       </>}
+      {live&&cue&&<span class={'ph-cue'+(grave?' alert':'')}>{cue}</span>}
       {!ring&&<><Wave/><p class="ph-who">{short} <time>{duration(sec)}</time></p></>}
       <i class="ph-notch"/>
      </div></div></div>
@@ -306,8 +313,8 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
      {live&&<>
        {!last&&!redial&&<button type="button" data-phone="next" class="ph-next" aria-label={CARD_TEXT.ui.more} onClick={advance}/>}
        <div class="ph-talk">
-        <p class="ph-prev">{prev&&prev.from!=='system'?prev.text:''}</p>
-        <p class={'ph-line'+(current?.from==='manager'?' me':'')} aria-live="polite">{current?.text??''}{index===0&&!last&&<i class="ph-more" aria-hidden="true">›</i>}</p>
+        <p class={'ph-prev'+(rice||praise?' ph-aside':'')}>{praise??rice??(prev&&prev.from!=='system'?prev.text:'')}</p>
+        <p key={index} class={'ph-line'+(current?.from==='manager'?' me':'')+(cue&&!still&&!grave?' ph-beat':'')+(current?.from==='system'?' ph-aside':'')} aria-live="polite">{current?.text??''}{index===0&&!last&&<i class="ph-more" aria-hidden="true">›</i>}</p>
         {(redial||pause)&&<p class="ph-sub">{redial?'스피커 너머로 누가 작게 웃는다.':'잠깐 말이 끊겼다.'}</p>}
         {onPause(c)&&!last&&<button type="button" data-phone="choice" class="ph-soft" onClick={()=>commit(earlyAnswer.id)}>고글 챙겨 준다고 말하기</button>}
        </div>

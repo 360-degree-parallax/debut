@@ -1,3 +1,4 @@
+import {delivery} from './link-delivery';
 import { queued } from './contact-queue';
 import {recentDailyPing} from './link-daily';
 // LINK 관계 사건 · 전화 · 개인톡(Codex LINK 대본, data/link-events.json · 틀 'lk:'). 화면 · 브라우저 API를 쓰지 않는다.
@@ -503,7 +504,7 @@ function nextBeat(st: GameState, R: Rules, e: LkEvent, es: LkEvState): { b: LkBe
       es.picks[b.id] = 'skip'; es.i++; es.reqSince = undefined; continue;
     }
     es.reqSince = undefined;
-    return { b, i: es.i };
+    return { b: delivery(e.id,b), i: es.i };
   }
   es.done = true;
   return null;
@@ -618,7 +619,11 @@ export function lkForce(st: GameState, R: Rules, ev: string): Sent {
   if (b.ch === 'call') {
     if (!callOpen(st, R)) return false;
     if (st.phase !== 'night' || hasBlocking(st) || ch.call && ['ring', 'live', 'later'].includes(ch.call.status)) return 'wait';
-  } else if (b.night && st.phase !== 'night' || ch.threads.some((t) => t.room === room && (t.status === 'wait' || recentDailyPing(t, absNow(st))))) return 'wait';
+  } else {
+    if (b.night && st.phase !== 'night') return 'wait';
+    if (e.id.startsWith('phone') && ch.call && ['ring','live','later'].includes(ch.call.status)) return 'wait';
+    if (ch.threads.some(t => t.room === room && (t.status === 'wait' || recentDailyPing(t, absNow(st))))) return 'wait';
+  }
   withRng(st, (rng) => send(st, R, rng, { e, es: null, b, i: n.i }));
   return 'sent';
 }
@@ -658,6 +663,12 @@ export function drawFirstCall(st:GameState,R:Rules,rng:Rng,blocked:Set<string>){
   });
   const e=valid[0]; // 각 기간에는 한 편만 열림
   if(!e)return false;
-  send(st,R,rng,{e,b:e.beats[0]!,es:null,i:0});
+  const b=delivery(e.id,e.beats[0]!);
+  if (b.ch==='dm') {
+    const chat=ensureChat(st);
+    if (L.today.day===st.day && L.today.n>=LR(R).perDay) return false;
+    if (chat.threads.some(t=>t.room===b.room && (t.status==='wait'||recentDailyPing(t,absNow(st))))) return false;
+  }
+  send(st,R,rng,{e,b,es:null,i:0});
   return true;
 }
