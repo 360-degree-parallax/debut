@@ -6,6 +6,9 @@
 
 ## 새 세션의 첫 작업
 
+- “이어서” 요청은 [현재 작업](CURRENT.md)의 열린 ID를 [인계](HANDOFF.md)와 대조한다. [자료 목록](REFERENCE.md)에서 해당 업무의 원문만 고른다. 인계가 없거나 닫혔으면 임의로 다시 시작하지 않는다.
+- Discord 기본 경로는 Codex 기획 → Antigravity 집필 → Claude Code 검수다. 토론은 Codex → Antigravity → Codex다. 각 단계는 이전 결과를 검토해 다음 담당자가 바로 수행할 행동을 남긴다. 웹 비서의 직접 접근과 브리지 발췌 수신은 구분한다.
+
 - 로컬은 `git status --short --branch`, `git log -1 --oneline`, 가능하면 `git fetch origin main`으로 확인한다. GitHub에서 직접 작업할 때는 main과 대상 브랜치 SHA, PR diff를 대조한다. 오프라인이면 마지막 확인 SHA와 미확인 범위를 밝힌다.
 - [담당 파일](game/docs/claims.md) · [열린 인계](09-handoff/README.md) · 관련 PR의 파일, 마지막 댓글과 커밋을 확인한다. 완료한 작업을 반복하지 않는다. 변경이 겹치면 별도 worktree에서 보존하고 [협업 절차](#collaboration)로 조율한다.
 
