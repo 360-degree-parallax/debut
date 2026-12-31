@@ -5,7 +5,7 @@ import {it,expect} from 'vitest';
 import bank from '../data/link-casual.json';
 import {newStoryGame,act,R} from '../src/game';
 import {ensureChat,waitingCount,sendFirst,replyChat,readRoom} from '../src/core/chat';
-import {pulseCasual,casualOptions,answerCasual} from '../src/core/link-casual';
+import {pulseCasual,casualOptions,answerCasual,casualStateFits,type CasualRow} from '../src/core/link-casual';
 import {syncContacts} from '../src/core/contact-queue';
 import {serialize,deserialize} from '../src/core/save';
 
@@ -170,4 +170,45 @@ it('답할 LINK를 기다리는 전화는 안부를 막지 않고, 울리거나 
   pulseCasual(s);
   expect(s.chat!.threads.some(t=>t.vars.casual),status+waiting).toBe(want);
  }
+});
+
+it('상태 기반 가드: 데뷔 연장·데뷔 후 경과일·공계 이력·팬덤·보류·이탈 멤버를 정확히 거른다',()=>{
+ const postRow:CasualRow={
+  id:'test_ops',room:'group',lines:[['T01','올렸어요'],['T20','어']],
+  era:'post',postDays:[84,280],requiresPublic:true,minFans:100,axis:'ops'
+ };
+ // 1) 데뷔 연장(day 90이지만 아직 미데뷔) → 발동 불가
+ const ext=setup(90);
+ expect(casualStateFits(ext,postRow)).toBe(false);
+ ext.company.debutDay=100;
+ expect(casualStateFits(ext,postRow)).toBe(false);
+
+ // 2) 데뷔 직후(경과일 부족) 및 공계 게시 이력 없음 → 발동 불가
+ const post=setup(100);
+ post.company.debutDay=84; // 경과 16일 < 84일
+ post.group.fandom=200;
+ (post as {feed?:{posts:unknown[]}}).feed={posts:[{id:'p1'}]};
+ expect(casualStateFits(post,postRow)).toBe(false);
+
+ // 3) 경과일·공계 이력·팬덤 충족 → 통과, 단 공계 없거나 팬덤 부족이면 차단
+ post.day=180; // 경과 96일 (84~280 범위)
+ expect(casualStateFits(post,postRow)).toBe(true);
+ post.group.fandom=50;
+ expect(casualStateFits(post,postRow)).toBe(false);
+ post.group.fandom=200;
+ (post as {feed?:{posts:unknown[]}}).feed={posts:[]};
+ expect(casualStateFits(post,postRow)).toBe(false);
+
+ // 4) 이탈 멤버가 화자에 포함되면 차단
+ (post as {feed?:{posts:unknown[]}}).feed={posts:[{id:'p1'}]};
+ post.members=post.members.filter(m=>m.id!=='T20');
+ expect(casualStateFits(post,postRow)).toBe(false);
+
+ // 5) hold · merge_candidate 상태는 무조건 차단
+ const alive=setup(180);
+ alive.company.debutDay=84;
+ alive.group.fandom=200;
+ (alive as {feed?:{posts:unknown[]}}).feed={posts:[{id:'p1'}]};
+ expect(casualStateFits(alive,{...postRow,status:'hold'})).toBe(false);
+ expect(casualStateFits(alive,{...postRow,status:'merge_candidate'})).toBe(false);
 });
