@@ -86,6 +86,11 @@ function more() {
   for (const [k, name] of [['ask', '그 자리 이야기를 이어 간 효과'], ['talk', '요즘 일을 물은 효과']]) for (const ax in rules.worldPlace[k].value) tie(['worldPlace', k, 'value', ax], '찾아가기', `${name} · ${AX[ax]}`, '점', -20, 20);
   tie(['worldPlace', 'drop', 'value', 'gap'], '저절로 생기는 만남', '마지막 만남 뒤 쉬는 날', '일', 1, 28); tie(['worldPlace', 'drop', 'value', 'perWeek'], '저절로 생기는 만남', '한 주에 생기는 횟수', '번까지', 0, 5);
   for (const [k, name, unit, lo, hi] of [['stamina', '숙소에서 쉬는 체력', '점 미만', 0, 100], ['mental', '혼자 걷는 멘탈', '점 미만', 0, 100], ['crack', '둘이 나가지 않는 금', '점 이상', 0, 100], ['every', '일요일에 마주치는 간격', '주에 한 번', 1, 12]]) tie(['worldWeekend', 'when', 'value', k], '네 사람의 주말', name, unit, lo, hi);
+  // 되풀이되는 일반 업무(5단계): 하루 · 주 상한, 묶는 날, 다시 오지 않는 날
+  const workN = (at, sec, short, unit, lo, hi) => add(RU, ['worldWork', ...at], `${sec} · ${short}`, ['운영', '되풀이되는 업무', sec, short, unit], { min: lo, max: hi, integer: true });
+  workN(['limit', 'value', 'perDay'], '줄이는 기준', '하루에 여는 일반 업무', '건까지', 1, 9); workN(['limit', 'value', 'perWeek'], '줄이는 기준', '한 주에 여는 일반 업무', '건까지', 1, 40); workN(['limit', 'value', 'bundle'], '줄이는 기준', '같은 종류를 묶는 기간', '일 안', 0, 28);
+  for (const [k, name] of Object.entries({ budget_cut: '연습실 비용', sasaeng: '숙소 앞에 온 사람', skip_meal: '거른 끼니', ceo_diet_order: '대표의 관리 지시' })) workN(['rest', 'value', k], '지난 답을 기억하는 기간', `${name} · 잘 풀린 뒤 쉬는 기간`, '일', 0, 112);
+  workN(['memory', 'value'], '지난 답을 기억하는 기간', '되돌아온 글을 쓰는 기간', '일 안', 0, 200);
   // 다른 회사 네 팀의 한 주(4단계): 주기 · 습관 · 순위 점수 · 우리 대응의 값
   const ACT4 = { train: '연습한 주', promo: '홍보한 주', rest: '쉰 주', come: '새 노래 활동 주' }, V3 = { skill: '실력', fame: '인지도', tired: '피로' }, dec = (at, sec, short, unit, lo, hi) => add(RU, ['worldRival', ...at], `${sec} · ${short}`, ['운영', '다른 회사 팀', sec, short, unit], { min: lo, max: hi, integer: false });
   for (const k in V3) dec(['start', 'value', k], '팀의 한 주', `시작할 때 ${V3[k]}`, '점', 0, 100);

@@ -709,6 +709,13 @@
     "groups": {"value": {"r4": {"first": 8, "weeks": 4, "min": 12, "max": 16, "promo": 0.7}, "r6": {"first": 11, "weeks": 4, "min": 14, "max": 19, "promo": 0.4}, "r2": {"first": 3, "weeks": 6, "min": 13, "max": 17, "promo": 0.3}}, "status": "가안", "source": "4단계 다른 회사 세 팀의 습관. ALT+1은 짧은 영상으로 홍보를 자주, 런 온 레드는 공연 준비가 길고, ±0는 한 곡으로 오래 활동함(data/first-cast.json 콘셉트)"},
     "promoScore": {"value": 0.85, "status": "가안", "source": "4단계 새 노래 없이 홍보만 하는 주의 점수 배율"}
   },
+  "worldWork": {
+    "limit": {"value": {"perDay": 2, "perWeek": 7, "bundle": 7}, "status": "가안", "source": "P1-05 인계안. 일반 업무 하루 2 · 주 7, 같은 유형은 7일 안에 묶음"},
+    "general": {"value": ["guard_check", "settle_q", "late_night", "compare_post", "good_review", "family_call", "parent_call", "alone_practice", "night_practice", "dorm_snack", "name_search", "budget_cut", "skip_meal", "fan_letter"], "status": "가안", "source": "P1-05 되풀이되는 일반 업무. 진행을 멈추는 사건 · 아픈 멤버 · 기사 대응 · 대표 지시 · 섭외 · 생일 · 평가 전날 · 멤버 사이 장면은 넣지 않음. 연습 불참은 면담과 회복으로 이어지는 멤버별 사건이라 뺌(2026-12-27)"},
+    "follow": {"value": {"budget_cut": {"cut": "settled", "report.good": "settled", "report.bad": "again", "night": "renew", "auto": "again"}, "sasaeng": {"guard": "settled", "go.good": "settled", "go.bad": "again", "curtain": "again", "auto": "again"}, "skip_meal": {"eat": "renew", "trainer.good": "settled", "trainer.bad": "renew", "rule": "again", "auto": "again"}, "ceo_diet_order": {"follow": "settled", "talk": "settled", "adjust": "renew", "refuse": "again", "auto": "again"}}, "status": "가안", "source": "P1-05 연습실 비용 · 숙소 · 식단. 기존 사건에 후속 분기가 없어 지난 답으로 갈림"},
+    "rest": {"value": {"budget_cut": 28, "sasaeng": 14, "skip_meal": 28, "ceo_diet_order": 42}, "status": "가안", "source": "P1-05 해결된 뒤 같은 일이 쉬는 날 수. 숙소 앞 사건은 위기라 짧게"},
+    "memory": {"value": 56, "status": "가안", "source": "P1-05 지난 결정을 이어서 말하는 날 수"}
+  },
   "worldInvite": {
     "when": {
       "value": {

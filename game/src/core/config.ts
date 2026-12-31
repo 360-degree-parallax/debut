@@ -92,6 +92,8 @@ export interface Rules {
   worldWeekend: import('./life/weekend-own').WorldWeekendRules;
   /** 다른 회사 네 팀의 한 주(4단계, 가안) */
   worldRival: import('./life/nova').WorldRivalRules;
+  /** 되풀이되는 일반 업무 묶기(5단계 · #446, 가안) */
+  worldWork: import('./life/workload').WorldWorkRules;
   opening: OpeningRules;
   /** 하루 업무 카드(DEC-078, con-05-task-cards 가안). */
   hand: HandRules;
@@ -453,6 +455,7 @@ export const RULES: Rules = {
   worldPlace: Object.fromEntries(Object.entries(r.worldPlace).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldPlace'],
   worldWeekend: Object.fromEntries(Object.entries(r.worldWeekend).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldWeekend'],
   worldRival: Object.fromEntries(Object.entries(r.worldRival).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldRival'],
+  worldWork: Object.fromEntries(Object.entries(r.worldWork).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldWork'],
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
   feed: Object.fromEntries(Object.entries(r.feed).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FeedRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,
