@@ -1,3 +1,4 @@
+import {delivery} from '../core/link-delivery';
 // 이벤트 툴의 테스트 플레이: 고른 이벤트가 바로 나오는 저장을 만든다. 화면은 게임 것을 그대로 쓴다(TestPlay.tsx).
 import casual from '../../data/link-casual.json';
 import daily from '../../data/link-daily.json';
@@ -175,7 +176,8 @@ const incident = (id: string, answers: Answers): Start | null => {
 };
 
 const link: Open = (name, answers) => {
-  const e = allEvents().find((x) => x.id === name), b = e?.beats[0];
+  const e = allEvents().find((x) => x.id === name), first = e?.beats[0];
+  const b = first && delivery(name,first);
   if (!e || !b) return null;
   const s = near(name.startsWith('phone') ? 36 : 16, 'night', answers), now = absNow(s);
   send(s, R, new Rng(s.rng), { e, b, es: null, i: 0 });

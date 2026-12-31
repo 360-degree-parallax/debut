@@ -57,7 +57,9 @@ const call = (id: string, day: number) => () => {
   const s = on(day), L = ensureLink(s);
   work(s, 'train_solo', 'ext_meeting');
   if (day < 56) for (const e of firstCalls) delete L.ev[e.id];
+  const before=s.chat!.threads.length;
   drawFirstCall(s, R, new Rng(1), new Set(firstCalls.map((e) => e.beats[0]!.who ?? '').filter((w) => w !== firstCalls.find((e) => e.id === id)!.beats[0]!.who)));
+  if(s.chat!.threads.slice(before).some(t=>t.tpl==='lk:'+id+':talk'))return ['CALL/'+id];
   return s.chat!.call ? ['CALL/' + s.chat!.call.script.split(':')[1]] : [];
 };
 const callCase = (id: string, day: number, out: number): Case => () => ({ day, draw: call(id, day), out: { day: out, draw: call(id, out) } });
