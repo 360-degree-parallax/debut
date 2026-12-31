@@ -2,7 +2,18 @@
 **CALL-REWORK-01 · 작가 / 아트 / 연출 / 구현 공용 · 가로 전용 · 음성 없음**
 진행 구분 — 이번 구현은 편집 11편과 전화 연출 14편이다. 각색 19편은 별도 집필하며 기존 경로와 카드 판정을 유지한다. 아래 시범 원고 5편은 별도 집필에 속한다.
 
-작업 범위는 대면 12편, LINK 18편, 전화 유지 14편이다. 각 행은 기존 사건 한 건이다. 원본 대본과 선택 결과를 우선한다. 아래 장면 구성은 제작 제안이며 아직 게임에 적용되지 않았다.
+작업 범위는 대면 12편, LINK 18편, 전화 유지 14편이다. 각 행은 기존 사건 한 건이다. 원본 대본과 선택 결과를 우선한다. 아래 장면 구성은 제작 목표다. [1차 구현 PR #554](https://github.com/360-degree-parallax/debut/pull/554)에서 새 발송 경로와 전화 화면을 변경했다. 원본 대본은 유지하며 첨부는 글로 표시한다.
+
+## 별도 집필자 인계
+
+아래 표에서 **각색**으로 표시한 19편만 집필한다. 시범 5편도 이 수에 포함한다.
+
+| 구분 | 사건 ID |
+|---|---|
+| 대면 12편 | phone01, phone02, phone06, phone08, phone14, phone16, phone17, call_after_fight, c/c2, f/f2, ep03/b4, ep01/b4 |
+| LINK 7편 | studio_frame, call_good_news, call_cant_sleep, mgr_call, phone13, slate/listen, l01/c |
+
+편집 11편은 기존 원문과 선택지를 사용한다. 장기 연락 9편의 ID는 CALL로 유지하며 새로 발생할 때만 개인방으로 보낸다. 기존 저장에서 이미 걸려 온 전화는 그대로 마칠 수 있다.
 
 ## 먼저 만들 시범 원고 5편
 
@@ -103,4 +114,3 @@
 [첫 주](https://github.com/360-degree-parallax/debut/blob/main/game/data/tutorial-scenes.json) · [일반 전화](https://github.com/360-degree-parallax/debut/blob/main/game/data/chat.json) · [개인별 변형](https://github.com/360-degree-parallax/debut/blob/main/game/src/core/phone-script.ts) · [장기 사건](https://github.com/360-degree-parallax/debut/blob/main/game/src/core/first-calls.ts) · [관계 사건](https://github.com/360-degree-parallax/debut/blob/main/game/data/link-events.json) · [관계 진행](https://github.com/360-degree-parallax/debut/blob/main/game/src/core/link-events.ts) · [일반 진행](https://github.com/360-degree-parallax/debut/blob/main/game/src/core/chat.ts)
 
 이 문서는 대본과 코드 대조를 바탕으로 한 제작 지시서다. 실제 플레이 검증과 그림 보유 여부 확인은 제작 단계에 남아 있다.
-
