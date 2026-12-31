@@ -91,7 +91,7 @@
 /* 안 보낸 내 말풍선 = 답 고르기 */
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answers{border-top:1px solid #ffffff1f;padding:8px 0 0;gap:6px}
 .wrap.app .lkx-answers>small{font-size:13px}
-.wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row,.lkx-answer-row.stack){flex-direction:column;flex-wrap:nowrap;align-items:flex-end;gap:6px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row,.lkx-answer-row.stack){flex-direction:column;flex-wrap:nowrap;align-items:stretch;width:fit-content;max-width:100%;margin-left:auto;gap:6px} /* 선택지 길이는 가장 긴 것에 맞춤 */
 .wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row .lk-chip,.lkx-answer-row.stack .lk-chip,.chat-opts>.chat-opt){position:relative;width:auto;max-width:100%;min-width:min(240px,100%);min-height:44px;padding:7px 36px 7px 16px;font-size:16px;font-weight:var(--px-w-text);line-height:1.35;text-align:left}
 /* 답에 드는 돈: 답보다 낮게, 작고 흐린 글로 */
 .wrap.app .lkx .lkx-answer-row .lk-chip:has(.lk-cost){flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
@@ -100,6 +100,8 @@
 .wrap.app .lkx .chat-result{font-size:13.4px;font-weight:600;color:#bafffc}
 .wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row .lk-chip,.chat-opts>.chat-opt):not(:disabled):is(:hover,:focus-visible,:active)::after{content:'';position:absolute;right:12px;top:50%;width:10px;height:14px;margin-top:-7px;background:#bafffc;clip-path:polygon(0 0,100% 50%,0 100%)}
 .wrap.app .lkx .chat-opts>.chat-opt{align-self:flex-end}
+.wrap.app .lkx .chat-opts:not(.lkx-plan,.lk-chips):has(>.chat-opt+.chat-opt){width:fit-content;max-width:100%;margin-left:auto}
+.wrap.app .lkx .chat-opts:not(.lkx-plan,.lk-chips):has(>.chat-opt+.chat-opt)>.chat-opt{align-self:stretch}
 .wrap.app .lkx .chat-opts>small{align-self:flex-end;font-size:13px;color:#bfb0de}
 /* 일정 제안 카드(열었을 때): 글은 윗줄, 두 단추는 한 줄에. 대화가 두 줄은 남음 */
 .wrap.app .lkx .chat-opts.lkx-plan{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:2px 8px;max-height:none;overflow:visible;padding:4px 0}
@@ -171,7 +173,7 @@
   .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answers{padding-top:4px;gap:3px}
   .wrap.app .lkx-answer-row,.wrap.app .lkx-answer-row.stack{gap:3px}
   .wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row .lk-chip,.lkx-answer-row.stack .lk-chip,.chat-opts>.chat-opt){font-size:13px;padding:4px 30px 4px 10px;min-width:min(180px,100%)}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row.stack:has(>:nth-child(3)){display:grid;grid-template-columns:1fr 1fr}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row.stack:has(>:nth-child(3)){display:grid;grid-template-columns:1fr 1fr;width:100%}
 }
 @media (prefers-reduced-motion:reduce){.wrap.app .lkx :is(.lkx-answer-row .lk-chip){scale:none}}
 /* 큰 얼굴 오른쪽 끝: 매끈하게 사라짐 */

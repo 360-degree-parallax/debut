@@ -30,3 +30,5 @@ export function render(template: string, vars: Record<string, string>): string |
   });
   return missing ? null : out;
 }
+/** 이름 뒤에 받침에 맞는 조사를 붙인다 */
+export const withJosa = (word: string, pair: string): string => word + josa(word, pair);

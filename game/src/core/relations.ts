@@ -78,9 +78,14 @@ export function stageOfScore(score: number, cuts: number[], margin: number, prev
 
 /** 매니저 관계 단계 0~4 — 게임 전체가 이 하나를 씀(DEC-176: 프로필 단계 이름 · 홈 혼잣말 · LINK 입력 중 시간 · 단계가 걸린 대사).
  *  말높이 · 호칭은 단계로 바꾸지 않음. 경계 값은 rules chat.relStage(가안). */
-export function stage(rel: { chemi: number; rapport: number; guard: number; stage?: number }, R: Rules): number {
+export function stage(rel: { chemi: number; rapport: number; guard: number; stage?: number; sharedDays?:number; promisesKept?:number; personalGoal?:boolean }, R: Rules): number {
   const S = R.chat.relStage;
-  return stageOfScore(relScore(rel), S.cuts, S.downMargin, rel.stage);
+  const score=stageOfScore(relScore(rel), S.cuts, S.downMargin, rel.stage)
+  const days=rel.sharedDays??0
+  if(days<3||rel.guard>=75||rel.rapport<25)return score
+  const close=days>=8&&rel.chemi>=35&&rel.rapport>=40&&!!rel.personalGoal
+  const trust=close&&(rel.promisesKept??0)>=2&&rel.rapport>=55&&rel.guard<=50
+  return Math.max(score,trust?3:close?2:1);
 }
 
 /** 값이 바뀐 뒤 고저 이력을 다시 판정. 같은 값이면 결과가 같다(멱등). */

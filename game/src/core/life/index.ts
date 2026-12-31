@@ -12,7 +12,7 @@ import {feature as center} from './center'
 import {feature as partners} from './partners'
 import {feature as aptitude} from './aptitude'
 import {feature as delegate} from './delegate'
-import {book,type State,type Feature,type Book,selected} from './shared'
+import {book,share,type State,type Feature,type Book,selected} from './shared'
 import type {Rules} from '../config'
 export const features:Feature[]=[
  delegate,
@@ -49,6 +49,15 @@ export function chooseLife(s:State,id:string,key:string,R:Rules){
  const a=views(s,id,R).flatMap(v=>v.actions).find(x=>x.id===key)
  if(!a||a.personal&&b.personal===s.day)return false
  a.run()
- if(a.personal)b.personal=s.day
+ if(a.personal){
+  b.personal=s.day
+  const rel=s.rel.mgr[id]
+  // 거절당한 제안(path2)과 못 만난 방문은 함께한 날로 세지 않는다
+  if(rel&&(key!=='path2'||b.numbers['story'+id]===2)&&(key!=='visit'||b.text['visitDays'+id]?.split(',').at(-1)===String(s.day))&&['visit','keep','hear','path1','path2','finish','clash','help1','help2','result','recall'].includes(key)){
+   share(s,id)
+   if(key==='keep')rel.promisesKept=(rel.promisesKept??0)+1
+   if(key==='finish')rel.personalGoal=true
+  }
+ }
  return true
 }
