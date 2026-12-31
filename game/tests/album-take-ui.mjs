@@ -37,6 +37,11 @@ try {
     const { ensureChat } = await import('/src/core/chat.ts');
     const { book } = await import('/src/core/life/shared.ts');
     const C = 217, out = {};
+    // 그날 밤의 다른 이야기를 끝까지 읽는다. 답을 골라야 끝나는 장면은 첫 답으로
+    const readNight = (s) => {
+      for (let i = 0; i < 200; i++) { const x = tutPick(s, R, 'night'); if (!x) return; if (x.fresh) act.tut.start(s, x.id); else if (x.choice && !x.choice.picked) act.tut.choose(s, x.id, x.choice.options[0].id); else act.tut.done(s, x.id); }
+      throw new Error('밤 이야기가 끝나지 않음 ' + tutPick(s, R, 'night')?.id);
+    };
     const make = (kind, pair, center) => {
       const s = newStoryGame(3);
       act.nameCompany(s, '일신기획'); act.prologue(s, '매니저', 'f', 'nerve'); act.t4.done(s, true); act.t4.nameGroup(s, 'OVERTIME'); act.t4.done(s, false);
@@ -46,12 +51,12 @@ try {
       const task = 'act_prep_' + kind; while (prepTaskOn(s, R, s.day) !== task) if (++s.day >= C) throw new Error('잡힌 날이 없음 ' + task);
       s.minute = 18 * 60; completeOrder(s, { uid: 'x', task, approach: 'go', members: [], minutes: 240 }, R);
       s.phase = 'night'; s.minute = 21 * 60; s.incidents = []; ensureChat(s).threads = [];
-      for (let i = 0; i < 60; i++) { const x = tutPick(s, R, 'night'); if (!x) break; act.tut.done(s, x.id); }
+      readNight(s);
       return s;
     };
     out.rec = serialize(make('record', ['T20', 'T02'], 'T01'));
     out.dance = serialize(make('dance', ['T20', 'T02'], 'T01'));
-    { const s = make('record', ['T20', 'T02'], 'T01'); pickTake(s, R, 'join'); endTake(s); s.day = s.teasers[C].items.find((x) => x.step === 'teaser').day - 2; for (let i = 0; i < 60; i++) { const x = tutPick(s, R, 'night'); if (!x) break; act.tut.done(s, x.id); } book(s).numbers.dropDay = s.day; out.done = serialize(s); s.day = C; registerRelease(s, 1, C, R); book(s).numbers.dropDay = s.day; out.shelf = serialize(s); }
+    { const s = make('record', ['T20', 'T02'], 'T01'); pickTake(s, R, 'join'); endTake(s); s.day = s.teasers[C].items.find((x) => x.step === 'teaser').day - 2; readNight(s); book(s).numbers.dropDay = s.day; out.done = serialize(s); s.day = C; registerRelease(s, 1, C, R); readNight(s); book(s).numbers.dropDay = s.day; out.shelf = serialize(s); }
     return out;
   });
   await make.close();
