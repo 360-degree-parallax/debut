@@ -291,6 +291,11 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [series('H12')]: .50, [series('F03')]: .50, [series('F07')]: .50, [series('F10')]: .50,
   [series('E03')]: .50, [series('E04')]: .50, [series('G04')]: .50, [series('Z03')]: .50,
   [series('Z06')]: .50, [day('meal-T03-T20')]: .48,
+  // 44차에서 고른 이벤트 그림 15장(DEC-491)
+  [story('six-practice-b')]: .42, [series('A06')]: .50, [series('A28')]: .50, [series('A29')]: .52,
+  [series('A32')]: .52, [series('L10')]: .45, [series('L23')]: .52, [series('H10')]: .45,
+  [series('H16')]: .52, [series('F04')]: .48, [series('G10')]: .52, [series('G13')]: .50,
+  [story('dorm/T01-0')]: .52, [story('dorm/D01-0')]: .50, [story('dorm/J01-0')]: .50,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);

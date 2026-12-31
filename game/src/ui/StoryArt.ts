@@ -116,7 +116,7 @@ const cuts=new Map([
 /** 짧은 사건은 처음부터 끝까지 한 그림(DEC-479) */
 const whole:Readonly<Record<string,string>>={
   'e.sixPhotoa':'six-photo-a','e.sixGuideb':'six-guide-b','e.sixGuidec':'six-guide-c',
-  'e.sixPhotoc':'six-photo-c','e.sixFan':'six-fan',
+  'e.sixPracticeb':'six-practice-b','e.sixPhotoc':'six-photo-c','e.sixFan':'six-fan',
   'e.sixPay0b':'six-pay-0','e.sixPay1b':'six-pay-1','e.sixPay3b':'six-pay-3','e.sixPay5b':'six-pay-5',
 };
 // Keep the previous script key for saved scenes without indexing a second cut.
