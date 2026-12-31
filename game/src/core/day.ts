@@ -1,3 +1,4 @@
+import {countEvening} from './life/drop-in';
 import {rememberDiscovery} from './discovery';
 import {afterBroadcast} from './broadcast';
 import { earnTask, settleChat } from './exchange';
@@ -200,6 +201,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   const extra=nextPractice(st,order)??follow8(st,order);
   const mended=[...mendRift(st,R,res.def.id,res.order.members),...absenceTask(st,res.def.id,res.order.members)];
   if(extra||mended.length)res.note=[res.note,extra,...mended].filter(Boolean).join('\n');
+  countEvening(st,R,order.task,order.members); // 저녁에 같이 보낸 시간은 그날의 만남 한 번
   hooks.onTask?.(st, res, before, work);
   return res;
 }

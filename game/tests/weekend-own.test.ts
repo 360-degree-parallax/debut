@@ -4,15 +4,13 @@ import script from '../data/weekend-own.json';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
 import {serialize,deserialize} from '../src/core/save';
-import {roomView,storyWeekend} from '../src/core/weekend-room';
-import {fourOf,fourOpen,fourView,joinState,planFour,settleFour,wishLine} from '../src/core/life/weekend-own';
+import {requestSunday,stayIn,storyWeekend,sundayTrip,switchPlace} from '../src/core/weekend-room';
+import {fourOf,fourView,meetFour,planFour,seenFour,settleFour,wishLine} from '../src/core/life/weekend-own';
 import {book} from '../src/core/life/shared';
 import {chooseLife,lifeNight} from '../src/core/life/index';
 import {visitDays} from '../src/core/life/outing';
 import {tutPick} from '../src/core/tutscene';
 import {ensureLife} from '../src/core/life';
-import {people} from '../src/core/weekend';
-import {draft} from '../src/core/studio';
 import {DB} from '../src/core/stat';
 import type {GameState} from '../src/core/model';
 // @ts-ignore 툴의 자료
@@ -33,51 +31,50 @@ const open=(s:GameState)=>{act.weekendRoom.open(s);return fourOf(s)!};
 const member=(s:GameState,id:string)=>s.members.find(m=>m.id===id)!;
 const combi=(s:GameState)=>Object.values(s.rel.pairs).reduce((n,p)=>n+p.combi,0);
 
+/** 토요일을 숙소에서 보내고 일요일 아침으로 */
+function sunday(s:GameState){
+  expect(stayIn(s,R)).toBe(true);expect(requestSunday(s,R)).toBe(true);
+  let r='';for(let i=0;i<4&&r!=='sunday';i++){clear(s);r=act.weekendRoom.leave(s)}
+  expect(r).toBe('sunday');clear(s);return s;
+}
+const trip=(s:GameState,id='out-1')=>sundayTrip(s,R,id,'','comm',{members:{}});
+/** 아무도 마주치지 않는 주와 마주치는 주 */
+const QUIET=40,MEET=33;
+
 describe('네 칸 주말',()=>{
-  it('토요일에 넷의 할 일이 정해지고 다시 열어도 같다',()=>{
-    const s=at(),four=open(s);
-    expect(storyWeekend(s)).toBe(false);expect(fourOpen(s)).toBe(true);
+  it('토요일에 넷의 할 일이 정해지고 다시 열어도 같다. 아직 아무것도 반영하지 않는다',()=>{
+    const s=at(),pairs=combi(s),four=open(s);
+    expect(storyWeekend(s)).toBe(false);expect(four.done).toBeUndefined();expect(combi(s)).toBe(pairs);
     expect(four.rows.map(r=>r.id).sort()).toEqual([...FOUR].sort());
     expect(four.rows.filter(r=>r.with)).toHaveLength(2);
     const [i,j]=four.rows.flatMap((r,k)=>r.with?[k]:[]);expect(j).toBe(i!+1);
     const t=deserialize(serialize(s));act.weekendRoom.open(t);expect(fourOf(t)).toEqual(four);
     expect(planFour(s,R)).toEqual(planFour(t,R));
   });
-  it('같이 가면 그 사람과 나머지 셋이 한 번씩만 반영된다',()=>{
-    const s=at(),four=open(s),id=four.rows.find(r=>r.kind==='taste')!.id,chemi=s.rel.mgr[id]!.chemi,xp=s.manager.xp.mind??0,pairs=combi(s);
-    expect(act.weekendRoom.choose(s,id)).toBe(true);
-    expect(s.rel.mgr[id]!.chemi).toBeGreaterThan(chemi);
-    expect((s.manager.xp.mind??0)-xp).toBeCloseTo(R.weekendRoom.xp.outing);
-    expect(combi(s)-pairs).toBe(R.worldWeekend.pair);
-    for(const r of fourOf(s)!.rows)if(!r.with)expect(r.got?.motivation).toBe(R.worldWeekend.effects.taste.motivation);
-    const once=serialize(s);
-    for(const again of [id,'T01','solo'])expect(act.weekendRoom.choose(s,again)).toBe(false);
-    expect(settleFour(s,R)).toBe(false);expect(act.weekendRoom.go(s)).toBe(false);expect(act.weekendRoom.answer(s,-1)).toBe(false);
-    expect(serialize(s)).toBe(once);
+  it('토 · 일은 매니저가 갈 곳을 고르고, 넷의 결과는 일요일에 한 번 반영된다',()=>{
+    const s=at(QUIET);open(s);expect(switchPlace(s,R,'out-2')).toBe(true);act.weekendRoom.go(s);act.weekendRoom.answer(s,0);act.weekendRoom.night(s);
+    expect(fourOf(s)!.done).toBeUndefined();expect(requestSunday(s,R)).toBe(true);
+    let r='';for(let i=0;i<4&&r!=='sunday';i++){clear(s);r=act.weekendRoom.leave(s)}clear(s);
+    const pairs=combi(s),xp=s.manager.xp.press??0;expect(trip(s)).toBe(true);
+    expect((s.manager.xp.press??0)).toBeGreaterThan(xp);expect(combi(s)-pairs).toBe(R.worldWeekend.pair);
+    expect(fourOf(s)).toMatchObject({done:true,choice:'solo'});expect(fourOf(s)!.scene).toBeUndefined();
+    for(const r of fourOf(s)!.rows)if(r.kind==='taste')expect(r.got?.motivation).toBe(R.worldWeekend.effects.taste.motivation);
+    const once=serialize(s);expect(trip(s)).toBe(false);expect(settleFour(s,R)).toBe(false);expect(serialize(s)).toBe(once);
+    expect(act.weekendRoom.leave(s)).toBe('monday');
   });
-  it('토요일 밤에 둘이 보낸 시간과 직접 방문이 다시 들어가지 않는다',()=>{
-    const s=at(),id=open(s).rows.find(r=>!r.with)!.id;act.weekendRoom.choose(s,id);
-    const pairs=combi(s),rel=structuredClone(s.rel.mgr[id]);s.phase='night';
-    expect(chooseLife(s,id,'visit',R)).toBe(false);lifeNight(s,R);
-    expect(combi(s)).toBe(pairs);expect(s.rel.mgr[id]).toEqual(rel);expect(visitDays(s,id,R)).toEqual([s.day]);
+  it('고르지 않아도 멤버를 마주치고, 나머지 셋과 함께 한 번씩만 반영된다',()=>{
+    const s=at(MEET);open(s);sunday(s);const id=meetFour(s,R,fourOf(s)!)!,chemi=s.rel.mgr[id]!.chemi;expect(id).toBeTruthy();
+    expect(fourOf(s)!.rows.find(r=>r.id===id)!.with).toBeUndefined(); // 둘이 나간 멤버는 그대로 둔다
+    expect(trip(s,'free')).toBe(true);
+    expect(fourOf(s)).toMatchObject({choice:id,scene:true});expect(s.rel.mgr[id]!.chemi).toBeGreaterThan(chemi);
+    expect(fourView(s).filter(v=>v.joined).map(v=>v.id)).toEqual([id]);expect(visitDays(s,id,R)).toEqual([s.day]);
+    const t=deserialize(serialize(s));expect(fourOf(t)!.scene).toBe(true);expect(seenFour(t)).toBe(true);expect(seenFour(t)).toBe(false);
+    s.phase='night';expect(chooseLife(s,id,'visit',R)).toBe(false);const pairs=combi(s);lifeNight(s,R);expect(combi(s)).toBe(pairs);
   });
-  it('누구와 가면 그 주의 주말 사건은 다음 차례에 그대로 온다',()=>{
-    const s=at(),id=open(s).rows.find(r=>!r.with)!.id,pick=s.weekendRoom!.now!.pick;
-    act.weekendRoom.choose(s,id);expect(roomView(s)!.a).toBeUndefined();
-    s.day+=7;s.phase='morning';act.weekendRoom.open(s);expect(s.weekendRoom!.now!.pick).toBe(pick);
-  });
-  it('둘이 나가려던 사람과 가면 남은 사람은 자기 취미로 보낸다',()=>{
-    const s=at(),r=open(s).rows.find(x=>x.with)!,pairs=combi(s);
-    act.weekendRoom.choose(s,r.id);
-    expect(fourOf(s)!.rows.every(x=>!x.with)).toBe(true);expect(fourOf(s)!.rows.find(x=>x.id===r.with)!.kind).toBe('taste');
-    expect(combi(s)).toBe(pairs);
-  });
-  it('혼자 쉬면 원래 있던 주말 사건이 열리고, 끝나면 넷의 결과가 나온다',()=>{
-    const s=at(75);open(s);const pick=s.weekendRoom!.now!.pick;expect(pick).toBe('out-0');
-    act.weekendRoom.choose(s,'solo');expect(act.weekendRoom.go(s)).toBe(true);
-    expect(roomView(s)!.answers).toHaveLength(2);expect(fourOf(s)!.done).toBeUndefined();
-    act.weekendRoom.answer(s,1);act.weekendRoom.night(s);expect(fourOf(s)!.done).toBe(true);
-    expect(fourOf(s)!.choice).toBe('solo');expect(s.weekendRoom!.now!.gain).toBeTruthy();
+  it('매니저가 데려갈 사람이나 멤버 일정을 넣은 요청은 받지 않는다',()=>{
+    const s=at();open(s);sunday(s);
+    expect(sundayTrip(s,R,'out-1','T01','comm',{members:{}})).toBe(false);expect(sundayTrip(s,R,'out-1','','comm',{members:{T01:'rest'}})).toBe(false);
+    expect(fourOf(s)!.done).toBeUndefined();
   });
   it('고르지 않고 넘겨도 넷의 주말은 지나가고 월요일 소식에 한 줄이 남는다',()=>{
     const s=at();open(s);clear(s);
@@ -87,49 +84,46 @@ describe('네 칸 주말',()=>{
   });
 });
 describe('잡힌 일정과 상태가 먼저',()=>{
-  it('급한 일정이 있는 멤버는 데려가거나 둘이 내보내지 않는다',()=>{
+  it('급한 일정이 있는 멤버는 둘이 내보내지 않고 마주치지도 않는다',()=>{
     const s=at();s.urgentBooked=[{card:{uid:'x',task:'train_team4',approach:null,members:['T03'],kind:'urgent',expires:40} as never,approach:'plain',day:s.day}];
-    const row=open(s).rows.find(r=>r.id==='T03')!;
-    expect(row).toEqual({id:'T03',kind:'job'});expect(joinState(s,'T03',R)).toBe('booked');
-    expect(act.weekendRoom.choose(s,'T03')).toBe(false);expect(fourOpen(s)).toBe(true);
-    act.weekendRoom.choose(s,'T01');expect(fourOf(s)!.rows.find(r=>r.id==='T03')!.got).toBeUndefined();
+    const four=open(s);expect(four.rows.find(r=>r.id==='T03')).toEqual({id:'T03',kind:'job'});
+    for(const id of FOUR)if(id!=='T03')s.rel.mgr[id]!.sharedLast=s.day-1;
+    expect(meetFour(s,R,four)).not.toBe('T03');
   });
-  it('약속한 멤버와 가면 약속을 지킨 것이 되고 한 번만 센다',()=>{
-    const s=at(),b=book(s);b.numbers.dueT02=s.day;b.numbers.byLinkT02=1;
-    expect(open(s).rows.find(r=>r.id==='T02')!.kind).toBe('promise');
-    act.weekendRoom.choose(s,'T02');
+  it('약속한 멤버는 쉬는 주에도 마주치고, 약속을 지킨 것으로 한 번만 센다',()=>{
+    const s=at(QUIET),b=book(s);b.numbers.dueT02=s.day+1;b.numbers.byLinkT02=1;
+    expect(open(s).rows.find(r=>r.id==='T02')!.kind).toBe('promise');sunday(s);expect(trip(s)).toBe(true);
     expect(fourView(s).find(v=>v.id==='T02')).toMatchObject({with:undefined,art:script.members.T02.walk.art,tag:'promise',joined:true});
     expect(b.numbers.dueT02).toBeUndefined();expect(b.numbers.keptT02).toBe(1);expect(s.rel.mgr.T02!.promisesKept).toBe(1);
     expect(b.memos!.filter(m=>m.member==='T02'&&m.kind==='kept')).toHaveLength(1);
     s.phase='night';expect(chooseLife(s,'T02','keep',R)).toBe(false);lifeNight(s,R);expect(b.memos!.some(m=>m.kind==='broken')).toBe(false);
   });
-  it('금요일에 받아 둔 약속이 있으면 매니저는 멤버와 가지 않는다',()=>{
-    const s=at(),w=draft(s,R);w.personal={'5-am':people[0]!.name};s.studio=w;open(s);
-    expect(s.weekendRoom!.now!.pick).toBe('meet-0');
-    for(const id of FOUR)expect(act.weekendRoom.choose(s,id)).toBe(false);
-    expect(act.weekendRoom.choose(s,'solo')).toBe(true);expect(s.weekendRoom!.now!.pick).toBe('meet-0');
+  it('토요일이 마감인 약속도 일요일에 지킨다',()=>{
+    const s=at(QUIET),b=book(s);b.numbers.dueT02=s.day;b.numbers.byLinkT02=1;open(s);sunday(s);trip(s);
+    expect(b.numbers.keptT02).toBe(1);expect(b.memos!.some(m=>m.kind==='broken')).toBe(false);
   });
   it('지친 멤버는 쉬고, 마음이 힘든 멤버와 풀지 못한 일이 있는 멤버는 혼자 걷는다',()=>{
     const s=at();member(s,'T01').state.stamina=20;member(s,'T02').state.mental=20;
     ensureLife(s).rifts=[{member:'T03',day:s.day-3,reason:'x'}];
     const rows=open(s).rows,kind=(id:string)=>rows.find(r=>r.id===id)!;
     expect(kind('T01').kind).toBe('rest');expect(kind('T02').kind).toBe('walk');expect(kind('T03')).toEqual({id:'T03',kind:'walk',why:'trace'});
-    act.weekendRoom.choose(s,'solo');act.weekendRoom.leave(s);
     expect(rows.every(r=>!r.with)).toBe(true);
   });
   it('사이가 틀어진 둘은 같이 나가지 않는다',()=>{
     const s=at();for(const p of Object.values(s.rel.pairs))p.crack=60;
     expect(open(s).rows.every(r=>r.kind==='taste')).toBe(true);
   });
-  it('이번 주에 자주 만난 멤버는 고를 수 없다',()=>{
-    const s=at();book(s).text.visitDaysT01=[1,2,3,4].map(n=>s.day-n).join(',');open(s);expect(joinState(s,'T01',R)).toBe('often');
+  it('이번 주에 자주 만난 멤버와 이미 만난 날은 빼고, 격주로만 마주친다',()=>{
+    const s=at(),four=open(s),id=meetFour(s,R,four)!;book(s).text['visitDays'+id]=[1,2,3,4].map(n=>s.day-n).join(',');
+    expect(meetFour(s,R,four)).not.toBe(id);book(s).personal=s.day;expect(meetFour(s,R,four)).toBeUndefined();
+    const q=at(QUIET);expect(meetFour(q,R,open(q))).toBeUndefined();
   });
 });
 describe('월요일로 이어지는 일',()=>{
   it('바란 연습을 해 줬는지에 따라 다음 주말이 달라진다',()=>{
     for(const kept of [true,false]){
-      const s=at(),id=open(s).rows.find(r=>!r.with)!.id;act.weekendRoom.choose(s,id);
-      const w=s.weekendRoom!.wish!;expect(w.member).toBe(id);expect(wishLine(s)).not.toBe('');
+      const s=at();open(s);settleFour(s,R);
+      const w=s.weekendRoom!.wish!,id=w.member;expect(id).toBe(fourOf(s)!.choice);expect(wishLine(s)).not.toBe('');
       if(kept)member(s,id).skills[w.skill]+=2;
       const t=deserialize(serialize(s));t.day+=7;t.phase='morning';
       const four=open(t),row=four.rows.find(r=>r.id===id)!;
@@ -137,14 +131,13 @@ describe('월요일로 이어지는 일',()=>{
     }
   });
   it('본 주말과 답을 이벤트맵의 id로 적는다',()=>{
-    const s=at(),four=open(s),row=four.rows.find(r=>r.kind==='taste')!,pair=four.rows.find(r=>r.with)!;
-    act.weekendRoom.choose(s,row.id);
+    const s=at(),four=open(s),row=four.rows.find(r=>r.id===meetFour(s,R,four))!,pair=four.rows.find(r=>r.with)!;
+    settleFour(s,R);
     const seen=s.story!.seen,ids=new Set((events as {id:string;beats:{id:string}[]}[]).flatMap(e=>[e.id,...e.beats.map(b=>e.id+'#'+b.id)]));
     expect(seen['WEEKEND/own-'+row.id+'#'+row.key+'=join']).toBe(s.day);
     expect(Object.keys(seen).some(k=>k.startsWith('WEEKEND/duo-')&&k.includes(pair.key!))).toBe(true);
     const wrote=Object.keys(seen).filter(k=>/^WEEKEND\/(own|duo)-/.test(k));
     for(const k of wrote)expect([...ids],k).toContain(k.replace(/=.*$/,'').replace(/#main$/,''));
-    // 넷 가운데 하나는 답이 있고, 다시 결산해도 더 적지 않는다
     const n=JSON.stringify(seen);settleFour(s,R);expect(JSON.stringify(s.story!.seen)).toBe(n);
   });
   it('이벤트맵에서 닫은 취미와 둘의 주말은 고르지 않는다',()=>{

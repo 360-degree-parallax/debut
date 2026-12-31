@@ -93,7 +93,7 @@ it('HOME 세 칸 안에 같은 시간대의 후속 업무도 시간순으로 모
  act.tut.done(s,'d3.time-a');
  const jobs=[routine(),{task:'care_talk',approach:'listen',members:['T01']},{task:'co_report',approach:'plain',members:[]}];
  const slots=slotsFromJobs(s,R,jobs,taskMinutes);
- expect(slots).toHaveLength(3);
+ expect(slots).toHaveLength(3);expect(slots[2]?.entries??[]).toHaveLength(0); // 저녁은 비어 있음
  expect(slots[0]?.entries).toHaveLength(1);
  expect(slots[1]?.entries).toEqual([
    {time:'12:00 – 13:00',title:'개인 면담',who:'표승재'},

@@ -17,7 +17,7 @@ import { firstWeekend } from './first-week08';
 import { skillLevel, SKILL_NAME } from './manager';
 import { bundle, sideUid, dayJobs, timetable, type Half } from './week-grid';
 import { DESK, fitMinutes, isDesk, managerAway } from './care';
-import { draft, dropToFit, fitDay, issue, FIT_ERROR, participants, jobCost, weeklyPrograms, type Job, type StudioState } from './studio';
+import { draft, dropToFit, fitDay, issue,fitIn, FIT_ERROR, participants, jobCost, weeklyPrograms, type Job, type StudioState } from './studio';
 import { won } from './ledger';
 import type { Snapshot } from './report';
 import { SKILL_LABEL } from './labels';
@@ -170,7 +170,7 @@ export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
 
 /** HOME 카드 미리보기와 확정이 같은 편성표에서 같은 잠금·비용 검사를 거친다. */
 export function previewCardEdit(s:GameState,w:StudioState,job:Job,R:Rules) {
-  let next={...w,jobs:[...w.jobs,job]};
+  let next={...w,jobs:fitIn(s,w,w.jobs,job,R)};
   const problem=issue(s,next,R);
   const fit=problem===FIT_ERROR?dropToFit(s,w,job,R):null;
   if(fit)next={...w,jobs:fit.jobs};

@@ -300,6 +300,12 @@ try {
     const other = p.locator('[data-pupil][aria-checked=false]').first(), who = await other.getAttribute('data-pupil');
     await other.click(); assert.equal(await p.locator('[data-pupil][aria-checked=true]').getAttribute('data-pupil'), who);
     p = await open('rooms'); await p.locator('[data-morning]').waitFor(); await shot('08-morning-rooms', '[data-morning]');
+    { // 저녁은 오후로 넘긴 뒤에만 보임. 넘기기 전에는 「›」만
+      const eve = p.locator('[data-morning] .dd-name', { hasText: '저녁' }), faded = () => eve.locator('b').evaluate((e) => +getComputedStyle(e).opacity);
+      assert.equal(await faded(), 0); assert.ok(!await p.locator('[data-half=eve] .md-act').isVisible());
+      await eve.click(); await p.locator('[data-morning][data-dial="1"]').waitFor(); await p.locator('[data-half=eve] .md-act').waitFor();
+      await p.waitForFunction(() => { const e = [...document.querySelectorAll('[data-morning] .dd-name')].find((x) => /저녁/.test(x.textContent)); return e && getComputedStyle(e.querySelector('b')).opacity === '1'; });
+      await shot('08-morning-evening', '[data-morning]'); }
     await lessonNight();
     await jointNight();
     p = await open('night'); await skipEvening(p); await p.locator('.nm-todo').waitFor(); await shot('09-night');

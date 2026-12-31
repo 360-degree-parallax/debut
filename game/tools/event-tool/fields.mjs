@@ -84,6 +84,8 @@ function more() {
   ['첫 만남', '두 번째', '세 번째', '네 번째'].forEach((name, i) => tie(['worldPlace', 'visit', 'value', 'rate', i], '찾아가기', `그 기간의 ${name} 효과`, '%', 0, 100));
   tie(['worldPlace', 'again', 'value'], '찾아가기', '같은 장면을 다시 보기까지', '일', 1, 84); tie(['worldPlace', 'wait', 'value'], '찾아가기', '다음 날 톡을 기다리는 기간', '일', 1, 14);
   for (const [k, name] of [['ask', '그 자리 이야기를 이어 간 효과'], ['talk', '요즘 일을 물은 효과']]) for (const ax in rules.worldPlace[k].value) tie(['worldPlace', k, 'value', ax], '찾아가기', `${name} · ${AX[ax]}`, '점', -20, 20);
+  tie(['worldPlace', 'drop', 'value', 'gap'], '저절로 생기는 만남', '마지막 만남 뒤 쉬는 날', '일', 1, 28); tie(['worldPlace', 'drop', 'value', 'perWeek'], '저절로 생기는 만남', '한 주에 생기는 횟수', '번까지', 0, 5);
+  for (const [k, name, unit, lo, hi] of [['stamina', '숙소에서 쉬는 체력', '점 미만', 0, 100], ['mental', '혼자 걷는 멘탈', '점 미만', 0, 100], ['crack', '둘이 나가지 않는 금', '점 이상', 0, 100], ['every', '일요일에 마주치는 간격', '주에 한 번', 1, 12]]) tie(['worldWeekend', 'when', 'value', k], '네 사람의 주말', name, unit, lo, hi);
   got('worldStory', 'effects', '개인 목표의 효과', { clash: '갈등', help1: '첫째 도움', help2: '둘째 도움', result: '결과', recall: '회상' });
   return out;
 }

@@ -65,7 +65,7 @@ const nameOf = (s: GameState, id: string): string => { const n = s.members.find(
 export function eveText(s: GameState, R: Rules, p: EveningPlan = eveningPlan(s, R)): EveText {
   if (p.id) return { id: p.id, name: say(TEXT.meet, { 이름: nameOf(s, p.id) }),
     sub: p.kind === 'promise' ? p.due === s.day ? TEXT.promiseToday : say(TEXT.promise, { 날: KO[p.due! % 7]! }) : s.phase === 'night' ? TEXT.asked : TEXT.again };
-  return p.kind === 'open' ? { name: TEXT.empty, sub: s.phase === 'night' ? TEXT.pick : TEXT.emptySub } : { name: TEXT.rest, sub: TEXT.restSub };
+  return { name: TEXT.rest, sub: TEXT.restSub };
 }
 export interface NextText { label: string; time: string; name: string; task?: string; approach?: string; weekend?: boolean }
 /** 저녁 다음에 끝만 보이는 칸: 내일 첫 일정. 금요일은 주말 */

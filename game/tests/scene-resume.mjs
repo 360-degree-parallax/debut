@@ -7,6 +7,7 @@ import {execSync} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
+import { skipEvening } from './skip-evening.mjs';
 
 const require=createRequire(import.meta.url);
 const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),execSync('npm root -g').toString().trim()+'/..']}));
@@ -24,7 +25,7 @@ try {
   await p.goto('about:blank');
   await p.goto(url,{timeout:60000});
   await p.locator('.start-photo').waitFor({timeout:60000});
-  const ready=async()=>{await p.addStyleTag({content:'.devdock{display:none!important}'});await p.locator('.mtabs:visible, .wf4, .trip-board .wb-cta:visible').first().waitFor()};
+  const ready=async()=>{await p.addStyleTag({content:'.devdock{display:none!important}'});await p.locator('.mtabs:visible, .wf4, .trip-board').first().waitFor()};
   const reload=async()=>{await p.reload({timeout:60000});await ready()};
   async function start(mode){
     await p.evaluate(async mode=>{
@@ -122,12 +123,10 @@ try {
   assert.equal((await saved()).pendingScene.stage,'response');
   await p.locator('.vn-skip:visible').click();
   await p.locator('.we-go').click();
-  // DEC-487: 네 칸에서 혼자 쉬면 그 일이 열림. 고르기 전에 새로고침해도 네 칸
-  await p.locator('.wf4').waitFor();
+  // DEC-488: 토요일에 갈 곳을 고르면 그 일이 열림. 고르기 전에 새로고침해도 같은 화면
+  await p.locator('.trip-board').waitFor();
   await reload();
-  await p.locator('.wf4 [data-join="solo"]').click();
-  await p.locator('.trip-board .wb-cta, .wk-vn').first().waitFor(); // 혼자 쉬는 날 갈 곳을 고르는 주도 있음
-  if (await p.locator('.trip-board .wb-cta').isVisible()) await p.locator('.trip-board .wb-cta').click();
+  await p.locator('[data-free-go]').click();
   await p.locator('.wk-vn').waitFor();
   assert.equal((await saved()).pendingScene,undefined);
 
@@ -159,10 +158,12 @@ try {
   await p.locator('.wr').first().waitFor();
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).day),7,'검수를 열 뿐 하루는 그대로');
   await start('reply');
+  await skipEvening(p);
   assert.equal(await p.locator('[data-night-item]').count(),1);
   await end.click(); // 한 번
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('debut-save')).day===8,null,{timeout:15000});
   await start('clean');
+  await skipEvening(p);
   assert.equal(await p.locator('[data-night-item]').count(),0);
   await end.click(); // 한 번
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('debut-save')).day===8,null,{timeout:15000});

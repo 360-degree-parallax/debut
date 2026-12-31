@@ -2,8 +2,9 @@ import {useState} from 'preact/hooks';
 import {RULES as R} from '../core/config';
 import type {GameState} from '../core/model';
 import {places} from '../core/weekend';
-import {travelInterest,sundayTrip,switchPlace,goOut,type TripChoice} from '../core/weekend-room';
+import {activityOf,travelInterest,sundayTrip,switchPlace,goOut,type TripChoice} from '../core/weekend-room';
 import {actions,autoMember,type FreePlan} from '../core/free-time';
+import {fourOf,fourView,weekendUi as T} from '../core/life/weekend-own';
 import {recent} from '../core/discovery';
 import {SKILL_NAME} from '../core/manager';
 import {roomBg} from './WeekBlocks';
@@ -11,8 +12,49 @@ import {Stage,Back} from './week-lights';
 import {StaminaRing} from './stamina-ring';
 import './weekend-free.css';
 
-type Props={s:GameState;run:(f:(s:GameState)=>void)=>void;leave:(skip?:boolean)=>void};
-export function WeekendFree({s,run,leave}:Props){
+type Props={s:GameState;run:(f:(s:GameState)=>void)=>void;leave:(skip?:boolean)=>void;/** 토요일은 쉬고 일요일로 */stay:()=>void};
+export function WeekendFree(p:Props){return fourOf(p.s)?<FreeDay {...p}/>:<WeekendPlan {...p}/>}
+
+/** 토 · 일의 자유 시간: 매니저 혼자 갈 곳만 고른다. 멤버는 저마다 할 일이 있고, 마주치는 것은 고르지 않는다 */
+function FreeDay({s,run,stay}:Props){
+  const now=s.weekendRoom!.now!,sat=s.day%7===5,rows=fourView(s);
+  const own=sat?activityOf(s,now.pick):undefined; // 이번 주에 온 소식(가게 · 공부)
+  const list=[...(own?.tab===1?[own]:[]),...places];
+  const [id,pick]=useState(own?.id??list[0]!.id),[focus,select]=useState(''),[error,warn]=useState('');
+  const place=list.find(p=>p.id===id),row=rows.find(v=>v.id===focus);
+  const tags=Object.fromEntries(rows.map(v=>[v.id,{sub:v.place,picked:v.id===focus}]));
+  const go=()=>{
+    if(sat&&!place){stay();return}
+    run(x=>{
+      if(!sat){if(!sundayTrip(x,R,id,'','comm',{members:{}}))warn(T.wait);return}
+      if(id===now.pick||switchPlace(x,R,id))goOut(x,R);
+    });
+  };
+  return <div class="trip-board" data-weekend={sat?'free-sat':'free-sun'}>
+    <div class="wkd wkd-pick wb wb-pick is-lights" style={roomBg()}>
+      <header class="wkd-head"><h2>{sat?T.sat:T.day}</h2><span class="wkd-space"/>
+        <div class="wkd-tabs wb-tabs" role="tablist" aria-label="장소">
+          {list.map(p=><button key={p.id} role="tab" data-place={p.id} aria-selected={id===p.id} onClick={()=>pick(p.id)}>{p.name}</button>)}
+          <button role="tab" data-place="free" aria-selected={!place} onClick={()=>pick('free')}>{T.free}</button>
+        </div></header>
+      <div class="wl-pick">
+        <Stage s={s} tags={tags} onFace={select}/>
+        <div class="wl-bottom">
+          <section class="wl-panel trip-plan"><div class="trip-detail">
+            <p>{row?<><b>{row.name}</b> · {row.time} {row.place} · {row.why}</>:place?place.hint:T.stay}</p></div></section>
+          <div class="wl-go">
+            <p>{place?SKILL_NAME[place.skill!]+' 경험':T.free}</p>
+            <button class="wb-cta" data-free-go onClick={go}>{place?T.go:T.rest}</button>
+          </div>
+        </div>
+        <p class="wl-hint" role="status">{error}</p>
+      </div>
+    </div>
+  </div>;
+}
+
+/** 네 칸이 없는 주말(원고가 오는 주 · 옛 저장)의 일요일 계획(#511) */
+function WeekendPlan({s,run,leave}:Props){
   const now=s.weekendRoom!.now!,sat=s.day%7===5;
   const [id,pick]=useState(now.trip?.place??(sat?now.pick:places[0]!.id));
   const [guest,invite]=useState('');

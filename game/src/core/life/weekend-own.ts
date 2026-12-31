@@ -1,18 +1,19 @@
-// 네 사람이 따로 보내는 주말(주말 1안 「네 칸」). 토요일에 넷이 저마다 할 일을 정하고, 매니저는 한 사람과 같이 가거나 혼자 쉰다.
+// 네 사람이 따로 보내는 주말(주말 1안 「네 칸」). 토 · 일은 매니저의 자유 시간이고, 넷도 저마다 할 일을 한다. 결과는 일요일 밤에 한 번 본다.
 // 이미 잡힌 일정과 약속이 먼저고, 그다음이 마음에 걸린 일 · 몸 상태 · 지난주에 한 말 · 둘이 보내는 시간 · 취미 순이다.
+// 매니저와는 고르지 않아도 마주친다: 약속한 멤버가 먼저, 없으면 몇 주에 한 번 오래 못 본 멤버. 장면은 비주얼노벨로 열린다.
 // 정한 것은 weekendRoom.now.four에 저장해 다시 열어도 같다. 효과는 settleFour 한 곳에서 한 번만 들어간다.
-// 매니저 혼자 겪는 주말 사건(가게 · 공부 · 금요일 약속)은 weekend-room.ts 그대로다. 원고 = data/weekend-own.json(초안), 값 = rules worldWeekend
+// 매니저의 주말(가게 · 공부 · 금요일 약속)은 weekend-room.ts 그대로다. 원고 = data/weekend-own.json(초안), 값 = rules worldWeekend
 import script from '../../../data/weekend-own.json'
 import {withJosa} from '../../text/josa'
 import type {Rules} from '../config'
-import {applyEvent,type Delta} from '../events'
+import type {Delta} from '../events'
 import {absenceCase} from '../absence'
 import {active} from '../recovery'
 import {openRift} from '../team-care'
 import {book,change,gains,meet,note,selected,share,type Gain,type State} from './shared'
 import {runLife} from './index'
 import {visitDays,visitRate} from './outing'
-import {metAlready} from './invite'
+import {lastShared,metAlready} from './invite'
 import {note as mark,open as gate} from '../story-mark'
 
 export type WishSkill='vocal'|'dance'|'rap'
@@ -30,18 +31,20 @@ export interface OwnRow{
 export interface Wish{member:string;skill:WishSkill;week:number;from:Record<WishSkill,number>}
 export interface FourState{
  rows:OwnRow[]
- /** 누구와 갔나. solo = 혼자 */
+ /** 일요일에 마주친 멤버. solo = 아무도 */
  choice?:string
- /** 같이 간 결과: 오른 관계(효율이 0이면 없음) */
+ /** 마주친 결과: 오른 관계(효율이 0이면 없음) */
  rel?:('chemi'|'rapport'|'guard')[]
  /** 지난주 바람을 들어줬나 */
  met?:WishSkill
  done?:true
+ /** 마주친 장면을 아직 안 봄 */
+ scene?:true
 }
 export interface WorldWeekendRules{
- when:{stamina:number;mental:number;crack:number}
+ when:{stamina:number;mental:number;crack:number;/** 약속이 없을 때 마주치는 간격(주) */every:number}
  effects:Record<'rest'|'walk'|'taste'|'practice'|'met',Gain>
- pair:number;join:Gain;joinSkill:string
+ pair:number;join:Gain
 }
 type Entry={id:string;time:string;place:string;art:string;why:string;out:string;with?:string}
 type Person={rest:Entry;walk:Entry;taste:Entry[];practice:{art:string;out:string;with:string};wish:Record<WishSkill,string>}
@@ -52,8 +55,6 @@ const weekNo=(s:State)=>Math.floor(s.day/7)
 const pairOf=(a:string,b:string)=>PAIRS[a+'-'+b]?a+'-'+b:b+'-'+a
 const now=(s:State)=>{const n=s.weekendRoom?.now;return n?.week===weekNo(s)?n:undefined}
 export const fourOf=(s:State):FourState|undefined=>now(s)?.four
-/** 네 칸 화면에서 고르기를 기다리는 중 */
-export const fourOpen=(s:State)=>{const n=now(s);return !!n?.four&&!n.four.choice&&n.stage==='news'}
 /** 원고가 있는 첫 네 사람이 모두 있는 판 */
 export const canFour=(s:State)=>s.opening?.flow==='fixed4'&&s.members.length===4&&s.members.every(m=>!!PEOPLE[m.id])
 
@@ -117,38 +118,22 @@ function taste(s:State,id:string,met=false):OwnRow{
  const all=PEOPLE[id]!.taste,open=all.filter(x=>may(s,OWN(id),x.id)),list=open.length?open:all,i=s.members.findIndex(m=>m.id===id)
  return {id,kind:'taste',key:list[(weekNo(s)+i)%list.length]!.id,...(met?{why:'met' as const}:{})}
 }
-/** 금요일에 받아 둔 약속이 있으면 매니저는 그리로 간다 */
-export const managerBooked=(s:State)=>!!now(s)?.pick.startsWith('meet-')
-/** 같이 갈 수 있나. 잡힌 일정이 있는 멤버 · 이번 주에 너무 자주 만난 멤버 · 오늘 이미 저녁을 쓴 날은 안 된다 */
-export function joinState(s:State,id:string,R:Rules):'ok'|'booked'|'often'|'no'{
- const row=fourOf(s)?.rows.find(r=>r.id===id)
- if(!row||!fourOpen(s)||managerBooked(s)||s.teamOps?.personal===s.day)return 'no'
- if(row.kind==='job')return 'booked'
- return row.kind==='promise'||visitRate(visitDays(s,id,R).length,R)>0?'ok':'often'
+/** 일요일에 마주칠 멤버. 약속이 먼저고, 없으면 몇 주에 한 번 오래 못 본 멤버다. 일정이 있거나 둘이 나간 멤버 · 이번 주에 자주 만난 멤버는 뺀다 */
+export function meetFour(s:State,R:Rules,four:FourState):string|undefined{
+ if(s.teamOps?.personal===s.day)return
+ const due=four.rows.find(r=>r.kind==='promise'&&(s.teamOps?.numbers['due'+r.id]??-1)>=s.day)
+ if(due)return due.id
+ const n=weekNo(s)
+ if(n%Math.max(1,R.worldWeekend.when.every))return
+ return s.members.map((m,i)=>({id:m.id,last:lastShared(s,m.id),i:(i+n)%s.members.length}))
+  .filter(x=>!['job','pair','promise'].includes(four.rows.find(r=>r.id===x.id)!.kind)&&visitRate(visitDays(s,x.id,R).length,R)>0)
+  .sort((x,y)=>x.last-y.last||x.i-y.i)[0]?.id
 }
-/** 토요일에 고른다. 누구와 가면 이번 주말의 다른 사건은 다음 차례로 미뤄 둔다 */
-export function chooseFour(s:State,R:Rules,choice:string):boolean{
- const n=now(s),four=n?.four
- if(!n||!four||!fourOpen(s)||s.day!==n.week*7+5)return false
- if(choice==='solo'){four.choice='solo';if(!n.pick){n.stage='night';settleFour(s,R)}return true}
- if(joinState(s,choice,R)!=='ok')return false
- four.choice=choice
- const row=four.rows.find(r=>r.id===choice)!
- // 둘이 나가려던 사람과 가면 남은 한 사람은 자기 취미로 하루를 보낸다
- if(row.with){
-  const i=four.rows.findIndex(r=>r.id===row.with);four.rows[i]=taste(s,row.with)
-  four.rows[four.rows.indexOf(row)]=taste(s,choice)
- }
- s.weekendRoom!.turn=n.from??s.weekendRoom!.turn
- n.pick='';delete n.story;n.stage='night'
- settleFour(s,R)
- return true
-}
-/** 넷의 주말을 한 번에 반영한다. 고르지 않고 넘긴 주말은 혼자 쉰 것으로 본다. */
+/** 넷의 주말을 한 번에 반영한다. 일요일이 끝날 때 불린다. */
 export function settleFour(s:State,R:Rules):boolean{
  const n=now(s),four=n?.four
  if(!n||!four||four.done)return false
- four.done=true;four.choice??='solo'
+ four.done=true;four.choice=meetFour(s,R,four)??'solo'
  const W=R.worldWeekend,b=book(s),deltas:Delta[]=[],pair=four.rows.find(r=>r.with)
  for(const r of four.rows){
   const g=r.kind==='rest'||r.kind==='walk'||r.kind==='taste'||r.kind==='practice'?W.effects[r.kind]:undefined
@@ -166,8 +151,8 @@ export function settleFour(s:State,R:Rules):boolean{
   }
  }
  if(pair)note(s,b,withJosa(selected(s,pair.id)!.name,'과/와')+' '+withJosa(selected(s,pair.with!)!.name,'이/가')+' 주말을 같이 보냈다.')
- if(four.choice!=='solo')join(s,R,four,four.choice)
- // 다음 주로 이어지는 말. 같이 간 사람이 먼저, 혼자 쉰 주는 차례로 한 사람
+ if(four.choice!=='solo'){four.scene=true;join(s,R,four,four.choice)}
+ // 다음 주로 이어지는 말. 마주친 사람이 먼저, 없으면 차례로 한 사람
  const teller=selected(s,four.choice)??s.members[n.week%s.members.length]!
  const from=Object.fromEntries(SKILLS.map(k=>[k,teller.skills[k]])) as Wish['from']
  const sorted=[...SKILLS].sort((x,y)=>from[x]-from[y])
@@ -185,14 +170,14 @@ function join(s:State,R:Rules,four:FourState,id:string){
   b.text['visitDays'+id]=[...days,s.day].join(',');b.personal=s.day
   metAlready(s,id);meet(s,R,id,W.join,rate);share(s,id)
   four.rel=Object.keys(W.join) as FourState['rel']
-  note(s,b,withJosa(m.name,'과/와')+' 주말을 보냈다.')
+  note(s,b,withJosa(m.name,'과/와')+' 일요일에 마주쳤다.')
  }
- // 매니저 역량은 주말 사건과 같은 발생 ID를 써서 한 주에 한 번만 오른다
- applyEvent(s,{id:'weekend:'+s.day+':am',kind:'weekend',day:s.day,minute:s.minute,deltas:[{kind:'xp',skill:W.joinSkill,by:R.weekendRoom.xp.outing}],contacts:[],memories:[]},R)
 }
 
 export interface OwnView{id:string;name:string;time:string;place:string;art:string;why:string;out:string;tag?:'booked'|'promise';joined:boolean;with?:string;got:OwnRow['got']}
-/** 화면에 보일 네 칸. 토요일에는 까닭, 일요일 밤에는 결과를 쓴다. */
+/** 마주친 장면을 다 봤다 */
+export function seenFour(s:State){const f=fourOf(s);if(!f?.scene)return false;delete f.scene;return true}
+/** 토 · 일에는 까닭(why), 일요일 밤에는 결과(out)를 쓴다. */
 export function fourView(s:State):OwnView[]{
  const four=fourOf(s)
  if(!four)return []

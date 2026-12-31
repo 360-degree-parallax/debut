@@ -20,7 +20,7 @@ for (const m of IDS) {
       beats: [{ id: 'main', lines: say(NAME[m], x.lines), ask: [yes, { id: 'later', label: txt(meet.choices.delay), lines: say(NAME[m], row.delay) }, no] },
         { id: 'again', wait: '다음 날 밤', cond: T('「내일 보자」를 고름', at(`MEET/${k}-${m}`, 'later', 'main')), lines: say(NAME[m], x.again), ask: [yes, no] }] });
   });
-  Object.entries(PLACE).forEach(([place, key], i) => put({ id: `SPOT/${key}-${m}`, ...base(m, 4 + i, 'world-place'), title: `${n} · ${place}에서 만난 밤`, when: `평일 밤 LINK에서 「${place}에서 만나기」 · 같은 장면은 ${P.again}일 뒤`, day: [I.when.fromDay, null], cond: place === '숙소' ? T(`${n} 체력 35 미만`) : undefined,
+  Object.entries(PLACE).forEach(([place, key], i) => put({ id: `SPOT/${key}-${m}`, ...base(m, 4 + i, 'world-place'), title: `${n} · ${place}에서 만난 밤`, when: `평일 저녁에 저절로(누구와도 만난 지 ${P.drop.gap}일 뒤 · 한 주 ${P.drop.perWeek}번까지) 또는 LINK에서 「${place}에서 만나기」 · 같은 장면은 ${P.again}일 뒤`, day: [I.when.fromDay, null], cond: place === '숙소' ? T(`${n} 체력 35 미만`) : undefined,
     beats: spot.places[place].map((e) => ({ id: e.id, lines: [['나', txt(spot.go[place])], ...scene(e.members[m].scene), ['결과', fx(m, P.effects[place]).join(' · ')]],
       ask: [{ id: 'ask', label: txt(e.members[m].label), lines: scene(e.members[m].reply), fx: fx(m, P.ask) }, { id: 'talk', label: '요즘 일을 묻는 말', lines: [], fx: fx(m, P.talk) }] })) }));
   put({ id: 'SPOT/talk-' + m, ...base(m, 9, 'world-place'), title: `${n} · 요즘 일을 물은 다음 날`, when: `물은 다음 날부터 ${P.wait}일 안`, cond: T('만난 자리에서 요즘 일을 물음'),

@@ -1,4 +1,4 @@
-// 시계 판(DEC-486): 오전 · 오후 · 저녁을 돌려 보기 → 진행 → 저녁에 만나거나 쉬기. 가로 여섯 크기에서 확인.
+// 시계 판(DEC-486): 오전 · 오후 · 저녁을 돌려 보기 → 진행 → 저녁에 저절로 생기는 만남(DEC-488). 가로 여섯 크기에서 확인.
 // 실행(game/에서): node tests/day-dial-ui.mjs   (LAYOUT_SHOTS=폴더 를 주면 화면을 남김. SIZE=720x406 이면 그 크기만 · SAVES=폴더 를 주면 직접 해 볼 저장 파일을 남김)
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { createServer } from 'vite';
+import { readMeet } from './skip-evening.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'] }));
@@ -52,7 +53,6 @@ try {
     const eve = (day) => { const s = calm(night(day)); openDay(s); return s; };
     { const s = morning(31); book(s).numbers.dueT01 = 31; s.homeFront = 'T02'; out.home = serialize(s); }
     { const s = morning(31); s.homeFront = 'T03'; for (const x of s.members) s.chat.profiles[x.id] = { ...s.chat.profiles[x.id], status: '매니저님, 저 오늘 몸이 좀 안 좋아요. 연습 빠져도 될까요?' }; out.open = serialize(s); }
-    { const s = eve(31); book(s).numbers.dueT01 = 31; out.promise = serialize(s); }
     out.free = serialize(eve(31));
     { const s = eve(31); book(s).personal = 31; out.used = serialize(s); }
     // 진행 중: 확정한 주의 월요일을 시작해 오전 · 오후 한가운데까지
@@ -65,6 +65,7 @@ try {
     if (!goTheme(w, R)) throw new Error('확정 안 됨'); rememberRec(w, R);
     e = swapToday(w, R, 'choreo', undefined, undefined, { half: 'pm' }); if (e) throw new Error(e);
     e = confirmMorning(w, R, visitRooms(w, draft(w, R), R).length ? 0 : undefined); if (e) throw new Error(e);
+    { const c = structuredClone(w); c.studio.jobs = [...c.studio.jobs, { task: 'slot_snack', approach: 'standard', members: [], half: 'eve' }]; out.card = serialize(c); }
     w.incidents = []; if (!launch(w, draft(w, R), R, true)) throw new Error('시작 안 됨'); act.start(w);
     for (const half of ['am', 'pm']) {
       for (let i = 0; i < 60 && (w.running?.order.slot !== half || w.minute < w.running.startedAt + 60); i++) { w.incidents = []; w.checkIn = undefined; act.tick(w, 15); }
@@ -90,7 +91,7 @@ try {
       }
     }
     for (const e of root.querySelectorAll('p,b,small,span,h2,li')) {
-      if (!e.offsetParent || getComputedStyle(e).visibility === 'hidden' || !e.textContent.trim() || e.closest('.ex-sr') || /^((오늘|어제)? ?\d+:\d+|입력 중…)$/.test(e.textContent.trim())) continue; // 시각과 입력 중 표시는 LINK 방의 원래 크기
+      if (!e.offsetParent || e.clientWidth === 1 /* 화면 읽기용 숨은 글 */ || getComputedStyle(e).visibility === 'hidden' || !e.textContent.trim() || e.closest('.ex-sr') || /^((오늘|어제)? ?\d+:\d+|입력 중…)$/.test(e.textContent.trim())) continue; // 시각과 입력 중 표시는 LINK 방의 원래 크기
       const c = getComputedStyle(e);
       if (c.overflow !== 'visible' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)) out.push('잘림 ' + name(e));
       const card = e.closest('.sw-opt'); if (card && card !== e) { const a = box(e), b = box(card); if (a.top < b.top - 1 || a.bottom > b.bottom + 1 || a.right > b.right + 1) out.push('칸 밖 ' + name(e)); }
@@ -113,16 +114,17 @@ try {
       await page.waitForFunction(() => document.querySelector('iframe[title=DEBUT]') || document.querySelector('.mtabs, .vn, .arc, .gw'), null, { timeout: 60000 });
       return p = await page.locator('iframe[title=DEBUT]').count() ? page.frames().find((f) => f.url().includes('gameViewport')) : page.mainFrame();
     };
+    const again = async () => { await page.reload(); await page.waitForFunction(() => document.querySelector('iframe[title=DEBUT]') || document.querySelector('.mtabs, .vn, .arc, .gw'), null, { timeout: 60000 }); return p = await page.locator('iframe[title=DEBUT]').count() ? page.frames().find((f) => f.url().includes('gameViewport')) : page.mainFrame(); };
     const shot = async (name, sel) => {
       await p.evaluate(() => document.fonts.ready.then(() => true)); await page.waitForTimeout(300);
       if (dir) await page.screenshot({ path: join(dir, `${name}-${tag}.png`), animations: 'disabled' });
       if (sel) for (const x of await measure(p, sel)) problems.push(`${tag} ${name}: ${x}`);
     };
-    try { await flow({ open, shot }); } catch (e) { if (dir && page) await page.screenshot({ path: join(dir, `fail-${tag}.png`) }); throw e; }
+    try { await flow({ open, again, shot }); } catch (e) { if (dir && page) await page.screenshot({ path: join(dir, `fail-${tag}.png`) }); throw e; }
     for (const e of errors) problems.push(`${tag} 오류 ${e}`);
     await ctx?.close();
   };
-  const flow = async ({ open, shot, page }) => {
+  const flow = async ({ open, again, shot }) => {
     const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('debut-save')));
     const at = async (p, n) => { await p.locator(`.dd[data-dial="${n}"]`).waitFor(); };
     // 판 밖의 줄과 판 안의 글 · 경계선이 겹치지 않음
@@ -130,7 +132,7 @@ try {
       const bad = await p.evaluate(() => {
         const box = (e) => e.getBoundingClientRect(), hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         const seen = (s) => [...document.querySelectorAll(s)].filter((e) => { const c = getComputedStyle(e), r = box(e); return c.visibility !== 'hidden' && +c.opacity > .1 && r.width > 0 && r.left < innerWidth - 4; });
-        const out = [], text = seen('.dd-seq,.arc-now'), acts = seen('.arc-news button,.sun-chips button,.sun-go,.eve-skip,.sun-faces,.dd-name,.arc-orb');
+        const out = [], text = seen('.dd-seq,.arc-now'), acts = seen('.arc-news button,.sun-chips button,.sun-go,.sun-faces,.dd-name,.arc-orb');
         for (const a of text) { for (const b of acts) if (a !== b && hit(box(a), box(b))) out.push(a.className + ' × ' + b.className); for (const b of text) if (a !== b && a.compareDocumentPosition(b) & 4 && hit(box(a), box(b))) out.push(a.className + ' × ' + b.className); if (box(a).right > innerWidth + 1) out.push('밖 ' + a.className); }
         const head = document.querySelector('.sun-day'); for (const c of seen('.sun-top > *')) if (head && hit(box(head), box(c))) out.push('윗줄 겹침 ' + c.className); const chips = document.querySelector('.sun-chips'); for (const c of seen('.sun-chips button')) for (const e of seen('.dd-name,.arc-orb,.dd-seq,.sun-half,.sun-ask,.sun-bubble,.sun-top > *')) if (hit(box(c), box(e))) out.push('제안 줄 × ' + e.className); const dome = document.querySelector('.dd-rim'); for (const c of seen('.sun-chips button>span')) { const r = box(c), m = dome.getScreenCTM().inverse(); if ([r.left, r.right].some((x) => dome.isPointInFill(new DOMPoint(x, r.bottom).matrixTransform(m)))) out.push('제안 줄 글자가 판에 닿음'); }
         if (chips && chips.closest('.sun-top')) out.push('제안 줄이 윗줄에 끼어 있음');
@@ -169,18 +171,20 @@ try {
     for (const k of ['am', 'pm']) { p = await open('run-' + k); await p.locator('.arc-running .dd').waitFor(); assert.equal(await p.locator('[data-dial-to]').count(), 0); // 급한 톡이 온 때의 줄 자리(모양만 넣어 봄)
       await p.evaluate(() => { const e = document.querySelector('.arc-news') ?? document.querySelector('.arc-canvas').appendChild(Object.assign(document.createElement('div'), { className: 'arc-news' })); e.innerHTML = '<button type="button" class="arc-note k-talk" data-chip="talk">답할 일 · 승재에게 온 톡</button><button type="button" class="arc-note k-post" data-chip="post">제안 2건</button>'; });
       await shot('run-' + k, '.arc'); await apart(p, 'run-' + k); }
-    // 저녁: 약속한 사람이 들어가 있음 → 그 방에서 만남이 열림
-    p = await open('promise'); await p.locator('.eve-home').waitFor(); await shot('eve-promise', '.arc'); await apart(p, 'eve-promise');
-    await p.locator('[data-eve-go]').click(); await p.locator('.lkx-room').waitFor();
-    let s = await saved(p); assert.ok(s.chat.threads.some((t) => t.room === 'T01' && t.life === 'ask:due' && t.status === 'wait')); assert.notEqual(s.teamOps.personal, s.day);
-    // 약속 없는 저녁: 고르고 만남 / 쉬기
-    p = await open('free'); await p.locator('.eve-home').waitFor(); await shot('eve-open', '.arc'); await apart(p, 'eve-open'); assert.equal(await p.locator('[data-eve-go]').count(), 0);
-    await p.locator('[data-face=T03]').click(); await p.locator('[data-eve-go]').waitFor(); await shot('eve-pick', '.arc'); await apart(p, 'eve-pick');
-    await p.locator('[data-eve-go]').click(); await p.locator('.lkx-room').waitFor();
-    s = await saved(p); assert.equal(s.teamOps.personal, s.day); assert.equal(s.processed.filter((x) => x === 'life/meet/' + s.day).length, 1);
-    p = await open('free'); await p.locator('[data-eve-skip]').click(); await p.locator('.eve-home').waitFor({ state: 'detached' });
-    s = await saved(p); assert.equal(s.phase, 'night'); assert.notEqual(s.teamOps?.personal, s.day); await p.locator('.df-go:visible').first().waitFor();
-    p = await open('used'); await p.locator('.df-go:visible').first().waitFor(); assert.equal(await p.locator('.eve-home').count(), 0);
+    // 저녁 일정(#525)을 잡은 날: 판의 저녁 칸에 그 일정이 보임
+    p = await open('card'); await at(p, 0); await p.locator('[data-dial-to="1"]').first().click(); await at(p, 1); await p.locator('[data-dial-to="2"]').first().click(); await at(p, 2);
+    assert.match(await p.locator('.arc').innerText(), /숙소 야식/); await shot('home-card', '.arc'); await apart(p, 'home-card');
+    // 저녁 만남: 고르지 않아도 비주얼노벨로 열리고, 새로고침해도 이어지며, 한 번만 셈
+    p = await open('free'); await p.locator('.meet-vn').waitFor(); await shot('meet', '.meet-vn');
+    const who = await p.locator('.meet-vn').getAttribute('data-meet'); assert.equal(await p.locator('.eve-home').count(), 0);
+    p = await again(); await p.locator('.meet-vn').waitFor(); assert.equal(await p.locator('.meet-vn').getAttribute('data-meet'), who);
+    for (let i = 0; i < 60 && !await p.locator('[data-meet-pick]:visible').count(); i++) { await p.locator('.meet-vn .vn-next:visible').click({ force: true }); await p.waitForTimeout(40); }
+    await shot('meet-pick', '.meet-vn'); assert.equal(await p.locator('[data-meet-pick]:visible').count(), 2);
+    await p.locator('[data-meet-pick]').first().click();
+    for (let i = 0; i < 60 && !await p.locator('[data-meet-end]:visible').count(); i++) { await p.locator('.meet-vn .vn-next:visible').click({ force: true }); await p.waitForTimeout(40); }
+    await shot('meet-end', '.meet-vn'); await readMeet(p); await p.locator('.df-go:visible').first().waitFor();
+    let s = await saved(p); assert.equal(s.phase, 'night'); assert.equal(s.teamOps.personal, s.day); assert.equal(s.processed.filter((x) => x === 'life/meet/' + s.day).length, 1);
+    p = await open('used'); await p.locator('.df-go:visible').first().waitFor(); assert.equal(await p.locator('.meet-vn').count(), 0);
   };
   const sizes = [...SIZES]; // 세 크기씩 동시에
   await Promise.all([0, 1, 2].map(async () => { for (let x; (x = sizes.shift());) { await size(x); console.log(x.join('×')); } }));

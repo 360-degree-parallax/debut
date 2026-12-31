@@ -14,3 +14,4 @@
   .wrap.app .trip-board .wkd>.wkd-head{gap:4px;padding:0 4px}
   .wrap.app .trip-board .wkd .wkd-tabs button{padding:0 6px}
 }
+.wrap.app .trip-board[data-weekend] .wkd>.wkd-head{padding-left:16px}

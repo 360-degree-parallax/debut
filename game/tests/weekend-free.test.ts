@@ -36,6 +36,7 @@ function sunday(){
   expect(requestSunday(s,R)).toBe(true);
   expect(act.weekendRoom.leave(s)).toBe('sunday');
   expect(s.day).toBe(13);
+  delete s.weekendRoom!.now!.four; // 네 칸이 없는 주말(원고가 오는 주 · 옛 저장)의 일요일 계획
   clear(s);
   return deserialize(serialize(s));
 }

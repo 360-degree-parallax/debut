@@ -82,6 +82,7 @@ describe('직접 일정 잡기 — 기본 프로그램', () => {
     expect(placeProgram(st, 'am', 'solo', ['없음'], R)).toBe(false);
     const [a] = st.members;
     expect(placeProgram(st, 'pm', 'meal', [a!.id, a!.id], R)).toBe(false);
+    expect(placeProgram(st, 'am', 'meal', [st.members[0]!.id, st.members[1]!.id], R)).toBe(false); // 식사는 오후 · 저녁
     expect(placeProgram(st, 'pm', 'meal', [st.members[0]!.id, st.members[1]!.id], R)).toBe(true);
     expect(st.hand!.slots.pm).toMatchObject({ type: 'program', task: 'rel_meal' });
   });

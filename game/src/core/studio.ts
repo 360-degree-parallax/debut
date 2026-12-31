@@ -290,6 +290,16 @@ export function issue(s:GameState,w:StudioState,R:Rules){
   // 오후 편성표의 시각은 오전 8시 기준이다. 이미 마친 오전 분량을 두 번 차감하지 않는다.
   return validate(s,w,R,dayLimit(s,R));
 }
+/** 새 일정을 끼운 하루. 맨 뒤에 안 들어가면(저녁 일정이 먼저 있는 날) 앞쪽 빈 칸을 뒤에서부터 찾는다. 이미 잡은 일정의 칸은 옮기지 않는다 */
+export function fitIn(s:GameState,w:StudioState,jobs:readonly Job[],job:Job,R:Rules):Job[]{
+  const at=(i:number)=>[...jobs.slice(0,i),job,...jobs.slice(i)];
+  const kept=timetable([...jobs],R).map(r=>r.half).join();
+  for(let i=jobs.length;i>=0;i--){
+    const next=at(i);
+    if(!issue(s,{...w,jobs:next},R)&&(i===jobs.length||timetable(next,R).filter((_,n)=>n!==i).map(r=>r.half).join()===kept))return next;
+  }
+  return at(jobs.length);
+}
 /** 하루에 안 들어갈 때 validate가 돌려주는 말. UI가 「연습을 뺄까요?」 확인으로 바꿀지 가릴 때 쓴다. */
 export const FIT_ERROR='오늘 안에 끝낼 수 없어요.';
 /**
