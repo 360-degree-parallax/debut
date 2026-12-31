@@ -211,7 +211,7 @@ export default function feed(c) {
     censor: ['멤버 글을 검수한 뒤', all(T('글을 올리지 않게 함', at('POST/check', 'block')), T(`${V.censorWindow}일 안에 ${V.censorBlocks}번째`))],
     troll: ['악플과 소문', trolls(null, 'main', '악플이 멤버에게 몰림')], notice: ['악플과 소문', trolls('notice', 'main', '“공지를 낸다” 고름')], legal: ['악플과 소문', trolls('legal', 'main', '“법적 대응한다” 고름')], found: ['악플과 소문', trolls(null, 'found', '숨긴 악플을 멤버가 직접 봄')], rumor: ['악플과 소문', I('rumor_article')],
     rival_debut: ['라이벌', nova], rival: ['라이벌', all(nova, T(`그 뒤 ${F.rival.everyDays}일마다`))],
-    exit_face: ['탈퇴 위기', LF('LIFE/exit', '탈퇴 위기에 놓인 멤버가 있음')], exit_leave: ['탈퇴 위기', LF('LIFE/exit', '멤버가 팀을 떠남')], exit_stay: ['탈퇴 위기', LF('LIFE/exit', '떠나려던 멤버가 남음')],
+    exit_face: ['멤버의 고민', LF('LIFE/exit', '할 얘기가 쌓인 멤버가 있음')], exit_leave: ['멤버의 고민', LF('LIFE/exit', '멤버가 팀을 떠남')], exit_stay: ['멤버의 고민', LF('LIFE/exit', '떠나려던 멤버가 남음')],
     press_resurface: ['기사 대응 뒤', LF('LIFE/press', '기사를 덮었는데 다시 돎')], press_reveal: ['기사 대응 뒤', LF('LIFE/press', '입장을 밝힘')], press_wait_grow: ['기사 대응 뒤', LF('LIFE/press', '기다렸더니 말이 더 커짐')], press_wait_calm: ['기사 대응 뒤', LF('LIFE/press', '기다렸더니 조용히 지나감')],
     sports_medal: ['운동대회와 복면 예능', LF('LIFE/sports', '운동대회에서 메달을 땀')], sports_last: ['운동대회와 복면 예능', LF('LIFE/sports', '운동대회에서 꼴찌를 함')], sports_hurt: ['운동대회와 복면 예능', LF('LIFE/sports', '운동대회에서 다침')], masked_leak: ['운동대회와 복면 예능', LF('LIFE/masked', '복면 예능 정체를 두고 말이 돎')], masked_reveal: ['운동대회와 복면 예능', LF('LIFE/masked', '복면을 벗고 정체를 밝힘')],
     award_win: ['시상식', any(LF('PRIZE/v_awards', 'V 어워즈에서 상을 받음'), LF('PRIZE/hanbit_festa', '한빛 가요제에서 상을 받음'))], award_none: ['시상식', any(LF('PRIZE/v_awards', 'V 어워즈에서 상을 못 받음'), LF('PRIZE/hanbit_festa', '한빛 가요제에서 상을 못 받음'))],

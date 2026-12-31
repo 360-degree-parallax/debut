@@ -1,8 +1,8 @@
 import { sharedShow } from './four-stories';
 import { faceVisit } from './six-stories';
-import {adjustment} from './recovery';
 import { rivalLevel } from './member-level';
 import { note } from './story-mark';
+import { adjustment } from './recovery';
 import {closeYear} from './career-history';
 import { syncTrophies } from './trophies';
 import { closeLevelDay, recordPerformance } from './group-level';

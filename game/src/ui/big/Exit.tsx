@@ -29,14 +29,14 @@ export function ExitScreen({ s, run }: { s: GameState; run: Run }) {
   const v = exitView(s, R);
   const id = s.life?.exit?.member ?? '';
   const [sat, sit] = useState(false);
-  const stay = v?.step === 'done' && v.result !== 'leave'; // 남기로 한 뒤에는 그 멤버의 테마 곡
+  const stay = v?.step === 'done' && v.result !== 'leave' && v.result !== 'rift'; // 남기로 한 뒤에는 그 멤버의 테마 곡
   useSceneMusic(!v ? null : stay ? 'exit-stay' : v.step === 'done' ? 'exit-leave' : 'exit-talk', stay ? memberSituation(id) : undefined);
   if (!v) return null;
-  const step = exitStep(v, sat);
+  const step = exitStep(v, sat || v.stays);
   if (step === 'night') return <Night s={s} v={v} id={id} sit={() => sit(true)} />;
   if (step === 'answer' || step === 'money') return <Answer v={v} id={id} run={run} />;
   if (step === 'gone') return <Gone s={s} v={v} run={run} />;
-  return <Stayed v={v} id={id} run={run} paid={step === 'paid'} />;
+  return <Stayed v={v} id={id} run={run} paid={step === 'paid'} rift={step === 'rift'} />;
 }
 
 /** 문장마다 한 줄 */
@@ -112,19 +112,19 @@ function Answer({ v, id, run }: { v: View; id: string; run: Run }) {
 }
 
 /** ④-가 말로 남음(걸어 주기) · ④-나 돈으로 남음(돌려주기) */
-function Stayed({ v, id, run, paid }: { v: View; id: string; run: Run; paid: boolean }) {
+function Stayed({ v, id, run, paid, rift }: { v: View; id: string; run: Run; paid: boolean; rift?: boolean }) {
   const line = v.lines.at(-1) ?? '';
-  const [big, small] = paid ? headTail(line) : [said(line), ''];
+  const [big, small] = paid || rift ? headTail(line) : [said(line), ''];
   return (
     <Big cls={`bx life-exit ex ex-stayed${paid ? ' paid' : ''}`} label={v.title}>
-      <Face id={id} slot={paid ? 'money' : 'stay'} side="right" name={v.name} />
+      <Face id={id} slot={rift ? 'talk' : paid ? 'money' : 'stay'} side="right" name={v.name} />
       <div class="ex-result" style={at(40, 60, paid ? 270 : 250, 280)}>
-        {!paid && <p class="ex-who">{v.name}</p>}
+        {!paid && !rift && <p class="ex-who">{v.name}</p>}
         <h2 style={{ fontSize: fs(paid ? 31 : 39) }} aria-hidden="true">{big}</h2>
         {small && <p aria-hidden="true">{small}</p>}
         <p class="ex-sr">{line}</p>
       </div>
-      <button type="button" class="px-btn-main ex-go life-ok" style={at(40, 362, 235, 56)} onClick={() => run((x) => act.life.closeExit(x))}>{paid ? X.give : X.hang}</button>
+      <button type="button" class="px-btn-main ex-go life-ok" style={at(40, 362, 235, 56)} onClick={() => run((x) => act.life.closeExit(x))}>{rift ? BIG.common.ok : paid ? X.give : X.hang}</button>
     </Big>
   );
 }

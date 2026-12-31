@@ -1,4 +1,3 @@
-import {domain,reaction,stageMember,incidentOrder,type Style} from './recovery';
 import {notBefore} from './chat-model';
 import {queued} from './contact-queue';
 import {answerWords,campaign,resultWords} from './link-scenes';
@@ -24,6 +23,7 @@ import { movedAt, open } from './story-mark';
 import { condOk, type Sent } from './moved-due';
 import { resolveTask, taskDef, type TaskResult } from './tasks';
 import { render } from '../text/josa';
+import { domain, incidentOrder, reaction, stageMember, type Style } from './recovery';
 
 // ── 타입 ─────────────────────────────────────────────
 export type FollowTier = 'must' | 'option' | 'obs' | 'log';

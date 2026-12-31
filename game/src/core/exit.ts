@@ -14,12 +14,16 @@ import { CORE_SKILLS, type GameState, type Member } from './model';
 import { removeMember } from './setup';
 import { noteAlumni } from './alumni';
 import { noteSign } from './exit-watch';
+import { absentToday } from './absence';
+import { CARE_TEXT, leaveRift, teamStays } from './team-care';
 import {
   L, LIFE_TEXT, apply, brief, ensureLife, lifeRng, nameOf, newsLine, say,
   type ExitCase, type LifeState, type MoneyKind,
 } from './life';
 
 const T = () => LIFE_TEXT.exit;
+/** 떠난다는 뜻이 있는 글은 고정 네 사람 판의 글로 */
+const line = (st: GameState, k: 'talkWin' | 'talkLose' | 'moneyIntro' | 'moneyWin' | 'moneyLose'): string => (teamStays(st) ? CARE_TEXT : T())[k];
 const MONEY_KINDS: MoneyKind[] = ['share', 'rest', 'solo'];
 
 /** 이번 위기가 「할 얘기 있어요」까지 걸리는 날수: 약속을 깼거나 돈으로 잡았던 멤버는 더 빨리 옴. */
@@ -104,7 +108,7 @@ function sendSignal(st: GameState, life: LifeState, m: Member, n: number, R: Rul
     });
     ch.sulk[m.id] = true;
   } else if (n === 1) {
-    brief(st, say(st, S.practice, m.id)); // ② 연습 빠짐(아침 브리핑)
+    if (!absentToday(st, m.id)) brief(st, say(st, S.practice, m.id)); // ② 연습 빠짐(아침 브리핑). 같은 날 트레이너 메일로 이미 전한 불참은 다시 전하지 않는다. 신호는 그대로 남는다
   } else {
     if (feedOpen(st, R)) addSignal(st, R, 'exit_face', [m.id]); // ③ BUZZ 「요즘 OO 표정」
     brief(st, say(st, S.buzzNote, m.id));
@@ -164,11 +168,11 @@ export function exitTalk(st: GameState, answer: string, R: Rules): ExitError | n
     ]);
     if (answer === 'promise') life.promises.push({ member: id, day: st.day, due: st.day + E.promise.days, status: 'open' });
     addMemory(st, `life:exit:${ex.day}:${id}`, st.day, { owner: id, targets: ['manager'], targetType: 'manager', tag: '붙잡아_줌', importance: 3 });
-    ex.lines.push(say(st, T().talkWin, id));
+    ex.lines.push(say(st, line(st, 'talkWin'), id));
     finish(st, life, ex, 'stay', R);
     if (feedOpen(st, R)) addSignal(st, R, 'exit_stay', [id]);
   } else {
-    ex.lines.push(say(st, T().talkLose, id));
+    ex.lines.push(say(st, line(st, 'talkLose'), id));
     ex.step = 'money';
   }
   note(st, R, 'LIFE/exit', answer, 'talk');
@@ -196,7 +200,7 @@ export function exitMoney(st: GameState, kind: string, R: Rules): ExitError | nu
   const M = L(R).exit.money;
   const p = M.chance - (life.holds[id] ?? 0) * M.perHold;
   if (lifeRng(st, 'money', id, ex.day).next() >= p) {
-    ex.lines.push(say(st, T().moneyLose, id));
+    ex.lines.push(say(st, line(st, 'moneyLose'), id));
     leave(st, life, ex, R);
     return null;
   }
@@ -209,7 +213,7 @@ export function exitMoney(st: GameState, kind: string, R: Rules): ExitError | nu
   // 마음은 안 돌아옴: 가드 · 라포는 그대로. 다음 위기엔 더 약함
   life.holds[id] = (life.holds[id] ?? 0) + 1;
   life.weak[id] = (life.weak[id] ?? 0) + 1;
-  ex.lines.push(say(st, T().moneyWin, id));
+  ex.lines.push(say(st, line(st, 'moneyWin'), id));
   finish(st, life, ex, 'money', R);
   return null;
 }
@@ -229,6 +233,11 @@ function finish(st: GameState, life: LifeState, ex: ExitCase, result: NonNullabl
 function leave(st: GameState, life: LifeState, ex: ExitCase, R: Rules): void {
   const E = L(R).exit.leave;
   const id = ex.member;
+  if (teamStays(st)) {
+    ex.lines.push(say(st, CARE_TEXT.rift, id));
+    leaveRift(st, R, id, ex.reasons[0] ?? '');
+    return finish(st, life, ex, 'rift', R);
+  }
   const name = nameOf(st, id) || ex.name;
   ex.lines.push(say(st, T().leave, id));
   if (feedOpen(st, R)) addSignal(st, R, 'exit_leave', [id]);
@@ -284,7 +293,7 @@ export function closeExit(st: GameState): boolean {
 /** 보충 캐스팅이 탈퇴 빈자리로 열렸는지(데뷔 뒤 창업 판). 팀이 다 차면 닫힘. */
 export function refillOpen(st: GameState, R: Rules): boolean {
   const life = st.life;
-  if (!life?.refill) return false;
+  if (!life?.refill || teamStays(st)) return false;
   if (st.members.length >= teamSize(st, R)) { life.refill = false; return false; }
   return true;
 }
@@ -331,6 +340,8 @@ export interface ExitView {
   intro: string | null;
   lines: string[];
   result: ExitCase['result'];
+  /** 팀을 떠나지 않는 판: 출입증을 돌려주는 첫 화면 없이 바로 이야기를 듣는다 */
+  stays: boolean;
 }
 export function exitView(st: GameState, R: Rules): ExitView | null {
   const ex = st.life?.exit;
@@ -341,12 +352,12 @@ export function exitView(st: GameState, R: Rules): ExitView | null {
     name: ex.name, title: X.title, open: say(st, X.open, ex.member, { 이름: ex.name }),
     reasons: ex.reasons.map((k) => X.reasons[k]?.text ?? '').filter(Boolean),
     step: ex.step,
-    talk: ex.step === 'talk' ? X.talk.map((o) => ({ id: o.id, label: o.label })) : [],
+    talk: ex.step === 'talk' ? X.talk.map((o) => ({ id: o.id, label: teamStays(st) ? (CARE_TEXT.labels as Record<string, string>)[o.id] ?? o.label : o.label })) : [],
     money: ex.step === 'money'
-      ? X.money.map((o) => ({ id: o.id, label: o.label, cost: o.id === 'let' ? null : M.cost[o.id as MoneyKind] ?? null, block: moneyBlock(st, o.id, R) ? X.moneyBroke : null }))
+      ? X.money.map((o) => ({ id: o.id, label: teamStays(st) && o.id === 'let' ? CARE_TEXT.later : o.label, cost: o.id === 'let' ? null : M.cost[o.id as MoneyKind] ?? null, block: moneyBlock(st, o.id, R) ? X.moneyBroke : null }))
       : [],
-    intro: ex.step === 'money' ? X.moneyIntro : null,
+    intro: ex.step === 'money' ? line(st, 'moneyIntro') : null,
     lines: [...ex.lines],
-    result: ex.result,
+    result: ex.result, stays: teamStays(st),
   };
 }

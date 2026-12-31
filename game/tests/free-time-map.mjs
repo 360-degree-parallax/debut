@@ -18,7 +18,8 @@ assert.ok(putSource(changed.text,field.file,[{...row,v:2}]).bad.length);
 const restored=putSource(changed.text,field.file,[{...row,v:was,was:row.v}]);
 assert.equal(restored.text,original);
 const code=src=>'data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(src)).toString('base64');
-const recovery=code(read('src/core/recovery.ts').replace("import rules from '../../config/recovery.json';",'const rules='+read('config/recovery.json')+';'));
+const recovery=code(read('src/core/recovery.ts').replace("import rules from '../../config/recovery.json';",'const rules='+read('config/recovery.json')+';')
+  .replace("import text from '../../data/team-care.json';",'const text='+read('data/team-care.json')+';').replace("'../text/josa'",JSON.stringify('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(read('src/text/josa.ts'))).toString('base64'))));
 const discovery=conf=>code(read('src/core/discovery.ts')
   .replace("import rules from '../../config/weekend-free.json';",'const rules='+conf+';')
   .replace("import notes from '../../data/practice-notes.json';",'const notes='+read('data/practice-notes.json')+';')

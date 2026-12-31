@@ -59,7 +59,8 @@ export interface ExitCase {
   reasons: string[];
   step: 'talk' | 'money' | 'done';
   talk: string | null; money: string | null;
-  result: 'stay' | 'money' | 'leave' | null;
+  /** rift = 떠나지 않고 풀지 못한 일로 남음(고정 네 사람 판) */
+  result: 'stay' | 'money' | 'leave' | 'rift' | null;
   lines: string[];
 }
 export interface PromiseRec { member: string; day: number; due: number; status: 'open' | 'kept' | 'broken' }
@@ -108,6 +109,8 @@ export interface LifeState {
   contracts: ContractRec[];
   left: { member: string; name: string; day: number }[];
   refill: boolean; // 탈퇴로 빈자리 → 보충 캐스팅 열림
+  /** 고정 네 사람 판: 상담에서 풀지 못한 일(team-care.ts, 저장 선택 칸) */
+  rifts?: import('./team-care').Rift[];
   press: PressCase[];
   sports: SportsEvent[];
   masked: MaskedShow[];

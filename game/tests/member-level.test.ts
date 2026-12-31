@@ -41,6 +41,7 @@ it('첫 등장 견적 고정, 잔고가 모자라면 보존, 한 번만 청구',
   const s=newOpeningGame(20,R,F,'fixed4');
   finishPrologue(s,'한결','f','nerve',R,F);
   skipTips(s);
+  delete s.opening!.flow; // 보충 캐스팅은 다섯 자리 판에만 있다
   removeMember(s,'T20');
   for(const m of s.members)m.progress!.level=50;
   const c=castRoute(s,'street',R,F)[0]!.member;

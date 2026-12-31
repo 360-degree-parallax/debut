@@ -1,4 +1,7 @@
+// 실패한 일이 멤버에게 남는 부담과 회복, 팀 방침(#511). 값은 config/recovery.json, 멤버의 말은 data/team-care.json.
 import rules from '../../config/recovery.json';
+import text from '../../data/team-care.json';
+import {render} from '../text/josa';
 import type {GameState,Member} from './model';
 import type {TaskResult} from './tasks';
 
@@ -6,7 +9,8 @@ export type Domain=keyof typeof rules.policy;
 export type Style='quiet'|'practice'|'talk';
 export type Trace={day:number;source:string;until:number;style:Style;partner?:string;ready:boolean};
 export type Policy={type:number;day:number;source:string};
-const titles={stage:'무대',practice:'연습',conflict:'갈등',broadcast:'방송'};
+const T=text.recovery;
+const say=(line:string,m:Member)=>render(line,{이름:m.name})??line;
 const modes=['자율 진행','멤버 보호','반복 훈련','팀 조율'];
 export function domain(task:string):Domain|undefined {
   if(task==='pr_fan')return 'broadcast';
@@ -39,7 +43,7 @@ export function active(m:Member,d:Domain,day:number){
   const x=m.recovery?.[d];
   return x && x.until>=day?x:undefined;
 }
-export function adjustment(s:GameState,task:string,ids:string[]){
+export function adjustment(s:GameState,task:string,ids:readonly string[]){
   if(s.opening && s.opening.flow!=='fixed4')return {team:0,personal:0};
   const d=domain(task);
   const team=policyEffect(s.teamPolicy?.type??0,task);
@@ -76,8 +80,7 @@ export function recoveryStep(s:GameState,r:TaskResult){
       const partner=d==='conflict'?members.find(id=>id!==m.id):undefined;
       const b={day:s.day,style,partner,source:r.event.id,until:s.day+rules.days,ready:false};
       (m.recovery??={})[d]=b;
-      const next=style==='quiet'?'휴식':style==='talk'?'면담':d==='practice'?'같은 연습 재도전':'개인 연습';
-      messages.push(m.name+' · '+titles[d]+' 부담 · '+next+' 희망 (DAY '+(b.until+1)+'까지)');
+      messages.push(say(T.burden[d],m)+' '+(style==='quiet'?T.want.rest:style==='talk'?T.want.talk:d==='practice'?T.want.same:T.want.solo));
       continue;
     }
     for(const kind of ['stage','practice','conflict'] as const){
@@ -88,22 +91,22 @@ export function recoveryStep(s:GameState,r:TaskResult){
       if(kind==='conflict' && paired && b.partner===paired && involved){
         if(b.day<s.day){
           delete m.recovery![kind];
-          messages.push(m.name+' · 갈등 부담 극복');
+          messages.push(say(T.over.conflict,m));
         }
         continue;
       }
       if(kind===d && (involved||d==='stage') && pair){
         delete m.recovery![kind];
-        messages.push(m.name+' · '+titles[kind]+' 부담 극복');
+        messages.push(say(T.over[kind],m));
         continue;
       }
-      const support=b.style==='quiet'?task==='rest_dorm'||involved&&task==='rest_one':
+      const support=b.style==='quiet'?task==='rest_dorm'||involved&&(task==='rest_one'||task==='care_leave'):
         involved&&(b.style==='talk'?task==='care_talk':task==='train_solo'&&!paired);
       const linked=r.order.card&&s.followups?.list.some(f=>f.sourceEventId===b.source&&f.card===r.order.card);
       if(!b.ready&&(support||linked||task==='rel_mediate'&&kind==='conflict'&&involved&&pair)){
         b.ready=true;
         b.until=s.day+rules.days;
-        messages.push(m.name+' · '+titles[kind]+' 재도전 준비 완료');
+        messages.push(say(T.ready,m));
       }
     }
   }

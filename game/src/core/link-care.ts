@@ -11,6 +11,7 @@ import {applyEvent,type Delta} from './events';
 import {open as gate,when} from './story-mark';
 import {condOk,type Sent} from './moved-due';
 import {render} from '../text/josa';
+import {solveAbsence} from './absence';
 
 export type StoryId=keyof typeof script.story;
 export interface CareEffect{chemi?:number;rapport?:number;guard?:number;stamina?:number;motivation?:number;combi?:number}
@@ -73,6 +74,7 @@ export function replyCare(s:GameState,t:ChatThread,choice:string,at:number,R:Rul
   t.lines.push({at,from:'manager',text:fill(s,opt.label)},...opt.reply.map(text=>({at,from:t.room,text:fill(s,text)})));
   t.chosen.push(choice);t.status='done';t.turn=-1;t.read=true;
   change(s,R,t,key+'.'+opt.id,true);
+  if(key==='absent')solveAbsence(s,t.room,opt.id==='rest'?'rest':'talk'); // 되풀이된 불참이면 이 답으로 풀린다
   const row=key==='absent'?undefined:state(s).story?.[key.slice(0,2) as 'sj'|'jh'];
   if(row){row.day=s.day;if(key==='sj3'||key==='jh2')row.end=true;}
   return true;

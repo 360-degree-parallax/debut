@@ -1,5 +1,5 @@
 // 툴에서 날을 옮긴 있던 이벤트(marks의 at): 옮긴 날 전에는 안 뽑히고, 그날부터는 원래대로 뽑힌다.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { DB } from '../src/core/stat';
 // @ts-ignore 툴 모듈에는 타입이 없다
 import { check } from '../tools/event-tool/check-db.mjs';
@@ -18,6 +18,9 @@ import type { Case } from './move/harness';
 const CASES: Record<string, Case[]> = { ...na, ...link, ...pulse, ...scene };
 const kinds = Object.keys(KINDS);
 const move = (ids: string[], at: { day: number; until?: number } | null) => { for (const id of ids) if (at) DB.marks[id + '#main'] = { at }; else delete DB.marks[id + '#main']; };
+// 시험 파일들이 이벤트 자료를 나눠 쓰므로(isolate: false) 끝나면 원래 옮김 표시를 돌려놓음. 안 그러면 뒤에 도는 자동 진행 시험의 결과가 달라짐
+const was = structuredClone(DB.marks);
+afterAll(() => { for (const k of Object.keys(DB.marks)) delete DB.marks[k]; Object.assign(DB.marks, was); });
 afterEach(() => move(MOVE, null));
 
 describe('옮길 수 있는 것의 목록', () => {

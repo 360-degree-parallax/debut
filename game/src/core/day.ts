@@ -1,5 +1,4 @@
 import {rememberDiscovery} from './discovery';
-import {recoveryStep} from './recovery';
 import {afterBroadcast} from './broadcast';
 import { earnTask, settleChat } from './exchange';
 import { settleLevels } from './member-level';
@@ -46,6 +45,9 @@ import { expireConflicts } from './personal-settlement';
 import { buildMonthReport, chargeDaily } from './notebook';
 import type { MonthReport } from './model';
 import { featureOpen, openingNight } from './opening';
+import { mendRift } from './team-care';
+import { absenceTask } from './absence';
+import { recoveryStep } from './recovery';
 import { clamp, CORE_SKILLS, type GameState, type TaskOrder } from './model';
 import { decayOneDay, reclassify, thawGuardWeekly } from './relations';
 import { asksNight, familiarNight, recordTaskDone, shapeTaskResult } from './raising';
@@ -194,7 +196,8 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   recordAfterBroadcast(st,R,res.order);
   offDay(st,order);
   const extra=nextPractice(st,order)??follow8(st,order);
-  if(extra)res.note=[res.note,extra].filter(Boolean).join('\n');
+  const mended=[...mendRift(st,R,res.def.id,res.order.members),...absenceTask(st,res.def.id,res.order.members)];
+  if(extra||mended.length)res.note=[res.note,extra,...mended].filter(Boolean).join('\n');
   hooks.onTask?.(st, res, before, work);
   return res;
 }
