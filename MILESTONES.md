@@ -1,7 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-31 · Antigravity · `bible/fan-alias-rework` · 병합될 때 적용. 써방명·호칭·CP명 텍스트만 바꿔 플레이 진행에 영향이 없다. 체크와 판정 유지. 다음 검수는 PULSE에서 바뀐 별칭이 자연스럽게 읽히는지 확인하기.
 2026-12-31 · Codex · codex/debut-harness-1231 · [주간표 검토 인계](HANDOFF.md) 경로 정리. 문서만 변경해 M1~M5 판정과 합계 유지. 다음 검수는 가로 본편의 수동 선택과 자동 배정 상태 구분.
-
 2026-12-31 · Antigravity · `bible/natural-rhythm-rewrite` · 병합될 때 적용. 집필 기준 바이블 3종(`03-scenario.md` · `06-voices.md` · `02-character.md`)의 문체 호흡과 비확정 예시만 바꿔 플레이에 영향이 없다. 체크와 판정 유지. 다음 검수는 개정된 바이블 기준으로 대면 장면 초안을 다시 읽고 호흡이 자연스럽게 이어지는지 확인하기.
 
 2026-12-31 · Claude · `claude/channel-voice-21` · [#548](https://github.com/360-degree-parallax/debut/pull/548) · 병합될 때 적용. 집필 기준 문서만 바꿔 플레이에 영향이 없다. 체크와 판정 유지. 다음 검수는 새 기준으로 고친 PULSE 글을 게임에서 읽어 보기.
