@@ -173,7 +173,7 @@ try {
         if (await box.isVisible().catch(() => false)) { quiet = 0; await box.locator('button:not([disabled])').last().click({ timeout: 2000 }).catch(() => {}); } else quiet++;
         await p.waitForTimeout(250);
       }
-      await skipEvening(game()); // 저절로 생긴 저녁 만남(DEC-467)
+      await skipEvening(game()); // 저절로 생긴 저녁 만남(DEC-488)
       // 이야기 LINK에 답이 남았으면 단추가 그 방을 연다. 답해야 「퇴근」이 된다. 답한 뒤에 만남이 열리기도 함
       for (let i = 0; i < 20 && (await readMeet(game()), true) && /LINK 답하기|단톡 답하기/.test(await at('.df-foot .arc-go').innerText()); i++) {
         const pic = game().locator('dialog[open]').last(); // 답 뒤에 뜬 사진은 닫고

@@ -23,3 +23,9 @@
 .feedback-sheet .sr-pick{font-size:13px;padding:4px 6px;color:#542566}
 .feedback-sheet .sr-tag{display:flex;align-items:center;gap:4px;font-size:12px;overflow-wrap:anywhere}
 .feedback-sheet .sr-tag button{margin-left:auto;flex:none}
+/* 그림이 있는 이야기: 왼쪽 그림은 그대로 있고 오른쪽 글만 넘어간다(DEC-479) */
+.sr-sheet.sr-has-art{width:min(900px,96vw)}
+.sr-sheet.sr-has-art[open]{display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) minmax(0,1fr)}
+.sr-has-art>header,.sr-has-art>.sr-target{grid-column:1 / -1}
+.sr-has-art>.sr-art{display:block;align-self:start;width:calc(100% - 12px);height:auto;max-height:calc(100% - 20px);object-fit:cover;object-position:50% 0;margin:10px 0 10px 12px;border-radius:10px;box-sizing:border-box}
+.sr-has-art>.sr-lines{min-height:0}

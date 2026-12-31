@@ -1,3 +1,5 @@
+import { routed, light } from './backgrounds';
+import { cssUrl } from './Face';
 import {dayStop} from '../core/incidents'
 import {LifeBook} from './LifeBook'
 import './life-book.css'
@@ -229,7 +231,7 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
       <div class="df-extra-body"><section class="se-card">{mailItem?.(answering)}</section></div>
       <button class="df-later" onClick={()=>setAnswer('')}>닫기</button>
     </aside>}
-    {((extra==='story'&&story)||(extra==='after'&&after)||(extra==='moment'&&moment))&&<aside class="df-talk" aria-label="퇴근 전 한 장면">
+    {((extra==='story'&&story)||(extra==='after'&&after)||(extra==='moment'&&moment))&&<aside class="df-talk" style={extra==='after' && after ? {backgroundImage: 'linear-gradient(#150d2880,#150d28dc),'+cssUrl(routed('AFTER/'+after.kind,s.minute) ?? light('BG03',s.minute)),backgroundSize:'cover',backgroundPosition:'center'} : undefined} aria-label="퇴근 전 한 장면" >
       <div class="df-extra-body">{extra==='story'?<StudioEvent s={s} run={run}/>:extra==='after'?after&&<AfterMoment after={after} run={run}/>:moment&&<section class="se-card"><strong>{moment.title}</strong>{(moment.text??'').split('\n').map(t=><p key={t}>{t}</p>)}</section>}</div>
       <button class="df-later" onClick={()=>setExtra('')}>닫기</button>
     </aside>}

@@ -131,5 +131,5 @@ p.sd{padding-top:24px}
   .db.dbx .shead{grid-template-columns:auto 1fr;padding:4px 8px}
   .db.dbx .schips{grid-column:1/-1}
 }
-/* 작은 폰: 탭이 여덟 개라 사이를 붙이고 폭을 줄여 멤버 고르기까지 한 줄에 둔다 */
+/* 작은 폰: 탭이 아홉 개라 사이를 붙이고 폭을 줄여 멤버 고르기까지 한 줄에 둔다 */
 @media (max-width:640px){.dbtabs .tabs{gap:0}.dbtabs .tabs button{min-width:48px;padding:0 4px}}
