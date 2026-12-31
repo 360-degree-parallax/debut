@@ -21,6 +21,7 @@ export const FAM = {
   T04: ['yh', 27], T06: ['sd', 36], T09: ['jo', 46], T14: ['jy', 58],
   T07: ['jr', 32], T18: ['yj', 53, 'js1', 'down', 'keep'], T21: ['mj', 40, 'jh1', 'card', 'mail'], T24: ['bj', 50],
   T13: ['ws', 30], T17: ['ih', 40], T08: ['sk', 24], T23: ['ls', 64, 'sg1', 'voice', 'off'],
+  T11: ['gw', 38], T15: ['ms', 28], T16: ['mh', 44], T19: ['gt', 52], T22: ['jn', 34],
 } as const satisfies Record<string, readonly [string, number, string?, string?, string?]>;
 export type Who = keyof typeof FAM;
 export interface Step { ev: string; ans: string; day: number; who: string }
