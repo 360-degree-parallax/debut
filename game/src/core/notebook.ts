@@ -1,3 +1,4 @@
+import { SALE, firstDeposit } from './six-stories';
 import {dailyCosts} from './fixed-cost';
 import { crowdGain } from './crowd';
 import { monthSnapshot } from './career-history';
@@ -117,8 +118,13 @@ function sheetResult(s: SettleSheet): number {
 function buildSheets(st: GameState, R: Rules, month: number, L: NonNullable<GameState['ledger']>): SettleSheet[] {
   const N = R.notebook, D = N.deductions;
   const n = Math.max(1, st.members.length);
-  const jobs = projectsFor(st, month);
-  const revenue = revenueOf(L) - jobs.reduce((sum,j)=>sum+j.fee,0);
+  const jobs = projectsFor(st, month).filter(j=>{
+    const ad=st.four?.ad;
+    return !ad || ad.month!==month-1 || ad.extra!==j.extra || ad.status==='pending' ||
+      st.processed.includes('personal:work:'+ad.shoot);
+  });
+  const sale = L.in[SALE] ?? 0;
+  const revenue = revenueOf(L) - sale - jobs.reduce((sum,j)=>sum+j.fee,0);
   const fees = lessonFees(st,L.from,L.out['레슨'] ?? 0);
   const neg = skillLevel(st, 'negotiate', R);
   return st.members.map((m) => {
@@ -138,7 +144,7 @@ function buildSheets(st: GameState, R: Rules, month: number, L: NonNullable<Game
     add('costume', '의상', D.costume);
     for (const x of N.suspects) add(`s_${x.id}`, x.label, x.amount, true, x.need);
     const s: SettleSheet = {
-      member: m.id, revenue, share: Math.round((revenue / n) * N.split.member) + solo.reduce((sum,j)=>sum+Math.round(j.fee*N.split.member),0), deductions: items,
+      member: m.id, revenue, share: Math.round((revenue / n + (m.id === 'T02' ? sale : 0)) * N.split.member) + solo.reduce((sum,j)=>sum+Math.round(j.fee*N.split.member),0), deductions: items,
       carried: Math.max(0, -T.pnl), result: 0, paid: 0, choice: null, done: false, notes: [],
     };
     s.result = sheetResult(s);
@@ -406,6 +412,7 @@ export function closeNotebook(st: GameState, R: Rules): void {
   }
   rep.goals = goalsNow(st, R, rep.day);
   rep.closed = true;
+  firstDeposit(st,rep);
 }
 
 /** 아직 답해야 할 정산서 수. */

@@ -1,3 +1,4 @@
+import { background } from '../backgrounds';
 // DEC-219 ① 열흘 전 · DEC-276 새 모양(시안 road-px-2 2a): 넷이 맡은 파트의 빛 아래에 섬. 판정 · 추천은 mockView 그대로, 일정은 바꾸지 않음.
 import type { GameState } from '../../core/model';
 import { mockOpen, mockView } from '../../core/signpost';
@@ -35,7 +36,7 @@ export function Mock({ s, run }: { s: GameState; run: Run }) {
     { line: m.pop ? T.seatsFull : T.seatsEmpty, hint: m.pop ? null : T.seatHint, bad: false, go: popGo, k: 'pop' as const },
   ];
   return (
-    <Stage room label={T.title} kind="road-mock" attrs={{ 'data-mock': 'open' }} bg={`linear-gradient(#2a1a5cb8, #120c24e0 70%), ${art(ROAD.art.mockBg)} center / cover`}>
+    <Stage room label={T.title} kind="road-mock" attrs={{ 'data-mock': 'open' }} bg={`linear-gradient(#2a1a5cb8, #120c24e0 70%), ${art(background('BG12-01'))} center / cover`}>
       {order.map((id, i) => {
         const mine = slots.filter((x) => x.member === id), dim = weak?.member === id;
         return (
