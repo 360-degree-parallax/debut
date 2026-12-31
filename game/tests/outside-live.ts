@@ -19,6 +19,7 @@ export const at = (week: number): GameState => { const s = structuredClone(base)
 export const FAM = {
   T05: ['kw', 22], T10: ['ed', 22], T12: ['se', 64, 'sb1', 'date', 'leave'],
   T04: ['yh', 27], T06: ['sd', 36], T09: ['jo', 46], T14: ['jy', 58],
+  T07: ['jr', 32], T18: ['yj', 53, 'js1', 'down', 'keep'], T21: ['mj', 40, 'jh1', 'card', 'mail'], T24: ['bj', 50],
 } as const satisfies Record<string, readonly [string, number, string?, string?, string?]>;
 export type Who = keyof typeof FAM;
 export interface Step { ev: string; ans: string; day: number; who: string }

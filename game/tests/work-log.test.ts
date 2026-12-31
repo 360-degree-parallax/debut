@@ -120,7 +120,7 @@ describe('팀 밖의 사람', () => {
     expect(outsideRel(s, 'T21').rapport).toBeGreaterThan(20); expect(deserialize(serialize(s)).outside).toEqual(s.outside);
   });
   it('연락처를 안 받았으면 LINK가 오지 않는다', () => {
-    const s = at(13); live(s, { 'e.jh1': 'mail', 'e.jh3': 'later' }); expect(hasLink(s, 'T21')).toBe(false); expect(s.chat!.threads.some((t) => t.room === 'T21')).toBe(false); expect(s.path!.works['song.hold'] ?? s.path!.works['bars.new']).toBeDefined();
+    const s = at(13); live(s, { 'e.jh1': 'mail', 'e.jh3': 'later', 'e.mjc': 'no' }); expect(hasLink(s, 'T21')).toBe(false); expect(s.chat!.threads.some((t) => t.room === 'T21')).toBe(false); expect(s.path!.works['song.hold'] ?? s.path!.works['bars.new']).toBeDefined();
   });
   it('밖의 사람과 만나는 이벤트의 지표는 만난 뒤 그 칸에만 쌓인다', () => { const s = at(40); expect(read(s, 'T21', 'chemi')).toBe(20); expect(s.outside).toBeUndefined(); write(s, R, 'T21', 'chemi', 30); expect(s.outside!.T21!.rel.chemi).toBe(30); expect(meet(s, 'T21').met).toBe(s.day); });
 });
