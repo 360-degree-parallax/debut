@@ -37,12 +37,20 @@ function commaIn(label, v, set, p) {
   i.addEventListener('blur', () => { if (i.type === 'number') show(); });
   return i;
 }
+const LONG = 200;
+/** 이벤트 전체처럼 긴 목록: 지금 값만 그려 두고, 그 칸을 누르거나 글쇠로 들어왔을 때 채운다 */
+function longPick(f, v, set) {
+  const s = sel(f.label, v, f.options.filter(([k]) => k === v), set);
+  const fill = () => { if (s.length > 1) return; const at = f.options.findIndex(([k]) => k === v), opt = ([k, t]) => h('option', { value: k }, t); s.prepend(...f.options.slice(0, Math.max(at, 0)).map(opt)); s.append(...f.options.slice(at + 1).map(opt)); };
+  s.addEventListener('pointerdown', fill); s.addEventListener('focus', fill);
+  return s;
+}
 /** 입력만 */
 export function control(f) {
   const v = valueOf(f), set = (x) => setField(f, x);
   if (f.locked) return h('b.fdlock', { title: '이벤트 화면에서 고친 수치예요.' }, optText(f, v));
   if (f.type === 'number') return h('span.fdnum', {}, (f.unit === '원' ? commaIn : numIn)(f.label, v, set, { min: f.min, max: f.max, step: f.integer === false || !Number.isInteger(v) ? 'any' : 1 }), f.unit && h('span', {}, f.unit));
-  if (f.type === 'pick') return sel(f.label, v, f.options, set);
+  if (f.type === 'pick') return f.options.length > LONG ? longPick(f, v, set) : sel(f.label, v, f.options, set);
   if (f.type === 'tone') return seg(v, f.options.map((o) => [o, o === '해요' ? '해요체' : o]), set, { 'aria-label': f.label });
   if (f.type === 'color') return h('input.fdcolor', { type: 'color', value: v, 'aria-label': f.label, onchange: (ev) => set(ev.target.value.toUpperCase()) });
   if (f.type === 'asset') return h('details.fdpics', { 'data-value': v }, h('summary', {}, h('img', { src: v, alt: '' }), '그림 바꾸기'), h('div', {}, f.options.map((p) => h('button' + (p === v ? '.on' : ''), { 'aria-label': `${f.label} ${p.split('/').pop()}`, 'aria-pressed': String(p === v), onclick: () => set(p) }, h('img', { src: p, alt: '', loading: 'lazy' })))));

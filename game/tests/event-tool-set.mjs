@@ -47,6 +47,13 @@ try {
   for (const f of shownElsewhere) assert.equal(String(all[f.id]).replace(/^해요체$/, '해요').toLowerCase(), (f.unit === '원' ? Number(value(f)).toLocaleString('ko') : String(value(f))).toLowerCase(), f.label);
   // 2. 운영 · 음악 · 의상을 고친다. 범위를 넘으면 넣지 않는다
   await show({ db: '운영' });
+  // 이벤트 전체에서 고르는 긴 목록은 누를 때 채운다: 미리 다 그리면 이벤트가 늘수록 화면이 느려진다
+  assert.ok(await p.locator('.dbtabs ~ * option, [data-field] option').count() < 2000, '선택지를 미리 다 그림');
+  const long = list.find((f) => f.file === 'data/work-log.json' && f.short === '생기는 때'), when = p.locator(`[data-field="${long.id}"] select`), first = await when.inputValue();
+  await when.focus(); const ids = await when.locator('option').evaluateAll((l) => l.map((o) => o.value));
+  assert.deepEqual(ids, await p.evaluate((id) => TOOL.DATA.fields.find((f) => f.id === id).options.map(([k]) => k), long.id)); assert.equal(await when.inputValue(), first);
+  await when.selectOption(ids.find((k) => k !== first)); assert.equal(Object.keys((await mine()).src).length, 1);
+  await when.focus(); await when.selectOption(first); assert.deepEqual((await mine()).src, {});
   const money = p.getByLabel('신생 · 월 활동비 (원)', { exact: true }), was = await money.inputValue();
   await money.fill('-5'); await money.press('Tab'); assert.deepEqual((await mine()).src, {}); assert.equal(await money.inputValue(), was);
   await money.fill(String(+was.replaceAll(',', '') + 10000)); await money.press('Tab');
@@ -67,8 +74,9 @@ try {
   await card.locator('select').selectOption('3'); assert.equal(await p.locator('.ladder [data-stage="3"] .relev', { hasText: '이어폰 한쪽' }).count(), 1); await shot('manager');
   const [[id, made]] = Object.entries((await mine()).events); assert.deepEqual([made.bond, made.who, made.cmds[0]], [{ who: 'T04', stage: 3 }, ['T04'], { c: 'say', who: 'T04', text: '이거 들어 보실래요?' }]);
   // 아무것도 안 쓰고 닫으면 만들지 않는다
+  const zero = p.locator('.ladder [data-stage="0"] .relev'), had = await zero.count();
   await by('탁이현 0단계 이벤트 만들기').click(); await by('다 썼어요').click();
-  assert.equal(await p.locator('.ladder [data-stage="0"] .relev').count(), 0);
+  assert.equal(await zero.count(), had);
   // 있던 관계 이벤트의 단계, 성격, 두 단계의 앞뒤가 바뀌는 점수
   await show({ dbItem: 'T01' }); await p.getByLabel('그거 올리시게요? 열리는 단계', { exact: true }).selectOption('2');
   // 성격이 「초안」이면 화면에 없고, 정해지면 나온다
